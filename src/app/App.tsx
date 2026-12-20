@@ -1,8 +1,8 @@
-
+﻿
 import { useState } from 'react';
-import { actionTypes, roster } from './data/mockData';
-import type { ActionType } from './data/mockData';
-import './App.css';
+import { actionTypes, roster } from '../data/mockData';
+import type { ActionType } from '../data/mockData';
+import '../styles/App.css';
 
 interface VolleyballEvent {
   id: number;
@@ -63,7 +63,7 @@ function App() {
 
     const playerName =
       selectedPlayer === 'team'
-        ? 'Drużyna'
+        ? 'DruĹĽyna'
         : roster.find((player) => player.id === selectedPlayer)?.name ?? 'Nieznany zawodnik';
 
     const newEvent: VolleyballEvent = {
@@ -87,7 +87,7 @@ function App() {
     .reduce<ActionGroup[]>((groups, event) => {
       const startsNewGroup =
         event.action === 'Zagrywka' ||
-        event.action === 'Przyjęcie';
+        event.action === 'PrzyjÄ™cie';
 
       if (groups.length === 0 || startsNewGroup) {
         groups.push({
@@ -110,8 +110,8 @@ function App() {
         </div>
 
         <div className="match-info">
-          <strong>Przykładowy mecz</strong>
-          <span>05.12.2026 · Set 1</span>
+          <strong>PrzykĹ‚adowy mecz</strong>
+          <span>05.12.2026 Â· Set 1</span>
         </div>
       </header>
 
@@ -119,7 +119,7 @@ function App() {
         <section className="setup-section">
           <div className="setup-heading">
             <div>
-              <h2>Skład meczowy</h2>
+              <h2>SkĹ‚ad meczowy</h2>
               <p>
                 Wybrani zawodnicy: {matchPlayers.length} z {roster.length}
               </p>
@@ -129,14 +129,14 @@ function App() {
               className="secondary-button"
               onClick={() => setShowSetup(!showSetup)}
             >
-              {showSetup ? 'Zamknij konfigurację' : 'Konfiguruj skład'}
+              {showSetup ? 'Zamknij konfiguracjÄ™' : 'Konfiguruj skĹ‚ad'}
             </button>
           </div>
 
           {showSetup && (
             <div className="roster-config">
               <p className="section-description">
-                Zaznacz zawodników biorących udział w meczu, również rezerwowych.
+                Zaznacz zawodnikĂłw biorÄ…cych udziaĹ‚ w meczu, rĂłwnieĹĽ rezerwowych.
               </p>
 
               <div className="checkbox-grid">
@@ -159,16 +159,16 @@ function App() {
         <div className="workspace">
           <section className="analysis-panel">
             <div className="video-placeholder">
-              <div className="play-icon">▶</div>
+              <div className="play-icon">â–¶</div>
               <h2>Odtwarzacz YouTube</h2>
-              <p>W tym miejscu pojawi się nagranie meczu</p>
+              <p>W tym miejscu pojawi siÄ™ nagranie meczu</p>
             </div>
 
             <div className="history">
               <h2>Historia akcji ({events.length})</h2>
 
               {events.length === 0 ? (
-                <p>Nie zarejestrowano jeszcze żadnych akcji.</p>
+                <p>Nie zarejestrowano jeszcze ĹĽadnych akcji.</p>
               ) : (
                 <div className="event-list">
                   {groupedEvents.map((group, index) => (
@@ -184,8 +184,8 @@ function App() {
                       >
                         <strong>Akcja {index + 1}</strong>
                         <span>
-                          {group.events.length} zdarzeń
-                          {collapsedActions[group.id] ? '  + ' : '  − '}
+                          {group.events.length} zdarzeĹ„
+                          {collapsedActions[group.id] ? '  + ' : '  â’ '}
                         </span>
                       </button>
 
@@ -218,11 +218,11 @@ function App() {
           <section className="action-panel">
             <div className="panel-heading">
               <h2>Rejestracja akcji</h2>
-              <span>{matchPlayers.length} zawodników</span>
+              <span>{matchPlayers.length} zawodnikĂłw</span>
             </div>
 
             <p className="section-description">
-              1. Wybierz zawodnika lub całą drużynę.
+              1. Wybierz zawodnika lub caĹ‚Ä… druĹĽynÄ™.
             </p>
 
             <div className="player-grid">
@@ -281,8 +281,8 @@ function App() {
                   )
                 }
               >
-                <span className="team-icon">★</span>
-                <span className="player-name">Drużyna</span>
+                <span className="team-icon">â…</span>
+                <span className="player-name">DruĹĽyna</span>
               </button>
             </div>
 
@@ -358,7 +358,7 @@ function App() {
               }
               onClick={registerEvent}
             >
-              Zarejestruj akcję
+              Zarejestruj akcjÄ™
             </button>
 
             <p className="form-hint">
@@ -372,3 +372,5 @@ function App() {
 }
 
 export default App;
+
+
