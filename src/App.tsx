@@ -1,80 +1,36 @@
 
 import { useState } from 'react';
+import { actionTypes, roster } from './data/mockData';
+import type { ActionType } from './data/mockData';
 import './App.css';
 
-const roster = [
-  { id: 1, number: 16, name: 'Marek S.' },
-  { id: 2, number: 7, name: 'Tomek K.' },
-  { id: 3, number: 12, name: 'Paweł W.' },
-  { id: 4, number: 4, name: 'Kuba M.' },
-  { id: 5, number: 9, name: 'Michał P.' },
-  { id: 6, number: 3, name: 'Bartek L.' },
-  { id: 7, number: 11, name: 'Adam R.' },
-  { id: 8, number: 5, name: 'Piotr Z.' },
-  { id: 9, number: 2, name: 'Kamil D.' },
-  { id: 10, number: 8, name: 'Łukasz C.' },
-  { id: 11, number: 13, name: 'Daniel B.' },
-  { id: 12, number: 6, name: 'Filip N.' },
-  { id: 13, number: 10, name: 'Szymon G.' },
-  { id: 14, number: 14, name: 'Oskar J.' },
-];
+interface VolleyballEvent {
+  id: number;
+  time: string;
+  player: string;
+  action: string;
+  result: string;
+  detail: string | null;
+}
 
-const actionTypes = [
-  {
-    id: 'attack',
-    label: 'Atak',
-    results: ['Punkt', 'Wybroniony', 'Zablokowany', 'Błąd'],
-  },
-  {
-    id: 'serve',
-    label: 'Zagrywka',
-    results: ['As', 'Udana', 'Błąd'],
-  },
-  {
-    id: 'reception',
-    label: 'Przyjęcie',
-    results: ['Perfekcyjne', 'Pozytywne', 'Negatywne', 'Błąd'],
-  },
-  {
-    id: 'block',
-    label: 'Blok',
-    results: ['Punkt', 'Wyblok', 'Bez efektu'],
-  },
-  {
-    id: 'defense',
-    label: 'Obrona',
-    results: ['Obrona', 'Obrona do kontry', 'Błąd'],
-  },
-  {
-    id: 'setting',
-    label: 'Rozegranie',
-    results: ['Pozytywne', 'Negatywne'],
-  },
-  {
-    id: 'other',
-    label: 'Inne',
-    results: [
-      'Błąd siatki',
-      'Przekroczenie linii',
-      'Przebicie w aut',
-      'Inne',
-    ],
-  },
-];
+interface ActionGroup {
+  id: number;
+  events: VolleyballEvent[];
+}
 
 function App() {
-  const [activePlayers, setActivePlayers] = useState(
+  const [activePlayers, setActivePlayers] = useState<number[]>(
     roster.slice(0, 8).map((player) => player.id)
   );
-  const [selectedPlayer, setSelectedPlayer] = useState(null);
+  const [selectedPlayer, setSelectedPlayer] = useState<number | 'team' | null>(null);
   const [showSetup, setShowSetup] = useState(false);
-  const [selectedAction, setSelectedAction] = useState(null);
-  const [selectedResult, setSelectedResult] = useState(null);
+  const [selectedAction, setSelectedAction] = useState<string | null>(null);
+  const [selectedResult, setSelectedResult] = useState<string | null>(null);
   const [attackType, setAttackType] = useState('Atak po wystawie');
-  const [events, setEvents] = useState([]);
-  const [collapsedActions, setCollapsedActions] = useState({});
+  const [events, setEvents] = useState<VolleyballEvent[]>([]);
+  const [collapsedActions, setCollapsedActions] = useState<Record<number, boolean>>({});
 
-  function togglePlayer(playerId) {
+  function togglePlayer(playerId: number) {
     setActivePlayers((current) => {
       if (current.includes(playerId)) {
         return current.filter((id) => id !== playerId);
@@ -91,11 +47,11 @@ function App() {
     activePlayers.includes(player.id)
   );
 
-  const currentAction = actionTypes.find(
+  const currentAction: ActionType | undefined = actionTypes.find(
     (action) => action.id === selectedAction
   );
 
-  function chooseAction(actionId) {
+  function chooseAction(actionId: string) {
     setSelectedAction(actionId);
     setSelectedResult(null);
   }
@@ -108,9 +64,9 @@ function App() {
     const playerName =
       selectedPlayer === 'team'
         ? 'Drużyna'
-        : roster.find((player) => player.id === selectedPlayer).name;
+        : roster.find((player) => player.id === selectedPlayer)?.name ?? 'Nieznany zawodnik';
 
-    const newEvent = {
+    const newEvent: VolleyballEvent = {
       id: Date.now(),
       time: '00:00',
       player: playerName,
@@ -125,24 +81,25 @@ function App() {
     setSelectedResult(null);
     setAttackType('Atak po wystawie');
   }
-const groupedEvents = [...events]
-  .reverse()
-  .reduce((groups, event) => {
-    const startsNewGroup =
-      event.action === 'Zagrywka' ||
-      event.action === 'Przyjęcie';
 
-    if (groups.length === 0 || startsNewGroup) {
-      groups.push({
-        id: event.id,
-        events: [event],
-      });
-    } else {
-      groups[groups.length - 1].events.push(event);
-    }
+  const groupedEvents = [...events]
+    .reverse()
+    .reduce<ActionGroup[]>((groups, event) => {
+      const startsNewGroup =
+        event.action === 'Zagrywka' ||
+        event.action === 'Przyjęcie';
 
-    return groups;
-  }, []);
+      if (groups.length === 0 || startsNewGroup) {
+        groups.push({
+          id: event.id,
+          events: [event],
+        });
+      } else {
+        groups[groups.length - 1].events.push(event);
+      }
+
+      return groups;
+    }, []);
 
   return (
     <div className="app">
@@ -207,55 +164,55 @@ const groupedEvents = [...events]
               <p>W tym miejscu pojawi się nagranie meczu</p>
             </div>
 
-           <div className="history">
-  <h2>Historia akcji ({events.length})</h2>
+            <div className="history">
+              <h2>Historia akcji ({events.length})</h2>
 
-  {events.length === 0 ? (
-    <p>Nie zarejestrowano jeszcze żadnych akcji.</p>
-  ) : (
-    <div className="event-list">
-      {groupedEvents.map((group, index) => (
-        <div className="action-group" key={group.id}>
-          <button
-            className="action-group-header"
-            onClick={() =>
-              setCollapsedActions((current) => ({
-                ...current,
-                [group.id]: !current[group.id],
-              }))
-            }
-          >
-            <strong>Akcja {index + 1}</strong>
-            <span>
-              {group.events.length} zdarzeń
-              {collapsedActions[group.id] ? '  + ' : '  − '}
-            </span>
-          </button>
+              {events.length === 0 ? (
+                <p>Nie zarejestrowano jeszcze żadnych akcji.</p>
+              ) : (
+                <div className="event-list">
+                  {groupedEvents.map((group, index) => (
+                    <div className="action-group" key={group.id}>
+                      <button
+                        className="action-group-header"
+                        onClick={() =>
+                          setCollapsedActions((current) => ({
+                            ...current,
+                            [group.id]: !current[group.id],
+                          }))
+                        }
+                      >
+                        <strong>Akcja {index + 1}</strong>
+                        <span>
+                          {group.events.length} zdarzeń
+                          {collapsedActions[group.id] ? '  + ' : '  − '}
+                        </span>
+                      </button>
 
-          {!collapsedActions[group.id] && (
-            <div className="action-group-events">
-              {group.events.map((event) => (
-                <div className="event-row" key={event.id}>
-                  <span className="event-time">{event.time}</span>
+                      {!collapsedActions[group.id] && (
+                        <div className="action-group-events">
+                          {group.events.map((event) => (
+                            <div className="event-row" key={event.id}>
+                              <span className="event-time">{event.time}</span>
 
-                  <div className="event-description">
-                    <strong>{event.player}</strong>
-                    <span>{event.action}</span>
-                    {event.detail && <small>{event.detail}</small>}
-                  </div>
+                              <div className="event-description">
+                                <strong>{event.player}</strong>
+                                <span>{event.action}</span>
+                                {event.detail && <small>{event.detail}</small>}
+                              </div>
 
-                  <span className="event-result">
-                    {event.result}
-                  </span>
+                              <span className="event-result">
+                                {event.result}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
-          )}
-        </div>
-      ))}
-    </div>
-  )}
-</div>
           </section>
 
           <section className="action-panel">
