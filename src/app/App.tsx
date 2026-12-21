@@ -11,6 +11,7 @@ interface VolleyballEvent {
   action: string;
   result: string;
   detail: string | null;
+  isFavorite: boolean;
 }
 
 interface ActionGroup {
@@ -68,6 +69,37 @@ function App() {
     setAttackType(event.detail ?? 'Atak po wystawie');
   }
 
+  function toggleFavorite(eventId: number) {
+    setEvents((current) =>
+      current.map((event) =>
+        event.id === eventId
+          ? { ...event, isFavorite: !event.isFavorite }
+          : event
+      )
+    );
+  }
+
+  function deleteEvent(eventId: number) {
+    const confirmed = window.confirm(
+      'Czy na pewno chcesz usunąć to zdarzenie?'
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    setEvents((current) =>
+      current.filter((event) => event.id !== eventId)
+    );
+
+    if (editingEventId === eventId) {
+      setEditingEventId(null);
+      setSelectedPlayer(null);
+      setSelectedAction(null);
+      setSelectedResult(null);
+    }
+  }
+
   function registerEvent() {
     if (selectedPlayer === null || !currentAction || !selectedResult) {
       return;
@@ -98,6 +130,7 @@ function App() {
         id: Date.now(),
         time: '00:00',
         ...eventData,
+        isFavorite: false,
       };
 
       setEvents((current) => [newEvent, ...current]);
@@ -244,17 +277,43 @@ function App() {
                                   : event.result}
                               </span>
 
-                              <button
-                                className="event-edit-button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  editEvent(event);
-                                }}
-                                title="Edytuj zdarzenie"
-                                aria-label="Edytuj zdarzenie"
-                              >
-                                ✎
-                              </button>
+                              <div className="event-actions">
+                                <button
+                                  className="event-edit-button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    editEvent(event);
+                                  }}
+                                  title="Edytuj zdarzenie"
+                                  aria-label="Edytuj zdarzenie"
+                                >
+                                  ✎
+                                </button>
+
+                                <button
+                                  className="event-delete-button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    deleteEvent(event.id);
+                                  }}
+                                  title="Usuń zdarzenie"
+                                  aria-label="Usuń zdarzenie"
+                                >
+                                  🗑
+                                </button>
+
+                                <button
+                                  className={`event-favorite-button ${event.isFavorite ? 'active' : ''}`}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    toggleFavorite(event.id);
+                                  }}
+                                  title={event.isFavorite ? 'Usuń wyróżnienie' : 'Wyróżnij zdarzenie'}
+                                  aria-label={event.isFavorite ? 'Usuń wyróżnienie' : 'Wyróżnij zdarzenie'}
+                                >
+                                  {event.isFavorite ? '★' : '☆'}
+                                </button>
+                              </div>
                             </div>
                           ))}
                         </div>

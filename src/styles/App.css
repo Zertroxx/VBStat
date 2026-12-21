@@ -760,3 +760,58 @@ select {
   background: #26364a;
   color: #ffffff;
 }
+/* Przyciski akcji w historii zdarzeń */
+.event-row {
+  grid-template-columns:
+    64px
+    minmax(130px, 1.2fr)
+    minmax(100px, 0.8fr)
+    minmax(180px, 1.5fr)
+    104px;
+}
+
+.event-header {
+  grid-template-columns:
+    64px
+    minmax(130px, 1.2fr)
+    minmax(100px, 0.8fr)
+    minmax(180px, 1.5fr)
+    104px;
+  gap: 8px;
+}
+
+.event-actions {
+  display: flex;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+}
+
+.event-actions button {
+  width: 30px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #8b9bb0;
+  font-size: 17px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.event-actions button:hover {
+  background: #26364a;
+  color: #ffffff;
+}
+
+.event-actions .event-favorite-button.active {
+  color: #f0c66b;
+}
+
+.event-actions .event-favorite-button.active:hover {
+  color: #ffda7e;
+}
