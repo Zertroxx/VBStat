@@ -28,6 +28,7 @@ function App() {
   const [selectedResult, setSelectedResult] = useState<string | null>(null);
   const [attackType, setAttackType] = useState('Atak po wystawie');
   const [events, setEvents] = useState<VolleyballEvent[]>([]);
+  const [editingEventId, setEditingEventId] = useState<number | null>(null);
   const [collapsedActions, setCollapsedActions] = useState<Record<number, boolean>>({});
 
   function togglePlayer(playerId: number) {
@@ -56,6 +57,17 @@ function App() {
     setSelectedResult(null);
   }
 
+  function editEvent(event: VolleyballEvent) {
+    const player = roster.find((item) => item.name === event.player);
+    const action = actionTypes.find((item) => item.label === event.action);
+
+    setEditingEventId(event.id);
+    setSelectedPlayer(event.player === 'Drużyna' ? 'team' : player?.id ?? null);
+    setSelectedAction(action?.id ?? null);
+    setSelectedResult(event.result);
+    setAttackType(event.detail ?? 'Atak po wystawie');
+  }
+
   function registerEvent() {
     if (selectedPlayer === null || !currentAction || !selectedResult) {
       return;
@@ -63,19 +75,35 @@ function App() {
 
     const playerName =
       selectedPlayer === 'team'
-        ? 'DruĹĽyna'
+        ? 'Drużyna'
         : roster.find((player) => player.id === selectedPlayer)?.name ?? 'Nieznany zawodnik';
 
-    const newEvent: VolleyballEvent = {
-      id: Date.now(),
-      time: '00:00',
+    const eventData = {
       player: playerName,
       action: currentAction.label,
       result: selectedResult,
       detail: selectedAction === 'attack' ? attackType : null,
     };
 
-    setEvents((current) => [newEvent, ...current]);
+    if (editingEventId !== null) {
+      setEvents((current) =>
+        current.map((event) =>
+          event.id === editingEventId
+            ? { ...event, ...eventData }
+            : event
+        )
+      );
+    } else {
+      const newEvent: VolleyballEvent = {
+        id: Date.now(),
+        time: '00:00',
+        ...eventData,
+      };
+
+      setEvents((current) => [newEvent, ...current]);
+    }
+
+    setEditingEventId(null);
     setSelectedPlayer(null);
     setSelectedAction(null);
     setSelectedResult(null);
@@ -87,7 +115,7 @@ function App() {
     .reduce<ActionGroup[]>((groups, event) => {
       const startsNewGroup =
         event.action === 'Zagrywka' ||
-        event.action === 'PrzyjÄ™cie';
+        event.action === 'Przyjęcie';
 
       if (groups.length === 0 || startsNewGroup) {
         groups.push({
@@ -110,8 +138,8 @@ function App() {
         </div>
 
         <div className="match-info">
-          <strong>PrzykĹ‚adowy mecz</strong>
-          <span>05.12.2026 Â· Set 1</span>
+          <strong>Przykładowy mecz</strong>
+          <span>05.12.2026 · Set 1</span>
         </div>
       </header>
 
@@ -119,7 +147,7 @@ function App() {
         <section className="setup-section">
           <div className="setup-heading">
             <div>
-              <h2>SkĹ‚ad meczowy</h2>
+              <h2>Skład meczowy</h2>
               <p>
                 Wybrani zawodnicy: {matchPlayers.length} z {roster.length}
               </p>
@@ -129,14 +157,14 @@ function App() {
               className="secondary-button"
               onClick={() => setShowSetup(!showSetup)}
             >
-              {showSetup ? 'Zamknij konfiguracjÄ™' : 'Konfiguruj skĹ‚ad'}
+              {showSetup ? 'Zamknij konfigurację' : 'Konfiguruj Skład'}
             </button>
           </div>
 
           {showSetup && (
             <div className="roster-config">
               <p className="section-description">
-                Zaznacz zawodnikĂłw biorÄ…cych udziaĹ‚ w meczu, rĂłwnieĹĽ rezerwowych.
+                Zaznacz zawodników biorących udział w meczu, również rezerwowych.
               </p>
 
               <div className="checkbox-grid">
@@ -159,18 +187,25 @@ function App() {
         <div className="workspace">
           <section className="analysis-panel">
             <div className="video-placeholder">
-              <div className="play-icon">â–¶</div>
+              <div className="play-icon">▶</div>
               <h2>Odtwarzacz YouTube</h2>
-              <p>W tym miejscu pojawi siÄ™ nagranie meczu</p>
+              <p>W tym miejscu pojawi się nagranie meczu</p>
             </div>
 
             <div className="history">
               <h2>Historia akcji ({events.length})</h2>
 
               {events.length === 0 ? (
-                <p>Nie zarejestrowano jeszcze ĹĽadnych akcji.</p>
+                <p>Nie zarejestrowano jeszcze żadnych akcji.</p>
               ) : (
                 <div className="event-list">
+                  <div className="event-header">
+                    <span>Czas</span>
+                    <span>Zawodnik</span>
+                    <span>Akcja</span>
+                    <span>Wynik / szczegół</span>
+                    <span></span>
+                  </div>
                   {groupedEvents.map((group, index) => (
                     <div className="action-group" key={group.id}>
                       <button
@@ -184,26 +219,42 @@ function App() {
                       >
                         <strong>Akcja {index + 1}</strong>
                         <span>
-                          {group.events.length} zdarzeĹ„
-                          {collapsedActions[group.id] ? '  + ' : '  â’ '}
+                          Liczba zdarzeń: {group.events.length}
+                          {collapsedActions[group.id] ? '  + ' : '  − '}
                         </span>
                       </button>
 
                       {!collapsedActions[group.id] && (
                         <div className="action-group-events">
                           {group.events.map((event) => (
-                            <div className="event-row" key={event.id}>
+                            <div
+                              className={`event-row ${editingEventId === event.id ? 'editing' : ''}`}
+                              key={event.id}
+
+                            >
                               <span className="event-time">{event.time}</span>
 
-                              <div className="event-description">
-                                <strong>{event.player}</strong>
-                                <span>{event.action}</span>
-                                {event.detail && <small>{event.detail}</small>}
-                              </div>
+                              <strong className="event-player">{event.player}</strong>
+
+                              <span className="event-action">{event.action}</span>
 
                               <span className="event-result">
-                                {event.result}
+                                {event.action === 'Atak' && event.detail
+                                  ? `${event.result} · ${event.detail}`
+                                  : event.result}
                               </span>
+
+                              <button
+                                className="event-edit-button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  editEvent(event);
+                                }}
+                                title="Edytuj zdarzenie"
+                                aria-label="Edytuj zdarzenie"
+                              >
+                                ✎
+                              </button>
                             </div>
                           ))}
                         </div>
@@ -217,21 +268,20 @@ function App() {
 
           <section className="action-panel">
             <div className="panel-heading">
-              <h2>Rejestracja akcji</h2>
-              <span>{matchPlayers.length} zawodnikĂłw</span>
+              <h2>{editingEventId !== null ? 'Edycja zdarzenia' : 'Rejestracja akcji'}</h2>
+              <span>{matchPlayers.length} zawodników</span>
             </div>
 
             <p className="section-description">
-              1. Wybierz zawodnika lub caĹ‚Ä… druĹĽynÄ™.
+              1. Wybierz zawodnika lub całą drużynę.
             </p>
 
             <div className="player-grid">
               {matchPlayers.map((player) => (
                 <button
                   key={player.id}
-                  className={`player-card ${
-                    selectedPlayer === player.id ? 'selected' : ''
-                  }`}
+                  className={`player-card ${selectedPlayer === player.id ? 'selected' : ''
+                    }`}
                   onClick={() =>
                     setSelectedPlayer(
                       selectedPlayer === player.id ? null : player.id
@@ -272,17 +322,16 @@ function App() {
               ))}
 
               <button
-                className={`team-card ${
-                  selectedPlayer === 'team' ? 'selected' : ''
-                }`}
+                className={`team-card ${selectedPlayer === 'team' ? 'selected' : ''
+                  }`}
                 onClick={() =>
                   setSelectedPlayer(
                     selectedPlayer === 'team' ? null : 'team'
                   )
                 }
               >
-                <span className="team-icon">â…</span>
-                <span className="player-name">DruĹĽyna</span>
+                <span className="team-icon">★</span>
+                <span className="player-name">Drużyna</span>
               </button>
             </div>
 
@@ -295,9 +344,8 @@ function App() {
                 {actionTypes.map((action) => (
                   <button
                     key={action.id}
-                    className={`choice-button ${
-                      selectedAction === action.id ? 'selected' : ''
-                    }`}
+                    className={`choice-button ${selectedAction === action.id ? 'selected' : ''
+                      }`}
                     onClick={() => chooseAction(action.id)}
                   >
                     {action.label}
@@ -316,9 +364,8 @@ function App() {
                   {currentAction.results.map((result) => (
                     <button
                       key={result}
-                      className={`choice-button result-button ${
-                        selectedResult === result ? 'selected' : ''
-                      }`}
+                      className={`choice-button result-button ${selectedResult === result ? 'selected' : ''
+                        }`}
                       onClick={() => setSelectedResult(result)}
                     >
                       {result}
@@ -335,9 +382,8 @@ function App() {
                       {['Atak po wystawie', 'Atak sytuacyjny'].map((type) => (
                         <button
                           key={type}
-                          className={`choice-button detail-button ${
-                            attackType === type ? 'selected' : ''
-                          }`}
+                          className={`choice-button detail-button ${attackType === type ? 'selected' : ''
+                            }`}
                           onClick={() => setAttackType(type)}
                         >
                           {type}
@@ -358,7 +404,7 @@ function App() {
               }
               onClick={registerEvent}
             >
-              Zarejestruj akcjÄ™
+              {editingEventId !== null ? 'Zapisz zmiany' : 'Zarejestruj akcję'}
             </button>
 
             <p className="form-hint">
@@ -372,5 +418,6 @@ function App() {
 }
 
 export default App;
+
 
 
