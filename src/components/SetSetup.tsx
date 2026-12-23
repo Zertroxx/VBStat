@@ -1,0 +1,270 @@
+import { useState } from 'react';
+import type { Player } from '../data/mockData';
+import { findConfigProblem, OPPOSITE_ZONES } from '../domain/lineup';
+import { ROTATIONS } from '../domain/rotation';
+import type { Lineup, Rotation, SetConfig, TeamSide } from '../types';
+import { playerName } from '../utils/eventDisplay';
+
+interface SetSetupProps {
+  config: SetConfig | null;
+  previousConfig: SetConfig | null; // z poprzedniego seta, do przepisania
+  players: Player[]; // skład meczowy
+  onSave: (config: SetConfig) => void;
+  onCancel: (() => void) | null; // null: konfiguracja jest obowiązkowa
+}
+
+// Strefy w takim układzie, jak wyglądają na boisku (siatka u góry).
+const COURT_ORDER: Rotation[] = [4, 3, 2, 5, 6, 1];
+
+const ZONE_NAMES: Record<Rotation, string> = {
+  1: 'prawa tylna',
+  2: 'prawa przednia',
+  3: 'środkowa przednia',
+  4: 'lewa przednia',
+  5: 'lewa tylna',
+  6: 'środkowa tylna',
+};
+
+type DraftLineup = Partial<Record<Rotation, number>>;
+
+// Indeks pary stref, którą zmienia libero w zapisanej konfiguracji.
+function findPair(config: SetConfig | null): number | null {
+  const { lineup, libero } = config ?? {};
+  if (!lineup || !libero) {
+    return null;
+  }
+  return OPPOSITE_ZONES.findIndex(([zone]) => libero.replaces.includes(lineup[zone]));
+}
+
+// Konfiguracja początkowa seta: rotacja, kto zagrywa, szóstka i libero.
+function SetSetup({ config, previousConfig, players, onSave, onCancel }: SetSetupProps) {
+  const [startRotation, setStartRotation] = useState(config?.startRotation ?? null);
+  const [firstServe, setFirstServe] = useState<TeamSide | null>(config?.firstServe ?? null);
+  const [lineup, setLineup] = useState<DraftLineup>(config?.lineup ?? {});
+  const [liberoId, setLiberoId] = useState(config?.libero?.playerId ?? null);
+  const [liberoPair, setLiberoPair] = useState(() => findPair(config));
+
+  const filledZones = ROTATIONS.filter((zone) => lineup[zone] !== undefined);
+  const isLineupComplete = filledZones.length === 6;
+  const usedPlayers = Object.values(lineup);
+
+  // Numer rotacji to strefa rozgrywającego, więc wiadomo, kto powinien nim być.
+  const setterId =
+    isLineupComplete && startRotation !== null ? lineup[startRotation] : undefined;
+
+  function chooseZone(zone: Rotation, value: string) {
+    setLineup((current) => {
+      const next = { ...current };
+      if (value === '') {
+        delete next[zone];
+      } else {
+        next[zone] = Number(value);
+      }
+      return next;
+    });
+  }
+
+  function copyPrevious(source: SetConfig) {
+    setStartRotation(source.startRotation);
+    setLineup(source.lineup ?? {});
+    setLiberoId(source.libero?.playerId ?? null);
+    setLiberoPair(findPair(source));
+  }
+
+  // Sprawdza formularz. Zwraca gotową konfigurację albo opis, czego brakuje.
+  function buildConfig(): SetConfig | string {
+    if (startRotation === null) {
+      return 'Wybierz rotację początkową.';
+    }
+    if (firstServe === null) {
+      return 'Wybierz, czy zaczynamy zagrywką, czy przyjęciem.';
+    }
+    if (filledZones.length > 0 && !isLineupComplete) {
+      return `Uzupełnij wszystkie strefy (${filledZones.length} z 6) albo wyczyść ustawienie.`;
+    }
+
+    const fullLineup = isLineupComplete ? (lineup as Lineup) : null;
+    if (liberoId !== null && fullLineup && liberoPair === null) {
+      return 'Wskaż dwóch zawodników, których zmienia libero.';
+    }
+
+    const pair = liberoPair === null ? null : OPPOSITE_ZONES[liberoPair];
+    const result: SetConfig = {
+      startRotation,
+      firstServe,
+      lineup: fullLineup,
+      libero:
+        liberoId !== null && fullLineup && pair
+          ? { playerId: liberoId, replaces: [fullLineup[pair[0]], fullLineup[pair[1]]] }
+          : null,
+    };
+    return findConfigProblem(result) ?? result;
+  }
+
+  const result = buildConfig();
+  const problem = typeof result === 'string' ? result : null;
+
+  return (
+    <div className="set-form">
+      {previousConfig && (
+        <button className="secondary-button" onClick={() => copyPrevious(previousConfig)}>
+          Przepisz rotację i ustawienie z poprzedniego seta
+        </button>
+      )}
+
+      <div className="set-form-columns">
+        <div>
+          <h3>Rotacja początkowa</h3>
+          <div className="choice-grid rotation-choices">
+            {ROTATIONS.map((rotation) => (
+              <button
+                key={rotation}
+                className={`choice-button ${startRotation === rotation ? 'selected' : ''}`}
+                aria-pressed={startRotation === rotation}
+                onClick={() => setStartRotation(rotation)}
+              >
+                P{rotation}
+              </button>
+            ))}
+          </div>
+
+          <h3>Pierwsza akcja</h3>
+          <div className="choice-grid">
+            <button
+              className={`choice-button ${firstServe === 'us' ? 'selected' : ''}`}
+              aria-pressed={firstServe === 'us'}
+              onClick={() => setFirstServe('us')}
+            >
+              Nasza zagrywka
+            </button>
+            <button
+              className={`choice-button ${firstServe === 'opponent' ? 'selected' : ''}`}
+              aria-pressed={firstServe === 'opponent'}
+              onClick={() => setFirstServe('opponent')}
+            >
+              Przyjęcie
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <h3>Ustawienie na początku seta (opcjonalne)</h3>
+          <p className="net-label">siatka</p>
+          <div className="zone-grid">
+            {COURT_ORDER.map((zone) => (
+              <label key={zone} className="zone-field">
+                <span>
+                  <strong>P{zone}</strong> {ZONE_NAMES[zone]}
+                </span>
+                <select
+                  aria-label={`Zawodnik w strefie P${zone}`}
+                  value={lineup[zone] ?? ''}
+                  onChange={(e) => chooseZone(zone, e.target.value)}
+                >
+                  <option value="">wybierz</option>
+                  {players.map((player) => (
+                    <option
+                      key={player.id}
+                      value={player.id}
+                      disabled={
+                        lineup[zone] !== player.id &&
+                        (usedPlayers.includes(player.id) || liberoId === player.id)
+                      }
+                    >
+                      {player.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+
+          {setterId !== undefined && (
+            <p className="setter-hint">
+              Rozgrywający: <strong>{playerName(setterId)}</strong> (P{startRotation}). Jeśli
+              to nie on rozgrywa, popraw rotację albo ustawienie.
+            </p>
+          )}
+
+          <div className="zone-grid libero-fields">
+            <label className="zone-field">
+              <span>
+                <strong>Libero</strong>
+              </span>
+              <select
+                aria-label="Libero"
+                value={liberoId ?? ''}
+                disabled={!isLineupComplete}
+                onChange={(e) =>
+                  setLiberoId(e.target.value === '' ? null : Number(e.target.value))
+                }
+              >
+                <option value="">bez libero</option>
+                {players
+                  .filter((player) => !usedPlayers.includes(player.id))
+                  .map((player) => (
+                    <option key={player.id} value={player.id}>
+                      {player.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+
+            {isLineupComplete && liberoId !== null && (
+              <label className="zone-field libero-pair">
+                <span>
+                  <strong>Zmienia środkowych</strong>
+                </span>
+                <select
+                  aria-label="Zawodnicy zmieniani przez libero"
+                  value={liberoPair ?? ''}
+                  onChange={(e) =>
+                    setLiberoPair(e.target.value === '' ? null : Number(e.target.value))
+                  }
+                >
+                  <option value="">wybierz parę</option>
+                  {OPPOSITE_ZONES.map(([a, b], index) => (
+                    <option key={a} value={index}>
+                      P{a} i P{b}: {playerName(lineup[a]!)}, {playerName(lineup[b]!)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
+
+          {filledZones.length > 0 && (
+            <button
+              className="link-button"
+              onClick={() => {
+                setLineup({});
+                setLiberoId(null);
+                setLiberoPair(null);
+              }}
+            >
+              Wyczyść ustawienie
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="set-form-footer">
+        <button
+          className="register-button"
+          disabled={problem !== null}
+          onClick={() => typeof result !== 'string' && onSave(result)}
+        >
+          Zapisz konfigurację
+        </button>
+        {onCancel && (
+          <button className="cancel-button" onClick={onCancel}>
+            Anuluj
+          </button>
+        )}
+        {problem && <p className="section-description">{problem}</p>}
+      </div>
+    </div>
+  );
+}
+
+export default SetSetup;

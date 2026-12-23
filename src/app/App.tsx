@@ -2,12 +2,43 @@ import { useEffect, useState } from 'react';
 import ActionPanel from '../components/ActionPanel';
 import EventHistory from '../components/EventHistory';
 import RosterSetup from '../components/RosterSetup';
+import SetBar from '../components/SetBar';
+import SetStatus from '../components/SetStatus';
 import TopBar from '../components/TopBar';
 import VideoPlaceholder from '../components/VideoPlaceholder';
 import { actionTypes, defaultAttackType, roster } from '../data/mockData';
 import type { ActionId, ActionType, AttackTypeId } from '../data/mockData';
+import { replaySet } from '../domain/replay';
+import { nextRotation, previousRotation } from '../domain/rotation';
+import {
+  addEvent,
+  addSet,
+  canAddSet,
+  canRemoveSet,
+  configureSet,
+  correctRotation,
+  correctScore,
+  createMatch,
+  finishSet,
+  playersInLineups,
+  removeEntry,
+  removeSet,
+  reopenSet,
+  toggleFavorite,
+  undoLast,
+  updateEvent,
+  updateOpponentEvent,
+  updateSet,
+} from '../domain/setOperations';
 import { loadMatch, parseMatch, saveMatch, STORAGE_KEY } from '../storage/matchStorage';
-import type { SelectedPlayer, VolleyballEvent } from '../types';
+import type {
+  GameEvent,
+  Match,
+  MatchSet,
+  OpponentEventType,
+  Rotation,
+  SelectedPlayer,
+} from '../types';
 import { getAssignee } from '../utils/assignment';
 import '../styles/App.css';
 
@@ -19,27 +50,37 @@ function App() {
   const [storageNotice, setStorageNotice] = useState(loaded.notice);
   const [saveFailed, setSaveFailed] = useState(false);
 
-  const [activePlayers, setActivePlayers] = useState<number[]>(
-    loaded.match?.activePlayers ??
-      roster.slice(0, 8).map((player) => player.id)
+  const [match, setMatch] = useState<Match>(
+    () =>
+      loaded.match ?? createMatch(roster.slice(0, 8).map((player) => player.id))
   );
   const [selectedPlayer, setSelectedPlayer] = useState<SelectedPlayer>(null);
   const [selectedAction, setSelectedAction] = useState<ActionId | null>(null);
   const [selectedResult, setSelectedResult] = useState<string | null>(null);
   const [attackType, setAttackType] = useState<AttackTypeId>(defaultAttackType);
-  const [events, setEvents] = useState<VolleyballEvent[]>(
-    loaded.match?.events ?? []
-  );
   const [editingEventId, setEditingEventId] = useState<number | null>(null);
 
-  // Zapisuje mecz po każdej zmianie zdarzeń lub składu.
+  const { activePlayers } = match;
+  const currentSet =
+    match.sets.find((set) => set.id === match.currentSetId) ?? match.sets[0];
+
+  // Rotacja, wynik i ustawienie są wyliczane z historii przy każdej zmianie.
+  const replay = replaySet(currentSet);
+
+  const isFinished = currentSet.status === 'finished';
+  const isLocked = isFinished || currentSet.config === null;
+  const editedEvent = currentSet.timeline.find((entry) => entry.id === editingEventId);
+  const editedContext =
+    editingEventId === null ? undefined : replay.contexts.get(editingEventId);
+
+  // Zapisuje mecz po każdej zmianie.
   useEffect(() => {
     if (canSave) {
       // Wynik zapisu znamy dopiero po próbie, dlatego stan ustawiamy tutaj.
       // oxlint-disable-next-line react/set-state-in-effect
-      setSaveFailed(!saveMatch({ activePlayers, events }));
+      setSaveFailed(!saveMatch(match));
     }
-  }, [activePlayers, events, canSave]);
+  }, [match, canSave]);
 
   // Gdy mecz zmieni się w innej karcie przeglądarki, wczytuje nowszy stan,
   // żeby ta karta nie nadpisała go starszym.
@@ -54,8 +95,7 @@ function App() {
       setStorageNotice(update.notice);
 
       if (update.match) {
-        setActivePlayers(update.match.activePlayers);
-        setEvents(update.match.events);
+        setMatch(update.match);
         resetForm();
       }
     }
@@ -64,14 +104,53 @@ function App() {
     return () => window.removeEventListener('storage', handleStorage);
   }, []);
 
+  // Ctrl+Z (na Macu Cmd+Z) cofa ostatnią operację w bieżącym secie.
+  // W polach tekstowych zostaje zwykłe cofanie pisania.
+  const currentSetId = currentSet.id;
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      const isUndo =
+        (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z';
+      if (!isUndo || (e.target instanceof HTMLElement && e.target.closest('input, textarea'))) {
+        return;
+      }
+      e.preventDefault();
+      setMatch((current) => updateSet(current, currentSetId, undoLast));
+      resetForm();
+    }
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [currentSetId]);
+
+  // Wykonuje operację na bieżącym secie.
+  function changeSet(change: (set: MatchSet) => MatchSet) {
+    setMatch((current) => updateSet(current, currentSetId, change));
+  }
+
+  function undo() {
+    changeSet(undoLast);
+    resetForm();
+  }
+
+  function selectSet(setId: number) {
+    setMatch((current) => ({ ...current, currentSetId: setId }));
+    resetForm();
+  }
+
+  // Korekta dotyczy edytowanego zdarzenia, a bez edycji ostatnio zapisanego.
+  function changeRotation(change: (rotation: Rotation) => Rotation) {
+    changeSet((set) => correctRotation(set, change, editingEventId));
+  }
+
   // Dodaje zawodnika do składu meczowego lub go z niego usuwa.
   function togglePlayer(playerId: number) {
-    setActivePlayers((current) => {
-      if (current.includes(playerId)) {
-        return current.filter((id) => id !== playerId);
-      }
-      return [...current, playerId];
-    });
+    setMatch((current) => ({
+      ...current,
+      activePlayers: current.activePlayers.includes(playerId)
+        ? current.activePlayers.filter((id) => id !== playerId)
+        : [...current.activePlayers, playerId],
+    }));
 
     if (selectedPlayer === playerId) {
       setSelectedPlayer(null);
@@ -138,40 +217,46 @@ function App() {
   }
 
   // Wczytuje zapisane zdarzenie do panelu, żeby można było je poprawić.
-  function editEvent(event: VolleyballEvent) {
+  function editEvent(event: GameEvent) {
+    resetForm();
     setEditingEventId(event.id);
-    setSelectedPlayer(event.playerId);
-    setSelectedAction(event.actionId);
-    setSelectedResult(event.resultId);
-    setAttackType(event.attackTypeId ?? defaultAttackType);
+
+    if (event.kind === 'event') {
+      setSelectedPlayer(event.playerId);
+      setSelectedAction(event.actionId);
+      setSelectedResult(event.resultId);
+      setAttackType(event.attackTypeId ?? defaultAttackType);
+    }
   }
 
-  function toggleFavorite(eventId: number) {
-    setEvents((current) =>
-      current.map((event) =>
-        event.id === eventId
-          ? { ...event, isFavorite: !event.isFavorite }
-          : event
-      )
-    );
-  }
-
-  function deleteEvent(eventId: number) {
+  // Usuwa z historii zdarzenie albo ręczną korektę.
+  function deleteEntry(entryId: number) {
+    const isEvent = replay.contexts.has(entryId);
     const confirmed = window.confirm(
-      'Czy na pewno chcesz usunąć to zdarzenie?'
+      isEvent
+        ? 'Czy na pewno chcesz usunąć to zdarzenie?'
+        : 'Czy na pewno chcesz usunąć tę korektę?'
     );
 
     if (!confirmed) {
       return;
     }
 
-    setEvents((current) =>
-      current.filter((event) => event.id !== eventId)
-    );
+    changeSet((set) => removeEntry(set, entryId));
 
-    if (editingEventId === eventId) {
+    if (editingEventId === entryId) {
       resetForm();
     }
+  }
+
+  // Zapisuje punkt lub błąd przeciwnika albo poprawia edytowany wpis.
+  function registerOpponentEvent(type: OpponentEventType) {
+    changeSet((set) =>
+      editingEventId !== null
+        ? updateOpponentEvent(set, editingEventId, type)
+        : addEvent(set, { kind: 'opponent', timeSeconds: 0, type })
+    );
+    resetForm();
   }
 
   // Zapisuje nowe zdarzenie albo zmiany w edytowanym, a potem czyści formularz.
@@ -193,31 +278,22 @@ function App() {
       attackTypeId: currentAction.id === 'attack' ? attackType : null,
     };
 
-    if (editingEventId !== null) {
-      setEvents((current) =>
-        current.map((event) =>
-          event.id === editingEventId
-            ? { ...event, ...eventData }
-            : event
-        )
-      );
-    } else {
-      const newEvent: VolleyballEvent = {
-        id: Date.now(),
-        timeSeconds: 0, // do czasu integracji z odtwarzaczem
-        ...eventData,
-        isFavorite: false,
-      };
-
-      setEvents((current) => [newEvent, ...current]);
-    }
+    changeSet((set) =>
+      editingEventId !== null
+        ? updateEvent(set, editingEventId, eventData)
+        : addEvent(set, {
+            kind: 'event',
+            timeSeconds: 0, // do czasu integracji z odtwarzaczem
+            ...eventData,
+          })
+    );
 
     resetForm();
   }
 
   return (
     <div className="app">
-      <TopBar />
+      <TopBar setNumber={currentSet.number} />
 
       <main>
         {(storageNotice || saveFailed) && (
@@ -231,7 +307,33 @@ function App() {
         <RosterSetup
           activePlayers={activePlayers}
           matchPlayersCount={matchPlayers.length}
+          lockedPlayers={playersInLineups(match)}
           onTogglePlayer={togglePlayer}
+        />
+
+        <SetBar
+          key={currentSet.id}
+          sets={match.sets}
+          currentSet={currentSet}
+          replay={replay}
+          players={matchPlayers}
+          canAddSet={canAddSet(match)}
+          canRemoveSet={canRemoveSet(match, currentSet.id)}
+          onSelectSet={selectSet}
+          onAddSet={() => {
+            setMatch(addSet);
+            resetForm();
+          }}
+          onRemoveSet={() => {
+            setMatch((current) => removeSet(current, currentSetId));
+            resetForm();
+          }}
+          onConfigure={(config) => changeSet((set) => configureSet(set, config))}
+          onFinish={(score) => {
+            changeSet((set) => finishSet(set, score));
+            resetForm();
+          }}
+          onReopen={() => changeSet(reopenSet)}
         />
 
         <div className="workspace">
@@ -239,15 +341,47 @@ function App() {
             <VideoPlaceholder />
 
             <EventHistory
-              events={events}
+              replay={replay}
               editingEventId={editingEventId}
+              isLocked={isLocked}
               onEditEvent={editEvent}
-              onDeleteEvent={deleteEvent}
-              onToggleFavorite={toggleFavorite}
+              onDeleteEntry={deleteEntry}
+              onToggleFavorite={(eventId) =>
+                changeSet((set) => toggleFavorite(set, eventId))
+              }
             />
           </section>
 
           <ActionPanel
+            status={
+              <SetStatus
+                replay={replay}
+                rotation={editedContext?.rotation ?? replay.rotation}
+                court={editedContext?.court ?? replay.court}
+                liberoId={currentSet.config?.libero?.playerId ?? null}
+                isEditing={editingEventId !== null}
+                isLocked={isLocked}
+                undoLabel={currentSet.undo.at(-1)?.label ?? null}
+                onCorrectScore={(team, delta) =>
+                  changeSet((set) => correctScore(set, team, delta))
+                }
+                onPreviousRotation={() => changeRotation(previousRotation)}
+                onNextRotation={() => changeRotation(nextRotation)}
+                onUndo={undo}
+              />
+            }
+            lockedMessage={
+              isFinished
+                ? 'Set jest zakończony. Aby coś zmienić, otwórz go ponownie.'
+                : currentSet.config === null
+                  ? 'Najpierw podaj konfigurację seta.'
+                  : null
+            }
+            editedOpponentType={
+              editedEvent?.kind === 'opponent' ? editedEvent.type : null
+            }
+            lastRallyHasPoint={replay.rallies.at(-1)?.hasPoint ?? false}
+            onOpponentEvent={registerOpponentEvent}
             currentAction={currentAction}
             assignee={assignee}
             matchPlayers={matchPlayers}

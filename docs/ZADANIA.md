@@ -13,15 +13,26 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 1. Podział kodu na mniejsze pliki z komentarzami, bez zmian w działaniu. **Status:** gotowe (23.12.2026).
 2. Identyfikatory zamiast nazwisk i etykiet, czas w sekundach, przycisk "Anuluj", "Drużyna" tylko dla akcji "Inne". **Status:** gotowe (23.12.2026).
 3. Zapis lokalny w przeglądarce: zdarzenia, skład meczowy i wersja formatu; "Błąd rotacji" i przypisywanie zawodnika lub drużyny na poziomie wyniku. **Status:** gotowe (23.12.2026).
-4. Odtwarzacz YouTube: czas z nagrania, skok do zdarzenia, skróty klawiszowe.
+4. Odtwarzacz YouTube: czas z nagrania, skok do zdarzenia, skróty klawiszowe (`Ctrl+Z` gotowe).
 5. Poprawki historii i CSS (w tym widok na telefonie).
 6. Supabase: logowanie, role, RLS.
-7. Analizy i statystyki.
+7. Analizy i statystyki. Dane w podziale na rotacje i ustawienia są już wyliczane (`src/domain/replay.ts`).
 
 ## Zadania
 
-### Rotacje
+### Walidacja zakończenia akcji
 - **Status:** do zrobienia
+- **Cel:** jedna akcja daje dokładnie jeden punkt, a historia nie ma luk.
+- **Zasady:** do ustalenia. Pomysły: ostrzegać o dwóch zdarzeniach punktowych w jednej akcji, o akcji bez punktu oraz o zagrywce drużyny, która nie zdobyła poprzedniego punktu.
+
+### Silnik seta: ustawienie, libero, punkty, cofanie
+- **Status:** gotowe (23.12.2026)
+- **Cel:** solidne podstawy pod statystyki w podziale na rotacje i ustawienia.
+- **Zasady:** `KONCEPCJA.md`, punkty 3.3, 3.4, 9 i 10.
+- **Gotowe, gdy:** przechodzą testy (`npm test`), a set można skonfigurować, zakończyć i ponownie otworzyć.
+
+### Rotacje
+- **Status:** gotowe (23.12.2026)
 - **Cel:** każde zdarzenie ma znaną rotację, co później pozwoli analizować wyniki w podziale na rotacje.
 - **Zależy od:** propozycji nr 2 (gotowe).
 - **Zasady** (szczegóły: `KONCEPCJA.md`, punkt 9):

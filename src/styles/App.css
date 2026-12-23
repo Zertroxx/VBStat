@@ -853,3 +853,305 @@ select {
 .event-actions .event-favorite-button.active:hover {
   color: #ffda7e;
 }
+/* Sety: pasek, konfiguracja i zakończenie */
+.set-tabs,
+.set-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.set-tabs .choice-button {
+  padding: 7px 14px;
+}
+
+.set-form {
+  border-top: 1px solid #354256;
+  margin-top: 14px;
+  padding-top: 14px;
+}
+
+.set-form h3 {
+  margin: 14px 0 8px;
+  font-size: 14px;
+}
+
+.set-form-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 28px;
+}
+
+.rotation-choices {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.net-label {
+  margin: 0 0 8px;
+  border-bottom: 2px dashed #6b8db8;
+  color: #9eacbf;
+  font-size: 11px;
+  text-align: center;
+}
+
+.zone-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.libero-fields {
+  margin-top: 14px;
+}
+
+.libero-pair {
+  grid-column: span 2;
+}
+
+.zone-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #9eacbf;
+  font-size: 12px;
+}
+
+.zone-field strong {
+  color: #e8edf5;
+}
+
+.zone-field select,
+.finish-fields input {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 8px;
+  border: 1px solid #40516a;
+  border-radius: 7px;
+  background: #10151c;
+  color: #edf0f5;
+}
+
+.zone-field select:disabled {
+  opacity: 0.5;
+}
+
+.link-button {
+  margin-top: 10px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #8bb8ed;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.set-form-footer,
+.finish-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.set-form-footer {
+  align-items: center;
+}
+
+.set-form-footer .register-button,
+.set-form-footer .cancel-button,
+.finish-fields .register-button,
+.finish-fields .cancel-button {
+  width: auto;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 18px;
+}
+
+.finish-fields label {
+  width: 110px;
+  color: #9eacbf;
+  font-size: 13px;
+}
+
+.score-difference {
+  margin: 10px 0 0;
+  color: #f3dfb5;
+  font-size: 13px;
+}
+
+/* Stan seta: wynik, rotacja, skład na boisku */
+.score-board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.score-team {
+  padding: 8px 4px;
+  border-radius: 8px;
+  background: #202d3f;
+  color: #9eacbf;
+  font-size: 12px;
+  text-align: center;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 5px;
+}
+
+.stepper strong {
+  min-width: 34px;
+  color: #ffffff;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepper button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #40516a;
+  border-radius: 6px;
+  background: #29374a;
+  color: #e8edf5;
+  cursor: pointer;
+}
+
+.stepper button:disabled,
+.cancel-button:disabled,
+.event-actions button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.court {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 10px;
+  padding-top: 6px;
+  border-top: 2px dashed #6b8db8;
+}
+
+.court div {
+  padding: 5px;
+  border-radius: 6px;
+  background: #202d3f;
+  color: #dce6f3;
+  font-size: 12px;
+  text-align: center;
+}
+
+.court small {
+  display: block;
+  color: #8fa7c4;
+}
+
+.court .libero {
+  background: #4b3d1c;
+  color: #ffe4a3;
+}
+
+/* Nagłówki w panelu bocznym */
+.action-panel .set-status h2 {
+  margin-bottom: 10px;
+}
+
+.lineup-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.action-panel .lineup-heading h2,
+.lineup-heading p {
+  margin: 0;
+}
+
+.rotation-control {
+  color: #9eacbf;
+  font-size: 12px;
+  text-align: center;
+}
+
+.registration-heading {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #354256;
+}
+
+.action-panel .registration-heading h2 {
+  margin: 0;
+}
+
+.setter-hint {
+  margin: 12px 0 0;
+  color: #f0c66b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Historia: rotacja, stan i korekty ręczne */
+.event-row,
+.event-header {
+  grid-template-columns:
+    44px
+    34px
+    minmax(90px, 1.1fr)
+    minmax(80px, 0.8fr)
+    minmax(110px, 1.4fr)
+    46px
+    100px;
+}
+
+.event-row .event-rotation,
+.event-row .event-score {
+  color: #dce6f3;
+  font-variant-numeric: tabular-nums;
+}
+
+.event-row .event-score {
+  font-weight: 700;
+  text-align: right;
+}
+
+.event-header span:nth-child(4) {
+  text-align: left;
+}
+
+.event-header span:nth-child(5),
+.event-header span:nth-child(6) {
+  text-align: right;
+}
+
+.event-row .event-issue {
+  color: #f0c66b;
+}
+
+.event-row.editing {
+  background: #23466a;
+}
+
+.correction-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  border-bottom: 1px solid #2b394c;
+  color: #f0c66b;
+  font-size: 12px;
+}
+
+@media (max-width: 800px) {
+  .set-form-columns {
+    grid-template-columns: 1fr;
+  }
+}
