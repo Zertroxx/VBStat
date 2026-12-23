@@ -1,0 +1,118 @@
+/* Elementy wspólne: opisy i przyciski używane w kilku częściach ekranu */
+.section-description {
+  color: #9eacbf;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.secondary-button {
+  padding: 10px 15px;
+  border: 1px solid #40516a;
+  border-radius: 8px;
+  background: #29374a;
+  color: #e8edf5;
+  cursor: pointer;
+}
+
+.secondary-button:hover {
+  background: #35465e;
+}
+
+/* Siatka przycisków wyboru: domyślnie 2 kolumny */
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.action-grid,
+.rotation-choices {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.choice-button {
+  min-height: 38px;
+  padding: 8px 7px;
+  border: 1px solid #35465c;
+  border-radius: 7px;
+  background: #202d3f;
+  color: #dce6f3;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.choice-button:hover {
+  background: #2b3c53;
+  border-color: #6b8db8;
+}
+
+/* Grubsza ramka i mniejszy odstęp: przycisk nie zmienia rozmiaru */
+.choice-button.selected {
+  padding: 7px 6px;
+  border: 2px solid #58a6ff;
+  background: #23466a;
+  color: #ffffff;
+}
+
+.detail-button {
+  font-size: 12px;
+}
+
+.register-button {
+  width: 100%;
+  min-height: 43px;
+  margin-top: 18px;
+  border: none;
+  border-radius: 8px;
+  background: #2583d8;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.register-button:hover:not(:disabled) {
+  background: #3698ed;
+}
+
+.register-button:disabled {
+  background: #344256;
+  color: #8290a3;
+  cursor: not-allowed;
+}
+
+.cancel-button {
+  width: 100%;
+  min-height: 38px;
+  margin-top: 8px;
+  border: 1px solid #344256;
+  border-radius: 8px;
+  background: transparent;
+  color: #c3cedd;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.cancel-button:hover {
+  background: #344256;
+}
+
+.link-button {
+  margin-top: 10px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #8bb8ed;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cancel-button:disabled,
+.stepper button:disabled,
+.event-actions button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
