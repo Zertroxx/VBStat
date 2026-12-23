@@ -18,6 +18,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 6. Supabase: logowanie, role, RLS.
 7. Analizy i statystyki. Dane w podziale na rotacje i ustawienia są już wyliczane (`src/domain/replay.ts`).
 8. Widok na telefonie, na późniejszym etapie.
+9. Układ strony na laptopie, na późniejszym etapie (kwestia wyglądu, bez pośpiechu). Pierwszy pomysł: zmniejszyć lub zwijać sekcje składu i seta po konfiguracji, żeby film i rejestracja były wyżej.
 
 ## Zadania
 
