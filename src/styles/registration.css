@@ -1,0 +1,119 @@
+/* Rejestracja i edycja zdarzenia w panelu bocznym */
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.panel-heading > span {
+  color: #9eacbf;
+  font-size: 12px;
+}
+
+.registration-heading {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #354256;
+}
+
+.player-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+/* Karty: zawodnicy i "Drużyna" */
+.player-card,
+.team-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 88px;
+  padding: 6px 4px;
+  border: 1px solid #35465c;
+  border-radius: 10px;
+  background: #202d3f;
+  color: #dce6f3;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.player-card:hover,
+.player-card.selected,
+.team-card:hover,
+.team-card.selected {
+  background: #385477;
+  border-color: #8bb8ed;
+}
+
+.player-card.selected,
+.team-card.selected {
+  box-shadow: 0 0 0 2px rgba(139, 184, 237, 0.25);
+}
+
+/* Musi być po :hover i .selected, żeby nieaktywna karta się nie podświetlała */
+.player-card:disabled,
+.team-card:disabled {
+  background: #202d3f;
+  border-color: #35465c;
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.jersey-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 33px;
+  color: #9bb9dc;
+}
+
+.team-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 39px;
+  color: #f0c66b;
+  font-size: 34px;
+}
+
+.player-name {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Wybór rodzaju akcji i rezultatu */
+.action-section,
+.result-section {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid #354256;
+}
+
+.attack-detail {
+  margin-top: 14px;
+}
+
+.form-hint {
+  margin: 8px 0 0;
+  color: #8493a8;
+  font-size: 11px;
+  text-align: center;
+}
+
+@media (max-width: 800px) {
+  .player-grid {
+    grid-template-columns: repeat(3, minmax(0, 105px));
+    justify-content: start;
+    gap: 8px;
+    margin-top: 14px;
+  }
+}

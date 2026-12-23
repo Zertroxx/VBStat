@@ -29,7 +29,8 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `utils/eventDisplay.ts`: zamiana ID na nazwy i sekund na zapis czasu.
 - `types.ts`: model danych meczu, seta i historii.
 - `data/mockData.ts`: lista zawodników, katalog akcji, wyników i rodzajów ataku z ich ID.
-- `styles/App.css`: wszystkie style; porządki zaplanowane w propozycji nr 5.
+- `styles/index.css`: podstawy całej strony (czcionka, tło, marginesy).
+- `styles/App.css`: wczytuje style części ekranu z tego samego katalogu: `layout.css` (układ strony), `controls.css` (wspólne przyciski i opisy), `setup.css` (skład i sety), `status.css` (stan seta), `registration.css` (rejestracja akcji), `history.css` (historia).
 
 Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis i cała aplikacja.
 
@@ -103,7 +104,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 
 ## Znane problemy
 - Na telefonie strona jest za szeroka (historia).
-- Zduplikowane reguły CSS; nagłówki kolumn lekko przesunięte.
+- Nagłówki kolumn historii lekko przesunięte względem wierszy.
 
 ## Do ustalenia przez autora
 1. Jakość wystawy przy ataku (3.2): z jaką dokładnością ją oceniać. Na razie nie rozwijamy, zostają dwa obecne rodzaje ataku.

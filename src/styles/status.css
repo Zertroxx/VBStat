@@ -1,0 +1,91 @@
+/* Stan seta w panelu bocznym: wynik, rotacja, skład na boisku */
+.set-status > h2 {
+  margin-bottom: 10px;
+}
+
+.score-board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.score-team {
+  padding: 8px 4px;
+  border-radius: 8px;
+  background: #202d3f;
+  color: #9eacbf;
+  font-size: 12px;
+  text-align: center;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 5px;
+}
+
+.stepper strong {
+  min-width: 34px;
+  color: #ffffff;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepper button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #40516a;
+  border-radius: 6px;
+  background: #29374a;
+  color: #e8edf5;
+  cursor: pointer;
+}
+
+.lineup-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.lineup-heading p {
+  margin: 0;
+}
+
+.rotation-control {
+  color: #9eacbf;
+  font-size: 12px;
+  text-align: center;
+}
+
+.court {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 10px;
+  padding-top: 6px;
+  border-top: 2px dashed #6b8db8;
+}
+
+.court div {
+  padding: 5px;
+  border-radius: 6px;
+  background: #202d3f;
+  color: #dce6f3;
+  font-size: 12px;
+  text-align: center;
+}
+
+.court small {
+  display: block;
+  color: #8fa7c4;
+}
+
+.court .libero {
+  background: #4b3d1c;
+  color: #ffe4a3;
+}

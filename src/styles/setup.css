@@ -1,0 +1,193 @@
+/* Sekcje nad panelami: skład meczowy i sety */
+.setup-section {
+  margin-bottom: 22px;
+  padding: 18px 22px;
+  border: 1px solid #2d3a4d;
+  border-radius: 12px;
+  background: #1c2635;
+}
+
+.setup-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.setup-heading h2 {
+  margin: 0;
+}
+
+.setup-heading p {
+  margin: 6px 0 0;
+  color: #9eacbf;
+}
+
+/* Skład meczowy */
+.roster-config {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #354256;
+}
+
+.checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.roster-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  border-radius: 7px;
+  background: #263346;
+  color: #e8edf5;
+  cursor: pointer;
+}
+
+.roster-checkbox input {
+  width: 16px;
+  height: 16px;
+  accent-color: #58a6ff;
+}
+
+.small-number {
+  min-width: 25px;
+  color: #8fa4bf;
+  font-size: 12px;
+}
+
+/* Pasek setów */
+.set-tabs,
+.set-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.set-tabs .choice-button {
+  padding: 7px 14px;
+}
+
+.score-difference {
+  margin: 10px 0 0;
+  color: #f3dfb5;
+  font-size: 13px;
+}
+
+/* Formularze seta: konfiguracja i zakończenie */
+.set-form {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #354256;
+}
+
+.set-form h3 {
+  margin: 14px 0 8px;
+  font-size: 14px;
+}
+
+.set-form-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 28px;
+}
+
+.net-label {
+  margin: 0 0 8px;
+  border-bottom: 2px dashed #6b8db8;
+  color: #9eacbf;
+  font-size: 11px;
+  text-align: center;
+}
+
+.zone-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.zone-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #9eacbf;
+  font-size: 12px;
+}
+
+.zone-field strong {
+  color: #e8edf5;
+}
+
+.zone-field select,
+.finish-fields input {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 8px;
+  border: 1px solid #40516a;
+  border-radius: 7px;
+  background: #10151c;
+  color: #edf0f5;
+}
+
+.zone-field select:disabled {
+  opacity: 0.5;
+}
+
+.setter-hint {
+  margin: 12px 0 0;
+  color: #f0c66b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.libero-fields {
+  margin-top: 14px;
+}
+
+.libero-pair {
+  grid-column: span 2;
+}
+
+.set-form-footer,
+.finish-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.finish-fields {
+  align-items: flex-end;
+}
+
+.finish-fields label {
+  width: 110px;
+  color: #9eacbf;
+  font-size: 13px;
+}
+
+.set-form-footer .register-button,
+.set-form-footer .cancel-button,
+.finish-fields .register-button,
+.finish-fields .cancel-button {
+  width: auto;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 18px;
+}
+
+@media (max-width: 800px) {
+  .setup-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .set-form-columns {
+    grid-template-columns: 1fr;
+  }
+}

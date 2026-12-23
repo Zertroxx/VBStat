@@ -1,0 +1,200 @@
+/* Historia akcji */
+.history {
+  margin-top: 22px;
+}
+
+.event-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* Wspólne kolumny nagłówka i wierszy:
+   czas, rotacja, zawodnik, akcja, wynik, stan, przyciski */
+.event-header,
+.event-row {
+  display: grid;
+  grid-template-columns:
+    44px
+    34px
+    minmax(90px, 1.1fr)
+    minmax(80px, 0.8fr)
+    minmax(110px, 1.4fr)
+    46px
+    100px;
+  align-items: center;
+  gap: 8px;
+}
+
+.event-header {
+  padding: 8px;
+  border-bottom: 1px solid #35465c;
+  color: #8299b5;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.event-header span {
+  min-width: 0;
+}
+
+/* Kolumny "Wynik / szczegół" i "Stan" */
+.event-header span:nth-child(5),
+.event-header span:nth-child(6) {
+  text-align: right;
+}
+
+/* Akcja: zwijana grupa zdarzeń */
+.action-group {
+  margin-bottom: 10px;
+  border: 1px solid #35465c;
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.action-group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 11px 14px;
+  border: none;
+  background: #202d3f;
+  color: #dce6f3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.action-group-header:hover {
+  background: #2b3c53;
+}
+
+.action-group-header span {
+  color: #8fa7c4;
+  font-size: 12px;
+}
+
+.action-group-events {
+  padding: 4px 12px;
+  background: #182435;
+}
+
+/* Wiersz zdarzenia */
+.event-row {
+  width: 100%;
+  padding: 10px 8px;
+  border-bottom: 1px solid #2b394c;
+  border-radius: 7px;
+  background: #202d3f;
+}
+
+.event-row:last-child {
+  border-bottom: none;
+}
+
+.event-row.editing {
+  background: #23466a;
+}
+
+.event-row span {
+  color: #9eacbf;
+  font-size: 12px;
+}
+
+.event-time,
+.event-player,
+.event-action,
+.event-result {
+  min-width: 0;
+}
+
+.event-time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.event-player {
+  color: #e8edf5;
+  font-size: 13px;
+}
+
+.event-player,
+.event-action {
+  overflow-wrap: anywhere;
+}
+
+/* .event-row w selektorze, bo inaczej wygrałby kolor z ".event-row span" */
+.event-row .event-rotation,
+.event-row .event-result,
+.event-row .event-score {
+  color: #dce6f3;
+}
+
+.event-rotation,
+.event-score {
+  font-variant-numeric: tabular-nums;
+}
+
+.event-result,
+.event-score {
+  font-weight: 700;
+  text-align: right;
+}
+
+.event-result {
+  white-space: nowrap;
+}
+
+.event-row .event-issue {
+  color: #f0c66b;
+}
+
+/* Wiersz ręcznej korekty */
+.correction-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  border-bottom: 1px solid #2b394c;
+  color: #f0c66b;
+  font-size: 12px;
+}
+
+/* Przyciski edycji, usuwania i wyróżnienia */
+.event-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+}
+
+.event-actions button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #8b9bb0;
+  font-size: 17px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.event-actions button:hover {
+  background: #26364a;
+  color: #ffffff;
+}
+
+.event-favorite-button.active {
+  color: #f0c66b;
+}
+
+.event-favorite-button.active:hover {
+  color: #ffda7e;
+}
