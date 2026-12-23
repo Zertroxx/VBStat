@@ -15,7 +15,7 @@ Główne założenia:
 - automatyzacja obliczeń i grupowania danych;
 - możliwość poprawiania błędów bez konieczności ponownego wprowadzania całej historii;
 - gromadzenie danych w formie umożliwiającej późniejszą analizę indywidualną i zespołową.
-- nie analizujemy drużyny przeciwnej
+- nie analizujemy drużyny przeciwnej; zapisujemy tylko punkty wynikające z jej gry, bez zawodników i szczegółów (3.4)
 - aplikacja ma być darmowa w użytkowaniu i utrzymaniu
 - baza danych będzie oparta o supabase wraz z rolami Admina, Statystyka z usprawnieniami do dodawania danych do bazy, oraz obserwatora do oglądania wyników i analiz
 
@@ -137,6 +137,26 @@ Celem jest uzyskanie bardziej miarodajnej oceny skuteczności zawodnika. Nie ka�
 
 Szczegółowy model tych dodatkowych parametrów wymaga dalszego dopracowania.
 
+3.3. Automatyczne naliczanie punktów
+
+Wynik seta jest liczony z zapisanych zdarzeń. Tabela jest wiążąca:
+
+Punkt| Zdarzenia
+Dla nas| Atak: Punkt; Zagrywka: As; Blok: Punkt
+Dla przeciwnika| Atak: Zablokowany, Błąd; Zagrywka: Błąd; Przyjęcie: Błąd; Obrona: Błąd; Inne: wszystkie wyniki, w tym Błąd rotacji
+Bez zmiany| Wszystkie pozostałe wyniki
+
+"Błędu rotacji" nie było w pierwotnej tabeli. Autor zdecydował 23.12.2026, że daje punkt przeciwnikowi, tak jak pozostałe błędy z kategorii "Inne".
+
+Każde zdarzenie liczy się raz, zgodnie z tabelą. Dwa zdarzenia punktowe w jednej akcji (np. Atak: Zablokowany i Obrona: Błąd) dałyby dwa punkty. Według autora taka sytuacja nie będzie występować; walidacja zakończenia akcji jest osobnym zadaniem w "docs/ZADANIA.md".
+
+3.4. Uproszczone zdarzenia przeciwnika
+
+- Punkt przeciwnika — +1 dla przeciwnika.
+- Błąd przeciwnika — +1 dla nas.
+
+Nie mają zawodnika ani szczegółów. Służą do odnotowania końca akcji tylko wtedy, gdy punkt nie wynika już z zapisanego zdarzenia. Aplikacja nigdy nie dodaje ich sama. Gdy punkt ostatniej akcji jest już policzony, uproszczone zdarzenie zaczyna nową akcję, a panel o tym informuje.
+
 4. Zawodnicy i skład drużyny
 
 Aplikacja powinna rozróżniać pełną listę zawodników od składu aktywnego w konkretnym meczu.
@@ -150,6 +170,8 @@ Założenia:
 - przykładowo drużyna może mieć 14 zawodników w bazie, ale w danym meczu aktywnych będzie 8.
 
 Wybór zawodników powinien być szybki i wygodny.
+
+Skład meczowy wybieramy raz na cały mecz. To nie to samo co ustawienie na boisku: skład może mieć dowolną liczbę zawodników, a strefy zajmuje zawsze sześciu (9.6). Zawodnika, który jest w ustawieniu seta, nie można usunąć ze składu meczowego.
 
 4.1. Wygląd kart zawodników
 
@@ -212,6 +234,8 @@ Założenia:
 - docelowo mają być dostępne skróty klawiszowe, np. wybór pierwszego zawodnika klawiszem "1";
 - użytkownik powinien móc szybko cofnąć ostatnie błędne zdarzenie za pomocą "Ctrl+Z".
 
+Cofanie działa osobno w każdym secie i obejmuje każdą operację: zdarzenia, edycję, usuwanie, wyróżnienie, korekty ręczne, konfigurację, zakończenie i ponowne otwarcie. Pamiętanych jest ostatnich 100 operacji, także po ponownym uruchomieniu aplikacji.
+
 Szczegółowa mapa skrótów klawiszowych zostanie ustalona później.
 
 7. Historia zdarzeń i poprawianie błędów
@@ -239,7 +263,8 @@ Aplikacja powinna automatycznie grupować zdarzenia należące do jednej akcji.
 Punktem odniesienia do rozpoczęcia nowej akcji są:
 
 - zagrywka własnej drużyny;
-- przyjęcie zagrywki przeciwnika.
+- przyjęcie zagrywki przeciwnika;
+- uproszczone zdarzenie przeciwnika, jeśli punkt w poprzedniej akcji już padł (3.4).
 
 Pozwala to rozdzielić kolejne wymiany i uporządkować historię meczu.
 
@@ -247,9 +272,9 @@ Grupowanie powinno być spójne z logiką siatkarską, a nie tylko z kolejności
 
 9. Rotacje i konfiguracja rozpoczęcia seta
 
-System rotacji jest rozwijany jako osobny element logiki aplikacji.
+System rotacji jest osobnym elementem logiki aplikacji. Gramy w systemie 5–1.
 
-W przyszłości konfiguracja rozpoczęcia seta będzie częścią procesu rozpoczynania meczu. Już teraz należy jednak zaprojektować ją w taki sposób, aby nie była na stałe powiązana z jednym meczem lub jedną domyślną rotacją.
+Konfiguracja należy do seta, a nie do meczu. W przyszłości będzie częścią procesu rozpoczynania meczu.
 
 Każdy set może rozpoczynać się w innej rotacji.
 
@@ -259,6 +284,10 @@ Przed rozpoczęciem rejestrowania zdarzeń użytkownik powinien określić:
 
 1. początkową rotację własnej drużyny — od P1 do P6;
 2. czy własna drużyna rozpoczyna set zagrywką, czy przyjęciem.
+
+Opcjonalnie podaje też ustawienie sześciu zawodników w strefach (9.6) i libero (9.7). Bez ustawienia rotacje i punkty działają tak samo, ale nie wiadomo, kto był na boisku.
+
+Konfigurację można zmienić później. Cała historia seta jest wtedy przeliczana.
 
 Konfiguracja ta stanowi punkt odniesienia dla automatycznego wykrywania kolejnych rotacji.
 
@@ -280,6 +309,8 @@ Ustalone zasady:
 - jeżeli zagrywa ten sam zawodnik, rotacja pozostaje bez zmian;
 - jeżeli zagrywa inny zawodnik, rotacja przesuwa się o jedną pozycję zgodnie z ustaloną kolejnością.
 
+O rotacji decyduje wyłącznie to, kto zagrywa. Wynik akcji i ustawienie zawodników nie zmieniają rotacji. Jeśli według ustawienia w strefie 1 stoi kto inny niż zagrywający, aplikacja tylko pokazuje ostrzeżenie.
+
 9.4. Korekta ręczna
 
 Automatyczne wykrywanie jest podstawowym sposobem pracy, ale użytkownik musi mieć możliwość ręcznej korekty.
@@ -300,6 +331,8 @@ Korekta ręczna powinna wpływać na dalsze automatyczne wyliczanie rotacji. Sys
 
 Korekta ręczna dotyczy ostatnio zapisanego zdarzenia albo zdarzenia, które użytkownik właśnie edytuje.
 
+Każda korekta jest osobnym wpisem w historii seta. Można ją cofnąć lub usunąć. Usunięcie zdarzenia, przy którym wykonano korektę, nie usuwa korekty: działa ona dalej od swojego miejsca w historii.
+
 9.5. Rotacja przypisana do zdarzeń
 
 Każde zarejestrowane zdarzenie powinno przechowywać informację o rotacji, w której wystąpiło.
@@ -316,6 +349,32 @@ Zasady przeliczania historii:
 - zmiana w jednym secie nie wpływa na rotacje w innych setach.
 
 Przykład: użytkownik poprawia zagrywającego w zdarzeniu nr 10, a przy zdarzeniu nr 30 wcześniej ręcznie ustawił P4. Zmienić się mogą rotacje zdarzeń 10–29. Zdarzenie nr 30 zostaje w P4.
+
+9.6. Ustawienie zawodników na boisku
+
+Strefy: P1 prawa tylna, P2 prawa przednia, P3 środkowa przednia, P4 lewa przednia, P5 lewa tylna, P6 środkowa tylna.
+
+Na początku seta przypisujemy sześciu różnych zawodników do sześciu stref. Zapisujemy tylko to jedno ustawienie. Ustawienia w kolejnych rotacjach są wyliczane: przy każdej zmianie rotacji wszyscy przechodzą o jedną strefę (2 → 1, 1 → 6, 6 → 5, 5 → 4, 4 → 3, 3 → 2).
+
+9.7. Libero
+
+Zasada zaakceptowana przez autora 23.12.2026. Libero nie należy do szóstki. W konfiguracji wskazujemy libero i dwóch zawodników, których zmienia (zwykle środkowych). Muszą stać naprzeciwko siebie: P1 i P4, P2 i P5 albo P3 i P6. Dzięki temu dokładnie jeden z nich jest zawsze w drugiej linii.
+
+Zmieniany zawodnik jest w| Kto jest na boisku
+P5 lub P6| Libero
+P1, zagrywa przeciwnik| Libero
+P1, zagrywamy my| Ten zawodnik, bo libero nie zagrywa
+P2, P3 lub P4| Ten zawodnik
+
+To wyliczenie, a nie system zmian: w trakcie seta użytkownik niczego nie klika. Zdarzenie zawodnika, którego według wyliczenia nie było na boisku, zapisuje się normalnie, z ostrzeżeniem.
+
+9.8. Wynik seta
+
+- Wynik automatyczny: suma punktów ze zdarzeń (3.3, 3.4).
+- Korekty ręczne: +1 lub −1 dla wybranej drużyny. Każda jest osobnym wpisem, a edycja i usuwanie zdarzeń ich nie zmienia.
+- Wynik rzeczywisty: wpisywany obowiązkowo przy zakończeniu seta. To oficjalny wynik seta.
+
+Aplikacja porównuje wynik rzeczywisty z sumą dwóch pierwszych i pokazuje różnicę. Nie tworzy zdarzeń, żeby ją wyrównać. Zakończony set można otworzyć ponownie, poprawić i zakończyć z innym wynikiem.
 
 10. Dane i model przechowywania
 
@@ -337,7 +396,34 @@ Docelowo podstawowe informacje będą obejmowały:
 
 Istotne jest zachowanie relacji pomiędzy meczem, setem, zawodnikami, akcjami i pojedynczymi zdarzeniami.
 
-Obecna aplikacja znajduje się na wcześniejszym etapie i nie ma jeszcze kompletnego systemu zarządzania meczami oraz setami. Nie należy jednak projektować aktualnych rozwiązań w sposób, który utrudni późniejsze dodanie tej hierarchii.
+Aplikacja obsługuje obecnie jeden mecz z dowolną liczbą setów. Zarządzanie wieloma meczami powstanie później.
+
+10.1. Model danych
+
+Typy są w "src/types.ts".
+
+Element| Co zawiera
+Mecz| skład meczowy, sety, ID bieżącego seta
+Set| numer, konfiguracja początkowa, status, wynik rzeczywisty, historia, kroki cofania
+Konfiguracja seta| rotacja początkowa, kto zagrywa pierwszy, ustawienie (strefa → ID zawodnika), libero i para, którą zmienia
+Historia| jedna lista wpisów w kolejności zapisania
+
+Rodzaje wpisów w historii:
+
+- zdarzenie: czas, zawodnik lub drużyna, rodzaj, wynik, rodzaj ataku, ulubione;
+- uproszczone zdarzenie przeciwnika: czas, rodzaj, ulubione;
+- korekta rotacji: ustawiona rotacja, zdarzenie, którego dotyczy, ostatni znany zagrywający;
+- korekta wyniku: drużyna, +1 lub −1.
+
+10.2. Jedno źródło prawdy
+
+Zapisujemy tylko dane wprowadzone przez użytkownika. Resztę wyliczamy od początku seta po każdej zmianie, więc historia, rotacja, wynik i ustawienie nie mogą sobie przeczyć.
+
+Doprecyzowanie punktu 9.5: rotacja jest przypisana do każdego zdarzenia, ale jako wartość wyliczana, a nie zapisana kopia. Zapisana kopia mogłaby się zdezaktualizować po edycji wcześniejszego zdarzenia.
+
+Dla każdego zdarzenia aplikacja wylicza: set, numer akcji, rotację, drużynę zagrywającą, szóstkę w strefach, skład na boisku z libero, zdobyty punkt oraz wynik przed zdarzeniem i po nim. Te dane wystarczą do planowanych statystyk: punkty, atak, przyjęcie i zagrywka w rotacjach, skuteczność zawodników w ustawieniach oraz zestawienia zawodników na boisku.
+
+Przyszłe zmiany zawodników można dodać jako kolejny rodzaj wpisu w historii, bez zmiany istniejących.
 
 11. Przyszłe kierunki rozwoju
 
@@ -355,10 +441,10 @@ Poniższe funkcje są pomysłami na kolejne etapy projektu, a nie wymaganiami do
 11.2. Zarządzanie meczami
 
 - tworzenie i rozpoczynanie meczów;
-- zarządzanie setami;
-- osobna konfiguracja początkowa każdego seta;
 - przypisywanie składu do meczu;
-- zapisywanie wyniku meczu i poszczególnych setów.
+- wynik całego meczu.
+
+Sety, ich konfiguracja i wyniki są już wdrożone (9).
 
 11.3. Integracja z danymi zewnętrznymi
 

@@ -1,5 +1,33 @@
 import { actionTypes, attackTypes, roster } from '../data/mockData';
-import type { VolleyballEvent } from '../types';
+import type { EventIssue } from '../domain/replay';
+import type { GameEvent, OpponentEventType, Score, TeamSide } from '../types';
+
+export const opponentEventLabels: Record<OpponentEventType, string> = {
+  opponent_point: 'Punkt przeciwnika',
+  opponent_error: 'Błąd przeciwnika',
+};
+
+export const teamLabels: Record<TeamSide, string> = {
+  us: 'My',
+  opponent: 'Przeciwnik',
+};
+
+export const issueLabels: Record<EventIssue, string> = {
+  player_off_court:
+    'Według ustawienia tego zawodnika nie było wtedy na boisku. Sprawdź zawodnika lub rotację.',
+  server_not_in_zone_1:
+    'Według ustawienia w P1 stał kto inny. Sprawdź zagrywającego lub rotację.',
+};
+
+export function formatScore(score: Score): string {
+  return `${score.us}:${score.opponent}`;
+}
+
+export function playerName(playerId: number | 'team'): string {
+  return playerId === 'team'
+    ? 'Drużyna'
+    : roster.find((item) => item.id === playerId)?.name ?? 'Nieznany zawodnik';
+}
 
 // Zamienia sekundy na zapis 00:00, a od godziny wzwyż na 1:00:00.
 export function formatTime(totalSeconds: number): string {
@@ -14,19 +42,26 @@ export function formatTime(totalSeconds: number): string {
 }
 
 // Zamienia ID zapisane w zdarzeniu na teksty widoczne w historii.
-export function describeEvent(event: VolleyballEvent) {
+export function describeEvent(event: GameEvent) {
+  const time = formatTime(event.timeSeconds);
+
+  if (event.kind === 'opponent') {
+    return {
+      time,
+      player: teamLabels.opponent,
+      action: 'Bez szczegółów',
+      result: opponentEventLabels[event.type],
+    };
+  }
+
   const action = actionTypes.find((item) => item.id === event.actionId);
   const result = action?.results.find((item) => item.id === event.resultId);
   const attackType = attackTypes.find((item) => item.id === event.attackTypeId);
   const resultLabel = result?.label ?? 'Nieznany wynik';
 
   return {
-    time: formatTime(event.timeSeconds),
-    player:
-      event.playerId === 'team'
-        ? 'Drużyna'
-        : roster.find((item) => item.id === event.playerId)?.name ??
-          'Nieznany zawodnik',
+    time,
+    player: playerName(event.playerId),
     action: action?.label ?? 'Nieznana akcja',
     result: attackType ? `${resultLabel} · ${attackType.label}` : resultLabel,
   };

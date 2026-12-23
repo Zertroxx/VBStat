@@ -1,74 +1,95 @@
 import { useState } from 'react';
-import type { VolleyballEvent } from '../types';
-import { groupEvents } from '../utils/groupEvents';
+import type { SetReplay } from '../domain/replay';
+import type { GameEvent } from '../types';
+import CorrectionRow from './CorrectionRow';
 import EventRow from './EventRow';
 
 interface EventHistoryProps {
-  events: VolleyballEvent[];
+  replay: SetReplay;
   editingEventId: number | null;
-  onEditEvent: (event: VolleyballEvent) => void;
-  onDeleteEvent: (eventId: number) => void;
+  isLocked: boolean; // set zakończony albo bez konfiguracji
+  onEditEvent: (event: GameEvent) => void;
+  onDeleteEntry: (entryId: number) => void;
   onToggleFavorite: (eventId: number) => void;
 }
 
-// Historia zdarzeń pogrupowanych w akcje, które można zwijać.
+// Historia seta: zdarzenia i korekty pogrupowane w akcje, które można zwijać.
 function EventHistory({
-  events,
+  replay,
   editingEventId,
+  isLocked,
   onEditEvent,
-  onDeleteEvent,
+  onDeleteEntry,
   onToggleFavorite,
 }: EventHistoryProps) {
   // Klucz to ID akcji, wartość true oznacza akcję zwiniętą.
   const [collapsedActions, setCollapsedActions] = useState<Record<number, boolean>>({});
 
-  const groupedEvents = groupEvents(events);
+  const { rallies, contexts, rotationChanges } = replay;
 
   return (
     <div className="history">
-      <h2>Historia akcji ({events.length})</h2>
+      <h2>Historia akcji ({contexts.size})</h2>
 
-      {events.length === 0 ? (
+      {rallies.length === 0 ? (
         <p>Nie zarejestrowano jeszcze żadnych akcji.</p>
       ) : (
         <div className="event-list">
           <div className="event-header">
             <span>Czas</span>
+            <span>Rot.</span>
             <span>Zawodnik</span>
             <span>Akcja</span>
             <span>Wynik / szczegół</span>
+            <span>Stan</span>
             <span></span>
           </div>
-          {groupedEvents.map((group, index) => (
-            <div className="action-group" key={group.id}>
+          {rallies.map((rally) => (
+            <div className="action-group" key={rally.id}>
               <button
                 className="action-group-header"
                 onClick={() =>
                   setCollapsedActions((current) => ({
                     ...current,
-                    [group.id]: !current[group.id],
+                    [rally.id]: !current[rally.id],
                   }))
                 }
               >
-                <strong>Akcja {index + 1}</strong>
+                <strong>
+                  {rally.number === 0 ? 'Przed pierwszą akcją' : `Akcja ${rally.number}`}
+                </strong>
                 <span>
-                  Liczba zdarzeń: {group.events.length}
-                  {collapsedActions[group.id] ? '  + ' : '  − '}
+                  Liczba wpisów: {rally.entries.length}
+                  {collapsedActions[rally.id] ? '  + ' : '  − '}
                 </span>
               </button>
 
-              {!collapsedActions[group.id] && (
+              {!collapsedActions[rally.id] && (
                 <div className="action-group-events">
-                  {group.events.map((event) => (
-                    <EventRow
-                      key={event.id}
-                      event={event}
-                      isEditing={editingEventId === event.id}
-                      onEdit={onEditEvent}
-                      onDelete={onDeleteEvent}
-                      onToggleFavorite={onToggleFavorite}
-                    />
-                  ))}
+                  {rally.entries.map((entry) =>
+                    entry.kind === 'event' || entry.kind === 'opponent' ? (
+                      <EventRow
+                        key={entry.id}
+                        event={entry}
+                        context={contexts.get(entry.id)}
+                        isLocked={isLocked}
+                        isEditing={editingEventId === entry.id}
+                        onEdit={onEditEvent}
+                        onDelete={onDeleteEntry}
+                        onToggleFavorite={onToggleFavorite}
+                      />
+                    ) : (
+                      <CorrectionRow
+                        key={entry.id}
+                        entry={entry}
+                        rotationChange={rotationChanges.find(
+                          (change) => change.entryId === entry.id
+                        )}
+                        isLocked={isLocked}
+                        onDelete={onDeleteEntry}
+                      />
+                    )
+                  )}
                 </div>
               )}
             </div>

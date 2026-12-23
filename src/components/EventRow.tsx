@@ -1,10 +1,13 @@
-import type { VolleyballEvent } from '../types';
-import { describeEvent } from '../utils/eventDisplay';
+import type { EventContext } from '../domain/replay';
+import type { GameEvent } from '../types';
+import { describeEvent, formatScore, issueLabels } from '../utils/eventDisplay';
 
 interface EventRowProps {
-  event: VolleyballEvent;
+  event: GameEvent;
+  context: EventContext | undefined;
+  isLocked: boolean;
   isEditing: boolean;
-  onEdit: (event: VolleyballEvent) => void;
+  onEdit: (event: GameEvent) => void;
   onDelete: (eventId: number) => void;
   onToggleFavorite: (eventId: number) => void;
 }
@@ -12,6 +15,8 @@ interface EventRowProps {
 // Jeden wiersz historii: dane zdarzenia i przyciski edycji, usuwania i wyróżnienia.
 function EventRow({
   event,
+  context,
+  isLocked,
   isEditing,
   onEdit,
   onDelete,
@@ -25,15 +30,39 @@ function EventRow({
     >
       <span className="event-time">{display.time}</span>
 
-      <strong className="event-player">{display.player}</strong>
+      <span className="event-rotation">
+        {context?.rotation ? `P${context.rotation}` : '–'}
+        {context?.isRotationManual && (
+          <span title="Rotacja ustawiona ręcznie">*</span>
+        )}
+      </span>
+
+      <strong className="event-player">
+        {display.player}
+        {context?.issue && (
+          <span
+            className="event-issue"
+            role="img"
+            title={issueLabels[context.issue]}
+            aria-label={issueLabels[context.issue]}
+          >
+            {' '}⚠
+          </span>
+        )}
+      </strong>
 
       <span className="event-action">{display.action}</span>
 
       <span className="event-result">{display.result}</span>
 
+      <span className="event-score">
+        {context?.point ? formatScore(context.scoreAfter) : ''}
+      </span>
+
       <div className="event-actions">
         <button
           className="event-edit-button"
+          disabled={isLocked}
           onClick={(e) => {
             e.stopPropagation();
             onEdit(event);
@@ -46,6 +75,7 @@ function EventRow({
 
         <button
           className="event-delete-button"
+          disabled={isLocked}
           onClick={(e) => {
             e.stopPropagation();
             onDelete(event.id);
@@ -58,6 +88,7 @@ function EventRow({
 
         <button
           className={`event-favorite-button ${event.isFavorite ? 'active' : ''}`}
+          disabled={isLocked}
           onClick={(e) => {
             e.stopPropagation();
             onToggleFavorite(event.id);

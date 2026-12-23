@@ -1,9 +1,16 @@
+import type { ReactNode } from 'react';
 import { actionTypes, attackTypes } from '../data/mockData';
 import type { ActionId, ActionType, Assignee, AttackTypeId, Player } from '../data/mockData';
-import type { SelectedPlayer } from '../types';
+import type { OpponentEventType, SelectedPlayer } from '../types';
+import { opponentEventLabels } from '../utils/eventDisplay';
 import PlayerGrid from './PlayerGrid';
 
 interface ActionPanelProps {
+  status: ReactNode; // wynik, rotacja i cofanie
+  lockedMessage: string | null; // dlaczego nie można teraz rejestrować zdarzeń
+  editedOpponentType: OpponentEventType | null; // edytowane zdarzenie uproszczone
+  lastRallyHasPoint: boolean;
+  onOpponentEvent: (type: OpponentEventType) => void;
   currentAction: ActionType | undefined;
   assignee: Assignee;
   matchPlayers: Player[];
@@ -20,8 +27,15 @@ interface ActionPanelProps {
   onCancelEdit: () => void;
 }
 
+const OPPONENT_EVENTS: OpponentEventType[] = ['opponent_point', 'opponent_error'];
+
 // Panel rejestracji i edycji: zawodnik, rodzaj akcji, wynik i rodzaj ataku.
 function ActionPanel({
+  status,
+  lockedMessage,
+  editedOpponentType,
+  lastRallyHasPoint,
+  onOpponentEvent,
   currentAction,
   assignee,
   matchPlayers,
@@ -44,86 +58,117 @@ function ActionPanel({
         <span>{matchPlayers.length} zawodników</span>
       </div>
 
-      <p className="section-description">
-        1. Wybierz zawodnika (drużynę tylko dla akcji „Inne”).
-      </p>
+      {status}
 
-      <PlayerGrid
-        players={matchPlayers}
-        selectedPlayer={selectedPlayer}
-        playersAllowed={assignee !== 'team'}
-        teamAllowed={assignee !== 'player'}
-        onSelectPlayer={onSelectPlayer}
-      />
+      {lockedMessage && <p className="section-description">{lockedMessage}</p>}
 
-      <div className="action-section">
+      {!lockedMessage && editedOpponentType === null && (
+        <>
         <p className="section-description">
-          2. Wybierz rodzaj akcji.
+          1. Wybierz zawodnika (drużynę tylko dla akcji „Inne”).
         </p>
 
-        <div className="choice-grid action-grid">
-          {actionTypes.map((action) => (
-            <button
-              key={action.id}
-              className={`choice-button ${selectedAction === action.id ? 'selected' : ''}`}
-              onClick={() => onChooseAction(action.id)}
-            >
-              {action.label}
-            </button>
-          ))}
-        </div>
-      </div>
+        <PlayerGrid
+          players={matchPlayers}
+          selectedPlayer={selectedPlayer}
+          playersAllowed={assignee !== 'team'}
+          teamAllowed={assignee !== 'player'}
+          onSelectPlayer={onSelectPlayer}
+        />
 
-      {currentAction && (
-        <div className="result-section">
+        <div className="action-section">
           <p className="section-description">
-            3. Wybierz rezultat: {currentAction.label.toLowerCase()}.
+            2. Wybierz rodzaj akcji.
           </p>
 
-          <div className="choice-grid result-grid">
-            {currentAction.results.map((result) => (
+          <div className="choice-grid action-grid">
+            {actionTypes.map((action) => (
               <button
-                key={result.id}
-                className={`choice-button result-button ${selectedResult === result.id ? 'selected' : ''}`}
-                onClick={() => onSelectResult(result.id)}
+                key={action.id}
+                className={`choice-button ${selectedAction === action.id ? 'selected' : ''}`}
+                onClick={() => onChooseAction(action.id)}
               >
-                {result.label}
+                {action.label}
               </button>
             ))}
           </div>
-
-          {selectedAction === 'attack' && (
-            <div className="attack-detail">
-              <p className="section-description">
-                Rodzaj ataku
-              </p>
-              <div className="choice-grid">
-                {attackTypes.map((type) => (
-                  <button
-                    key={type.id}
-                    className={`choice-button detail-button ${attackType === type.id ? 'selected' : ''}`}
-                    onClick={() => onSelectAttackType(type.id)}
-                  >
-                    {type.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
+
+        {currentAction && (
+          <div className="result-section">
+            <p className="section-description">
+              3. Wybierz rezultat: {currentAction.label.toLowerCase()}.
+            </p>
+
+            <div className="choice-grid result-grid">
+              {currentAction.results.map((result) => (
+                <button
+                  key={result.id}
+                  className={`choice-button result-button ${selectedResult === result.id ? 'selected' : ''}`}
+                  onClick={() => onSelectResult(result.id)}
+                >
+                  {result.label}
+                </button>
+              ))}
+            </div>
+
+            {selectedAction === 'attack' && (
+              <div className="attack-detail">
+                <p className="section-description">
+                  Rodzaj ataku
+                </p>
+                <div className="choice-grid">
+                  {attackTypes.map((type) => (
+                    <button
+                      key={type.id}
+                      className={`choice-button detail-button ${attackType === type.id ? 'selected' : ''}`}
+                      onClick={() => onSelectAttackType(type.id)}
+                    >
+                      {type.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        <button
+          className="register-button"
+          disabled={
+            selectedPlayer === null ||
+            !selectedAction ||
+            !selectedResult
+          }
+          onClick={onRegister}
+        >
+          {isEditing ? 'Zapisz zmiany' : 'Zarejestruj akcję'}
+        </button>
+        </>
       )}
 
-      <button
-        className="register-button"
-        disabled={
-          selectedPlayer === null ||
-          !selectedAction ||
-          !selectedResult
-        }
-        onClick={onRegister}
-      >
-        {isEditing ? 'Zapisz zmiany' : 'Zarejestruj akcję'}
-      </button>
+      {!lockedMessage && (!isEditing || editedOpponentType !== null) && (
+        <div className="action-section">
+          <p className="section-description">
+            {isEditing
+              ? 'Wybierz właściwy rodzaj zdarzenia.'
+              : lastRallyHasPoint
+                ? 'Akcja bez szczegółów. Punkt ostatniej akcji jest już policzony, więc to będzie nowa akcja.'
+                : 'Koniec akcji bez szczegółów. Użyj tylko wtedy, gdy punkt nie wynika z zapisanego zdarzenia.'}
+          </p>
+          <div className="choice-grid">
+            {OPPONENT_EVENTS.map((type) => (
+              <button
+                key={type}
+                className={`choice-button ${editedOpponentType === type ? 'selected' : ''}`}
+                onClick={() => onOpponentEvent(type)}
+              >
+                {opponentEventLabels[type]}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {isEditing && (
         <button className="cancel-button" onClick={onCancelEdit}>
@@ -131,9 +176,11 @@ function ActionPanel({
         </button>
       )}
 
-      <p className="form-hint">
-        Po zapisaniu wyboru formularz zostanie wyczyszczony.
-      </p>
+      {!lockedMessage && (
+        <p className="form-hint">
+          Po zapisaniu wyboru formularz zostanie wyczyszczony.
+        </p>
+      )}
     </section>
   );
 }
