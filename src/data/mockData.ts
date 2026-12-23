@@ -14,15 +14,19 @@ export type ActionId =
   | 'setting'
   | 'other';
 
+// Komu można przypisać zdarzenie: zawodnikowi, drużynie albo jednemu z nich do wyboru.
+export type Assignee = 'player' | 'team' | 'either';
+
 export interface ActionResult {
   id: string;
   label: string;
+  assignee?: Assignee; // tylko gdy wynik ma inną zasadę niż jego rodzaj akcji
 }
 
 export interface ActionType {
   id: ActionId;
   label: string;
-  allowsTeam: boolean; // czy zdarzenie można przypisać do całej drużyny
+  assignee: Assignee; // zasada domyślna dla wszystkich wyników tej akcji
   results: ActionResult[];
 }
 
@@ -51,12 +55,14 @@ export const roster: Player[] = [
 ];
 
 // ID trafiają do zapisanych zdarzeń, więc nie należy ich zmieniać. Etykiety można.
-// "Drużynę" można wybrać tylko dla akcji z allowsTeam: true.
+// Definicje akcji i wyników: docs/KONCEPCJA.md, punkt 3.
+// Pole assignee ustala, czy zdarzenie dotyczy zawodnika, czy drużyny. Można je
+// podać dla całego rodzaju akcji i nadpisać przy pojedynczym wyniku.
 export const actionTypes: ActionType[] = [
   {
     id: 'attack',
     label: 'Atak',
-    allowsTeam: false,
+    assignee: 'player',
     results: [
       { id: 'point', label: 'Punkt' },
       { id: 'defended', label: 'Wybroniony' },
@@ -67,7 +73,7 @@ export const actionTypes: ActionType[] = [
   {
     id: 'serve',
     label: 'Zagrywka',
-    allowsTeam: false,
+    assignee: 'player',
     results: [
       { id: 'ace', label: 'As' },
       { id: 'in_play', label: 'Udana' },
@@ -77,7 +83,7 @@ export const actionTypes: ActionType[] = [
   {
     id: 'reception',
     label: 'Przyjęcie',
-    allowsTeam: false,
+    assignee: 'player',
     results: [
       { id: 'perfect', label: 'Perfekcyjne' },
       { id: 'positive', label: 'Pozytywne' },
@@ -88,7 +94,7 @@ export const actionTypes: ActionType[] = [
   {
     id: 'block',
     label: 'Blok',
-    allowsTeam: false,
+    assignee: 'player',
     results: [
       { id: 'point', label: 'Punkt' },
       { id: 'touch', label: 'Wyblok' },
@@ -98,7 +104,7 @@ export const actionTypes: ActionType[] = [
   {
     id: 'defense',
     label: 'Obrona',
-    allowsTeam: false,
+    assignee: 'player',
     results: [
       { id: 'defended', label: 'Obrona' },
       { id: 'counterattack', label: 'Obrona do kontry' },
@@ -108,7 +114,7 @@ export const actionTypes: ActionType[] = [
   {
     id: 'setting',
     label: 'Rozegranie',
-    allowsTeam: false,
+    assignee: 'player',
     results: [
       { id: 'positive', label: 'Pozytywne' },
       { id: 'negative', label: 'Negatywne' },
@@ -117,11 +123,12 @@ export const actionTypes: ActionType[] = [
   {
     id: 'other',
     label: 'Inne',
-    allowsTeam: true,
+    assignee: 'either',
     results: [
       { id: 'net_fault', label: 'Błąd siatki' },
       { id: 'line_fault', label: 'Przekroczenie linii' },
       { id: 'out', label: 'Przebicie w aut' },
+      { id: 'rotation_fault', label: 'Błąd rotacji', assignee: 'team' },
       { id: 'other', label: 'Inne' },
     ],
   },

@@ -1,10 +1,11 @@
 import { actionTypes, attackTypes } from '../data/mockData';
-import type { ActionId, ActionType, AttackTypeId, Player } from '../data/mockData';
+import type { ActionId, ActionType, Assignee, AttackTypeId, Player } from '../data/mockData';
 import type { SelectedPlayer } from '../types';
 import PlayerGrid from './PlayerGrid';
 
 interface ActionPanelProps {
   currentAction: ActionType | undefined;
+  assignee: Assignee;
   matchPlayers: Player[];
   selectedPlayer: SelectedPlayer;
   selectedAction: ActionId | null;
@@ -22,6 +23,7 @@ interface ActionPanelProps {
 // Panel rejestracji i edycji: zawodnik, rodzaj akcji, wynik i rodzaj ataku.
 function ActionPanel({
   currentAction,
+  assignee,
   matchPlayers,
   selectedPlayer,
   selectedAction,
@@ -49,7 +51,8 @@ function ActionPanel({
       <PlayerGrid
         players={matchPlayers}
         selectedPlayer={selectedPlayer}
-        teamAllowed={currentAction?.allowsTeam ?? true}
+        playersAllowed={assignee !== 'team'}
+        teamAllowed={assignee !== 'player'}
         onSelectPlayer={onSelectPlayer}
       />
 

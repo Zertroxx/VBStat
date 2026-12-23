@@ -14,6 +14,8 @@ Stack: React 19, TypeScript 5, Vite 8.
 - `components/EventRow.tsx`: jeden wiersz historii z przyciskami.
 - `components/ActionPanel.tsx`: panel rejestracji i edycji zdarzenia.
 - `components/PlayerGrid.tsx`: karty zawodników i "Drużyna".
+- `storage/matchStorage.ts`: zapis i odczyt meczu w przeglądarce, wersja formatu i jej aktualizacje.
+- `utils/assignment.ts`: ustala, czy zdarzenie przypisujemy zawodnikowi, czy drużynie.
 - `utils/groupEvents.ts`: grupowanie zdarzeń w akcje.
 - `utils/eventDisplay.ts`: zamiana ID na nazwy i sekund na zapis czasu.
 - `types.ts`: typy zdarzenia, akcji i wyboru zawodnika.
@@ -27,8 +29,11 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Skład meczowy: wybór aktywnych zawodników z listy 14, domyślnie zaznaczonych 8 (4).
 - Karty zawodników w formie koszulek z numerem i nazwą; wybrana karta jest wyróżniona (4.1).
 - Model zdarzenia: ID zawodnika (lub `team`), akcji, wyniku i rodzaju ataku; czas w sekundach (10).
-- "Drużynę" można wybrać tylko dla akcji "Inne"; pozostałe wymagają zawodnika (3.1).
-- Rejestracja zdarzenia: zawodnik lub "Drużyna", rodzaj, wynik. Katalog 7 rodzajów i ich wyników jest zgodny z koncepcją (3).
+- Przypisanie do zawodnika lub drużyny ustawiane dla rodzaju akcji i pojedynczego wyniku (pole `assignee` w `mockData.ts`). Obecnie "Drużynę" można wybrać tylko dla akcji "Inne" (3.1).
+- "Błąd rotacji" w akcji "Inne": zawsze przypisany drużynie, "Drużyna" wybiera się sama (3.1).
+- Zapis w przeglądarce (localStorage): zdarzenia i skład meczowy zostają po odświeżeniu, a otwarte karty przeglądarki się synchronizują (10).
+- Wersja formatu zapisu (obecnie 1). Uszkodzony zapis trafia do kopii, a zapis z nowszej wersji aplikacji nie jest nadpisywany; oba przypadki pokazują komunikat (10).
+- Rejestracja zdarzenia: zawodnik lub "Drużyna", rodzaj, wynik. Katalog 7 rodzajów i ich wyników jest zgodny z koncepcją, gdzie są też definicje (3).
 - Dla ataku wybór: "Atak po wystawie" lub "Atak sytuacyjny" (3.2).
 - Reset formularza po zapisaniu zdarzenia (6).
 - Anulowanie edycji przyciskiem "Anuluj", bez zmiany zapisanego zdarzenia (7).
@@ -54,7 +59,8 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Rotacja przypisana do każdego zdarzenia i przeliczanie po edycji lub usunięciu.
 
 ### Dane (1, 10)
-- Zapis danych (po odświeżeniu strony znikają).
+- Zapis poza przeglądarką: dane są tylko na jednym komputerze i znikną po wyczyszczeniu danych przeglądarki.
+- Rozpoczęcie nowego meczu: zapisany jest jeden bieżący mecz, a zdarzenia usuwa się pojedynczo.
 - Supabase, logowanie i role: Admin, Statystyk, Obserwator.
 - Struktura mecz → set → akcja → zdarzenie.
 
@@ -70,14 +76,15 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 ## Do ustalenia przez autora
 1. Jakość wystawy przy ataku (3.2): z jaką dokładnością ją oceniać. Na razie nie rozwijamy, zostają dwa obecne rodzaje ataku.
 2. Mapa skrótów klawiszowych (6).
-3. Czy dodać "Błąd rotacji" do wyników akcji "Inne" (3).
+3. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.
 
 ## Ustalone zasady
 - VBStat to aplikacja webowa, używana przede wszystkim na laptopie (1).
 - "Atak sytuacyjny" zostaje jako rodzaj ataku obok "Atak po wystawie" (3.2).
 - Edycja lub usunięcie zdarzenia przelicza automatyczne rotacje kolejnych zdarzeń aż do najbliższej korekty ręcznej (9.5).
 - Korekta ręczna tworzy checkpoint z rotacją i ostatnim znanym zagrywającym; zmiany przed nim nie wpływają na rotacje za nim (9.5).
-- "Drużyna" służy tylko akcji "Inne", np. błędom całego zespołu (3.1).
+- Obecne wyniki i rodzaje ataku zostają bez zmian, dochodzi tylko "Błąd rotacji", zawsze przypisany drużynie (3).
+- "Drużyna" służy tylko akcji "Inne", np. błędom całego zespołu; zasadę można ustawić osobno dla każdego wyniku (3.1).
 - Korekta ręczna rotacji dotyczy ostatnio zapisanego lub właśnie edytowanego zdarzenia (9.4).
 - Aplikacja ma być darmowa w użytkowaniu i utrzymaniu (1).
 - Nie analizujemy drużyny przeciwnej (1).

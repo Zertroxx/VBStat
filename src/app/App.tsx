@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import ActionPanel from '../components/ActionPanel';
 import EventHistory from '../components/EventHistory';
 import RosterSetup from '../components/RosterSetup';
@@ -6,20 +6,63 @@ import TopBar from '../components/TopBar';
 import VideoPlaceholder from '../components/VideoPlaceholder';
 import { actionTypes, defaultAttackType, roster } from '../data/mockData';
 import type { ActionId, ActionType, AttackTypeId } from '../data/mockData';
+import { loadMatch, parseMatch, saveMatch, STORAGE_KEY } from '../storage/matchStorage';
 import type { SelectedPlayer, VolleyballEvent } from '../types';
+import { getAssignee } from '../utils/assignment';
 import '../styles/App.css';
 
 // Główny komponent: przechowuje wspólny stan i przekazuje go do paneli.
 function App() {
+  // Zapis z przeglądarki, odczytany raz przy starcie aplikacji.
+  const [loaded] = useState(loadMatch);
+  const [canSave, setCanSave] = useState(loaded.canSave);
+  const [storageNotice, setStorageNotice] = useState(loaded.notice);
+  const [saveFailed, setSaveFailed] = useState(false);
+
   const [activePlayers, setActivePlayers] = useState<number[]>(
-    roster.slice(0, 8).map((player) => player.id)
+    loaded.match?.activePlayers ??
+      roster.slice(0, 8).map((player) => player.id)
   );
   const [selectedPlayer, setSelectedPlayer] = useState<SelectedPlayer>(null);
   const [selectedAction, setSelectedAction] = useState<ActionId | null>(null);
   const [selectedResult, setSelectedResult] = useState<string | null>(null);
   const [attackType, setAttackType] = useState<AttackTypeId>(defaultAttackType);
-  const [events, setEvents] = useState<VolleyballEvent[]>([]);
+  const [events, setEvents] = useState<VolleyballEvent[]>(
+    loaded.match?.events ?? []
+  );
   const [editingEventId, setEditingEventId] = useState<number | null>(null);
+
+  // Zapisuje mecz po każdej zmianie zdarzeń lub składu.
+  useEffect(() => {
+    if (canSave) {
+      // Wynik zapisu znamy dopiero po próbie, dlatego stan ustawiamy tutaj.
+      // oxlint-disable-next-line react/set-state-in-effect
+      setSaveFailed(!saveMatch({ activePlayers, events }));
+    }
+  }, [activePlayers, events, canSave]);
+
+  // Gdy mecz zmieni się w innej karcie przeglądarki, wczytuje nowszy stan,
+  // żeby ta karta nie nadpisała go starszym.
+  useEffect(() => {
+    function handleStorage(change: StorageEvent) {
+      if (change.key !== STORAGE_KEY || change.newValue === null) {
+        return;
+      }
+
+      const update = parseMatch(change.newValue);
+      setCanSave(update.canSave);
+      setStorageNotice(update.notice);
+
+      if (update.match) {
+        setActivePlayers(update.match.activePlayers);
+        setEvents(update.match.events);
+        resetForm();
+      }
+    }
+
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
 
   // Dodaje zawodnika do składu meczowego lub go z niego usuwa.
   function togglePlayer(playerId: number) {
@@ -43,6 +86,13 @@ function App() {
     (action) => action.id === selectedAction
   );
 
+  const currentResult = currentAction?.results.find(
+    (result) => result.id === selectedResult
+  );
+
+  // Komu można przypisać zdarzenie przy obecnym wyborze akcji i wyniku.
+  const assignee = getAssignee(currentAction, currentResult);
+
   // Zmiana rodzaju akcji czyści wybrany wcześniej wynik.
   // Czyści też "Drużynę", jeśli nowa akcja wymaga konkretnego zawodnika.
   function chooseAction(actionId: ActionId) {
@@ -51,7 +101,28 @@ function App() {
     setSelectedAction(actionId);
     setSelectedResult(null);
 
-    if (selectedPlayer === 'team' && !action?.allowsTeam) {
+    if (
+      selectedPlayer === 'team' &&
+      (assignee === 'team' || getAssignee(action) === 'player')
+    ) {
+      setSelectedPlayer(null);
+    }
+  }
+
+  // Wynik dotyczący całej drużyny (np. "Błąd rotacji") sam wybiera "Drużynę".
+  // Po zmianie na inny wynik ten automatyczny wybór znika.
+  function chooseResult(resultId: string) {
+    const result = currentAction?.results.find((item) => item.id === resultId);
+    const nextAssignee = getAssignee(currentAction, result);
+
+    setSelectedResult(resultId);
+
+    if (nextAssignee === 'team') {
+      setSelectedPlayer('team');
+    } else if (
+      selectedPlayer === 'team' &&
+      (assignee === 'team' || nextAssignee === 'player')
+    ) {
       setSelectedPlayer(null);
     }
   }
@@ -109,8 +180,9 @@ function App() {
       return;
     }
 
-    // Zabezpieczenie: tylko wybrane akcje można przypisać do drużyny.
-    if (selectedPlayer === 'team' && !currentAction.allowsTeam) {
+    // Zabezpieczenie: wybór musi być zgodny z zasadą dla tej akcji i wyniku.
+    const selectedKind = selectedPlayer === 'team' ? 'team' : 'player';
+    if (assignee !== 'either' && assignee !== selectedKind) {
       return;
     }
 
@@ -148,6 +220,14 @@ function App() {
       <TopBar />
 
       <main>
+        {(storageNotice || saveFailed) && (
+          <p className="storage-notice" role="alert">
+            {saveFailed
+              ? 'Nie udało się zapisać ostatnich zmian w przeglądarce. Nie zamykaj strony.'
+              : storageNotice}
+          </p>
+        )}
+
         <RosterSetup
           activePlayers={activePlayers}
           matchPlayersCount={matchPlayers.length}
@@ -169,6 +249,7 @@ function App() {
 
           <ActionPanel
             currentAction={currentAction}
+            assignee={assignee}
             matchPlayers={matchPlayers}
             selectedPlayer={selectedPlayer}
             selectedAction={selectedAction}
@@ -177,7 +258,7 @@ function App() {
             isEditing={editingEventId !== null}
             onSelectPlayer={setSelectedPlayer}
             onChooseAction={chooseAction}
-            onSelectResult={setSelectedResult}
+            onSelectResult={chooseResult}
             onSelectAttackType={setAttackType}
             onRegister={registerEvent}
             onCancelEdit={resetForm}

@@ -53,7 +53,7 @@ Przyjęcie| Perfekcyjne, Pozytywne, Negatywne, Błąd
 Blok| Punkt, Wyblok, Bez efektu
 Obrona| Obrona, Obrona do kontry, Błąd
 Rozegranie| Pozytywne, Negatywne
-Inne| Błąd siatki, Przekroczenie linii, Przebicie w aut, Inne
+Inne| Błąd siatki, Przekroczenie linii, Przebicie w aut, Błąd rotacji, Inne
 
 Katalog stanowi podstawę rejestrowania zdarzeń. W przyszłości może być rozwijany, ale nowe kategorie powinny wynikać z rzeczywistych potrzeb analitycznych.
 
@@ -62,13 +62,70 @@ Katalog stanowi podstawę rejestrowania zdarzeń. W przyszłości może być roz
 - Przyjęcie dotyczy przyjęcia zagrywki przeciwnika.
 - Obrona piłki po ataku przeciwnika jest rejestrowana jako Obrona, a nie Przyjęcie.
 - Zagrywka zawsze musi być przypisana do konkretnego zawodnika. Nie można zarejestrować zagrywki jako zdarzenia całej drużyny.
-- Pozostałe zdarzenia mogą być przypisywane zawodnikowi lub — tam, gdzie ma to sens — całej drużynie.
+- To, czy zdarzenie przypisujemy zawodnikowi, czy drużynie, ustala się osobno dla poszczególnych akcji: dla całego rodzaju zdarzenia, a w razie potrzeby dla pojedynczego wyniku.
+
+Obecne przypisanie:
+
+Zdarzenie| Komu przypisujemy
+Atak, Zagrywka, Przyjęcie, Blok, Obrona, Rozegranie| Zawodnik
+Inne: Błąd siatki, Przekroczenie linii, Przebicie w aut, Inne| Zawodnik lub drużyna
+Inne: Błąd rotacji| Drużyna
+
+3.1.1. Definicje wyników
+
+Atak:
+
+- Punkt — atak bezpośrednio kończy wymianę punktem dla nas, także po odbiciu piłki od bloku lub obrońcy.
+- Wybroniony — przeciwnik utrzymał piłkę w grze i wymiana trwa.
+- Zablokowany — przeciwnik zdobył punkt blokiem.
+- Błąd — atak w aut, w siatkę lub z naruszeniem przepisów; punkt dla przeciwnika.
+
+Zagrywka:
+
+- As — zagrywka bezpośrednio daje punkt: piłka wpada w boisko albo przeciwnik nie utrzymuje jej w grze po przyjęciu.
+- Udana — piłka jest w grze, przeciwnik ją przyjął i wymiana trwa.
+- Błąd — zagrywka w aut, w siatkę lub z naruszeniem przepisów; punkt dla przeciwnika.
+
+Przyjęcie:
+
+- Perfekcyjne — piłka dokładnie do rozgrywającego, dostępne są wszystkie warianty ataku.
+- Pozytywne — piłka niedokładna, ale rozgrywający nadal ma do wyboru więcej niż jeden wariant ataku.
+- Negatywne — piłka pozostaje w grze, ale wymusza jeden przewidywalny atak lub oddanie jej przeciwnikowi.
+- Błąd — piłka nie została utrzymana w grze; punkt dla przeciwnika.
+
+Blok:
+
+- Punkt — blok bezpośrednio kończy wymianę punktem dla nas.
+- Wyblok — blok spowolnił lub podbił piłkę i nasza drużyna może grać dalej.
+- Bez efektu — blok nie pomógł drużynie, np. atak go ominął albo piłka wyszła po nim w aut.
+
+Obrona:
+
+- Obrona — piłka po ataku przeciwnika została podbita, ale nie udało się wyprowadzić kontrataku.
+- Obrona do kontry — piłka została podbita tak, że drużyna mogła wyprowadzić kontratak.
+- Błąd — zawodnik miał realną szansę obronić piłkę, ale nie utrzymał jej w grze.
+
+Rozegranie:
+
+- Pozytywne — wystawa pozwala atakującemu wykonać normalny atak.
+- Negatywne — wystawa jest niedokładna i utrudnia lub uniemożliwia atak.
+
+Inne:
+
+- Błąd siatki — niedozwolone dotknięcie siatki.
+- Przekroczenie linii — niedozwolone przejście linii, np. środkowej. Przekroczenie linii przy zagrywce lub ataku zapisujemy jako błąd tej zagrywki lub ataku.
+- Przebicie w aut — piłka przebita w aut zagraniem, które nie było atakiem ani zagrywką.
+- Błąd rotacji — nieprawidłowe ustawienie lub kolejność zagrywania. Dotyczy zawsze całej drużyny.
+- Inne — zdarzenie, które nie pasuje do żadnej z pozostałych kategorii.
 
 3.2. Dodatkowe informacje o ataku
 
 Atak powinien umożliwiać zapisanie dodatkowego kontekstu, w szczególności rodzaju wystawy.
 
-Jednym z ustalonych wariantów jest Atak po wystawie.
+Ustalone rodzaje ataku:
+
+- Atak po wystawie — atak po celowej wystawie, niezależnie od tego, kto ją wykonał. To wartość domyślna.
+- Atak sytuacyjny — atak bez przygotowanej wystawy, np. z piłki przechodzącej lub przypadkowo odbitej.
 
 Docelowo istotna jest również możliwość rozróżnienia jakości sytuacji, z której zawodnik atakował, np.:
 
