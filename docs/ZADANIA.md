@@ -10,7 +10,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 - **Gotowe, gdy:** co da się kliknąć i sprawdzić
 
 ## Propozycje (do potwierdzenia)
-1. Podział kodu na mniejsze pliki z komentarzami, bez zmian w działaniu.
+1. Podział kodu na mniejsze pliki z komentarzami, bez zmian w działaniu. **Status:** gotowe (23.12.2026).
 2. Identyfikatory zamiast nazwisk i etykiet, czas w sekundach, przycisk "Anuluj".
 3. Zapis lokalny w przeglądarce.
 4. Odtwarzacz YouTube: czas z nagrania, skok do zdarzenia, skróty klawiszowe.

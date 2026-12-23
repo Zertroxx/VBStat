@@ -3,7 +3,21 @@
 Dokument porównuje kod z koncepcją (`docs/KONCEPCJA.md`). Numery w nawiasach to jej punkty.
 
 Aktualny kod: gałąź `chore/prepare-project-structure` (`main` ma starszą wersję w JSX).
-Stack: React 19, TypeScript, Vite 8. Główne pliki: `src/app/App.tsx`, `src/styles/App.css`, `src/data/mockData.ts`.
+Stack: React 19, TypeScript 5, Vite 8.
+
+## Struktura kodu (`src/`)
+- `app/App.tsx`: stan wspólny dla paneli, zapis, edycja, usuwanie i ulubione, układ strony.
+- `components/TopBar.tsx`: nagłówek z danymi meczu.
+- `components/RosterSetup.tsx`: skład meczowy.
+- `components/VideoPlaceholder.tsx`: miejsce na odtwarzacz YouTube.
+- `components/EventHistory.tsx`: historia i zwijanie akcji.
+- `components/EventRow.tsx`: jeden wiersz historii z przyciskami.
+- `components/ActionPanel.tsx`: panel rejestracji i edycji zdarzenia.
+- `components/PlayerGrid.tsx`: karty zawodników i "Drużyna".
+- `utils/groupEvents.ts`: grupowanie zdarzeń w akcje.
+- `types.ts`: typy zdarzenia, akcji i wyboru zawodnika.
+- `data/mockData.ts`: lista zawodników, katalog akcji i ich typy.
+- `styles/App.css`: wszystkie style; porządki zaplanowane w propozycji nr 5.
 
 ## Obecny etap
 Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarządzanie meczami i widok mobilny są planowane na później.
@@ -53,7 +67,6 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Brak anulowania edycji.
 - Na telefonie strona jest za szeroka (historia).
 - Zduplikowane reguły CSS; nagłówki kolumn lekko przesunięte.
-- Cały interfejs i logika są w jednym pliku `App.tsx`.
 
 ## Do ustalenia przez autora
 1. Jakość wystawy przy ataku (3.2): z jaką dokładnością ją oceniać. Autor to przemyśli.
