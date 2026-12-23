@@ -5,21 +5,29 @@ import { createSet, isValidScore } from '../domain/setOperations';
 import type {
   Match,
   MatchSet,
+  Recording,
   Score,
   SetConfig,
   TeamSide,
   TimelineEntry,
   UndoStep,
+  VideoMark,
 } from '../types';
 
 export const STORAGE_KEY = 'vbstat:current-match';
 export const BACKUP_KEY = 'vbstat:current-match:backup';
 
+// Kopia zapisu sprzed aktualizacji formatu, osobna dla każdej starej wersji.
+export function upgradeBackupKey(version: number): string {
+  return `vbstat:current-match:v${version}`;
+}
+
 // Wersja formatu zapisu. Podnosimy ją tylko wtedy, gdy zmienia się kształt danych
 // (np. nowe wymagane pole), i dopisujemy wtedy krok do listy migrations.
 // Nowy wynik lub rodzaj akcji w katalogu nie wymaga nowej wersji.
 // Wersja 1: jedna lista zdarzeń. Wersja 2: sety z konfiguracją i historią.
-export const FORMAT_VERSION = 2;
+// Wersja 3: nagrania w setach i moment w nagraniu zamiast samego czasu.
+export const FORMAT_VERSION = 3;
 
 export interface LoadResult {
   match: Match | null; // null: brak zapisu albo nie da się go odczytać
@@ -31,6 +39,20 @@ type JsonObject = Record<string, unknown>;
 
 function isObject(value: unknown): value is JsonObject {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+// W wersji 2 czas był zawsze zerem, bo nie było odtwarzacza. Zastępuje go brak
+// momentu w nagraniu. Innych wpisów niż zdarzenia nie zmieniamy.
+function withoutTime(entry: unknown): unknown {
+  if (!isObject(entry) || (entry.kind !== 'event' && entry.kind !== 'opponent')) {
+    return entry;
+  }
+  const { timeSeconds: _timeSeconds, ...rest } = entry;
+  return { ...rest, video: null };
+}
+
+function mapEntries(entries: unknown): unknown {
+  return Array.isArray(entries) ? entries.map(withoutTime) : entries;
 }
 
 // Kroki aktualizacji starszych zapisów. Klucz to wersja, z której przechodzimy.
@@ -51,6 +73,34 @@ const migrations: Record<number, (match: JsonObject) => JsonObject> = {
     ],
     currentSetId: 1,
   }),
+  // Kroki cofania przechowują kopie zdarzeń, więc zmieniamy je tak samo.
+  2: (match) => ({
+    ...match,
+    sets: Array.isArray(match.sets)
+      ? match.sets.map((set) =>
+          isObject(set)
+            ? {
+                ...set,
+                recordings: [],
+                timeline: mapEntries(set.timeline),
+                undo: Array.isArray(set.undo)
+                  ? set.undo.map((step) =>
+                      isObject(step) && isObject(step.timeline)
+                        ? {
+                            ...step,
+                            timeline: {
+                              ...step.timeline,
+                              removed: mapEntries(step.timeline.removed),
+                            },
+                          }
+                        : step
+                    )
+                  : set.undo,
+              }
+            : set
+        )
+      : match.sets,
+  }),
 };
 
 function isTeam(value: unknown): value is TeamSide {
@@ -59,6 +109,28 @@ function isTeam(value: unknown): value is TeamSide {
 
 function isNumberOrNull(value: unknown): value is number | null {
   return value === null || typeof value === 'number';
+}
+
+function isRecording(value: unknown): value is Recording {
+  return (
+    isObject(value) &&
+    typeof value.id === 'string' &&
+    typeof value.name === 'string' &&
+    typeof value.isRemoved === 'boolean' &&
+    isObject(value.source) &&
+    (value.source.kind === 'local' ||
+      (value.source.kind === 'youtube' && typeof value.source.videoId === 'string'))
+  );
+}
+
+function isVideoMarkOrNull(value: unknown): value is VideoMark | null {
+  return (
+    value === null ||
+    (isObject(value) &&
+      typeof value.recordingId === 'string' &&
+      typeof value.seconds === 'number' &&
+      value.seconds >= 0)
+  );
 }
 
 // Sprawdza kształt wpisu. Celowo nie sprawdza, czy ID są w katalogu:
@@ -71,7 +143,7 @@ function isEntry(value: unknown): value is TimelineEntry {
   switch (value.kind) {
     case 'event':
       return (
-        typeof value.timeSeconds === 'number' &&
+        isVideoMarkOrNull(value.video) &&
         (typeof value.playerId === 'number' || value.playerId === 'team') &&
         typeof value.actionId === 'string' &&
         typeof value.resultId === 'string' &&
@@ -80,7 +152,7 @@ function isEntry(value: unknown): value is TimelineEntry {
       );
     case 'opponent':
       return (
-        typeof value.timeSeconds === 'number' &&
+        isVideoMarkOrNull(value.video) &&
         (value.type === 'opponent_point' || value.type === 'opponent_error') &&
         typeof value.isFavorite === 'boolean'
       );
@@ -142,7 +214,8 @@ function readSet(value: unknown): { set: MatchSet; skipped: number } | null {
     !isObject(value) ||
     typeof value.id !== 'number' ||
     typeof value.number !== 'number' ||
-    !Array.isArray(value.timeline)
+    !Array.isArray(value.timeline) ||
+    !Array.isArray(value.recordings)
   ) {
     return null;
   }
@@ -151,9 +224,12 @@ function readSet(value: unknown): { set: MatchSet; skipped: number } | null {
   const scoreOk = value.officialScore === null || isScore(value.officialScore);
   const statusOk = value.status === 'in_progress' || value.status === 'finished';
   const timeline = value.timeline.filter(isEntry);
+  const recordings = value.recordings.filter(isRecording);
   const skipped =
     value.timeline.length -
     timeline.length +
+    value.recordings.length -
+    recordings.length +
     [configOk, scoreOk, statusOk].filter((ok) => !ok).length;
 
   // Kroki cofania opierają się na pozycjach w historii, więc mają sens tylko
@@ -165,6 +241,7 @@ function readSet(value: unknown): { set: MatchSet; skipped: number } | null {
     set: {
       id: value.id,
       number: value.number,
+      recordings,
       config: configOk ? (value.config as SetConfig | null) : null,
       // Set bez wyniku rzeczywistego nie może być zakończony.
       status: value.status === 'finished' && scoreOk && value.officialScore
@@ -222,6 +299,14 @@ export function parseMatch(raw: string): LoadResult {
       notice:
         'Mecz zapisano w nowszej wersji aplikacji. Odśwież stronę. Do tego czasu zmiany nie są zapisywane.',
     };
+  }
+
+  if (version < FORMAT_VERSION) {
+    try {
+      localStorage.setItem(upgradeBackupKey(version), raw);
+    } catch {
+      // Brak miejsca na kopię nie może zablokować dostępu do meczu.
+    }
   }
 
   while (version < FORMAT_VERSION) {

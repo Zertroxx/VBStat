@@ -254,7 +254,7 @@ function App() {
     changeSet((set) =>
       editingEventId !== null
         ? updateOpponentEvent(set, editingEventId, type)
-        : addEvent(set, { kind: 'opponent', timeSeconds: 0, type })
+        : addEvent(set, { kind: 'opponent', video: null, type })
     );
     resetForm();
   }
@@ -283,7 +283,7 @@ function App() {
         ? updateEvent(set, editingEventId, eventData)
         : addEvent(set, {
             kind: 'event',
-            timeSeconds: 0, // do czasu integracji z odtwarzaczem
+            video: null, // do czasu integracji z odtwarzaczem
             ...eventData,
           })
     );

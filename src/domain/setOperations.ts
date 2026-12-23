@@ -23,6 +23,7 @@ export function createSet(id: number, number: number): MatchSet {
   return {
     id,
     number,
+    recordings: [],
     config: null,
     status: 'in_progress',
     officialScore: null,
@@ -302,14 +303,16 @@ export function addSet(match: Match): Match {
   return { ...match, sets: [...match.sets, set], currentSetId: id };
 }
 
-// Usunąć można tylko ostatni set, w którym nic jeszcze nie zapisano.
+// Usunąć można tylko ostatni set, w którym nic jeszcze nie zapisano
+// i do którego nie dodano nagrań.
 export function canRemoveSet(match: Match, setId: number): boolean {
   const last = match.sets.at(-1);
   return (
     match.sets.length > 1 &&
     last?.id === setId &&
     last.status === 'in_progress' &&
-    last.timeline.length === 0
+    last.timeline.length === 0 &&
+    last.recordings.every((recording) => recording.isRemoved)
   );
 }
 

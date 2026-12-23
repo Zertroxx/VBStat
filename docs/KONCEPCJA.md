@@ -408,14 +408,15 @@ Typy są w "src/types.ts".
 
 Element| Co zawiera
 Mecz| skład meczowy, sety, ID bieżącego seta
-Set| numer, konfiguracja początkowa, status, wynik rzeczywisty, historia, kroki cofania
+Set| numer, nagrania, konfiguracja początkowa, status, wynik rzeczywisty, historia, kroki cofania
+Nagranie| stałe ID, nazwa, rodzaj (YouTube z ID filmu albo plik lokalny), oznaczenie usunięcia
 Konfiguracja seta| rotacja początkowa, kto zagrywa pierwszy, ustawienie (strefa → ID zawodnika), libero i para, którą zmienia
 Historia| jedna lista wpisów w kolejności zapisania
 
 Rodzaje wpisów w historii:
 
-- zdarzenie: czas, zawodnik lub drużyna, rodzaj, wynik, rodzaj ataku, ulubione;
-- uproszczone zdarzenie przeciwnika: czas, rodzaj, ulubione;
+- zdarzenie: moment w nagraniu (ID nagrania i sekunda) lub jego brak, zawodnik lub drużyna, rodzaj, wynik, rodzaj ataku, ulubione;
+- uproszczone zdarzenie przeciwnika: moment w nagraniu lub jego brak, rodzaj, ulubione;
 - korekta rotacji: ustawiona rotacja, zdarzenie, którego dotyczy, ostatni znany zagrywający;
 - korekta wyniku: drużyna, +1 lub −1.
 
@@ -459,9 +460,29 @@ Sety, ich konfiguracja i wyniki są już wdrożone (9).
 
 11.4. Obsługa nagrań
 
-- integracja z YouTube;
-- automatyczne pobieranie czasu zdarzenia z aktualnej pozycji filmu;
-- w przyszłości obsługa innych źródeł nagrań, nie tylko YouTube.
+Zasady zaakceptowane przez autora 23.12.2026. Nagranie jest dodatkiem: wszystkie funkcje statystyczne działają bez niego.
+
+Nagrania:
+
+- źródłem jest link YouTube albo plik MP4 z dysku użytkownika;
+- nagrania należą do seta; set może mieć ich dowolnie wiele, np. gdy film jest przerwany;
+- mecz pokazuje zbiorczą listę nagrań ze wszystkich setów;
+- plik MP4 nie jest nigdzie wysyłany, a jego ścieżki nie zapisujemy;
+- użytkownik sam wskazuje plik MP4, a aplikacja nie sprawdza, czy to ten sam film co poprzednio;
+- w trakcie jednej sesji przełączanie wskazanych plików nie wymaga ponownego wyboru; po odświeżeniu lub ponownym uruchomieniu plik trzeba wskazać jeszcze raz;
+- działanie nie zależy od rodzaju przeglądarki.
+
+Timestampy:
+
+- czas i aktywne nagranie zapisują się same w chwili rejestracji, także dla "Punktu przeciwnika" i "Błędu przeciwnika";
+- czas przechowujemy z dokładnością do 0,1 sekundy, a w historii pokazujemy w czytelnej formie;
+- bez nagrania zdarzenie zapisuje się normalnie, a w historii zamiast czasu jest "–";
+- edycja zdarzenia nie zmienia jego timestampu; zmiana wymaga osobnej, świadomej operacji;
+- kliknięcie timestampu przenosi dokładnie do zapisanego momentu i zatrzymuje film;
+- timestampy działają w setach aktywnych i zakończonych;
+- po usunięciu nagrania jego dane i powiązania ze zdarzeniami zostają; nagranie jest oznaczone jako usunięte, a timestampy są widoczne, ale nieaktywne.
+
+Odtwarzacz nie zmienia zasad edycji: zakończony set nadal można ponownie otworzyć i poprawić (9.8).
 
 11.5. Rozbudowa aplikacji
 
