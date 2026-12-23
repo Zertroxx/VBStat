@@ -241,13 +241,22 @@ W panelu rejestrowania powinien być widoczny aktualny numer rotacji oraz przyci
 
 Korekta ręczna powinna wpływać na dalsze automatyczne wyliczanie rotacji. System nie może po chwili automatycznie nadpisać poprawki użytkownika błędnym wyliczeniem.
 
+Korekta ręczna dotyczy ostatnio zapisanego zdarzenia albo zdarzenia, które użytkownik właśnie edytuje.
+
 9.5. Rotacja przypisana do zdarzeń
 
 Każde zarejestrowane zdarzenie powinno przechowywać informację o rotacji, w której wystąpiło.
 
 Korekta wcześniejszego zdarzenia lub rotacji powinna zachowywać spójność dalszej historii.
 
-Szczegółowy mechanizm przeliczania historii po edycji zdarzeń i korektach ręcznych wymaga zaprojektowania przed implementacją. Nie należy ograniczać się do zmiany wyłącznie aktualnego numeru rotacji.
+Zasady przeliczania historii:
+
+- rotacja jest wyliczana z konfiguracji początkowej seta i kolejnych zdarzeń;
+- edycja lub usunięcie zdarzenia zmienia automatycznie przypisane rotacje następujących po nim zdarzeń, aż do najbliższej korekty ręcznej;
+- korekta ręczna zachowuje swoją wartość, a dalsze rotacje są liczone od niej;
+- zmiana w jednym secie nie wpływa na rotacje w innych setach.
+
+Przykład: użytkownik poprawia zagrywającego w zdarzeniu nr 10, a przy zdarzeniu nr 30 wcześniej ręcznie ustawił P4. Zmienić się mogą rotacje zdarzeń 10–29. Zdarzenie nr 30 zostaje w P4.
 
 10. Dane i model przechowywania
 

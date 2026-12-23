@@ -33,7 +33,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Konfiguracja seta: rotacja początkowa P1–P6 oraz zagrywka lub przyjęcie na start.
 - Automatyczne wykrywanie rotacji na podstawie zagrywającego.
 - Aktualna rotacja w panelu i ręczna korekta przyciskami "−" i "+".
-- Rotacja zapisana przy każdym zdarzeniu.
+- Rotacja przypisana do każdego zdarzenia i przeliczanie po edycji lub usunięciu.
 
 ### Dane (1, 10)
 - Zapis danych (po odświeżeniu strony znikają).
@@ -57,13 +57,14 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 
 ## Do ustalenia przez autora
 1. Jakość wystawy przy ataku (3.2): z jaką dokładnością ją oceniać. Autor to przemyśli.
-2. Rotacje (9.4, 9.5): czy przeliczanie po edycji ma się zatrzymać na późniejszej ręcznej korekcie, żeby jej nie nadpisać?
-3. Mapa skrótów klawiszowych (6).
+2. Mapa skrótów klawiszowych (6).
+3. Rotacje (9.5): pierwsza zagrywka po korekcie ręcznej jest porównywana z ostatnią zagrywką sprzed korekty. Czy zmiana zagrywającego w tej ostatniej może zmienić rotacje za korektą?
 
 ## Ustalone zasady
 - VBStat to aplikacja webowa, używana przede wszystkim na laptopie (1).
 - "Atak sytuacyjny" zostaje jako rodzaj ataku obok "Atak po wystawie" (3.2).
-- Po edycji zdarzenia rotacje wszystkich późniejszych zdarzeń przeliczają się względem wprowadzonej zmiany (9.5).
+- Edycja lub usunięcie zdarzenia przelicza automatyczne rotacje kolejnych zdarzeń aż do najbliższej korekty ręcznej (9.5).
+- Korekta ręczna rotacji dotyczy ostatnio zapisanego lub właśnie edytowanego zdarzenia (9.4).
 - Aplikacja ma być darmowa w użytkowaniu i utrzymaniu (1).
 - Nie analizujemy drużyny przeciwnej (1).
 - Koncepcja: autor + ChatGPT. Kod: Claude. Decyzje: autor.
