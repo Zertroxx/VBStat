@@ -198,6 +198,10 @@ describe('aplikacja', () => {
         target: { value: String(zone) },
       });
     }
+    expect(screen.getByText(/Rozgrywający:/).textContent).toContain('Marek S. (P1)');
+    click('P2');
+    expect(screen.getByText(/Rozgrywający:/).textContent).toContain('Tomek K. (P2)');
+    click('P1');
     fireEvent.change(screen.getByLabelText('Libero'), { target: { value: '7' } });
     const save = screen.getByRole<HTMLButtonElement>('button', { name: 'Zapisz konfigurację' });
     expect(save.disabled).toBe(true);
@@ -209,5 +213,12 @@ describe('aplikacja', () => {
     const court = within(screen.getByLabelText('Zawodnicy na boisku'));
     expect(court.getByText(/Adam R\./).textContent).toContain('P6');
     expect(court.queryByText(/Bartek L\./)).toBeNull();
+
+    // Podpis mówi, z którego momentu jest ustawienie.
+    expect(screen.getByText('Na boisku: początek seta')).toBeTruthy();
+    register(/Adam R\./, 'Przyjęcie', 'Pozytywne');
+    expect(screen.getByText('Na boisku: ostatnia akcja')).toBeTruthy();
+    click('Edytuj zdarzenie');
+    expect(screen.getByText('Na boisku: edytowane zdarzenie')).toBeTruthy();
   });
 });

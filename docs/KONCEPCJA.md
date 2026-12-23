@@ -220,6 +220,8 @@ Prawa część
 - dodatkowe parametry zależne od rodzaju zdarzenia;
 - informacje o aktualnej rotacji.
 
+Kolejność w panelu: aktualny wynik, aktualne ustawienie z rotacją, a pod nimi rejestracja akcji zaczynająca się od koszulek. Ustawienie dotyczy ostatniej akcji, a podczas edycji edytowanego zdarzenia.
+
 Interfejs powinien mieścić się na ekranie bez konieczności przewijania całej strony. Panele wyboru nie powinny być nieproporcjonalnie wysokie względem odtwarzacza.
 
 6. Szybkość obsługi i ergonomia
@@ -354,7 +356,9 @@ Przykład: użytkownik poprawia zagrywającego w zdarzeniu nr 10, a przy zdarzen
 
 Strefy: P1 prawa tylna, P2 prawa przednia, P3 środkowa przednia, P4 lewa przednia, P5 lewa tylna, P6 środkowa tylna.
 
-Na początku seta przypisujemy sześciu różnych zawodników do sześciu stref. Zapisujemy tylko to jedno ustawienie. Ustawienia w kolejnych rotacjach są wyliczane: przy każdej zmianie rotacji wszyscy przechodzą o jedną strefę (2 → 1, 1 → 6, 6 → 5, 5 → 4, 4 → 3, 3 → 2).
+Na początku seta przypisujemy sześciu różnych zawodników do sześciu stref. Numer rotacji oznacza strefę, w której stoi rozgrywający: P1 to rozgrywający w strefie 1. Konfiguracja pokazuje, kto według wybranej rotacji i ustawienia rozgrywa, żeby łatwo zauważyć pomyłkę.
+
+Zapisujemy tylko to jedno ustawienie. Ustawienia w kolejnych rotacjach są wyliczane: przy każdej zmianie rotacji wszyscy przechodzą o jedną strefę (2 → 1, 1 → 6, 6 → 5, 5 → 4, 4 → 3, 3 → 2).
 
 9.7. Libero
 

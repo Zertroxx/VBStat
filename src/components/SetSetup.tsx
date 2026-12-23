@@ -48,6 +48,10 @@ function SetSetup({ config, previousConfig, players, onSave, onCancel }: SetSetu
   const isLineupComplete = filledZones.length === 6;
   const usedPlayers = Object.values(lineup);
 
+  // Numer rotacji to strefa rozgrywającego, więc wiadomo, kto powinien nim być.
+  const setterId =
+    isLineupComplete && startRotation !== null ? lineup[startRotation] : undefined;
+
   function chooseZone(zone: Rotation, value: string) {
     setLineup((current) => {
       const next = { ...current };
@@ -174,6 +178,13 @@ function SetSetup({ config, previousConfig, players, onSave, onCancel }: SetSetu
               </label>
             ))}
           </div>
+
+          {setterId !== undefined && (
+            <p className="setter-hint">
+              Rozgrywający: <strong>{playerName(setterId)}</strong> (P{startRotation}). Jeśli
+              to nie on rozgrywa, popraw rotację albo ustawienie.
+            </p>
+          )}
 
           <div className="zone-grid libero-fields">
             <label className="zone-field">

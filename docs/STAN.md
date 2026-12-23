@@ -61,6 +61,8 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Konfiguracja seta: rotacja początkowa, zagrywka lub przyjęcie, opcjonalnie ustawienie w strefach i libero (9.1, 9.6, 9.7).
 - Automatyczne rotacje, ręczna korekta "−" i "+", przeliczanie po każdej zmianie (9.3–9.5).
 - Punkty z tabeli, "Punkt przeciwnika" i "Błąd przeciwnika", korekty wyniku i porównanie z wynikiem rzeczywistym (3.3, 3.4, 9.8).
+- Panel boczny: aktualny wynik, aktualne ustawienie z rotacją, rejestracja akcji od koszulek (5).
+- Podpowiedź w konfiguracji seta, kto według rotacji i ustawienia jest rozgrywającym (9.6).
 - Ostrzeżenie w historii, gdy według ustawienia zawodnika nie było na boisku albo zagrywa ktoś spoza P1 (9.3, 9.7).
 - Cofanie przyciskiem i `Ctrl+Z`, osobno w każdym secie, do 100 operacji (6).
 
@@ -106,8 +108,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 ## Do ustalenia przez autora
 1. Jakość wystawy przy ataku (3.2): z jaką dokładnością ją oceniać. Na razie nie rozwijamy, zostają dwa obecne rodzaje ataku.
 2. Mapa skrótów klawiszowych (6).
-3. Czy numer rotacji oznacza strefę rozgrywającego (P1 = rozgrywający w strefie 1)? Jeśli tak, aplikacja może sprawdzać zgodność rotacji z ustawieniem.
-4. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.
+3. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.
 
 ## Ustalone zasady
 - VBStat to aplikacja webowa, używana przede wszystkim na laptopie (1).
@@ -118,6 +119,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - "Drużyna" służy tylko akcji "Inne", np. błędom całego zespołu; zasadę można ustawić osobno dla każdego wyniku (3.1).
 - Korekta ręczna rotacji dotyczy ostatnio zapisanego lub właśnie edytowanego zdarzenia (9.4).
 - "Błąd rotacji" daje punkt przeciwnikowi (3.3).
+- Numer rotacji oznacza strefę rozgrywającego: P1 = rozgrywający w strefie 1 (9.6).
 - Libero jest zawsze w drugiej linii za jednego z dwóch środkowych, poza akcjami, w których ten środkowy zagrywa (9.7).
 - Skład meczowy wybieramy raz na mecz, bez zmian zawodników w trakcie seta (4).
 - Wynik rzeczywisty seta jest oficjalny, a wyliczony ma charakter kontrolny (9.8).

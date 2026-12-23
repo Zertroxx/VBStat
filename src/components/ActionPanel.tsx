@@ -53,12 +53,12 @@ function ActionPanel({
 }: ActionPanelProps) {
   return (
     <section className="action-panel">
-      <div className="panel-heading">
+      {status}
+
+      <div className="panel-heading registration-heading">
         <h2>{isEditing ? 'Edycja zdarzenia' : 'Rejestracja akcji'}</h2>
         <span>{matchPlayers.length} zawodników</span>
       </div>
-
-      {status}
 
       {lockedMessage && <p className="section-description">{lockedMessage}</p>}
 
