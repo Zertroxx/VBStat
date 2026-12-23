@@ -5,8 +5,10 @@
   margin-top: 22px;
 }
 
-/* Lista: nagłówek kolumn i kolejne akcje */
+/* Lista: nagłówek kolumn i kolejne akcje. Przewija się osobno, żeby film był blisko */
 .event-list {
+  max-height: max(320px, 60vh);
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -19,7 +21,7 @@
 .event-row {
   display: grid;
   grid-template-columns:
-    44px
+    58px
     34px
     minmax(90px, 1.1fr)
     minmax(80px, 0.8fr)
@@ -30,8 +32,13 @@
   gap: 8px;
 }
 
-/* Nagłówek kolumn: Czas, Rot., Zawodnik... */
+/* Nagłówek kolumn: Czas, Rot., Zawodnik... Zostaje na górze przy przewijaniu */
 .event-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex-shrink: 0;
+  background: #191e26;
   padding: 8px;
   border-bottom: 1px solid #35465c;
   color: #8299b5;
@@ -57,6 +64,7 @@
   margin-bottom: 10px;
   border: 1px solid #35465c;
   border-radius: 9px;
+  flex-shrink: 0;
   overflow: hidden;
 }
 
@@ -127,6 +135,30 @@
 .event-time {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+/* Czas, który można kliknąć, żeby zobaczyć ten moment */
+.event-time-link {
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: #8bb8ed;
+  font-family: inherit;
+  font-size: 12px;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.event-time-link:hover {
+  color: #ffffff;
+}
+
+/* Numer nagrania pod czasem, gdy set ma ich kilka */
+.event-time small {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
 }
 
 /* Zawodnik, "Drużyna" albo "Przeciwnik" */

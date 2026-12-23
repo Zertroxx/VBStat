@@ -27,7 +27,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 - **Zasady:** `KONCEPCJA.md`, punkt 11.4. Każdy etap to osobny pull request z testami.
 - **Etapy:**
   1. Model danych: nagrania w secie, moment w nagraniu, wersja 3 zapisu. **Status:** gotowe (23.12.2026).
-  2. YouTube: dodawanie, nazywanie i przełączanie nagrań, automatyczny czas, klikana historia, play/pauza, ±5 sekund.
+  2. YouTube: dodawanie, nazywanie i przełączanie nagrań, automatyczny czas, klikana historia, play/pauza, ±5 sekund. **Status:** do sprawdzenia przez autora.
   3. Eksport i import meczu do pliku.
   4. Lokalne MP4: wybór pliku, odtwarzanie, ponowne wskazanie.
   5. Pełne sterowanie: pasek postępu, prędkości, „Cofnij 5 sekund i zatrzymaj”, świadoma zmiana timestampu, skróty klawiszowe.

@@ -1,31 +1,44 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { SetReplay } from '../domain/replay';
-import type { GameEvent } from '../types';
+import type { GameEvent, Recording, VideoMark } from '../types';
 import CorrectionRow from './CorrectionRow';
 import EventRow from './EventRow';
 
 interface EventHistoryProps {
   replay: SetReplay;
+  recordings: Recording[];
   editingEventId: number | null;
   isLocked: boolean; // set zakończony albo bez konfiguracji
   onEditEvent: (event: GameEvent) => void;
   onDeleteEntry: (entryId: number) => void;
   onToggleFavorite: (eventId: number) => void;
+  onShowMoment: (video: VideoMark) => void;
 }
 
 // Historia seta: zdarzenia i korekty pogrupowane w akcje, które można zwijać.
 function EventHistory({
   replay,
+  recordings,
   editingEventId,
   isLocked,
   onEditEvent,
   onDeleteEntry,
   onToggleFavorite,
+  onShowMoment,
 }: EventHistoryProps) {
   // Klucz to ID akcji, wartość true oznacza akcję zwiniętą.
   const [collapsedActions, setCollapsedActions] = useState<Record<number, boolean>>({});
 
   const { rallies, contexts, rotationChanges } = replay;
+
+  // Lista ma własne przewijanie, więc po dodaniu wpisu pokazujemy jej koniec.
+  const listRef = useRef<HTMLDivElement>(null);
+  const lastEntryId = rallies.at(-1)?.entries.at(-1)?.id;
+  useEffect(() => {
+    if (listRef.current) {
+      listRef.current.scrollTop = listRef.current.scrollHeight;
+    }
+  }, [lastEntryId]);
 
   return (
     <div className="history">
@@ -34,7 +47,7 @@ function EventHistory({
       {rallies.length === 0 ? (
         <p>Nie zarejestrowano jeszcze żadnych akcji.</p>
       ) : (
-        <div className="event-list">
+        <div className="event-list" ref={listRef}>
           <div className="event-header">
             <span>Czas</span>
             <span>Rot.</span>
@@ -72,11 +85,13 @@ function EventHistory({
                         key={entry.id}
                         event={entry}
                         context={contexts.get(entry.id)}
+                        recordings={recordings}
                         isLocked={isLocked}
                         isEditing={editingEventId === entry.id}
                         onEdit={onEditEvent}
                         onDelete={onDeleteEntry}
                         onToggleFavorite={onToggleFavorite}
+                        onShowMoment={onShowMoment}
                       />
                     ) : (
                       <CorrectionRow

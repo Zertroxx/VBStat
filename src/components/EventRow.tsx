@@ -1,26 +1,31 @@
 import type { EventContext } from '../domain/replay';
-import type { GameEvent } from '../types';
+import type { GameEvent, Recording, VideoMark } from '../types';
 import { describeEvent, formatScore, issueLabels } from '../utils/eventDisplay';
+import EventTime from './EventTime';
 
 interface EventRowProps {
   event: GameEvent;
   context: EventContext | undefined;
+  recordings: Recording[];
   isLocked: boolean;
   isEditing: boolean;
   onEdit: (event: GameEvent) => void;
   onDelete: (eventId: number) => void;
   onToggleFavorite: (eventId: number) => void;
+  onShowMoment: (video: VideoMark) => void;
 }
 
 // Jeden wiersz historii: dane zdarzenia i przyciski edycji, usuwania i wyróżnienia.
 function EventRow({
   event,
   context,
+  recordings,
   isLocked,
   isEditing,
   onEdit,
   onDelete,
   onToggleFavorite,
+  onShowMoment,
 }: EventRowProps) {
   const display = describeEvent(event);
 
@@ -28,7 +33,7 @@ function EventRow({
     <div
       className={`event-row ${isEditing ? 'editing' : ''}`}
     >
-      <span className="event-time">{display.time}</span>
+      <EventTime video={event.video} recordings={recordings} onShowMoment={onShowMoment} />
 
       <span className="event-rotation">
         {context?.rotation ? `P${context.rotation}` : '–'}

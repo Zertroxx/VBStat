@@ -1,0 +1,192 @@
+import { useState } from 'react';
+import type { SubmitEvent } from 'react';
+import type { MatchRecording } from '../domain/recordings';
+import type { Recording } from '../types';
+
+interface RecordingListProps {
+  recordings: Recording[]; // nagrania bieżącego seta, także usunięte
+  matchRecordings: MatchRecording[]; // nagrania ze wszystkich setów
+  activeId: string | null;
+  onChoose: (recordingId: string) => void;
+  onChooseInMatch: (setId: number, recordingId: string) => void;
+  onAdd: (link: string, name: string) => string | null; // zwraca opis błędu
+  onRename: (recordingId: string, name: string) => void;
+  onRemove: (recording: Recording) => void;
+}
+
+// Nagrania seta: wybór aktywnego, dodawanie, zmiana nazwy i usuwanie.
+// Pod spodem zbiorcza lista meczu, jeśli nagrania są w kilku setach.
+function RecordingList({
+  recordings,
+  matchRecordings,
+  activeId,
+  onChoose,
+  onChooseInMatch,
+  onAdd,
+  onRename,
+  onRemove,
+}: RecordingListProps) {
+  const [isAdding, setIsAdding] = useState(false);
+  const [link, setLink] = useState('');
+  const [name, setName] = useState('');
+  const [problem, setProblem] = useState<string | null>(null);
+  const [renamed, setRenamed] = useState<{ id: string; name: string } | null>(null);
+
+  const setsWithRecordings = new Set(matchRecordings.map((item) => item.setId));
+  const showForm = isAdding || recordings.length === 0;
+
+  function closeForm() {
+    setIsAdding(false);
+    setLink('');
+    setName('');
+    setProblem(null);
+  }
+
+  function submitNew(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const error = onAdd(link, name);
+    if (error) {
+      setProblem(error);
+    } else {
+      closeForm();
+    }
+  }
+
+  function submitName(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (renamed) {
+      onRename(renamed.id, renamed.name);
+      setRenamed(null);
+    }
+  }
+
+  return (
+    <div className="recordings">
+      <div className="recordings-heading">
+        <h3>Nagrania seta</h3>
+        {!showForm && (
+          <button className="secondary-button" onClick={() => setIsAdding(true)}>
+            Dodaj nagranie
+          </button>
+        )}
+      </div>
+
+      {recordings.length > 0 && (
+        <ul className="recording-list">
+          {recordings.map((recording, index) => (
+            <li key={recording.id}>
+              {renamed?.id === recording.id ? (
+                <form className="recording-form" onSubmit={submitName}>
+                  <input
+                    aria-label="Nowa nazwa nagrania"
+                    autoFocus
+                    value={renamed.name}
+                    onChange={(e) => setRenamed({ id: recording.id, name: e.target.value })}
+                  />
+                  <button className="secondary-button" disabled={!renamed.name.trim()}>
+                    Zapisz
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={() => setRenamed(null)}
+                  >
+                    Anuluj
+                  </button>
+                </form>
+              ) : recording.isRemoved ? (
+                <span className="recording-removed">
+                  {index + 1}. {recording.name} (usunięte)
+                </span>
+              ) : (
+                <>
+                  <button
+                    className={`choice-button ${recording.id === activeId ? 'selected' : ''}`}
+                    aria-pressed={recording.id === activeId}
+                    onClick={() => onChoose(recording.id)}
+                  >
+                    {index + 1}. {recording.name}
+                  </button>
+                  <div className="event-actions">
+                    <button
+                      onClick={() => setRenamed({ id: recording.id, name: recording.name })}
+                      title="Zmień nazwę nagrania"
+                      aria-label={`Zmień nazwę nagrania ${recording.name}`}
+                    >
+                      ✎
+                    </button>
+                    <button
+                      onClick={() => onRemove(recording)}
+                      title="Usuń nagranie"
+                      aria-label={`Usuń nagranie ${recording.name}`}
+                    >
+                      🗑
+                    </button>
+                  </div>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {showForm && (
+        <form className="recording-form" onSubmit={submitNew}>
+          <input
+            aria-label="Link do nagrania z YouTube"
+            placeholder="Link z YouTube"
+            value={link}
+            onChange={(e) => {
+              setLink(e.target.value);
+              setProblem(null);
+            }}
+          />
+          <input
+            aria-label="Nazwa nagrania"
+            placeholder={`Nagranie ${recordings.length + 1}`}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <button className="secondary-button" disabled={!link.trim()}>
+            Dodaj
+          </button>
+          {recordings.length > 0 && (
+            <button type="button" className="secondary-button" onClick={closeForm}>
+              Anuluj
+            </button>
+          )}
+          {problem && (
+            <p className="video-error" role="alert">
+              {problem}
+            </p>
+          )}
+        </form>
+      )}
+
+      {setsWithRecordings.size > 1 && (
+        <details className="match-recordings">
+          <summary>Wszystkie nagrania meczu ({matchRecordings.length})</summary>
+          <ul>
+            {matchRecordings.map(({ setId, setNumber, recording }) => (
+              <li key={recording.id}>
+                Set {setNumber}:{' '}
+                {recording.isRemoved ? (
+                  <span className="recording-removed">{recording.name} (usunięte)</span>
+                ) : (
+                  <button
+                    className="link-button"
+                    onClick={() => onChooseInMatch(setId, recording.id)}
+                  >
+                    {recording.name}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
+export default RecordingList;

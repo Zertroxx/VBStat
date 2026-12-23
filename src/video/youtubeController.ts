@@ -1,0 +1,183 @@
+// Steruje jednym filmem YouTube przez wspólny interfejs VideoController.
+import { initialVideoState } from './videoController';
+import type { VideoController, VideoState } from './videoController';
+import { loadYouTubeApi } from './youtubeApi';
+import type { YouTubePlayer } from './youtubeApi';
+
+// Stany odtwarzacza zgłaszane przez YouTube.
+const PLAYING = 1;
+const BUFFERING = 3;
+
+// Tyle czasu YouTube może po skoku podawać jeszcze poprzednią pozycję.
+const SEEK_SETTLE_MS = 1000;
+
+const LOAD_ERROR =
+  'Nie udało się wczytać odtwarzacza YouTube. Sprawdź internet i blokadę reklam.';
+
+function describeError(code: number): string {
+  switch (code) {
+    case 2:
+      return 'Link do filmu jest nieprawidłowy.';
+    case 5:
+      return 'Przeglądarka nie może odtworzyć tego filmu.';
+    case 100:
+      return 'Film nie istnieje albo jest prywatny.';
+    case 101:
+    case 150:
+      return 'Właściciel filmu nie pozwala odtwarzać go poza YouTube.';
+    case 153:
+      return 'YouTube nie rozpoznał adresu tej strony i zablokował film (błąd 153).';
+    default:
+      return `YouTube zgłosił błąd (${code}).`;
+  }
+}
+
+export interface YouTubeController extends VideoController {
+  destroy(): void;
+}
+
+export function createYouTubeController(
+  container: HTMLElement,
+  videoId: string,
+  onChange: (state: VideoState) => void
+): YouTubeController {
+  let player: YouTubePlayer | null = null; // ustawiany, gdy film jest gotowy
+  let created: YouTubePlayer | null = null;
+  let isDestroyed = false;
+  let state = initialVideoState;
+
+  // Skok zlecony, zanim film był gotowy.
+  let requestedMoment: number | null = null;
+  // Nieuruchomiony film pokazuje tylko okładkę. Żeby zobaczyć wybrany moment,
+  // włączamy go bez dźwięku i zatrzymujemy, gdy tylko ruszy.
+  let preview: { seconds: number; wasMuted: boolean } | null = null;
+  let lastSeek: { seconds: number; at: number } | null = null;
+
+  function update(changes: Partial<VideoState>) {
+    state = { ...state, ...changes };
+    if (!isDestroyed) {
+      onChange(state);
+    }
+  }
+
+  function seekTo(seconds: number) {
+    player?.seekTo(seconds, true);
+    lastSeek = { seconds, at: Date.now() };
+  }
+
+  function endPreview() {
+    if (preview && !preview.wasMuted) {
+      player?.unMute();
+    }
+    preview = null;
+  }
+
+  function showAt(seconds: number) {
+    if (!player) {
+      requestedMoment = seconds;
+      return;
+    }
+    if (state.hasTime) {
+      // Pauza na końcu, bo sam skok może wznowić odtwarzanie.
+      seekTo(seconds);
+      player.pauseVideo();
+      return;
+    }
+    preview = { seconds, wasMuted: preview?.wasMuted ?? player.isMuted() };
+    player.mute();
+    seekTo(seconds); // zwykle samo włącza film
+    if (preview) {
+      player.playVideo();
+    }
+  }
+
+  function handleReady() {
+    if (isDestroyed) {
+      return;
+    }
+    player = created;
+    update({ isReady: true });
+    if (requestedMoment !== null) {
+      showAt(requestedMoment);
+      requestedMoment = null;
+    }
+  }
+
+  function handleStateChange(playerState: number) {
+    if (playerState === PLAYING && preview) {
+      seekTo(preview.seconds);
+      player?.pauseVideo();
+      endPreview();
+      update({ hasTime: true, isPlaying: false, error: null });
+      return;
+    }
+    if (playerState === PLAYING) {
+      update({ hasTime: true, isPlaying: true, error: null });
+    } else if (playerState !== BUFFERING) {
+      // Buforowanie nie zmienia stanu: film zaraz ruszy albo stoi dalej.
+      update({ isPlaying: false });
+    }
+  }
+
+  const host = document.createElement('div');
+  container.append(host);
+
+  loadYouTubeApi().then(
+    (api) => {
+      if (isDestroyed) {
+        return;
+      }
+      created = new api.Player(host, {
+        videoId,
+        width: '100%',
+        height: '100%',
+        playerVars: { playsinline: 1, rel: 0, origin: window.location.origin },
+        events: {
+          onReady: handleReady,
+          onStateChange: (event) => handleStateChange(event.data),
+          onError: (event) => {
+            endPreview();
+            update({ isPlaying: false, hasTime: false, error: describeError(event.data) });
+          },
+          // Przeglądarka nie pozwoliła włączyć filmu bez kliknięcia w niego.
+          onAutoplayBlocked: endPreview,
+        },
+      });
+    },
+    () => update({ error: LOAD_ERROR })
+  );
+
+  return {
+    getTime() {
+      if (!player || !state.hasTime) {
+        return null;
+      }
+      const reported = player.getCurrentTime();
+      const isSettling =
+        lastSeek !== null &&
+        Date.now() - lastSeek.at < SEEK_SETTLE_MS &&
+        Math.abs(reported - lastSeek.seconds) > 1;
+      return isSettling && lastSeek ? lastSeek.seconds : reported;
+    },
+    play() {
+      endPreview();
+      player?.playVideo();
+    },
+    pause() {
+      player?.pauseVideo();
+    },
+    seek(seconds) {
+      if (!player || !state.hasTime) {
+        return;
+      }
+      const duration = player.getDuration() || Infinity;
+      seekTo(Math.min(Math.max(seconds, 0), duration));
+    },
+    showAt,
+    destroy() {
+      isDestroyed = true;
+      created?.destroy();
+      container.replaceChildren();
+    },
+  };
+}

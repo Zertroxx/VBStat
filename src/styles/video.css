@@ -1,0 +1,142 @@
+/* Odtwarzacz i nagrania */
+
+/* Film YouTube (proporcje 16:9) */
+.video-embed {
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #080a0e;
+}
+
+/* Ramkę wstawia biblioteka YouTube */
+.video-embed iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* Przyciski pod filmem: −5 s, odtwórz/pauza, +5 s */
+.video-controls {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* Stała szerokość: napis się zmienia, a przyciski nie skaczą */
+.video-play-button {
+  min-width: 104px;
+}
+
+.video-controls button:disabled,
+.recording-form button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Problem z filmem lub linkiem */
+.video-error {
+  width: 100%;
+  margin: 10px 0 0;
+  color: #f0c66b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* --- Nagrania seta --- */
+
+.recordings {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #354256;
+}
+
+/* Nagłówek po lewej, "Dodaj nagranie" po prawej */
+.recordings-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.recordings-heading h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+/* Nagrania obok siebie, w razie potrzeby w kilku wierszach */
+.recording-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recording-list li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* Długa nazwa przechodzi do następnej linii */
+.recording-list .choice-button {
+  padding-inline: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* Usunięte nagranie: zostaje na liście, bo wskazują na nie zdarzenia */
+.recording-removed {
+  color: #8493a8;
+  font-size: 13px;
+}
+
+/* Dodawanie nagrania i zmiana nazwy */
+.recording-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.recording-list .recording-form {
+  margin-top: 0;
+}
+
+.recording-form input {
+  flex: 1 1 170px;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid #40516a;
+  border-radius: 8px;
+  background: #151b25;
+  color: #e8edf5;
+  font: inherit;
+  font-size: 14px;
+}
+
+/* Rozwijana lista nagrań ze wszystkich setów */
+.match-recordings {
+  margin-top: 12px;
+  color: #9eacbf;
+  font-size: 13px;
+}
+
+.match-recordings summary {
+  cursor: pointer;
+}
+
+.match-recordings ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.9;
+}
+
+.match-recordings .link-button,
+.video-error .link-button {
+  margin: 0;
+}

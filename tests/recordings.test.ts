@@ -32,7 +32,7 @@ import {
   upgradeBackupKey,
 } from '../src/storage/matchStorage';
 import type { MatchSet, VideoMark } from '../src/types';
-import { describeEvent } from '../src/utils/eventDisplay';
+import { formatTime } from '../src/utils/eventDisplay';
 import { config, events, newSet, scoreOf } from './helpers';
 
 beforeEach(() => localStorage.clear());
@@ -66,7 +66,7 @@ describe('nagrania seta', () => {
     const set = removeRecording(removeRecording(ace(withFilms(), mark), film.id), file.id);
     expect(set.recordings).toEqual([{ ...film, isRemoved: true }]);
     expect(events(set)[0].video).toEqual(mark);
-    expect(describeEvent(events(set)[0]).time).toBe('01:06');
+    expect(formatTime(events(set)[0].video!.seconds)).toBe('01:06');
   });
 
   it('zdarzenie przywrócone cofnięciem nadal ma swoje nagranie', () => {
@@ -145,11 +145,6 @@ describe('timestampy', () => {
       return { score, rotation, rallies: rallies.map((rally) => rally.entries.length) };
     };
     expect(summary(marked)).toEqual(summary(plain));
-  });
-
-  it('historia pokazuje 0:00 filmu inaczej niż brak nagrania', () => {
-    const set = ace(ace(withFilms(), createVideoMark(film.id, 0)), null);
-    expect(events(set).map((event) => describeEvent(event).time)).toEqual(['00:00', '–']);
   });
 });
 

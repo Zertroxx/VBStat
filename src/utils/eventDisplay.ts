@@ -43,11 +43,8 @@ export function formatTime(totalSeconds: number): string {
 
 // Zamienia ID zapisane w zdarzeniu na teksty widoczne w historii.
 export function describeEvent(event: GameEvent) {
-  const time = event.video ? formatTime(event.video.seconds) : '–';
-
   if (event.kind === 'opponent') {
     return {
-      time,
       player: teamLabels.opponent,
       action: 'Bez szczegółów',
       result: opponentEventLabels[event.type],
@@ -60,7 +57,6 @@ export function describeEvent(event: GameEvent) {
   const resultLabel = result?.label ?? 'Nieznany wynik';
 
   return {
-    time,
     player: playerName(event.playerId),
     action: action?.label ?? 'Nieznana akcja',
     result: attackType ? `${resultLabel} · ${attackType.label}` : resultLabel,

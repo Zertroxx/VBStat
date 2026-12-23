@@ -480,7 +480,7 @@ Timestampy:
 - edycja zdarzenia nie zmienia jego timestampu; zmiana wymaga osobnej, świadomej operacji;
 - kliknięcie timestampu przenosi dokładnie do zapisanego momentu i zatrzymuje film;
 - timestampy działają w setach aktywnych i zakończonych;
-- po usunięciu nagrania jego dane i powiązania ze zdarzeniami zostają; nagranie jest oznaczone jako usunięte, a timestampy są widoczne, ale nieaktywne.
+- po usunięciu nagrania jego dane i powiązania ze zdarzeniami zostają; nagranie jest oznaczone jako usunięte, a timestampy są widoczne, ale nieaktywne; ponowne dodanie tego samego linku w secie je przywraca.
 
 Odtwarzacz nie zmienia zasad edycji: zakończony set nadal można ponownie otworzyć i poprawić (9.8).
 

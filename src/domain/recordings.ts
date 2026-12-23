@@ -25,7 +25,7 @@ export function renameRecording(set: MatchSet, recordingId: string, name: string
 
 // Czy na nagranie wskazuje zdarzenie z historii albo takie, które może wrócić
 // po cofnięciu operacji.
-function isRecordingUsed(set: MatchSet, recordingId: string): boolean {
+export function isRecordingUsed(set: MatchSet, recordingId: string): boolean {
   return [...set.timeline, ...set.undo.flatMap((step) => step.timeline.removed)].some(
     (entry) =>
       (entry.kind === 'event' || entry.kind === 'opponent') &&
@@ -44,6 +44,25 @@ export function removeRecording(set: MatchSet, recordingId: string): MatchSet {
         )
       : set.recordings.filter((recording) => recording.id !== recordingId),
   };
+}
+
+// Przywraca usunięte nagranie, np. gdy użytkownik ponownie doda ten sam link.
+// ID się nie zmienia, więc timestampy zdarzeń znów działają.
+export function restoreRecording(set: MatchSet, recordingId: string): MatchSet {
+  return {
+    ...set,
+    recordings: set.recordings.map((recording) =>
+      recording.id === recordingId ? { ...recording, isRemoved: false } : recording
+    ),
+  };
+}
+
+// Nagranie, z którego pochodzi ostatnie zdarzenie z timestampem.
+export function lastUsedRecordingId(set: MatchSet): string | null {
+  const last = set.timeline.findLast(
+    (entry) => (entry.kind === 'event' || entry.kind === 'opponent') && entry.video !== null
+  );
+  return last && 'video' in last ? (last.video?.recordingId ?? null) : null;
 }
 
 export interface MatchRecording {

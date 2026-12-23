@@ -1,13 +1,23 @@
 import { useEffect, useState } from 'react';
 import ActionPanel from '../components/ActionPanel';
 import EventHistory from '../components/EventHistory';
+import RecordingList from '../components/RecordingList';
 import RosterSetup from '../components/RosterSetup';
 import SetBar from '../components/SetBar';
 import SetStatus from '../components/SetStatus';
 import TopBar from '../components/TopBar';
-import VideoPlaceholder from '../components/VideoPlaceholder';
+import VideoPanel from '../components/VideoPanel';
 import { actionTypes, defaultAttackType, roster } from '../data/mockData';
 import type { ActionId, ActionType, AttackTypeId } from '../data/mockData';
+import {
+  addRecording,
+  createRecording,
+  isRecordingUsed,
+  matchRecordings,
+  removeRecording,
+  renameRecording,
+  restoreRecording,
+} from '../domain/recordings';
 import { replaySet } from '../domain/replay';
 import { nextRotation, previousRotation } from '../domain/rotation';
 import {
@@ -36,10 +46,13 @@ import type {
   Match,
   MatchSet,
   OpponentEventType,
+  Recording,
   Rotation,
   SelectedPlayer,
 } from '../types';
 import { getAssignee } from '../utils/assignment';
+import { useVideo } from '../video/useVideo';
+import { parseYouTubeLink } from '../video/youtubeLink';
 import '../styles/App.css';
 
 // Główny komponent: przechowuje wspólny stan i przekazuje go do paneli.
@@ -63,6 +76,8 @@ function App() {
   const { activePlayers } = match;
   const currentSet =
     match.sets.find((set) => set.id === match.currentSetId) ?? match.sets[0];
+
+  const video = useVideo(match.sets, currentSet);
 
   // Rotacja, wynik i ustawienie są wyliczane z historii przy każdej zmianie.
   const replay = replaySet(currentSet);
@@ -249,18 +264,59 @@ function App() {
     }
   }
 
+  // Dodaje nagranie do bieżącego seta. Zwraca opis problemu albo null.
+  function addYouTubeRecording(link: string, name: string): string | null {
+    const videoId = parseYouTubeLink(link);
+    if (!videoId) {
+      return 'To nie wygląda na link do filmu z YouTube.';
+    }
+
+    const existing = currentSet.recordings.find(
+      ({ source }) => source.kind === 'youtube' && source.videoId === videoId
+    );
+    if (existing && !existing.isRemoved) {
+      return `To nagranie już jest w tym secie: „${existing.name}”.`;
+    }
+
+    // Dodanie kolejnego nagrania nie przerywa filmu, który jest teraz aktywny.
+    if (video.activeRecording) {
+      video.choose(video.activeRecording.id);
+    }
+    const newName = name.trim() || `Nagranie ${currentSet.recordings.length + 1}`;
+    const recording = createRecording(newName, { kind: 'youtube', videoId });
+    changeSet((set) =>
+      existing
+        ? renameRecording(restoreRecording(set, existing.id), existing.id, name)
+        : addRecording(set, recording)
+    );
+    return null;
+  }
+
+  function deleteRecording(recording: Recording) {
+    const note = isRecordingUsed(currentSet, recording.id)
+      ? ' Czasy zdarzeń zostaną w historii, ale nie będzie można ich odtworzyć.'
+      : '';
+    if (window.confirm(`Czy na pewno chcesz usunąć nagranie „${recording.name}”?${note}`)) {
+      changeSet((set) => removeRecording(set, recording.id));
+    }
+  }
+
   // Zapisuje punkt lub błąd przeciwnika albo poprawia edytowany wpis.
   function registerOpponentEvent(type: OpponentEventType) {
+    const mark = video.currentMark(); // czas z chwili kliknięcia
+
     changeSet((set) =>
       editingEventId !== null
         ? updateOpponentEvent(set, editingEventId, type)
-        : addEvent(set, { kind: 'opponent', video: null, type })
+        : addEvent(set, { kind: 'opponent', video: mark, type })
     );
     resetForm();
   }
 
   // Zapisuje nowe zdarzenie albo zmiany w edytowanym, a potem czyści formularz.
   function registerEvent() {
+    const mark = video.currentMark(); // czas z chwili kliknięcia
+
     if (selectedPlayer === null || !currentAction || !selectedResult) {
       return;
     }
@@ -283,7 +339,7 @@ function App() {
         ? updateEvent(set, editingEventId, eventData)
         : addEvent(set, {
             kind: 'event',
-            video: null, // do czasu integracji z odtwarzaczem
+            video: mark,
             ...eventData,
           })
     );
@@ -338,10 +394,30 @@ function App() {
 
         <div className="workspace">
           <section className="analysis-panel">
-            <VideoPlaceholder />
+            <VideoPanel video={video} />
+
+            <RecordingList
+              key={currentSet.id}
+              recordings={currentSet.recordings}
+              matchRecordings={matchRecordings(match)}
+              activeId={video.activeRecording?.id ?? null}
+              onChoose={video.choose}
+              onChooseInMatch={(setId, recordingId) => {
+                video.choose(recordingId, setId);
+                if (setId !== currentSet.id) {
+                  selectSet(setId);
+                }
+              }}
+              onAdd={addYouTubeRecording}
+              onRename={(recordingId, name) =>
+                changeSet((set) => renameRecording(set, recordingId, name))
+              }
+              onRemove={deleteRecording}
+            />
 
             <EventHistory
               replay={replay}
+              recordings={currentSet.recordings}
               editingEventId={editingEventId}
               isLocked={isLocked}
               onEditEvent={editEvent}
@@ -349,6 +425,7 @@ function App() {
               onToggleFavorite={(eventId) =>
                 changeSet((set) => toggleFavorite(set, eventId))
               }
+              onShowMoment={video.showMoment}
             />
           </section>
 
@@ -381,6 +458,7 @@ function App() {
               editedEvent?.kind === 'opponent' ? editedEvent.type : null
             }
             lastRallyHasPoint={replay.rallies.at(-1)?.hasPoint ?? false}
+            isVideoWaiting={video.activeRecording !== null && !video.state.hasTime}
             onOpponentEvent={registerOpponentEvent}
             currentAction={currentAction}
             assignee={assignee}

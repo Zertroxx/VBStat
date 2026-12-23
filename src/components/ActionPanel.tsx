@@ -10,6 +10,7 @@ interface ActionPanelProps {
   lockedMessage: string | null; // dlaczego nie można teraz rejestrować zdarzeń
   editedOpponentType: OpponentEventType | null; // edytowane zdarzenie uproszczone
   lastRallyHasPoint: boolean;
+  isVideoWaiting: boolean; // jest nagranie, ale nie podaje jeszcze czasu
   onOpponentEvent: (type: OpponentEventType) => void;
   currentAction: ActionType | undefined;
   assignee: Assignee;
@@ -35,6 +36,7 @@ function ActionPanel({
   lockedMessage,
   editedOpponentType,
   lastRallyHasPoint,
+  isVideoWaiting,
   onOpponentEvent,
   currentAction,
   assignee,
@@ -174,6 +176,12 @@ function ActionPanel({
         <button className="cancel-button" onClick={onCancelEdit}>
           Anuluj
         </button>
+      )}
+
+      {!lockedMessage && !isEditing && isVideoWaiting && (
+        <p className="form-hint">
+          Bez czasu nagrania. Włącz film, żeby zdarzenia dostawały timestamp.
+        </p>
       )}
 
       {!lockedMessage && (

@@ -82,7 +82,7 @@
   font-size: 18px;
 }
 
-/* Miejsce na odtwarzacz YouTube (proporcje 16:9) */
+/* Puste miejsce na film (proporcje 16:9) */
 .video-placeholder {
   aspect-ratio: 16 / 9;
   display: flex;
@@ -95,7 +95,7 @@
   text-align: center;
 }
 
-/* Napis "Odtwarzacz YouTube" */
+/* Napis "Brak nagrania w tym secie" */
 .video-placeholder h2 {
   margin: 14px 0 6px;
   color: #edf0f5;
