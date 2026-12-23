@@ -275,7 +275,7 @@ describe('zakończenie i ponowne otwarcie', () => {
 describe('sety', () => {
   it('bez konfiguracji nie można rejestrować zdarzeń', () => {
     const set = createSet(1, 1);
-    expect(addEvent(set, { kind: 'opponent', timeSeconds: 0, type: 'opponent_point' })).toBe(set);
+    expect(addEvent(set, { kind: 'opponent', video: null, type: 'opponent_point' })).toBe(set);
   });
 
   it('kolejny set dopiero po zakończeniu poprzedniego, zmiany się nie mieszają', () => {

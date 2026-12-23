@@ -23,7 +23,7 @@ export function add(
 ): MatchSet {
   return addEvent(set, {
     kind: 'event',
-    timeSeconds: 0,
+    video: null,
     playerId,
     actionId,
     resultId,
@@ -38,7 +38,7 @@ export const receive = (set: MatchSet, playerId = 5, resultId = 'positive') =>
   add(set, playerId, 'reception', resultId);
 
 export const opponent = (set: MatchSet, type: OpponentEventType) =>
-  addEvent(set, { kind: 'opponent', timeSeconds: 0, type });
+  addEvent(set, { kind: 'opponent', video: null, type });
 
 export function events(set: MatchSet): GameEvent[] {
   return set.timeline.filter(

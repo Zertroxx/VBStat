@@ -13,13 +13,25 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 1. Podział kodu na mniejsze pliki z komentarzami, bez zmian w działaniu. **Status:** gotowe (23.12.2026).
 2. Identyfikatory zamiast nazwisk i etykiet, czas w sekundach, przycisk "Anuluj", "Drużyna" tylko dla akcji "Inne". **Status:** gotowe (23.12.2026).
 3. Zapis lokalny w przeglądarce: zdarzenia, skład meczowy i wersja formatu; "Błąd rotacji" i przypisywanie zawodnika lub drużyny na poziomie wyniku. **Status:** gotowe (23.12.2026).
-4. Odtwarzacz YouTube: czas z nagrania, skok do zdarzenia, skróty klawiszowe (`Ctrl+Z` gotowe).
+4. Odtwarzacz wideo: YouTube, lokalne MP4 i timestampy. Etapy są niżej.
 5. Poprawki historii, w tym przesunięte nagłówki kolumn. Porządki w CSS bez zmian w wyglądzie: **gotowe** (23.12.2026).
 6. Supabase: logowanie, role, RLS.
 7. Analizy i statystyki. Dane w podziale na rotacje i ustawienia są już wyliczane (`src/domain/replay.ts`).
 8. Widok na telefonie, na późniejszym etapie.
 
 ## Zadania
+
+### Odtwarzacz wideo i timestampy
+- **Status:** w toku
+- **Cel:** zdarzenia mają czas z nagrania, a kliknięcie czasu w historii pokazuje dany moment.
+- **Zasady:** `KONCEPCJA.md`, punkt 11.4. Każdy etap to osobny pull request z testami.
+- **Etapy:**
+  1. Model danych: nagrania w secie, moment w nagraniu, wersja 3 zapisu. **Status:** gotowe (23.12.2026).
+  2. YouTube: dodawanie, nazywanie i przełączanie nagrań, automatyczny czas, klikana historia, play/pauza, ±5 sekund.
+  3. Eksport i import meczu do pliku.
+  4. Lokalne MP4: wybór pliku, odtwarzanie, ponowne wskazanie.
+  5. Pełne sterowanie: pasek postępu, prędkości, „Cofnij 5 sekund i zatrzymaj”, świadoma zmiana timestampu, skróty klawiszowe.
+- **Gotowe, gdy:** każdy etap da się sprawdzić w aplikacji, a brak nagrania niczego nie blokuje.
 
 ### Walidacja zakończenia akcji
 - **Status:** do zrobienia

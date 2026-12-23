@@ -32,6 +32,25 @@ export interface SetConfig {
   libero: LiberoSetup | null;
 }
 
+// --- Nagrania ---
+
+// Skąd pochodzi nagranie. Dla pliku z dysku nie zapisujemy ścieżki ani samego
+// pliku: użytkownik wskazuje go w aplikacji na komputerze, na którym pracuje.
+export type RecordingSource = { kind: 'youtube'; videoId: string } | { kind: 'local' };
+
+export interface Recording {
+  id: string; // stałe, także po zmianie nazwy i przeniesieniu na inny komputer
+  name: string;
+  source: RecordingSource;
+  isRemoved: boolean; // usunięte z listy, ale wskazują na nie wydarzenia
+}
+
+// Moment w nagraniu. Czas i nagranie są zawsze razem: sam czas nic nie znaczy.
+export interface VideoMark {
+  recordingId: string;
+  seconds: number; // z dokładnością do 0,1 s
+}
+
 // --- Historia seta: wpisy od najstarszego do najnowszego ---
 
 // Pojedyncze zdarzenie, np. przyjęcie lub atak konkretnego zawodnika.
@@ -39,7 +58,7 @@ export interface SetConfig {
 export interface VolleyballEvent {
   kind: 'event';
   id: number;
-  timeSeconds: number; // czas w nagraniu, w sekundach
+  video: VideoMark | null; // null: zapisano bez nagrania
   playerId: number | 'team';
   actionId: ActionId;
   resultId: string;
@@ -53,7 +72,7 @@ export type OpponentEventType = 'opponent_point' | 'opponent_error';
 export interface OpponentEvent {
   kind: 'opponent';
   id: number;
-  timeSeconds: number;
+  video: VideoMark | null;
   type: OpponentEventType;
   isFavorite: boolean;
 }
@@ -100,9 +119,11 @@ export interface UndoStep {
   timeline: { start: number; added: number; removed: TimelineEntry[] };
 }
 
+// Nagrania są poza SetState, więc cofanie operacji ich nie zmienia.
 export interface MatchSet extends SetState {
   id: number;
   number: number;
+  recordings: Recording[];
   undo: UndoStep[]; // ostatnia operacja na końcu
 }
 

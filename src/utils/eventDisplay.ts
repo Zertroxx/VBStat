@@ -43,7 +43,7 @@ export function formatTime(totalSeconds: number): string {
 
 // Zamienia ID zapisane w zdarzeniu na teksty widoczne w historii.
 export function describeEvent(event: GameEvent) {
-  const time = formatTime(event.timeSeconds);
+  const time = event.video ? formatTime(event.video.seconds) : '–';
 
   if (event.kind === 'opponent') {
     return {

@@ -12,6 +12,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `domain/scoring.ts`: tabela punktów i porównanie wyników.
 - `domain/replay.ts`: odtwarza set z historii; jedyne źródło rotacji, wyniku, akcji i ustawienia.
 - `domain/setOperations.ts`: wszystkie operacje na secie i cofanie.
+- `domain/recordings.ts`: nagrania seta, zbiorcza lista meczu i moment w nagraniu.
 - `components/SetBar.tsx`: wybór seta, konfiguracja, zakończenie i ponowne otwarcie.
 - `components/SetSetup.tsx`: formularz konfiguracji seta.
 - `components/FinishSetForm.tsx`: wynik rzeczywisty.
@@ -32,7 +33,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `styles/index.css`: podstawy całej strony (czcionka, tło, marginesy).
 - `styles/App.css`: wczytuje style części ekranu z tego samego katalogu: `layout.css` (układ strony), `controls.css` (wspólne przyciski i opisy), `setup.css` (skład i sety), `status.css` (stan seta), `registration.css` (rejestracja akcji), `history.css` (historia).
 
-Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis i cała aplikacja.
+Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, nagrania i cała aplikacja.
 
 ## Jak działa silnik seta
 1. Użytkownik wykonuje operację, np. usuwa zdarzenie. `setOperations.ts` zmienia historię i zapamiętuje, jak to cofnąć.
@@ -47,11 +48,11 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 ## Zaimplementowane
 - Skład meczowy: wybór aktywnych zawodników z listy 14, domyślnie zaznaczonych 8 (4).
 - Karty zawodników w formie koszulek z numerem i nazwą; wybrana karta jest wyróżniona (4.1).
-- Model zdarzenia: ID zawodnika (lub `team`), akcji, wyniku i rodzaju ataku; czas w sekundach (10).
+- Model zdarzenia: ID zawodnika (lub `team`), akcji, wyniku i rodzaju ataku; moment w nagraniu lub jego brak (10).
 - Przypisanie do zawodnika lub drużyny ustawiane dla rodzaju akcji i pojedynczego wyniku (pole `assignee` w `mockData.ts`). Obecnie "Drużynę" można wybrać tylko dla akcji "Inne" (3.1).
 - "Błąd rotacji" w akcji "Inne": zawsze przypisany drużynie, "Drużyna" wybiera się sama (3.1).
 - Zapis w przeglądarce (localStorage): skład meczowy, sety i cofanie zostają po odświeżeniu, a otwarte karty przeglądarki się synchronizują (10).
-- Wersja formatu zapisu (obecnie 2). Zapis w wersji 1 jest przenoszony automatycznie: zdarzenia trafiają do seta 1, a aplikacja prosi o jego konfigurację. Uszkodzony zapis trafia do kopii, a zapis z nowszej wersji aplikacji nie jest nadpisywany; oba przypadki pokazują komunikat (10).
+- Wersja formatu zapisu (obecnie 3). Starsze zapisy są przenoszone automatycznie, a kopia sprzed zmiany zostaje w przeglądarce (np. klucz `vbstat:current-match:v2`). Zdarzenia z wersji 1 trafiają do seta 1, a aplikacja prosi o jego konfigurację. Uszkodzony zapis trafia do kopii, a zapis z nowszej wersji aplikacji nie jest nadpisywany; oba przypadki pokazują komunikat (10).
 - Rejestracja zdarzenia: zawodnik lub "Drużyna", rodzaj, wynik. Katalog 7 rodzajów i ich wyników jest zgodny z koncepcją, gdzie są też definicje (3).
 - Dla ataku wybór: "Atak po wystawie" lub "Atak sytuacyjny" (3.2).
 - Reset formularza po zapisaniu zdarzenia (6).
@@ -66,6 +67,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Podpowiedź w konfiguracji seta, kto według rotacji i ustawienia jest rozgrywającym (9.6).
 - Ostrzeżenie w historii, gdy według ustawienia zawodnika nie było na boisku albo zagrywa ktoś spoza P1 (9.3, 9.7).
 - Cofanie przyciskiem i `Ctrl+Z`, osobno w każdym secie, do 100 operacji (6).
+- Model danych nagrań i timestampów (11.4): nagrania w secie, dodawanie, zmiana nazwy i usuwanie. Na razie bez interfejsu.
 
 ## Częściowo gotowe
 - Układ ekranu (5): panele są na miejscu, ale zamiast odtwarzacza jest puste pole. Strona nie mieści się na ekranie bez przewijania.
@@ -74,7 +76,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 
 ## Niezaimplementowane
 ### Rejestrowanie
-- Odtwarzacz YouTube i czas z nagrania; do tego czasu zdarzenie ma czas 0 (5, 11.4).
+- Odtwarzacz YouTube i MP4 oraz czas z nagrania; do tego czasu zdarzenie nie ma timestampu, a historia pokazuje „–” (5, 11.4).
 - Skróty klawiszowe poza `Ctrl+Z` (6).
 - Walidacja zakończenia akcji, np. dwa punkty w jednej akcji (3.3).
 - Jakość wystawy przy ataku (3.2).
@@ -88,7 +90,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 ### Późniejsze etapy (11)
 - Zarządzanie wieloma meczami.
 - Statystyki i analizy, filtrowanie ulubionych.
-- Eksport do Google Sheets, inne źródła nagrań, widok danych na telefonie.
+- Eksport do Google Sheets, widok danych na telefonie.
 
 ### Świadomie odłożone
 - Zmiany zawodników w trakcie seta i historia ich obecności na boisku.
@@ -112,6 +114,8 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 3. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.
 
 ## Ustalone zasady
+- Nagrania należą do seta, a zasady odtwarzacza i timestampów opisuje koncepcja (11.4).
+- Operacje na nagraniach nie trafiają do cofania i działają też w zakończonym secie. Nagranie, na które nie wskazuje żadne zdarzenie, po usunięciu znika całkowicie.
 - VBStat to aplikacja webowa, używana przede wszystkim na laptopie (1).
 - "Atak sytuacyjny" zostaje jako rodzaj ataku obok "Atak po wystawie" (3.2).
 - Edycja lub usunięcie zdarzenia przelicza automatyczne rotacje kolejnych zdarzeń aż do najbliższej korekty ręcznej (9.5).
