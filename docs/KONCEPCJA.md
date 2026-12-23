@@ -2,7 +2,7 @@ VBStat — koncepcja aplikacji
 
 1. Cel projektu
 
-VBStat to aplikacja desktopowa do rejestrowania i analizowania statystyk siatkarskich własnej drużyny.
+VBStat to aplikacja webowa do rejestrowania i analizowania statystyk siatkarskich własnej drużyny.
 
 Głównym zastosowaniem jest analiza nagrań meczowych, przede wszystkim filmów z YouTube. Użytkownik ogląda nagranie i na bieżąco zapisuje poszczególne zagrania zawodników, tworząc szczegółowy dziennik zdarzeń meczowych.
 
