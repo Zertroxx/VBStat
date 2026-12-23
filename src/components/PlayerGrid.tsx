@@ -4,14 +4,17 @@ import type { SelectedPlayer } from '../types';
 interface PlayerGridProps {
   players: Player[];
   selectedPlayer: SelectedPlayer;
+  teamAllowed: boolean;
   onSelectPlayer: (player: SelectedPlayer) => void;
 }
 
 // Karty zawodników w formie koszulek oraz karta "Drużyna".
 // Ponowne kliknięcie wybranej karty usuwa wybór.
+// Karta "Drużyna" jest nieaktywna, gdy wybrana akcja wymaga zawodnika.
 function PlayerGrid({
   players,
   selectedPlayer,
+  teamAllowed,
   onSelectPlayer,
 }: PlayerGridProps) {
   return (
@@ -61,6 +64,8 @@ function PlayerGrid({
 
       <button
         className={`team-card ${selectedPlayer === 'team' ? 'selected' : ''}`}
+        disabled={!teamAllowed}
+        title={teamAllowed ? undefined : 'Ta akcja wymaga wyboru zawodnika'}
         onClick={() =>
           onSelectPlayer(
             selectedPlayer === 'team' ? null : 'team'

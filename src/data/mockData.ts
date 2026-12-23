@@ -5,10 +5,32 @@ export interface Player {
   name: string;
 }
 
-export interface ActionType {
+export type ActionId =
+  | 'attack'
+  | 'serve'
+  | 'reception'
+  | 'block'
+  | 'defense'
+  | 'setting'
+  | 'other';
+
+export interface ActionResult {
   id: string;
   label: string;
-  results: string[];
+}
+
+export interface ActionType {
+  id: ActionId;
+  label: string;
+  allowsTeam: boolean; // czy zdarzenie można przypisać do całej drużyny
+  results: ActionResult[];
+}
+
+export type AttackTypeId = 'after_set' | 'situational';
+
+export interface AttackType {
+  id: AttackTypeId;
+  label: string;
 }
 
 export const roster: Player[] = [
@@ -28,45 +50,86 @@ export const roster: Player[] = [
   { id: 14, number: 14, name: 'Oskar J.' },
 ];
 
+// ID trafiają do zapisanych zdarzeń, więc nie należy ich zmieniać. Etykiety można.
+// "Drużynę" można wybrać tylko dla akcji z allowsTeam: true.
 export const actionTypes: ActionType[] = [
   {
     id: 'attack',
     label: 'Atak',
-    results: ['Punkt', 'Wybroniony', 'Zablokowany', 'Błąd'],
+    allowsTeam: false,
+    results: [
+      { id: 'point', label: 'Punkt' },
+      { id: 'defended', label: 'Wybroniony' },
+      { id: 'blocked', label: 'Zablokowany' },
+      { id: 'error', label: 'Błąd' },
+    ],
   },
   {
     id: 'serve',
     label: 'Zagrywka',
-    results: ['As', 'Udana', 'Błąd'],
+    allowsTeam: false,
+    results: [
+      { id: 'ace', label: 'As' },
+      { id: 'in_play', label: 'Udana' },
+      { id: 'error', label: 'Błąd' },
+    ],
   },
   {
     id: 'reception',
     label: 'Przyjęcie',
-    results: ['Perfekcyjne', 'Pozytywne', 'Negatywne', 'Błąd'],
+    allowsTeam: false,
+    results: [
+      { id: 'perfect', label: 'Perfekcyjne' },
+      { id: 'positive', label: 'Pozytywne' },
+      { id: 'negative', label: 'Negatywne' },
+      { id: 'error', label: 'Błąd' },
+    ],
   },
   {
     id: 'block',
     label: 'Blok',
-    results: ['Punkt', 'Wyblok', 'Bez efektu'],
+    allowsTeam: false,
+    results: [
+      { id: 'point', label: 'Punkt' },
+      { id: 'touch', label: 'Wyblok' },
+      { id: 'no_effect', label: 'Bez efektu' },
+    ],
   },
   {
     id: 'defense',
     label: 'Obrona',
-    results: ['Obrona', 'Obrona do kontry', 'Błąd'],
+    allowsTeam: false,
+    results: [
+      { id: 'defended', label: 'Obrona' },
+      { id: 'counterattack', label: 'Obrona do kontry' },
+      { id: 'error', label: 'Błąd' },
+    ],
   },
   {
     id: 'setting',
     label: 'Rozegranie',
-    results: ['Pozytywne', 'Negatywne'],
+    allowsTeam: false,
+    results: [
+      { id: 'positive', label: 'Pozytywne' },
+      { id: 'negative', label: 'Negatywne' },
+    ],
   },
   {
     id: 'other',
     label: 'Inne',
+    allowsTeam: true,
     results: [
-      'Błąd siatki',
-      'Przekroczenie linii',
-      'Przebicie w aut',
-      'Inne',
+      { id: 'net_fault', label: 'Błąd siatki' },
+      { id: 'line_fault', label: 'Przekroczenie linii' },
+      { id: 'out', label: 'Przebicie w aut' },
+      { id: 'other', label: 'Inne' },
     ],
   },
 ];
+
+export const attackTypes: AttackType[] = [
+  { id: 'after_set', label: 'Atak po wystawie' },
+  { id: 'situational', label: 'Atak sytuacyjny' },
+];
+
+export const defaultAttackType: AttackTypeId = 'after_set';

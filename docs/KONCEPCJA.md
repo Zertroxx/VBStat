@@ -254,6 +254,8 @@ Zasady przeliczania historii:
 - rotacja jest wyliczana z konfiguracji początkowej seta i kolejnych zdarzeń;
 - edycja lub usunięcie zdarzenia zmienia automatycznie przypisane rotacje następujących po nim zdarzeń, aż do najbliższej korekty ręcznej;
 - korekta ręczna zachowuje swoją wartość, a dalsze rotacje są liczone od niej;
+- korekta ręczna tworzy punkt kontrolny (checkpoint), który przechowuje ustawioną rotację oraz ostatniego zagrywającego znanego w momencie korekty;
+- pierwsza zagrywka za checkpointem jest porównywana z zagrywającym zapamiętanym w checkpoincie, więc zmiany przed nim nie wpływają na rotacje za nim;
 - zmiana w jednym secie nie wpływa na rotacje w innych setach.
 
 Przykład: użytkownik poprawia zagrywającego w zdarzeniu nr 10, a przy zdarzeniu nr 30 wcześniej ręcznie ustawił P4. Zmienić się mogą rotacje zdarzeń 10–29. Zdarzenie nr 30 zostaje w P4.

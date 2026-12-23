@@ -7,8 +7,8 @@ export function groupEvents(events: VolleyballEvent[]): ActionGroup[] {
     .reverse()
     .reduce<ActionGroup[]>((groups, event) => {
       const startsNewGroup =
-        event.action === 'Zagrywka' ||
-        event.action === 'Przyjęcie';
+        event.actionId === 'serve' ||
+        event.actionId === 'reception';
 
       if (groups.length === 0 || startsNewGroup) {
         groups.push({

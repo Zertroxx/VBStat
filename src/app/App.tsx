@@ -4,8 +4,8 @@ import EventHistory from '../components/EventHistory';
 import RosterSetup from '../components/RosterSetup';
 import TopBar from '../components/TopBar';
 import VideoPlaceholder from '../components/VideoPlaceholder';
-import { actionTypes, roster } from '../data/mockData';
-import type { ActionType } from '../data/mockData';
+import { actionTypes, defaultAttackType, roster } from '../data/mockData';
+import type { ActionId, ActionType, AttackTypeId } from '../data/mockData';
 import type { SelectedPlayer, VolleyballEvent } from '../types';
 import '../styles/App.css';
 
@@ -15,9 +15,9 @@ function App() {
     roster.slice(0, 8).map((player) => player.id)
   );
   const [selectedPlayer, setSelectedPlayer] = useState<SelectedPlayer>(null);
-  const [selectedAction, setSelectedAction] = useState<string | null>(null);
+  const [selectedAction, setSelectedAction] = useState<ActionId | null>(null);
   const [selectedResult, setSelectedResult] = useState<string | null>(null);
-  const [attackType, setAttackType] = useState('Atak po wystawie');
+  const [attackType, setAttackType] = useState<AttackTypeId>(defaultAttackType);
   const [events, setEvents] = useState<VolleyballEvent[]>([]);
   const [editingEventId, setEditingEventId] = useState<number | null>(null);
 
@@ -44,21 +44,35 @@ function App() {
   );
 
   // Zmiana rodzaju akcji czyści wybrany wcześniej wynik.
-  function chooseAction(actionId: string) {
+  // Czyści też "Drużynę", jeśli nowa akcja wymaga konkretnego zawodnika.
+  function chooseAction(actionId: ActionId) {
+    const action = actionTypes.find((item) => item.id === actionId);
+
     setSelectedAction(actionId);
     setSelectedResult(null);
+
+    if (selectedPlayer === 'team' && !action?.allowsTeam) {
+      setSelectedPlayer(null);
+    }
+  }
+
+  // Czyści formularz i wraca do rejestrowania nowych zdarzeń.
+  // Służy też jako "Anuluj": nie zmienia zapisanych zdarzeń.
+  function resetForm() {
+    setEditingEventId(null);
+    setSelectedPlayer(null);
+    setSelectedAction(null);
+    setSelectedResult(null);
+    setAttackType(defaultAttackType);
   }
 
   // Wczytuje zapisane zdarzenie do panelu, żeby można było je poprawić.
   function editEvent(event: VolleyballEvent) {
-    const player = roster.find((item) => item.name === event.player);
-    const action = actionTypes.find((item) => item.label === event.action);
-
     setEditingEventId(event.id);
-    setSelectedPlayer(event.player === 'Drużyna' ? 'team' : player?.id ?? null);
-    setSelectedAction(action?.id ?? null);
-    setSelectedResult(event.result);
-    setAttackType(event.detail ?? 'Atak po wystawie');
+    setSelectedPlayer(event.playerId);
+    setSelectedAction(event.actionId);
+    setSelectedResult(event.resultId);
+    setAttackType(event.attackTypeId ?? defaultAttackType);
   }
 
   function toggleFavorite(eventId: number) {
@@ -85,10 +99,7 @@ function App() {
     );
 
     if (editingEventId === eventId) {
-      setEditingEventId(null);
-      setSelectedPlayer(null);
-      setSelectedAction(null);
-      setSelectedResult(null);
+      resetForm();
     }
   }
 
@@ -98,16 +109,16 @@ function App() {
       return;
     }
 
-    const playerName =
-      selectedPlayer === 'team'
-        ? 'Drużyna'
-        : roster.find((player) => player.id === selectedPlayer)?.name ?? 'Nieznany zawodnik';
+    // Zabezpieczenie: tylko wybrane akcje można przypisać do drużyny.
+    if (selectedPlayer === 'team' && !currentAction.allowsTeam) {
+      return;
+    }
 
     const eventData = {
-      player: playerName,
-      action: currentAction.label,
-      result: selectedResult,
-      detail: selectedAction === 'attack' ? attackType : null,
+      playerId: selectedPlayer,
+      actionId: currentAction.id,
+      resultId: selectedResult,
+      attackTypeId: currentAction.id === 'attack' ? attackType : null,
     };
 
     if (editingEventId !== null) {
@@ -121,7 +132,7 @@ function App() {
     } else {
       const newEvent: VolleyballEvent = {
         id: Date.now(),
-        time: '00:00',
+        timeSeconds: 0, // do czasu integracji z odtwarzaczem
         ...eventData,
         isFavorite: false,
       };
@@ -129,11 +140,7 @@ function App() {
       setEvents((current) => [newEvent, ...current]);
     }
 
-    setEditingEventId(null);
-    setSelectedPlayer(null);
-    setSelectedAction(null);
-    setSelectedResult(null);
-    setAttackType('Atak po wystawie');
+    resetForm();
   }
 
   return (
@@ -173,6 +180,7 @@ function App() {
             onSelectResult={setSelectedResult}
             onSelectAttackType={setAttackType}
             onRegister={registerEvent}
+            onCancelEdit={resetForm}
           />
         </div>
       </main>

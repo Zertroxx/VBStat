@@ -11,7 +11,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 
 ## Propozycje (do potwierdzenia)
 1. Podział kodu na mniejsze pliki z komentarzami, bez zmian w działaniu. **Status:** gotowe (23.12.2026).
-2. Identyfikatory zamiast nazwisk i etykiet, czas w sekundach, przycisk "Anuluj".
+2. Identyfikatory zamiast nazwisk i etykiet, czas w sekundach, przycisk "Anuluj", "Drużyna" tylko dla akcji "Inne". **Status:** gotowe (23.12.2026).
 3. Zapis lokalny w przeglądarce.
 4. Odtwarzacz YouTube: czas z nagrania, skok do zdarzenia, skróty klawiszowe.
 5. Poprawki historii i CSS (w tym widok na telefonie).
@@ -23,7 +23,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 ### Rotacje
 - **Status:** do zrobienia
 - **Cel:** każde zdarzenie ma znaną rotację, co później pozwoli analizować wyniki w podziale na rotacje.
-- **Zależy od:** propozycji nr 2 (identyfikatory zamiast nazwisk i etykiet).
+- **Zależy od:** propozycji nr 2 (gotowe).
 - **Zasady** (szczegóły: `KONCEPCJA.md`, punkt 9):
   - Przed setem wybieramy rotację początkową (P1–P6) oraz zagrywkę lub przyjęcie na start.
   - Kolejność: P1 → P6 → P5 → P4 → P3 → P2 → P1.
@@ -31,10 +31,11 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
   - Przy kolejnych zagrywkach: ten sam zawodnik = bez zmian, inny zawodnik = przesunięcie o jedną.
   - Przyciski "−" i "+" ustawiają ręczną korektę przy ostatnio zapisanym lub właśnie edytowanym zdarzeniu.
   - Edycja lub usunięcie przelicza kolejne zdarzenia aż do najbliższej korekty ręcznej.
-  - Zagrywki nie można przypisać do "Drużyny".
+  - Korekta ręczna tworzy checkpoint: zapisuje ustawioną rotację i ostatniego zagrywającego znanego w momencie korekty.
+  - Pierwsza zagrywka za checkpointem jest porównywana z zagrywającym zapisanym w checkpoincie, a nie z aktualną historią sprzed niego.
 - **Gotowe, gdy:**
   - Start w P1 zagrywką: zagrywa Marek → P1, znowu Marek → P1, potem Tomek → P6.
   - Start w P1 przyjęciem: przyjęcie → P1, pierwsza własna zagrywka → P6.
   - Po ręcznej korekcie na P4 zagrywka innego zawodnika daje P3.
   - Zmiana zagrywającego we wcześniejszym zdarzeniu poprawia rotacje po nim, ale nie zmienia ręcznej korekty.
-  - Przy zagrywce nie da się wybrać "Drużyny".
+  - Zmiana zagrywającego w ostatniej zagrywce przed korektą nie zmienia żadnej rotacji za korektą.

@@ -497,6 +497,30 @@ select {
   cursor: not-allowed;
 }
 
+.cancel-button {
+  width: 100%;
+  min-height: 38px;
+  margin-top: 8px;
+  border: 1px solid #344256;
+  border-radius: 8px;
+  background: transparent;
+  color: #c3cedd;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.cancel-button:hover {
+  background: #344256;
+}
+
+.team-card:disabled,
+.team-card:disabled:hover {
+  background: #202d3f;
+  border-color: #35465c;
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .form-hint {
   color: #8493a8;
   font-size: 11px;

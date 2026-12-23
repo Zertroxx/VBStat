@@ -1,13 +1,15 @@
 // Wspólne typy używane w kilku plikach aplikacji.
+import type { ActionId, AttackTypeId } from './data/mockData';
 
 // Pojedyncze zdarzenie, np. przyjęcie lub atak konkretnego zawodnika.
+// Przechowuje same ID; nazwy do wyświetlenia daje utils/eventDisplay.ts.
 export interface VolleyballEvent {
   id: number;
-  time: string;
-  player: string;
-  action: string;
-  result: string;
-  detail: string | null;
+  timeSeconds: number; // czas w nagraniu, w sekundach
+  playerId: number | 'team';
+  actionId: ActionId;
+  resultId: string;
+  attackTypeId: AttackTypeId | null; // tylko dla ataku
   isFavorite: boolean;
 }
 

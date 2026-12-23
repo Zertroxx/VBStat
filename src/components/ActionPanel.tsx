@@ -1,5 +1,5 @@
-import { actionTypes } from '../data/mockData';
-import type { ActionType, Player } from '../data/mockData';
+import { actionTypes, attackTypes } from '../data/mockData';
+import type { ActionId, ActionType, AttackTypeId, Player } from '../data/mockData';
 import type { SelectedPlayer } from '../types';
 import PlayerGrid from './PlayerGrid';
 
@@ -7,15 +7,16 @@ interface ActionPanelProps {
   currentAction: ActionType | undefined;
   matchPlayers: Player[];
   selectedPlayer: SelectedPlayer;
-  selectedAction: string | null;
+  selectedAction: ActionId | null;
   selectedResult: string | null;
-  attackType: string;
+  attackType: AttackTypeId;
   isEditing: boolean;
   onSelectPlayer: (player: SelectedPlayer) => void;
-  onChooseAction: (actionId: string) => void;
-  onSelectResult: (result: string) => void;
-  onSelectAttackType: (type: string) => void;
+  onChooseAction: (actionId: ActionId) => void;
+  onSelectResult: (resultId: string) => void;
+  onSelectAttackType: (type: AttackTypeId) => void;
   onRegister: () => void;
+  onCancelEdit: () => void;
 }
 
 // Panel rejestracji i edycji: zawodnik, rodzaj akcji, wynik i rodzaj ataku.
@@ -32,6 +33,7 @@ function ActionPanel({
   onSelectResult,
   onSelectAttackType,
   onRegister,
+  onCancelEdit,
 }: ActionPanelProps) {
   return (
     <section className="action-panel">
@@ -41,12 +43,13 @@ function ActionPanel({
       </div>
 
       <p className="section-description">
-        1. Wybierz zawodnika lub całą drużynę.
+        1. Wybierz zawodnika (drużynę tylko dla akcji „Inne”).
       </p>
 
       <PlayerGrid
         players={matchPlayers}
         selectedPlayer={selectedPlayer}
+        teamAllowed={currentAction?.allowsTeam ?? true}
         onSelectPlayer={onSelectPlayer}
       />
 
@@ -77,11 +80,11 @@ function ActionPanel({
           <div className="choice-grid result-grid">
             {currentAction.results.map((result) => (
               <button
-                key={result}
-                className={`choice-button result-button ${selectedResult === result ? 'selected' : ''}`}
-                onClick={() => onSelectResult(result)}
+                key={result.id}
+                className={`choice-button result-button ${selectedResult === result.id ? 'selected' : ''}`}
+                onClick={() => onSelectResult(result.id)}
               >
-                {result}
+                {result.label}
               </button>
             ))}
           </div>
@@ -92,13 +95,13 @@ function ActionPanel({
                 Rodzaj ataku
               </p>
               <div className="choice-grid">
-                {['Atak po wystawie', 'Atak sytuacyjny'].map((type) => (
+                {attackTypes.map((type) => (
                   <button
-                    key={type}
-                    className={`choice-button detail-button ${attackType === type ? 'selected' : ''}`}
-                    onClick={() => onSelectAttackType(type)}
+                    key={type.id}
+                    className={`choice-button detail-button ${attackType === type.id ? 'selected' : ''}`}
+                    onClick={() => onSelectAttackType(type.id)}
                   >
-                    {type}
+                    {type.label}
                   </button>
                 ))}
               </div>
@@ -118,6 +121,12 @@ function ActionPanel({
       >
         {isEditing ? 'Zapisz zmiany' : 'Zarejestruj akcję'}
       </button>
+
+      {isEditing && (
+        <button className="cancel-button" onClick={onCancelEdit}>
+          Anuluj
+        </button>
+      )}
 
       <p className="form-hint">
         Po zapisaniu wyboru formularz zostanie wyczyszczony.

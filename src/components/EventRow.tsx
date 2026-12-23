@@ -1,4 +1,5 @@
 import type { VolleyballEvent } from '../types';
+import { describeEvent } from '../utils/eventDisplay';
 
 interface EventRowProps {
   event: VolleyballEvent;
@@ -16,21 +17,19 @@ function EventRow({
   onDelete,
   onToggleFavorite,
 }: EventRowProps) {
+  const display = describeEvent(event);
+
   return (
     <div
       className={`event-row ${isEditing ? 'editing' : ''}`}
     >
-      <span className="event-time">{event.time}</span>
+      <span className="event-time">{display.time}</span>
 
-      <strong className="event-player">{event.player}</strong>
+      <strong className="event-player">{display.player}</strong>
 
-      <span className="event-action">{event.action}</span>
+      <span className="event-action">{display.action}</span>
 
-      <span className="event-result">
-        {event.action === 'Atak' && event.detail
-          ? `${event.result} · ${event.detail}`
-          : event.result}
-      </span>
+      <span className="event-result">{display.result}</span>
 
       <div className="event-actions">
         <button
