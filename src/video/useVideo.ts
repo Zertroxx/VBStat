@@ -7,11 +7,13 @@ import type { MatchSet, Recording, VideoMark } from '../types';
 import { initialVideoState } from './videoController';
 import type { VideoController, VideoState } from './videoController';
 
+// ID seta → ID nagrania, od którego zaczynamy: to z ostatniego zdarzenia.
+function initialChoice(sets: MatchSet[]): Record<number, string | null> {
+  return Object.fromEntries(sets.map((set) => [set.id, lastUsedRecordingId(set)]));
+}
+
 export function useVideo(sets: MatchSet[], currentSet: MatchSet) {
-  // ID seta → ID wybranego nagrania. Na starcie: to z ostatniego zdarzenia.
-  const [chosen, setChosen] = useState<Record<number, string | null>>(() =>
-    Object.fromEntries(sets.map((set) => [set.id, lastUsedRecordingId(set)]))
-  );
+  const [chosen, setChosen] = useState(() => initialChoice(sets));
   const [state, setState] = useState<VideoState>(initialVideoState);
   const attached = useRef<{ recordingId: string; controller: VideoController } | null>(null);
   const positions = useRef(new Map<string, number>()); // ID nagrania → sekunda
@@ -32,6 +34,11 @@ export function useVideo(sets: MatchSet[], currentSet: MatchSet) {
     state,
     frameRef,
     choose,
+
+    // Po wczytaniu innego meczu wcześniejsze wybory nie mają znaczenia.
+    reset(newSets: MatchSet[]) {
+      setChosen(initialChoice(newSets));
+    },
 
     // Moment do zapisania w nowym zdarzeniu. null: zdarzenie bez timestampu.
     currentMark(): VideoMark | null {

@@ -19,6 +19,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `components/SetStatus.tsx`: wynik, rotacja, skład na boisku, cofanie.
 - `components/CorrectionRow.tsx`: wiersz historii z korektą ręczną.
 - `components/TopBar.tsx`: nagłówek z danymi meczu.
+- `components/MatchFileButtons.tsx`: eksport, import i powrót do poprzedniego meczu.
 - `components/RosterSetup.tsx`: skład meczowy.
 - `components/VideoPanel.tsx`: film aktywnego nagrania i przyciski pod nim.
 - `components/YouTubePlayer.tsx`: osadzony film YouTube.
@@ -30,6 +31,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `components/ActionPanel.tsx`: panel rejestracji i edycji zdarzenia.
 - `components/PlayerGrid.tsx`: karty zawodników i "Drużyna".
 - `storage/matchStorage.ts`: zapis i odczyt meczu w przeglądarce, wersja formatu i jej aktualizacje.
+- `storage/matchFile.ts`: mecz w pliku, czyli eksport i sprawdzanie wczytywanego pliku.
 - `video/useVideo.ts`: aktywne nagranie, czas dla nowego zdarzenia i skok do momentu.
 - `video/videoController.ts`: wspólny sposób sterowania filmem, niezależny od źródła nagrania.
 - `video/youtubeController.ts`, `video/youtubeApi.ts`, `video/youtubeLink.ts`: obsługa YouTube.
@@ -40,7 +42,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `styles/index.css`: podstawy całej strony (czcionka, tło, marginesy).
 - `styles/App.css`: wczytuje style części ekranu z tego samego katalogu: `layout.css` (układ strony), `controls.css` (wspólne przyciski i opisy), `setup.css` (skład i sety), `status.css` (stan seta), `registration.css` (rejestracja akcji), `video.css` (odtwarzacz i nagrania), `history.css` (historia).
 
-Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, nagrania, odtwarzacz i cała aplikacja. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
+Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz i cała aplikacja. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
 
 ## Jak działa silnik seta
 1. Użytkownik wykonuje operację, np. usuwa zdarzenie. `setOperations.ts` zmienia historię i zapamiętuje, jak to cofnąć.
@@ -78,6 +80,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Odtwarzacz YouTube: odtwórz/pauza, 5 sekund w tył i w przód (11.4).
 - Timestampy (11.4): czas zapisuje się sam przy rejestracji, a kliknięcie go w historii pokazuje dany moment i zatrzymuje film. Działa też w zakończonym secie.
 - Historia przewija się osobno, żeby film był blisko (5).
+- Eksport meczu do pliku i import na innym komputerze (11.4). Import sprawdza plik, pyta o zgodę i zachowuje kopię zastąpionego meczu (jedną, klucz `vbstat:previous-match`). Uszkodzony plik lub brak miejsca na kopię niczego nie zmienia.
 
 ## Częściowo gotowe
 - Układ ekranu (5): panele i odtwarzacz są na miejscu, ale strona nie mieści się na ekranie bez przewijania.
@@ -93,7 +96,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Edycja pełnej listy zawodników; jest wpisana w `mockData.ts` (4).
 
 ### Dane (1, 10)
-- Zapis poza przeglądarką: dane są tylko na jednym komputerze i znikną po wyczyszczeniu danych przeglądarki.
+- Automatyczny zapis poza przeglądarką: do czasu Supabase dane są na jednym komputerze i znikną po wyczyszczeniu danych przeglądarki, chyba że mecz wyeksportowano do pliku.
 - Rozpoczęcie nowego meczu: zapisany jest jeden bieżący mecz, a zdarzenia usuwa się pojedynczo.
 - Supabase, logowanie i role: Admin, Statystyk, Obserwator.
 
@@ -119,6 +122,10 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Po kliknięciu w film klawiatura należy do YouTube. `Ctrl+Z` działa znów, gdy mysz opuści film.
 - Po odświeżeniu strony film zaczyna się od początku; do miejsca pracy wraca się kliknięciem ostatniego timestampu.
 - Do sprawdzenia na prawdziwym filmie: dokładność czasu i zachowanie podczas reklam.
+
+## Ograniczenia pliku meczu
+- Plik zawiera ID zawodników, a ich lista jest w kodzie (`mockData.ts`). Oba komputery powinny mieć tę samą wersję aplikacji.
+- Import nie łączy zmian z dwóch komputerów i nie ostrzega, że plik jest starszy niż bieżący mecz. Potwierdzenie pokazuje datę zapisu pliku.
 
 ## Znane problemy
 - Na telefonie strona jest za szeroka (historia).

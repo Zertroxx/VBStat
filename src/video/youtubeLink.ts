@@ -1,5 +1,9 @@
 const PATHS_WITH_ID = ['embed', 'live', 'shorts', 'v'];
 
+export function isYouTubeVideoId(value: unknown): value is string {
+  return typeof value === 'string' && /^[\w-]{11}$/.test(value);
+}
+
 // Wyciąga ID filmu z linku skopiowanego z YouTube. null: to nie jest taki link.
 export function parseYouTubeLink(text: string): string | null {
   const link = text.trim();
@@ -21,5 +25,5 @@ export function parseYouTubeLink(text: string): string | null {
     id = first === 'watch' ? url.searchParams.get('v') : PATHS_WITH_ID.includes(first) ? second : null;
   }
 
-  return id && /^[\w-]{11}$/.test(id) ? id : null;
+  return isYouTubeVideoId(id) ? id : null;
 }

@@ -484,6 +484,12 @@ Timestampy:
 
 Odtwarzacz nie zmienia zasad edycji: zakończony set nadal można ponownie otworzyć i poprawić (9.8).
 
+Przenoszenie meczu między komputerami:
+
+- cały mecz można wyeksportować do pliku i wczytać na innym komputerze; plik zawiera skład, sety, historię, timestampy i linki, ale nie filmy ani ścieżki;
+- wczytanie pliku zastępuje bieżący mecz, więc aplikacja pyta o zgodę i zachowuje kopię zastąpionego meczu, do której można wrócić;
+- docelowo tę rolę przejmie Supabase, a plik zostanie kopią zapasową.
+
 11.5. Rozbudowa aplikacji
 
 - dodatkowe zakładki i moduły;

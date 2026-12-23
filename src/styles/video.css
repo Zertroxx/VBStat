@@ -29,12 +29,6 @@
   min-width: 104px;
 }
 
-.video-controls button:disabled,
-.recording-form button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
 /* Problem z filmem lub linkiem */
 .video-error {
   width: 100%;
