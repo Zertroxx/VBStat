@@ -1,8 +1,11 @@
 /* Historia akcji */
+
+/* Odstęp między odtwarzaczem a historią */
 .history {
   margin-top: 22px;
 }
 
+/* Lista: nagłówek kolumn i kolejne akcje */
 .event-list {
   display: flex;
   flex-direction: column;
@@ -27,6 +30,7 @@
   gap: 8px;
 }
 
+/* Nagłówek kolumn: Czas, Rot., Zawodnik... */
 .event-header {
   padding: 8px;
   border-bottom: 1px solid #35465c;
@@ -37,6 +41,7 @@
   text-transform: uppercase;
 }
 
+/* Pojedynczy napis w nagłówku */
 .event-header span {
   min-width: 0;
 }
@@ -55,6 +60,7 @@
   overflow: hidden;
 }
 
+/* Pasek "Akcja 1": kliknięcie zwija lub rozwija grupę */
 .action-group-header {
   display: flex;
   justify-content: space-between;
@@ -72,11 +78,13 @@
   background: #2b3c53;
 }
 
+/* Liczba wpisów po prawej */
 .action-group-header span {
   color: #8fa7c4;
   font-size: 12px;
 }
 
+/* Wnętrze rozwiniętej grupy */
 .action-group-events {
   padding: 4px 12px;
   background: #182435;
@@ -91,19 +99,23 @@
   background: #202d3f;
 }
 
+/* Ostatni wiersz w grupie bez linii pod spodem */
 .event-row:last-child {
   border-bottom: none;
 }
 
+/* Zdarzenie, które jest właśnie edytowane */
 .event-row.editing {
   background: #23466a;
 }
 
+/* Domyślny szary tekst w wierszu, np. czas i rodzaj akcji */
 .event-row span {
   color: #9eacbf;
   font-size: 12px;
 }
 
+/* Kolumny mogą się zwężać, gdy brakuje miejsca */
 .event-time,
 .event-player,
 .event-action,
@@ -111,16 +123,19 @@
   min-width: 0;
 }
 
+/* Czas w nagraniu */
 .event-time {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
+/* Zawodnik, "Drużyna" albo "Przeciwnik" */
 .event-player {
   color: #e8edf5;
   font-size: 13px;
 }
 
+/* Długie nazwy przechodzą do następnej linii */
 .event-player,
 .event-action {
   overflow-wrap: anywhere;
@@ -133,21 +148,25 @@
   color: #dce6f3;
 }
 
+/* Rotacja i stan: cyfry równej szerokości */
 .event-rotation,
 .event-score {
   font-variant-numeric: tabular-nums;
 }
 
+/* Wynik zdarzenia i stan seta: pogrubione, po prawej */
 .event-result,
 .event-score {
   font-weight: 700;
   text-align: right;
 }
 
+/* Wynik zdarzenia zawsze w jednej linii */
 .event-result {
   white-space: nowrap;
 }
 
+/* Znak ostrzeżenia, np. gdy zawodnika nie było na boisku */
 .event-row .event-issue {
   color: #f0c66b;
 }
@@ -163,7 +182,9 @@
   font-size: 12px;
 }
 
-/* Przyciski edycji, usuwania i wyróżnienia */
+/* --- Przyciski edycji, usuwania i wyróżnienia --- */
+
+/* Grupa przycisków po prawej stronie wiersza */
 .event-actions {
   display: flex;
   align-items: center;
@@ -171,6 +192,7 @@
   gap: 3px;
 }
 
+/* Pojedynczy przycisk z ikoną */
 .event-actions button {
   display: grid;
   place-items: center;
@@ -191,6 +213,7 @@
   color: #ffffff;
 }
 
+/* Gwiazdka wyróżnionego zdarzenia */
 .event-favorite-button.active {
   color: #f0c66b;
 }
