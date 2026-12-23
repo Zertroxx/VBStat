@@ -26,13 +26,13 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 - **Zasady:** do ustalenia. Pomysły: ostrzegać o dwóch zdarzeniach punktowych w jednej akcji, o akcji bez punktu oraz o zagrywce drużyny, która nie zdobyła poprzedniego punktu.
 
 ### Silnik seta: ustawienie, libero, punkty, cofanie
-- **Status:** gotowe (23.12.2026), czeka na scalenie
+- **Status:** gotowe (23.12.2026)
 - **Cel:** solidne podstawy pod statystyki w podziale na rotacje i ustawienia.
 - **Zasady:** `KONCEPCJA.md`, punkty 3.3, 3.4, 9 i 10.
 - **Gotowe, gdy:** przechodzą testy (`npm test`), a set można skonfigurować, zakończyć i ponownie otworzyć.
 
 ### Rotacje
-- **Status:** gotowe (23.12.2026), czeka na scalenie
+- **Status:** gotowe (23.12.2026)
 - **Cel:** każde zdarzenie ma znaną rotację, co później pozwoli analizować wyniki w podziale na rotacje.
 - **Zależy od:** propozycji nr 2 (gotowe).
 - **Zasady** (szczegóły: `KONCEPCJA.md`, punkt 9):

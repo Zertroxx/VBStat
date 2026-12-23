@@ -2,7 +2,7 @@
 
 Dokument porównuje kod z koncepcją (`docs/KONCEPCJA.md`). Numery w nawiasach to jej punkty.
 
-Aktualny kod: gałąź `chore/prepare-project-structure` (`main` ma starszą wersję w JSX). Silnik seta: gałąź `feat/silnik-seta`, do scalenia przez pull request.
+Aktualny kod: gałąź `chore/prepare-project-structure` (`main` ma starszą wersję w JSX).
 Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 
 ## Struktura kodu (`src/`)
