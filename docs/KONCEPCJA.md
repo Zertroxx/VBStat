@@ -1,25 +1,335 @@
-# VBStat: koncepcja
+VBStat — koncepcja aplikacji
 
-Plik z zasadami i logiką aplikacji. Uzupełniamy go wspólnie (autor + ChatGPT).
-Stan wdrożenia opisuje [STAN.md](STAN.md), a zadania do kodowania [ZADANIA.md](ZADANIA.md).
+1. Cel projektu
 
-## Ustalenia do tej pory
-- Aplikacja webowa do statystyk z meczów siatkarskich i ich późniejszej analizy.
-- Dane wprowadzane z nagrania meczu na YouTube; liczy się dokładność.
-- Wyniki mają być dostępne dla kolegów z drużyny.
-- Baza: Supabase z Row Level Security.
-- Role: Admin, Statystyk (wprowadza dane), Obserwator (tylko ogląda).
-- Projekt ma być całkowicie darmowy, w developmencie i w użytkowaniu.
-- Najpierw moduł logowania akcji, analizy później.
-- Kod czytelny, z komentarzami po polsku przy funkcjach.
+VBStat to aplikacja desktopowa do rejestrowania i analizowania statystyk siatkarskich własnej drużyny.
 
-## Propozycje do omówienia (jeszcze nie ustalone)
-- Model danych: mecz → set → wymiana → zdarzenie; wymiana kończy się punktem dla jednej ze stron.
-- Hosting: Cloudflare Pages (plan Free).
-- Eksport meczu do pliku jako kopia zapasowa.
+Głównym zastosowaniem jest analiza nagrań meczowych, przede wszystkim filmów z YouTube. Użytkownik ogląda nagranie i na bieżąco zapisuje poszczególne zagrania zawodników, tworząc szczegółowy dziennik zdarzeń meczowych.
 
-## Pytania otwarte
-1. Czy notujemy tylko naszą drużynę, czy przeciwnika też?
-2. Czy śledzimy rotacje i pozycje na boisku?
-3. Jakie statystyki chcemy oglądać (np. skuteczność ataku, jakość przyjęcia, błędy na zagrywce)?
-4. Czy lista wyników akcji jest wystarczająca (np. stopnie zagrywki)?
+Aplikacja ma zastąpić ręczne zapisywanie statystyk w arkuszach Google Sheets i ograniczyć czas potrzebny na późniejsze opracowywanie danych.
+
+Główne założenia:
+
+- szybkie i wygodne rejestrowanie zdarzeń podczas oglądania meczu;
+- możliwie mało czynności wykonywanych przez użytkownika;
+- automatyzacja obliczeń i grupowania danych;
+- możliwość poprawiania błędów bez konieczności ponownego wprowadzania całej historii;
+- gromadzenie danych w formie umożliwiającej późniejszą analizę indywidualną i zespołową.
+- nie analizujemy drużyny przeciwnej
+- aplikacja ma być darmowa w użytkowaniu i utrzymaniu
+- baza danych będzie oparta o supabase wraz z rolami Admina, Statystyka z usprawnieniami do dodawania danych do bazy, oraz obserwatora do oglądania wyników i analiz
+
+
+Aplikacja jest tworzona przede wszystkim z myślą o użytkowaniu na laptopie ale w przyszłości dostosujemy do oglądania danych na urządzeniu mobilnym
+
+2. Główna filozofia rejestrowania danych
+
+Podstawową jednostką statystyczną jest pojedyncze wykonanie zawodnika, a nie cała akcja siatkarska.
+
+Przykładowo:
+
+- zawodnik przyjmuje zagrywkę — zapisujemy przyjęcie;
+- rozgrywający wystawia piłkę — zapisujemy rozegranie;
+- zawodnik atakuje — zapisujemy atak;
+- zawodnik wykonuje obronę po ataku przeciwnika — zapisujemy obronę.
+
+Jedna akcja meczowa może więc zawierać kilka osobnych zdarzeń.
+
+Aplikacja powinna rozróżniać:
+
+- zdarzenie — pojedyncze wykonanie konkretnego zawodnika;
+- akcję — grupę zdarzeń należących do jednej wymiany piłki.
+
+Grupowanie zdarzeń ma ułatwiać późniejsze odtwarzanie przebiegu meczu i analizę poszczególnych akcji.
+
+3. Rodzaje zdarzeń i ich wyniki
+
+Podstawowy katalog zdarzeń:
+
+Rodzaj zdarzenia| Możliwe wyniki
+Atak| Punkt, Wybroniony, Zablokowany, Błąd
+Zagrywka| As, Udana, Błąd
+Przyjęcie| Perfekcyjne, Pozytywne, Negatywne, Błąd
+Blok| Punkt, Wyblok, Bez efektu
+Obrona| Obrona, Obrona do kontry, Błąd
+Rozegranie| Pozytywne, Negatywne
+Inne| Błąd siatki, Przekroczenie linii, Przebicie w aut, Inne
+
+Katalog stanowi podstawę rejestrowania zdarzeń. W przyszłości może być rozwijany, ale nowe kategorie powinny wynikać z rzeczywistych potrzeb analitycznych.
+
+3.1. Zasady interpretacji zdarzeń
+
+- Przyjęcie dotyczy przyjęcia zagrywki przeciwnika.
+- Obrona piłki po ataku przeciwnika jest rejestrowana jako Obrona, a nie Przyjęcie.
+- Zagrywka zawsze musi być przypisana do konkretnego zawodnika. Nie można zarejestrować zagrywki jako zdarzenia całej drużyny.
+- Pozostałe zdarzenia mogą być przypisywane zawodnikowi lub — tam, gdzie ma to sens — całej drużynie.
+
+3.2. Dodatkowe informacje o ataku
+
+Atak powinien umożliwiać zapisanie dodatkowego kontekstu, w szczególności rodzaju wystawy.
+
+Jednym z ustalonych wariantów jest Atak po wystawie.
+
+Docelowo istotna jest również możliwość rozróżnienia jakości sytuacji, z której zawodnik atakował, np.:
+
+- standardowa wystawa;
+- dobra wystawa;
+- wystawa niedokładna lub trudna, wymuszająca atak z gorszej pozycji.
+
+Celem jest uzyskanie bardziej miarodajnej oceny skuteczności zawodnika. Nie każdy błąd atakującego powinien być interpretowany w oderwaniu od jakości rozegrania.
+
+Szczegółowy model tych dodatkowych parametrów wymaga dalszego dopracowania.
+
+4. Zawodnicy i skład drużyny
+
+Aplikacja powinna rozróżniać pełną listę zawodników od składu aktywnego w konkretnym meczu.
+
+Założenia:
+
+- pełna lista zawodników jest edytowalna;
+- zawodnik posiada numer na koszulce i nazwę wyświetlaną w aplikacji;
+- w konkretnym meczu można wybrać zawodników aktywnych;
+- użytkownik nie musi wybierać wszystkich zawodników z listy;
+- przykładowo drużyna może mieć 14 zawodników w bazie, ale w danym meczu aktywnych będzie 8.
+
+Wybór zawodników powinien być szybki i wygodny.
+
+4.1. Wygląd kart zawodników
+
+Zawodnicy powinni być prezentowani w formie klikalnych kart przypominających koszulki siatkarskie.
+
+Przykład:
+
+#16 Marek S.
+
+Najważniejsze elementy:
+
+- numer zawodnika;
+- imię i nazwisko lub skrócona nazwa;
+- wyraźne zaznaczenie aktualnie wybranego zawodnika.
+
+Nazwa zawodnika powinna być bardziej czytelna niż numer.
+
+Nie jest potrzebny dodatkowy komunikat tekstowy informujący, który zawodnik został wybrany — wystarczy wyróżnienie jego karty.
+
+5. Interfejs rejestrowania zdarzeń
+
+Główny ekran powinien być zoptymalizowany pod kątem pracy podczas oglądania meczu.
+
+Docelowy układ:
+
+Lewa część
+
+- duży odtwarzacz wideo;
+- przede wszystkim obsługa nagrań z YouTube;
+- możliwość kontrolowania nagrania podczas rejestrowania zdarzeń.
+
+Dolna część
+
+- historia zarejestrowanych zdarzeń;
+- oś czasu lub lista zdarzeń z oznaczeniami czasowymi;
+- możliwość wyboru konkretnego zdarzenia z historii;
+- grupowanie zdarzeń w akcje.
+
+Historia powinna zajmować mniej więcej szerokość odtwarzacza.
+
+Prawa część
+
+- wybór zawodnika;
+- wybór rodzaju zdarzenia;
+- wybór wyniku;
+- dodatkowe parametry zależne od rodzaju zdarzenia;
+- informacje o aktualnej rotacji.
+
+Interfejs powinien mieścić się na ekranie bez konieczności przewijania całej strony. Panele wyboru nie powinny być nieproporcjonalnie wysokie względem odtwarzacza.
+
+6. Szybkość obsługi i ergonomia
+
+Rejestrowanie zdarzeń musi być możliwie szybkie.
+
+Założenia:
+
+- po zapisaniu zdarzenia formularz powinien się resetować;
+- użytkownik powinien móc szybko wybrać kolejnego zawodnika i kolejne zdarzenie;
+- obsługa powinna być możliwa zarówno myszą, jak i klawiaturą;
+- docelowo mają być dostępne skróty klawiszowe, np. wybór pierwszego zawodnika klawiszem "1";
+- użytkownik powinien móc szybko cofnąć ostatnie błędne zdarzenie za pomocą "Ctrl+Z".
+
+Szczegółowa mapa skrótów klawiszowych zostanie ustalona później.
+
+7. Historia zdarzeń i poprawianie błędów
+
+Historia zdarzeń jest jednym z najważniejszych elementów aplikacji.
+
+Użytkownik musi mieć możliwość:
+
+- przeglądania zarejestrowanych zdarzeń;
+- wybierania konkretnego zdarzenia;
+- edytowania jego danych;
+- usuwania zdarzeń;
+- oznaczania zdarzeń jako ulubione.
+
+Edycja powinna umożliwiać poprawienie zawodnika, rodzaju zdarzenia, wyniku i dodatkowych parametrów.
+
+Usunięcie zdarzenia nie powinno powodować niespójności pozostałej historii.
+
+Oznaczanie zdarzeń jako ulubione jest przydatne do późniejszej analizy, ale filtrowanie i rozbudowane wykorzystanie tej funkcji należy pozostawić na etap modułu analitycznego.
+
+8. Akcje i grupowanie zdarzeń
+
+Aplikacja powinna automatycznie grupować zdarzenia należące do jednej akcji.
+
+Punktem odniesienia do rozpoczęcia nowej akcji są:
+
+- zagrywka własnej drużyny;
+- przyjęcie zagrywki przeciwnika.
+
+Pozwala to rozdzielić kolejne wymiany i uporządkować historię meczu.
+
+Grupowanie powinno być spójne z logiką siatkarską, a nie tylko z kolejnością kliknięć użytkownika.
+
+9. Rotacje i konfiguracja rozpoczęcia seta
+
+System rotacji jest rozwijany jako osobny element logiki aplikacji.
+
+W przyszłości konfiguracja rozpoczęcia seta będzie częścią procesu rozpoczynania meczu. Już teraz należy jednak zaprojektować ją w taki sposób, aby nie była na stałe powiązana z jednym meczem lub jedną domyślną rotacją.
+
+Każdy set może rozpoczynać się w innej rotacji.
+
+9.1. Konfiguracja początkowa seta
+
+Przed rozpoczęciem rejestrowania zdarzeń użytkownik powinien określić:
+
+1. początkową rotację własnej drużyny — od P1 do P6;
+2. czy własna drużyna rozpoczyna set zagrywką, czy przyjęciem.
+
+Konfiguracja ta stanowi punkt odniesienia dla automatycznego wykrywania kolejnych rotacji.
+
+9.2. Kolejność rotacji
+
+Rotacje własnej drużyny zmieniają się w następującej kolejności:
+
+P1 → P6 → P5 → P4 → P3 → P2 → P1
+
+9.3. Automatyczne wykrywanie zmian rotacji
+
+Podstawą automatycznego wykrywania rotacji jest zawodnik wykonujący zagrywkę.
+
+Ustalone zasady:
+
+- jeżeli set rozpoczyna się zagrywką własnej drużyny, pierwsza zarejestrowana zagrywka nie powoduje zmiany rotacji;
+- jeżeli set rozpoczyna się przyjęciem, pierwsza zagrywka własnej drużyny oznacza przejście do kolejnej rotacji;
+- przy kolejnych zagrywkach porównywany jest zawodnik zagrywający z zawodnikiem wykonującym poprzednią własną zagrywkę;
+- jeżeli zagrywa ten sam zawodnik, rotacja pozostaje bez zmian;
+- jeżeli zagrywa inny zawodnik, rotacja przesuwa się o jedną pozycję zgodnie z ustaloną kolejnością.
+
+9.4. Korekta ręczna
+
+Automatyczne wykrywanie jest podstawowym sposobem pracy, ale użytkownik musi mieć możliwość ręcznej korekty.
+
+Przyczyną mogą być:
+
+- brakujące fragmenty nagrania;
+- pominięte zagrywki;
+- nieciągłość materiału wideo;
+- błędnie zarejestrowane zdarzenia.
+
+W panelu rejestrowania powinien być widoczny aktualny numer rotacji oraz przyciski:
+
+- "−" — poprzednia rotacja;
+- "+" — następna rotacja.
+
+Korekta ręczna powinna wpływać na dalsze automatyczne wyliczanie rotacji. System nie może po chwili automatycznie nadpisać poprawki użytkownika błędnym wyliczeniem.
+
+9.5. Rotacja przypisana do zdarzeń
+
+Każde zarejestrowane zdarzenie powinno przechowywać informację o rotacji, w której wystąpiło.
+
+Korekta wcześniejszego zdarzenia lub rotacji powinna zachowywać spójność dalszej historii.
+
+Szczegółowy mechanizm przeliczania historii po edycji zdarzeń i korektach ręcznych wymaga zaprojektowania przed implementacją. Nie należy ograniczać się do zmiany wyłącznie aktualnego numeru rotacji.
+
+10. Dane i model przechowywania
+
+Dane powinny być przechowywane w uporządkowanej strukturze, umożliwiającej późniejsze filtrowanie, agregowanie i analizowanie statystyk.
+
+Docelowo podstawowe informacje będą obejmowały:
+
+- identyfikator meczu;
+- datę;
+- przeciwnika;
+- numer seta;
+- zawodnika;
+- rodzaj zdarzenia;
+- wynik zdarzenia;
+- dodatkowe parametry;
+- czas w nagraniu;
+- numer rotacji;
+- informację o ulubionym zdarzeniu.
+
+Istotne jest zachowanie relacji pomiędzy meczem, setem, zawodnikami, akcjami i pojedynczymi zdarzeniami.
+
+Obecna aplikacja znajduje się na wcześniejszym etapie i nie ma jeszcze kompletnego systemu zarządzania meczami oraz setami. Nie należy jednak projektować aktualnych rozwiązań w sposób, który utrudni późniejsze dodanie tej hierarchii.
+
+11. Przyszłe kierunki rozwoju
+
+Poniższe funkcje są pomysłami na kolejne etapy projektu, a nie wymaganiami do natychmiastowej implementacji.
+
+11.1. Moduł analityczny
+
+- statystyki indywidualne zawodników;
+- statystyki całej drużyny;
+- analiza skuteczności poszczególnych elementów;
+- analiza wyników w podziale na rotacje;
+- filtrowanie zdarzeń, w tym oznaczonych jako ulubione;
+- porównywanie zawodników i meczów.
+
+11.2. Zarządzanie meczami
+
+- tworzenie i rozpoczynanie meczów;
+- zarządzanie setami;
+- osobna konfiguracja początkowa każdego seta;
+- przypisywanie składu do meczu;
+- zapisywanie wyniku meczu i poszczególnych setów.
+
+11.3. Integracja z danymi zewnętrznymi
+
+- możliwość przechowywania danych w Google Drive lub innym rozwiązaniu chmurowym;
+- eksport danych do Google Sheets;
+- automatyczne przygotowywanie zestawień dla drużyny;
+- możliwość przenoszenia aplikacji i danych na inny komputer.
+
+11.4. Obsługa nagrań
+
+- integracja z YouTube;
+- automatyczne pobieranie czasu zdarzenia z aktualnej pozycji filmu;
+- w przyszłości obsługa innych źródeł nagrań, nie tylko YouTube.
+
+11.5. Rozbudowa aplikacji
+
+- dodatkowe zakładki i moduły;
+- wygodniejsze zarządzanie zawodnikami;
+- bardziej zaawansowane narzędzia do analizy nagrań;
+- dalsza automatyzacja rejestrowania zdarzeń.
+
+12. Zasady projektowe
+
+Podczas rozwoju VBStat należy przestrzegać następujących zasad:
+
+1. Logika siatkarska jest nadrzędna. Aplikacja ma odzwierciedlać rzeczywisty przebieg gry i sposób interpretacji zdarzeń.
+2. Szybkość obsługi jest kluczowa. Rejestrowanie zdarzeń nie może odciągać uwagi od oglądania meczu.
+3. Automatyzacja z możliwością korekty. System powinien sam wykonywać powtarzalne czynności, ale użytkownik musi zachować kontrolę.
+4. Spójność danych. Edycja lub usunięcie wcześniejszego zdarzenia nie może pozostawiać błędnych zależności w historii.
+5. Rozwój etapami. Nie należy implementować wszystkich przyszłych funkcji od razu.
+6. Przygotowanie na rozbudowę. Aktualne rozwiązania powinny umożliwiać późniejsze dodanie zarządzania meczami, setami, bazą danych i modułem analitycznym.
+7. Brak samowolnych zmian koncepcji. Jeżeli implementacja wymaga zmiany wcześniej ustalonych zasad, należy najpierw przedstawić problem i możliwe rozwiązania użytkownikowi.
+
+---
+
+13. Podział na stan obecny i przyszłość
+
+Dokument opisuje docelową koncepcję aplikacji, a nie listę funkcji już zaimplementowanych.
+
+Aktualny stan techniczny i lista ukończonych funkcji powinny być prowadzone osobno w "docs/STAN.md".
+
+Konkretne zadania programistyczne, kryteria akceptacji i ograniczenia bieżących prac powinny znajdować się w "docs/ZADANIA.md".
