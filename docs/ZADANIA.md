@@ -14,9 +14,10 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 2. Identyfikatory zamiast nazwisk i etykiet, czas w sekundach, przycisk "Anuluj", "Drużyna" tylko dla akcji "Inne". **Status:** gotowe (23.12.2026).
 3. Zapis lokalny w przeglądarce: zdarzenia, skład meczowy i wersja formatu; "Błąd rotacji" i przypisywanie zawodnika lub drużyny na poziomie wyniku. **Status:** gotowe (23.12.2026).
 4. Odtwarzacz YouTube: czas z nagrania, skok do zdarzenia, skróty klawiszowe (`Ctrl+Z` gotowe).
-5. Poprawki historii i CSS (w tym widok na telefonie).
+5. Poprawki historii, w tym przesunięte nagłówki kolumn. Porządki w CSS bez zmian w wyglądzie: **gotowe** (23.12.2026).
 6. Supabase: logowanie, role, RLS.
 7. Analizy i statystyki. Dane w podziale na rotacje i ustawienia są już wyliczane (`src/domain/replay.ts`).
+8. Widok na telefonie, na późniejszym etapie.
 
 ## Zadania
 
