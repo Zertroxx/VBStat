@@ -1,10 +1,13 @@
 /* Elementy wspólne: opisy i przyciski używane w kilku częściach ekranu */
+
+/* Szary tekst pomocniczy, np. "2. Wybierz rodzaj akcji." */
 .section-description {
   color: #9eacbf;
   font-size: 13px;
   line-height: 1.5;
 }
 
+/* Przycisk dodatkowy, np. "Konfiguruj Skład", "Zakończ set" */
 .secondary-button {
   padding: 10px 15px;
   border: 1px solid #40516a;
@@ -25,11 +28,13 @@
   gap: 8px;
 }
 
+/* Siatka w 3 kolumnach: rodzaje akcji i rotacje P1–P6 */
 .action-grid,
 .rotation-choices {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+/* Przycisk wyboru: rodzaj akcji, wynik, rotacja, numer seta */
 .choice-button {
   min-height: 38px;
   padding: 8px 7px;
@@ -43,6 +48,7 @@
   transition: background 0.15s, border-color 0.15s;
 }
 
+/* Po najechaniu myszą */
 .choice-button:hover {
   background: #2b3c53;
   border-color: #6b8db8;
@@ -56,10 +62,12 @@
   color: #ffffff;
 }
 
+/* Rodzaj ataku: mniejszy tekst na przycisku */
 .detail-button {
   font-size: 12px;
 }
 
+/* Główny niebieski przycisk, np. "Zarejestruj akcję", "Zapisz konfigurację" */
 .register-button {
   width: 100%;
   min-height: 43px;
@@ -77,12 +85,14 @@
   background: #3698ed;
 }
 
+/* Nieaktywny, dopóki brakuje wymaganych danych */
 .register-button:disabled {
   background: #344256;
   color: #8290a3;
   cursor: not-allowed;
 }
 
+/* Przycisk z samą ramką: "Anuluj" i "Cofnij" */
 .cancel-button {
   width: 100%;
   min-height: 38px;
@@ -99,6 +109,7 @@
   background: #344256;
 }
 
+/* Przycisk wyglądający jak link: "Wyczyść ustawienie" */
 .link-button {
   margin-top: 10px;
   padding: 0;
@@ -110,6 +121,7 @@
   cursor: pointer;
 }
 
+/* Wygaszone przyciski, których nie można teraz użyć */
 .cancel-button:disabled,
 .stepper button:disabled,
 .event-actions button:disabled {

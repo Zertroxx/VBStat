@@ -1,4 +1,6 @@
 /* Sekcje nad panelami: skład meczowy i sety */
+
+/* Ramka sekcji: jedna dla składu, druga dla setów */
 .setup-section {
   margin-bottom: 22px;
   padding: 18px 22px;
@@ -7,6 +9,7 @@
   background: #1c2635;
 }
 
+/* Górny wiersz sekcji: treść po lewej, przyciski po prawej */
 .setup-heading {
   display: flex;
   justify-content: space-between;
@@ -14,22 +17,27 @@
   gap: 16px;
 }
 
+/* Nagłówek "Skład meczowy" */
 .setup-heading h2 {
   margin: 0;
 }
 
+/* Liczba wybranych zawodników */
 .setup-heading p {
   margin: 6px 0 0;
   color: #9eacbf;
 }
 
-/* Skład meczowy */
+/* --- Skład meczowy --- */
+
+/* Rozwijana lista zawodników */
 .roster-config {
   margin-top: 18px;
   padding-top: 14px;
   border-top: 1px solid #354256;
 }
 
+/* Siatka zawodników: tyle kolumn, ile się zmieści */
 .checkbox-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
@@ -37,6 +45,7 @@
   margin-top: 14px;
 }
 
+/* Jeden zawodnik z polem wyboru */
 .roster-checkbox {
   display: flex;
   align-items: center;
@@ -48,19 +57,23 @@
   cursor: pointer;
 }
 
+/* Pole wyboru (ptaszek) */
 .roster-checkbox input {
   width: 16px;
   height: 16px;
   accent-color: #58a6ff;
 }
 
+/* Numer zawodnika, np. "#7" */
 .small-number {
   min-width: 25px;
   color: #8fa4bf;
   font-size: 12px;
 }
 
-/* Pasek setów */
+/* --- Pasek setów --- */
+
+/* Przyciski setów po lewej i działania na secie po prawej */
 .set-tabs,
 .set-actions {
   display: flex;
@@ -68,34 +81,41 @@
   gap: 8px;
 }
 
+/* Przycisk z numerem seta jest szerszy niż zwykły przycisk wyboru */
 .set-tabs .choice-button {
   padding: 7px 14px;
 }
 
+/* Ostrzeżenie: wynik rzeczywisty różni się od wyniku z historii */
 .score-difference {
   margin: 10px 0 0;
   color: #f3dfb5;
   font-size: 13px;
 }
 
-/* Formularze seta: konfiguracja i zakończenie */
+/* --- Formularze seta: konfiguracja i zakończenie --- */
+
+/* Obszar formularza oddzielony linią */
 .set-form {
   margin-top: 14px;
   padding-top: 14px;
   border-top: 1px solid #354256;
 }
 
+/* Nagłówki pól, np. "Rotacja początkowa" */
 .set-form h3 {
   margin: 14px 0 8px;
   font-size: 14px;
 }
 
+/* Dwie kolumny: rotacja i pierwsza akcja, obok ustawienie zawodników */
 .set-form-columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   gap: 28px;
 }
 
+/* Przerywana linia z napisem "siatka" */
 .net-label {
   margin: 0 0 8px;
   border-bottom: 2px dashed #6b8db8;
@@ -104,12 +124,14 @@
   text-align: center;
 }
 
+/* Strefy boiska w układzie 3 na 2, a pod nimi pola libero */
 .zone-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
+/* Jedna strefa: podpis i lista zawodników */
 .zone-field {
   display: flex;
   flex-direction: column;
@@ -118,10 +140,12 @@
   font-size: 12px;
 }
 
+/* Wyróżniona część podpisu, np. "P4", "Libero" */
 .zone-field strong {
   color: #e8edf5;
 }
 
+/* Listy zawodników i pola na wynik końcowy */
 .zone-field select,
 .finish-fields input {
   width: 100%;
@@ -133,10 +157,12 @@
   color: #edf0f5;
 }
 
+/* Wybór libero jest zablokowany, dopóki nie ma pełnej szóstki */
 .zone-field select:disabled {
   opacity: 0.5;
 }
 
+/* Podpowiedź, kto według ustawienia jest rozgrywającym */
 .setter-hint {
   margin: 12px 0 0;
   color: #f0c66b;
@@ -144,14 +170,17 @@
   line-height: 1.5;
 }
 
+/* Odstęp nad polami libero */
 .libero-fields {
   margin-top: 14px;
 }
 
+/* Wybór pary środkowych zajmuje dwie kolumny */
 .libero-pair {
   grid-column: span 2;
 }
 
+/* Dolny wiersz konfiguracji oraz wiersz z wynikiem końcowym */
 .set-form-footer,
 .finish-fields {
   display: flex;
@@ -161,16 +190,19 @@
   margin-top: 16px;
 }
 
+/* Przyciski wyrównane do dołu pól z wynikiem */
 .finish-fields {
   align-items: flex-end;
 }
 
+/* Pole wyniku z podpisem: "My" i "Przeciwnik" */
 .finish-fields label {
   width: 110px;
   color: #9eacbf;
   font-size: 13px;
 }
 
+/* W formularzach seta przyciski mają szerokość tekstu, a nie całego wiersza */
 .set-form-footer .register-button,
 .set-form-footer .cancel-button,
 .finish-fields .register-button,
@@ -181,6 +213,7 @@
   padding: 0 18px;
 }
 
+/* Wąskie okno (do 800 px): wszystko w jednej kolumnie */
 @media (max-width: 800px) {
   .setup-heading {
     align-items: flex-start;

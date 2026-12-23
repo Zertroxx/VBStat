@@ -1,14 +1,18 @@
 /* Stan seta w panelu bocznym: wynik, rotacja, skład na boisku */
+
+/* Nagłówek "Aktualny wynik" */
 .set-status > h2 {
   margin-bottom: 10px;
 }
 
+/* Wynik: dwa pola obok siebie */
 .score-board {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
+/* Pole jednej drużyny: "My" albo "Przeciwnik" */
 .score-team {
   padding: 8px 4px;
   border-radius: 8px;
@@ -18,6 +22,7 @@
   text-align: center;
 }
 
+/* Wartość z przyciskami − i +: punkty i rotacja */
 .stepper {
   display: flex;
   align-items: center;
@@ -26,6 +31,7 @@
   margin-top: 5px;
 }
 
+/* Duża liczba punktów albo numer rotacji */
 .stepper strong {
   min-width: 34px;
   color: #ffffff;
@@ -33,6 +39,7 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Przyciski − i + */
 .stepper button {
   width: 28px;
   height: 28px;
@@ -44,6 +51,7 @@
   cursor: pointer;
 }
 
+/* Wiersz "Aktualne ustawienie" z rotacją po prawej */
 .lineup-heading {
   display: flex;
   justify-content: space-between;
@@ -52,16 +60,19 @@
   margin-top: 20px;
 }
 
+/* Opis pod nagłówkiem, np. "Na boisku: ostatnia akcja" */
 .lineup-heading p {
   margin: 0;
 }
 
+/* Napis "Rotacja" i jej przyciski */
 .rotation-control {
   color: #9eacbf;
   font-size: 12px;
   text-align: center;
 }
 
+/* Boisko: 6 stref, przerywana linia u góry to siatka */
 .court {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -71,6 +82,7 @@
   border-top: 2px dashed #6b8db8;
 }
 
+/* Jedna strefa z nazwiskiem zawodnika */
 .court div {
   padding: 5px;
   border-radius: 6px;
@@ -80,11 +92,13 @@
   text-align: center;
 }
 
+/* Numer strefy nad nazwiskiem */
 .court small {
   display: block;
   color: #8fa7c4;
 }
 
+/* Strefa, w której stoi libero (żółte tło) */
 .court .libero {
   background: #4b3d1c;
   color: #ffe4a3;
