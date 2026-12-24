@@ -48,13 +48,15 @@ Grupowanie zdarzeń ma ułatwiać późniejsze odtwarzanie przebiegu meczu i ana
 Podstawowy katalog zdarzeń:
 
 Rodzaj zdarzenia| Możliwe wyniki
-Atak| Punkt, Wybroniony, Zablokowany, Błąd
+Atak| Punkt, Nieskończony, Zablokowany, Błąd
 Zagrywka| As, Udana, Błąd
 Przyjęcie| Perfekcyjne, Pozytywne, Negatywne, Błąd
 Blok| Punkt, Wyblok, Bez efektu
 Obrona| Obrona, Obrona do kontry, Błąd
-Rozegranie| Pozytywne, Negatywne
+Rozegranie| Pozytywne, Negatywne, Błąd, Wystawa sytuacyjna
 Inne| Błąd siatki, Przekroczenie linii, Przebicie w aut, Błąd rotacji, Inne
+
+Wyniki Rozegrania "Błąd" i "Wystawa sytuacyjna" oraz rodzaje obrony (3.2.2) autor zatwierdził 24.12.2026 po audycie modelu danych. Jeszcze niewdrożone, podobnie jak nazwa ataku "Nieskończony", który w aplikacji nazywa się dotąd "Wybroniony".
 
 Katalog stanowi podstawę rejestrowania zdarzeń. W przyszłości może być rozwijany, ale nowe kategorie powinny wynikać z rzeczywistych potrzeb analitycznych.
 
@@ -77,7 +79,7 @@ Inne: Błąd rotacji| Drużyna
 Atak:
 
 - Punkt — atak bezpośrednio kończy wymianę punktem dla nas, także po odbiciu piłki od bloku lub obrońcy.
-- Wybroniony — przeciwnik utrzymał piłkę w grze i wymiana trwa.
+- Nieskończony — piłka pozostała w grze i wymiana trwa: przeciwnik ją obronił albo odbiła się od jego bloku i ją podbiliśmy (Asekuracja, 3.2.2).
 - Zablokowany — przeciwnik zdobył punkt blokiem.
 - Błąd — atak w aut, w siatkę lub z naruszeniem przepisów; punkt dla przeciwnika.
 
@@ -100,7 +102,9 @@ Blok:
 - Wyblok — blok spowolnił lub podbił piłkę i nasza drużyna może grać dalej.
 - Bez efektu — blok nie pomógł drużynie, np. atak go ominął albo piłka wyszła po nim w aut.
 
-Obrona:
+Nie ma osobnego wyniku "Aut po bloku" (decyzja autora, 24.12.2026). Gdy przeciwnik zdobywa punkt po autowym odbiciu od naszego bloku, zapisujemy Blok: Bez efektu, a potem "Punkt przeciwnika". Dlatego z tych danych nie da się dokładnie wyliczyć skuteczności bloku.
+
+Obrona (wyniki obrony po ataku; pozostałe rodzaje opisuje punkt 3.2.2):
 
 - Obrona — piłka po ataku przeciwnika została podbita, ale nie udało się wyprowadzić kontrataku.
 - Obrona do kontry — piłka została podbita tak, że drużyna mogła wyprowadzić kontratak.
@@ -110,6 +114,8 @@ Rozegranie:
 
 - Pozytywne — wystawa pozwala atakującemu wykonać normalny atak.
 - Negatywne — wystawa jest niedokładna i utrudnia lub uniemożliwia atak.
+- Błąd — błąd rozgrywającego kończy wymianę, np. podwójne odbicie; punkt dla przeciwnika. Dotknięcie siatki zapisujemy jako "Inne: Błąd siatki".
+- Wystawa sytuacyjna — wystawa trudnej lub przypadkowej piłki. Nie jest automatycznie rozegraniem negatywnym: może być prawidłowym zagraniem trudnej piłki.
 
 Inne:
 
@@ -126,7 +132,7 @@ Atak powinien umożliwiać zapisanie dodatkowego kontekstu, w szczególności ro
 Ustalone rodzaje ataku:
 
 - Atak po wystawie — atak po celowej wystawie, niezależnie od tego, kto ją wykonał. To wartość domyślna.
-- Atak sytuacyjny — atak bez przygotowanej wystawy, np. z piłki przechodzącej lub przypadkowo odbitej.
+- Atak sytuacyjny — atak bez przygotowanej wystawy, np. z piłki przechodzącej lub przypadkowo odbitej, albo atak po wystawie sytuacyjnej (3.2.1). Wlicza się do wszystkich statystyk ataku.
 
 Docelowo istotna jest również możliwość rozróżnienia jakości sytuacji, z której zawodnik atakował, np.:
 
@@ -136,7 +142,40 @@ Docelowo istotna jest również możliwość rozróżnienia jakości sytuacji, z
 
 Celem jest uzyskanie bardziej miarodajnej oceny skuteczności zawodnika. Nie każdy błąd atakującego powinien być interpretowany w oderwaniu od jakości rozegrania.
 
-Szczegółowy model tych dodatkowych parametrów wymaga dalszego dopracowania.
+Szczegółowa, wielostopniowa ocena jakości wystawy jest odłożona do czasu praktycznej próby na jednym secie (decyzja autora, 24.12.2026).
+
+3.2.1. Automatyczny rodzaj ataku
+
+Zasady zatwierdzone przez autora 24.12.2026. Jeszcze niewdrożone.
+
+- atak bezpośrednio po wystawie sytuacyjnej, w tej samej akcji, dostaje domyślnie rodzaj "Atak sytuacyjny"; każdy inny atak dostaje "Atak po wystawie";
+- "bezpośrednio" oznacza poprzednie zdarzenie w akcji; ręczne korekty wyniku i rotacji pomijamy;
+- powiązanie nie przechodzi między akcjami i nie wpływa na inne zdarzenia;
+- rodzaj można wybrać ręcznie; ręczny wybór nie zmienia się po edycji ani usunięciu wystawy;
+- automatyczny rodzaj zmienia się sam po dodaniu, edycji lub usunięciu wystawy.
+
+W danych zapisujemy tylko wybór ręczny. Rodzaj automatyczny jest wyliczany, tak jak rotacja (10.2). Dzięki temu nowe automatyczne przypisania zawsze da się odróżnić od ręcznych. Ataki zapisane przed tą zmianą zachowują swój rodzaj i nie zmieniają się automatycznie; nie zgadujemy, czy był świadomym wyborem.
+
+3.2.2. Rodzaje obrony
+
+Rodzaje zatwierdzone przez autora 24.12.2026. Jeszcze niewdrożone.
+
+- Obrona po ataku — obrona po ataku przeciwnika. To wartość domyślna.
+- Asekuracja — podbicie piłki po odbiciu naszego ataku od bloku przeciwnika.
+- Freeball — przyjęcie łatwej piłki przebitej przez przeciwnika bez właściwego ataku.
+
+W danych i statystykach są rozdzielone: asekuracja i freeball nie zwiększają liczby obron po ataku. Obrony zapisane przed tą zmianą zostają bez rodzaju i nie zgadujemy go. W statystykach liczymy je jako obrony po ataku, bo taka była ich definicja.
+
+Wyniki i punkty zatwierdzone przez autora 24.12.2026:
+
+Rodzaj| Obrona| Obrona do kontry| Błąd
+Obrona po ataku| bez zmiany wyniku| bez zmiany wyniku| punkt przeciwnika
+Freeball| bez zmiany wyniku| bez zmiany wyniku| punkt przeciwnika
+Asekuracja| bez zmiany wyniku| bez zmiany wyniku| brak tego wyniku
+
+Nieudaną asekurację zapisujemy jako "Atak: Zablokowany", bo ten wynik już daje punkt przeciwnikowi. Osobny błąd asekuracji policzyłby ten sam punkt drugi raz.
+
+Wybór w panelu działa tak jak rodzaj ataku. Po wybraniu "Obrony" widać wyniki, a pod nimi trzy rodzaje z zaznaczoną "Obroną po ataku". Zwykła obrona nie wymaga dodatkowego kliknięcia, a asekuracja i freeball wymagają jednego.
 
 3.3. Automatyczne naliczanie punktów
 
@@ -144,7 +183,7 @@ Wynik seta jest liczony z zapisanych zdarzeń. Tabela jest wiążąca:
 
 Punkt| Zdarzenia
 Dla nas| Atak: Punkt; Zagrywka: As; Blok: Punkt
-Dla przeciwnika| Atak: Zablokowany, Błąd; Zagrywka: Błąd; Przyjęcie: Błąd; Obrona: Błąd; Inne: wszystkie wyniki, w tym Błąd rotacji
+Dla przeciwnika| Atak: Zablokowany, Błąd; Zagrywka: Błąd; Przyjęcie: Błąd; Obrona: Błąd; Rozegranie: Błąd (3.1.1, jeszcze niewdrożone); Inne: wszystkie wyniki, w tym Błąd rotacji
 Bez zmiany| Wszystkie pozostałe wyniki
 
 "Błędu rotacji" nie było w pierwotnej tabeli. Autor zdecydował 23.12.2026, że daje punkt przeciwnikowi, tak jak pozostałe błędy z kategorii "Inne".
@@ -323,6 +362,27 @@ Zasady belki akcji zatwierdzone przez autora 24.12.2026:
 - usuwane są tylko zdarzenia tej akcji; ręczne korekty zostają (9.4);
 - po usunięciu granice akcji są liczone od nowa, więc sąsiednie akcje mogą się połączyć; aplikacja uprzedza o tym w potwierdzeniu.
 
+8.1. Dodawanie zdarzenia lub całej akcji we wcześniejsze miejsce
+
+Zasady zatwierdzone przez autora 24.12.2026. Jeszcze niewdrożone, a wygląd wymaga osobnej akceptacji przed kodowaniem.
+
+- brakujące zdarzenie można dodać w wybranym miejscu wcześniejszej akcji;
+- o kolejności decyduje miejsce wskazane przez użytkownika; aplikacja nie sortuje zdarzeń według czasu w nagraniu;
+- punkty, rotacje, granice akcji i automatyczny rodzaj ataku są liczone od nowa;
+- ręczne korekty wyniku i rotacji zostają, a korekta rotacji nadal jest punktem kontrolnym (9.5);
+- dodanie zdarzenia to jeden krok cofania;
+- w zakończonym secie działa po jego ponownym otwarciu (9.8).
+
+Dodane zdarzenie może zmienić granice akcji. Zagrywka lub przyjęcie w środku podzieli akcję na dwie. Zdarzenie punktowe przed "Punktem przeciwnika" lub "Błędem przeciwnika" przesunie to uproszczone zdarzenie do nowej akcji i doda drugi punkt. Aplikacja uprzedza o takiej zmianie przed zapisaniem, tak jak przy usuwaniu akcji, ale jej nie blokuje.
+
+W ten sam sposób można wstawić całą pominiętą akcję między istniejące:
+
+- kolejność pozostałych zdarzeń i ręczne korekty zostają;
+- wynik, rotacje i ostrzeżenia są liczone od nowa;
+- całą wstawioną akcję cofa jedno "Ctrl+Z", niezależnie od liczby jej zdarzeń.
+
+Pomysł do oceny razem z projektem wyglądu: przenoszenie całej akcji w inne miejsce kolejności przez przeciągnięcie jej lewym przyciskiem myszy. Do rozstrzygnięcia jest wtedy, czy ręczne korekty z tej akcji przenoszą się razem z nią.
+
 9. Rotacje i konfiguracja rozpoczęcia seta
 
 System rotacji jest osobnym elementem logiki aplikacji. Gramy w systemie 5–1.
@@ -492,6 +552,36 @@ Doprecyzowanie punktu 9.5: rotacja jest przypisana do każdego zdarzenia, ale ja
 Dla każdego zdarzenia aplikacja wylicza: set, numer akcji, rotację, drużynę zagrywającą, szóstkę w strefach, skład na boisku z libero, zdobyty punkt oraz wynik przed zdarzeniem i po nim. Te dane wystarczą do planowanych statystyk: punkty, atak, przyjęcie i zagrywka w rotacjach, skuteczność zawodników w ustawieniach oraz zestawienia zawodników na boisku.
 
 Przyszłe zmiany zawodników można dodać jako kolejny rodzaj wpisu w historii, bez zmiany istniejących.
+
+10.3. Plan modelu danych
+
+Założenia zatwierdzone przez autora 24.12.2026 po audycie. Jeszcze niewdrożone. Etapy są w "docs/ZADANIA.md".
+
+Element| Co zawiera
+Drużyna| stałe ID, nazwa, oznaczenie archiwizacji
+Zawodnik| stałe ID, nazwa wyświetlana, oznaczenie archiwizacji
+Przynależność| zawodnik, drużyna, numer na koszulce, data początku, opcjonalna data końca
+Mecz| stałe ID, drużyna, data, opcjonalny przeciwnik, wersja reguł, skład meczowy, sety
+Skład meczowy| zawodnik oraz jego nazwa i numer na koszulce z chwili meczu
+Set, wpis historii, nagranie| to co w 10.1, ze stałym ID unikalnym między meczami i komputerami
+
+Zasady:
+
+- przy nowym meczu nasza drużyna i data są obowiązkowe, a przeciwnik opcjonalny;
+- mecz zapisany przed tą zmianą może nie mieć daty; aplikacja prosi o jej uzupełnienie, ale nie blokuje pracy;
+- nazwa i numer zawodnika są zapisane w składzie meczowym, więc późniejsza zmiana jego danych lub przynależności nie zmienia starych meczów; statystyki z wielu meczów łączy stałe ID zawodnika;
+- kolejność wpisów jest jawna: w pliku to kolejność na liście, a w bazie osobna kolumna; nigdy nie wynika z ID ani z czasu w nagraniu;
+- wersja formatu opisuje kształt danych, a wersja reguł katalog i punktację, według których liczymy mecz;
+- każdy nowy wynik lub rodzaj zdarzenia podnosi wersję formatu, żeby starsza aplikacja odmówiła odczytu, zamiast pokazać zły wynik;
+- ID w katalogu nigdy nie zmieniają znaczenia; nowe znaczenie dostaje nowe ID;
+- plik meczu zawiera drużynę i zawodników, których dotyczy;
+- do czasu Supabase aplikacja przechowuje jeden bieżący mecz;
+- rozpoczęcie nowego meczu wymaga ostrzeżenia i nigdy nie nadpisuje poprzedniego po cichu: przed zmianą można zapisać go do pliku, a potem wczytać z powrotem;
+- przeglądarka pamięta tylko jedną kopię poprzedniego meczu, więc aplikacja uprzedza także o zastąpieniu tej kopii.
+
+Migracja dotychczasowego meczu: kopia oryginału zostaje w przeglądarce, a wynik, rotacje, akcje, korekty, nagrania i cofanie muszą być takie same jak przed zmianą. Czternastu zawodników z listy w kodzie dostaje te same stałe ID na każdym komputerze.
+
+Kierunki przyjęte dla Supabase, szczegóły przed wdrożeniem: jedna osoba edytuje mecz, a pozostali mają podgląd; ulubione zdarzenia są wspólne. Zakres widoczności statystyk zawodników autor ustali z drużynami.
 
 11. Przyszłe kierunki rozwoju
 
