@@ -19,7 +19,8 @@
 }
 
 /* Nazwa "VBStat" */
-.topbar h1 {
+.topbar h1,
+.topbar .app-name {
   margin: 0;
   font-size: 22px;
   letter-spacing: 1px;

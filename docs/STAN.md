@@ -6,7 +6,9 @@ Gałąź `main` zawiera sprawdzoną wersję aplikacji.
 Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 
 ## Struktura kodu (`src/`)
-- `app/App.tsx`: stan meczu i formularza, zapis, układ strony. Zmienia dane tylko przez `domain/setOperations.ts`.
+- `app/App.tsx`: stan meczu i formularza, zapis, ekran meczu i wybór ekranu. Zmienia dane tylko przez `domain/setOperations.ts`.
+- `app/useScreen.ts`: który ekran jest otwarty, adres i „Wstecz” w przeglądarce.
+- `app/useTeamData.ts`: drużyny i zawodnicy z zapisem i zmianami z innych kart.
 - `app/usePointAlerts.ts`: które ostrzeżenia pokazać w pasku pod filmem.
 - `domain/rotation.ts`: kolejność rotacji i zmiana po zagrywce.
 - `domain/lineup.ts`: ustawienie w danej rotacji, libero, sprawdzanie konfiguracji.
@@ -18,8 +20,14 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `domain/timeline.ts`: podstawowe działania na liście wpisów.
 - `domain/attackType.ts`: automatyczny rodzaj ataku.
 - `domain/teams.ts`: zawodnicy drużyny w dniu meczu i skład meczowy.
+- `domain/teamEdits.ts`: zmiany drużyn, zawodników i okresów, powtórzone numery.
 - `domain/setOperations.ts`: wszystkie operacje na secie i cofanie.
 - `domain/recordings.ts`: nagrania seta, zbiorcza lista meczu i moment w nagraniu.
+- `components/MainMenu.tsx`: menu główne.
+- `components/TeamsScreen.tsx`: ekran drużyn: lista drużyn i zawodników.
+- `components/PlayerForm.tsx`: edycja zawodnika i jego okresów.
+- `components/AddPlayers.tsx`: dodawanie zawodników do drużyny.
+- `components/RemovalBox.tsx`: potwierdzenie trwałego usunięcia.
 - `components/SetBar.tsx`: wybór seta, konfiguracja, zakończenie i ponowne otwarcie.
 - `components/SetSetup.tsx`: formularz konfiguracji seta.
 - `components/FinishSetForm.tsx`: wynik rzeczywisty.
@@ -49,7 +57,8 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `video/videoController.ts`: wspólny sposób sterowania filmem, niezależny od źródła nagrania.
 - `video/youtubeController.ts`, `video/youtubeApi.ts`, `video/youtubeLink.ts`: obsługa YouTube.
 - `utils/playerNames.ts`: nazwy zawodników bieżącego meczu.
-- `utils/dates.ts`: sprawdzanie daty.
+- `utils/dates.ts`: sprawdzanie daty, dzisiejszy i następny dzień.
+- `utils/teamText.ts`: teksty ekranu drużyn, sprawdzanie numerów i okresów.
 - `utils/insertionText.ts`: opis skutków wstawienia.
 - `utils/ids.ts`: tworzenie i sprawdzanie stałych ID.
 - `utils/assignment.ts`: ustala, czy zdarzenie przypisujemy zawodnikowi, czy drużynie.
@@ -60,9 +69,9 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `data/mockData.ts`: katalog akcji, wyników i rodzajów ataku z ich ID.
 - `data/legacyPlayerIds.ts`: stałe ID zawodników dla meczów z wersji 1–3. Tej tabeli nie wolno zmieniać.
 - `styles/index.css`: podstawy całej strony (czcionka, tło, marginesy).
-- `styles/App.css`: wczytuje style części ekranu z tego samego katalogu: `layout.css` (układ strony), `controls.css` (wspólne przyciski i opisy), `setup.css` (skład i sety), `status.css` (stan seta), `registration.css` (rejestracja akcji), `video.css` (odtwarzacz i nagrania), `history.css` (historia).
+- `styles/App.css`: wczytuje style części ekranu z tego samego katalogu: `layout.css` (układ strony), `controls.css` (wspólne przyciski i opisy), `setup.css` (skład i sety), `status.css` (stan seta), `registration.css` (rejestracja akcji), `video.css` (odtwarzacz i nagrania), `history.css` (historia), `menu.css` (menu główne), `teams.css` (ekran drużyn).
 
-Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz, aktualizacja starszego zapisu i cała aplikacja. `tests/fixtures/match-v3.json` to wzorcowy mecz zapisany wersją 3, a `match-v4.json` wersją 4. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
+Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz, aktualizacja starszego zapisu, drużyny, menu i cała aplikacja. `tests/fixtures/match-v3.json` to wzorcowy mecz zapisany wersją 3, a `match-v4.json` wersją 4. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
 
 ## Jak działa silnik seta
 1. Użytkownik wykonuje operację, np. usuwa zdarzenie. `setOperations.ts` zmienia historię i zapamiętuje, jak to cofnąć.
@@ -72,10 +81,12 @@ Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, p
 Korekta rotacji jest punktem kontrolnym: od niej liczenie zaczyna się od zapisanej rotacji i zagrywającego. Dlatego zmiany przed nią nie wpływają na rotacje za nią. Punkty i korekty wyniku sumują się przez cały set.
 
 ## Obecny etap
-Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarządzanie meczami i widok mobilny są planowane na później.
+Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używane na laptopie. Analizy, zarządzanie meczami i widok mobilny są planowane na później.
 
 ## Zaimplementowane
-- Skład meczowy: wybór aktywnych zawodników drużyny (na razie drużyna początkowa z 14), domyślnie zaznaczonych 8 (4).
+- Menu główne z modułami; „Wstecz” w przeglądarce, odświeżanie bez utraty miejsca, film zatrzymany po wyjściu z meczu (4.3).
+- Ekran drużyn i zawodników: kilka drużyn, numery i okresy osobno w każdej, archiwizacja, usuwanie pomyłek, ostrzeżenie o powtórzonym numerze i pytanie o tę samą osobę (4.2).
+- Skład meczowy: wybór aktywnych zawodników drużyny; w pierwszym meczu zaznaczonych jest 8 (4).
 - Zapis drużyn, zawodników i przynależności osobno od meczu, a w meczu: drużyna, data, przeciwnik oraz skład z nazwami i numerami z chwili meczu (4.2, 10.1). Plik meczu pokazuje właściwe nazwiska na każdym komputerze.
 - Karty zawodników w formie koszulek z numerem i nazwą; wybrana karta jest wyróżniona (4.1).
 - Model zdarzenia: ID zawodnika (lub `team`), akcji, wyniku i rodzaju ataku; moment w nagraniu lub jego brak (10).
@@ -123,7 +134,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 ### Rejestrowanie
 - Lokalne pliki MP4 (11.4), odłożone na później.
 - Skróty klawiszowe rejestracji zdarzeń (6).
-- Ekran drużyn i zawodników. Do tego czasu aplikacja zaczyna od drużyny z `startingTeam.ts` (4, 4.2).
+- Wybór drużyny i daty dla nowego meczu (etap 7). Bieżący mecz zachowuje swoją drużynę, nazwy i numery, także po zmianach na ekranie drużyn (4.2).
 
 ### Dane (1, 10)
 - Automatyczny zapis poza przeglądarką: do czasu Supabase dane są na jednym komputerze i znikną po wyczyszczeniu danych przeglądarki, chyba że mecz wyeksportowano do pliku.
@@ -158,6 +169,11 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Po odświeżeniu strony film zaczyna się od początku; do miejsca pracy wraca się kliknięciem ostatniego timestampu.
 - Autor sprawdził odtwarzacz na prawdziwym filmie (24.12.2026, Opera GX). Zachowanie podczas reklam nie jest opisane.
 
+## Ograniczenia ekranu drużyn
+- Lista drużyn jest tylko w przeglądarce: nie ma jej w pliku meczu i zniknie po wyczyszczeniu danych przeglądarki.
+- Zmian na tym ekranie nie cofa „Ctrl+Z”. Archiwizację można odwrócić, a trwałe usunięcie wymaga potwierdzenia.
+- Mecz bez daty pokazuje do wyboru wszystkich zawodników drużyny, także byłych, bo nie wiadomo, kiedy się odbył. Datę będzie można wpisać w etapie 7.
+
 ## Ograniczenia pliku meczu
 - Plik zawiera drużynę i zawodników tego meczu, ale nie całą listę drużyn. Zawodników drużyny nieznanej na danym komputerze nie da się tam dodać do składu.
 - Ten sam plik z wersji 1–3 wczytany na dwóch komputerach dostanie na każdym inne ID meczu. ID zawodników będą takie same. Plik z wersji 4 zachowuje wszystkie ID.
@@ -188,6 +204,8 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Nowy mecz wymaga naszej drużyny i daty, a przeciwnik jest opcjonalny (10.3).
 - Do czasu Supabase jest jeden bieżący mecz, a nowy nigdy nie nadpisuje go bez ostrzeżenia i możliwości zapisu do pliku (10.3).
 - Późniejsze zmiany danych zawodnika nie zmieniają historycznych składów meczowych (10.3).
+- Data początku przynależności jest opcjonalna, okresy jednej osoby w drużynie się nie nakładają, a zmiana numeru to nowy okres (4.2).
+- Do czasu Supabase trwałe usuwanie jest zablokowane tylko dla danych z bieżącego meczu, a poza nim poprzedza je ostrzeżenie (4.2).
 - Zakończony set można ponownie otworzyć i edytować (9.8).
 - "Drużyna" służy tylko akcji "Inne", np. błędom całego zespołu; zasadę można ustawić osobno dla każdego wyniku (3.1).
 - Korekta ręczna rotacji dotyczy ostatnio zapisanego lub właśnie edytowanego zdarzenia (9.4).

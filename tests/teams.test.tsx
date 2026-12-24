@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import App from '../src/app/App';
 import { createStartingTeamData, startingTeam } from '../src/data/startingTeam';
 import { rosterChoices, teamPlayers, togglePlayer } from '../src/domain/teams';
 import {
@@ -25,7 +24,7 @@ import { newId } from '../src/utils/ids';
 // Mecz zapisany aplikacją z wersją 4. Zawodnik nr 9 ma zdarzenie, ale jest poza składem.
 import version4 from './fixtures/match-v4.json';
 import { installFakeYouTube } from './fakeYouTube';
-import { matchOf, newMatch, newSet, P, serve } from './helpers';
+import { renderMatch, matchOf, newMatch, newSet, P, serve } from './helpers';
 
 const [OTHER_TEAM, ANNA, EWA] = [newId(), newId(), newId()];
 
@@ -163,17 +162,19 @@ describe('zapis danych meczu', () => {
 
 describe('zapis drużyn', () => {
   it('pierwsze uruchomienie zapisuje drużynę początkową, a kolejne ją czyta', () => {
-    expect(loadTeamData()).toEqual(createStartingTeamData());
+    expect(loadTeamData()).toEqual({ data: createStartingTeamData(), canSave: true, notice: null });
     expect(localStorage.getItem(TEAMS_KEY)).toContain('Marek S.');
     saveTeams(data);
-    expect(loadTeamData()).toEqual(data);
+    expect(loadTeamData().data).toEqual(data);
   });
 
   it.each(['{', 'null', '{"formatVersion":1,"data":{"teams":[]}}'])(
     'nieczytelny zapis %s trafia do kopii',
     (raw) => {
       localStorage.setItem(TEAMS_KEY, raw);
-      expect(loadTeamData()).toEqual(createStartingTeamData());
+      const loaded = loadTeamData();
+      expect(loaded.data).toEqual(createStartingTeamData());
+      expect(loaded.notice).toMatch(/Kopia uszkodzonego zapisu/);
       expect(localStorage.getItem(TEAMS_BACKUP_KEY)).toBe(raw);
     }
   );
@@ -181,7 +182,7 @@ describe('zapis drużyn', () => {
   it('zapisu z nowszej wersji nie nadpisuje', () => {
     saveTeams(data, TEAMS_FORMAT_VERSION + 1);
     const raw = localStorage.getItem(TEAMS_KEY);
-    expect(loadTeamData()).toEqual(createStartingTeamData());
+    expect(loadTeamData()).toMatchObject({ data: createStartingTeamData(), canSave: false });
     expect(localStorage.getItem(TEAMS_KEY)).toBe(raw);
   });
 });
@@ -192,7 +193,7 @@ describe('aplikacja', () => {
 
   it('nowy mecz bierze zawodników z zapisanych drużyn, a nie z kodu', () => {
     saveTeams({ ...data, teams: data.teams.toReversed() });
-    render(<App />);
+    renderMatch();
     expect(header()).toBe('TurniejowaData nieuzupełniona · Set 1');
     click('Konfiguruj skład');
     expect(screen.getByRole('checkbox', { name: '#21Anna K.' })).toBeTruthy();
@@ -210,7 +211,7 @@ describe('aplikacja', () => {
         { id: ANNA, name: 'Anna K.', number: 21, isActive: true },
       ],
     };
-    render(<App />);
+    renderMatch();
     fireEvent.change(screen.getByLabelText('Plik z meczem'), {
       target: { files: [new File([serializeMatch(match)], 'mecz.json')] },
     });
@@ -224,7 +225,7 @@ describe('aplikacja', () => {
 
   it('zawodnik usunięty ze składu zostaje w historii', () => {
     saveMatch(matchOf([serve(newSet({ lineup: null }), 1)], [1, 2]));
-    render(<App />);
+    renderMatch();
     click('Konfiguruj skład');
     fireEvent.click(screen.getByRole('checkbox', { name: /Marek S\./ }));
     expect(screen.queryByRole('button', { name: /Marek S\./ })).toBeNull();

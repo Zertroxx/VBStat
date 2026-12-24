@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import App from '../src/app/App';
 import { replaySet } from '../src/domain/replay';
 import { loadMatch } from '../src/storage/matchStorage';
 import { currentPlayer, installFakeYouTube, playerReady } from './fakeYouTube';
-import { events, P } from './helpers';
+import { renderMatch, events, P } from './helpers';
 
 const LINK_1 = 'https://youtu.be/WH3BUlqTc-4';
 const LINK_2 = 'https://youtu.be/abcdefghijk';
@@ -80,7 +79,7 @@ async function playAt(seconds: number) {
 }
 
 async function start(seconds: number) {
-  render(<App />);
+  renderMatch();
   configure();
   addRecording(LINK_1, 'Mecz');
   return playAt(seconds);
@@ -88,7 +87,7 @@ async function start(seconds: number) {
 
 describe('panel sterowania', () => {
   it('przed włączeniem filmu nie pozwala przewijać', async () => {
-    render(<App />);
+    renderMatch();
     addRecording(LINK_1);
     await playerReady();
     expect(slider().disabled).toBe(true);
@@ -260,7 +259,7 @@ describe('skróty klawiszowe', () => {
   });
 
   it('bez nagrania klawisze zostają dla przeglądarki', () => {
-    render(<App />);
+    renderMatch();
     expect(press(' ')).toBe(true);
     expect(press('ArrowLeft')).toBe(true);
   });
@@ -356,7 +355,7 @@ describe('zmiana czasu zdarzenia', () => {
   });
 
   it('dodaje czas zdarzeniu zapisanemu bez filmu', async () => {
-    render(<App />);
+    renderMatch();
     configure();
     register(/Marek S\./, 'Zagrywka', 'As');
     editFirst();
@@ -422,7 +421,7 @@ describe('nagranie z poprzedniego seta', () => {
   });
 
   it('proponuje tylko dostępne nagrania, których set jeszcze nie ma', async () => {
-    render(<App />);
+    renderMatch();
     configure();
     expect(screen.queryByRole('button', { name: /Użyj nagrania/ })).toBeNull();
     addRecording(LINK_1, 'Część 1');

@@ -1,0 +1,79 @@
+/* Menu główne */
+
+/* Kafelki na środku okna */
+.main-menu {
+  display: flex;
+  flex-direction: column;
+}
+
+.main-menu main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+  width: min(900px, 100%);
+  margin: 0 auto;
+}
+
+.main-menu h1 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.menu-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+/* Jeden moduł */
+.menu-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 214px;
+  padding: 24px;
+  border: 1px solid #40516a;
+  border-radius: 14px;
+  background: #1c2635;
+  color: #edf0f5;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-tile.main {
+  border-color: #58a6ff;
+  background: #1b3450;
+}
+
+.menu-tile:hover {
+  background: #263850;
+}
+
+.menu-tile strong {
+  font-size: 21px;
+}
+
+.menu-tile span {
+  color: #c3d0e0;
+}
+
+/* Np. bieżący mecz, zawsze na dole kafelka */
+.menu-tile .menu-status {
+  margin-top: auto;
+  color: #a9d0ff;
+  font-weight: 700;
+}
+
+.menu-tile svg {
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: #8bc0ff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

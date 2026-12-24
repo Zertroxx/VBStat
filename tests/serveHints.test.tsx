@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import App from '../src/app/App';
 import { replaySet } from '../src/domain/replay';
 import { findServeHints } from '../src/domain/serveHints';
 import {
@@ -15,7 +14,7 @@ import {
 import { loadMatch, saveMatch } from '../src/storage/matchStorage';
 import type { MatchSet } from '../src/types';
 import { installFakeYouTube, playerReady } from './fakeYouTube';
-import {
+import { renderMatch,
   add,
   config,
   contexts,
@@ -194,7 +193,7 @@ describe('podpowiedzi w aplikacji', () => {
 
   it('nie zatrzymują filmu, nie pokazują paska i nie zmieniają danych', async () => {
     saveMatch(newMatch([1, 2, 3, 4, 5, 6, 7, 8]));
-    render(<App />);
+    renderMatch();
     click('P1');
     click('Nasza zagrywka');
     click('Zapisz konfigurację');
@@ -231,7 +230,7 @@ describe('podpowiedzi w aplikacji', () => {
     set = serve(sideOut(lost(serve(set, 1, 'ace'), 1)), 1);
     const match = newMatch([1, 2, 3, 4, 5, 6, 7, 8]);
     saveMatch({ ...match, sets: [finishSet(set, { us: 25, opponent: 20 })] });
-    render(<App />);
+    renderMatch();
     expect(screen.getAllByText(/Sprawdź zagrywkę/).map((item) => item.title)).toEqual([
       expect.stringContaining('znów zagrywa Marek S., a powinien kolejny zawodnik.'),
       expect.stringContaining('Według poprzedniego punktu powinien zagrywać przeciwnik'),

@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import App from '../src/app/App';
 import type { ActionId } from '../src/data/mockData';
 import { endsWithDoublePoint, findPointWarnings } from '../src/domain/pointWarnings';
 import { replaySet } from '../src/domain/replay';
@@ -17,7 +16,7 @@ import {
 import { loadMatch, saveMatch } from '../src/storage/matchStorage';
 import type { MatchSet, OpponentEventType, VideoMark } from '../src/types';
 import { installFakeYouTube, playerReady } from './fakeYouTube';
-import { add, events, newSet, opponent, P, receive, scoreOf, serve } from './helpers';
+import { renderMatch, add, events, newSet, opponent, P, receive, scoreOf, serve } from './helpers';
 
 const warnings = (set: MatchSet) => findPointWarnings(replaySet(set));
 const kinds = (set: MatchSet) => warnings(set).map((item) => `${item.kind} ${item.rallyNumber}`);
@@ -157,7 +156,7 @@ describe('ostrzeżenia w aplikacji', () => {
   }
 
   async function start() {
-    render(<App />, { wrapper: StrictMode });
+    renderMatch({ wrapper: StrictMode });
     configure();
     fireEvent.change(screen.getByLabelText('Link do nagrania z YouTube'), {
       target: { value: 'https://youtu.be/WH3BUlqTc-4' },
@@ -274,7 +273,7 @@ describe('ostrzeżenia w aplikacji', () => {
   });
 
   it('bez nagrania działa samo ostrzeżenie', () => {
-    render(<App />);
+    renderMatch();
     configure();
     register(/Marek S\./, 'Atak', 'Punkt');
     register(/Tomek K\./, 'Obrona', 'Błąd');
@@ -286,7 +285,7 @@ describe('ostrzeżenia w aplikacji', () => {
     register(/Marek S\./, 'Atak', 'Punkt');
     register(/Tomek K\./, 'Obrona', 'Błąd');
     cleanup();
-    render(<App />);
+    renderMatch();
     const player = await playerReady();
     click('Odtwórz');
     await act(async () => {});
@@ -297,7 +296,7 @@ describe('ostrzeżenia w aplikacji', () => {
 
   it('zakończenie seta pokazuje podsumowanie i niczego nie blokuje', () => {
     const match = (() => {
-      render(<App />);
+      renderMatch();
       configure();
       return saved();
     })();
@@ -315,7 +314,7 @@ describe('ostrzeżenia w aplikacji', () => {
       type: 'opponent_point',
     });
     saveMatch({ ...match, sets: [set] });
-    render(<App />);
+    renderMatch();
     click('Zakończ set');
     expect(screen.getByText(/Akcje z więcej niż jednym punktem: 1\./).textContent).toContain(
       'Możliwy podwójny punkt w akcjach: 4.'
@@ -333,7 +332,7 @@ describe('ostrzeżenia w aplikacji', () => {
   });
 
   it('zakończenie seta bez podwójnych punktów nie pokazuje podsumowania', () => {
-    render(<App />);
+    renderMatch();
     configure();
     register(/Marek S\./, 'Zagrywka', 'Udana');
     click('Zakończ set');

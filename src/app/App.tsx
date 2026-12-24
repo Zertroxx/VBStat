@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import ActionPanel from '../components/ActionPanel';
 import type { PanelInsertion } from '../components/ActionPanel';
 import EventHistory from '../components/EventHistory';
 import type { Insertion } from '../components/EventHistory';
 import { InsertionBanner, InsertionPreview } from '../components/InsertionPlace';
+import MainMenu from '../components/MainMenu';
 import MatchFileButtons from '../components/MatchFileButtons';
 import PointWarningBar from '../components/PointWarningBar';
 import RecordingList from '../components/RecordingList';
@@ -11,6 +12,7 @@ import RosterSetup from '../components/RosterSetup';
 import SetBar from '../components/SetBar';
 import EventTimeEditor from '../components/EventTimeEditor';
 import SetStatus from '../components/SetStatus';
+import TeamsScreen from '../components/TeamsScreen';
 import TopBar from '../components/TopBar';
 import VideoPanel from '../components/VideoPanel';
 import { actionTypes } from '../data/mockData';
@@ -65,7 +67,6 @@ import {
   savePreviousMatch,
   STORAGE_KEY,
 } from '../storage/matchStorage';
-import { loadTeamData } from '../storage/teamStorage';
 import type {
   GameEvent,
   Match,
@@ -86,13 +87,15 @@ import { playerNames, PlayerNamesContext } from '../utils/playerNames';
 import { useVideo } from '../video/useVideo';
 import { parseYouTubeLink } from '../video/youtubeLink';
 import { usePointAlerts } from './usePointAlerts';
+import { useScreen } from './useScreen';
+import { useTeamData } from './useTeamData';
 import type { Id } from '../utils/ids';
 import '../styles/App.css';
 
-// Pierwszy mecz, gdy w przeglądarce nie ma żadnego: pierwsza drużyna z listy
-// i ośmiu jej zawodników.
+// Pierwszy mecz, gdy w przeglądarce nie ma żadnego: pierwsza niezarchiwizowana
+// drużyna z listy i ośmiu jej zawodników.
 function createFirstMatch(data: TeamData): Match {
-  const { id, name } = data.teams[0];
+  const { id, name } = data.teams.find(({ isArchived }) => !isArchived) ?? data.teams[0];
   const players = teamPlayers(data, id, null).slice(0, 8);
   return createMatch({ id, name }, players.map((player) => ({ ...player, isActive: true })));
 }
@@ -109,8 +112,11 @@ function App() {
   // Zmienia się po wczytaniu innego meczu, żeby formularze zaczęły od nowa.
   const [matchKey, setMatchKey] = useState(0);
 
-  // Drużyny i zawodnicy. Do czasu ekranu drużyn aplikacja ich nie zmienia.
-  const [teamData] = useState(loadTeamData);
+  const screens = useScreen();
+  const isMatchVisible = screens.screen === 'match';
+
+  const teams = useTeamData();
+  const teamData = teams.data;
   const [match, setMatch] = useState<Match>(() => loaded.match ?? createFirstMatch(teamData));
   const [selectedPlayer, setSelectedPlayer] = useState<SelectedPlayer>(null);
   const [selectedAction, setSelectedAction] = useState<ActionId | null>(null);
@@ -129,6 +135,16 @@ function App() {
     match.sets.find((set) => set.id === match.currentSetId) ?? match.sets[0];
 
   const video = useVideo(match.sets, currentSet);
+
+  // Wyjście z ekranu meczu zatrzymuje film, a powrót go nie wznawia. Film, który
+  // dopiero się wczytywał, zatrzyma się, gdy tylko ruszy.
+  const { isPlaying } = video.state;
+  const pauseVideo = useEffectEvent(() => video.control((controller) => controller.pause()));
+  useEffect(() => {
+    if (!isMatchVisible && isPlaying) {
+      pauseVideo();
+    }
+  }, [isMatchVisible, isPlaying]);
 
   // Rotacja, wynik i ustawienie są wyliczane z historii przy każdej zmianie.
   const replay = replaySet(currentSet);
@@ -183,9 +199,13 @@ function App() {
   // Ctrl+Z (na Macu Cmd+Z) cofa ostatnią operację w bieżącym secie.
   // W polach tekstowych zostaje zwykłe cofanie pisania.
   // W trakcie szkicu nowej akcji usuwa ostatnie zdarzenie ze szkicu.
+  // Poza ekranem meczu nie działa, żeby nie cofać czegoś, czego nie widać.
   const currentSetId = currentSet.id;
   const hasDraft = draft.length > 0;
   useEffect(() => {
+    if (!isMatchVisible) {
+      return;
+    }
     function handleKeyDown(e: KeyboardEvent) {
       const isUndo =
         (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z';
@@ -203,7 +223,7 @@ function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentSetId, hasDraft]);
+  }, [currentSetId, hasDraft, isMatchVisible]);
 
   // Zastępuje bieżący mecz innym. Najpierw odkłada jego kopię, a jeśli to się
   // nie uda, niczego nie zmienia.
@@ -691,10 +711,14 @@ function App() {
     resetForm();
   }
 
-  return (
+  const matchScreen = (
     <PlayerNamesContext value={playerNames(match.players)}>
       <div className="app">
-        <TopBar match={match} setNumber={currentSet.number}>
+        <TopBar
+          match={match}
+          setNumber={currentSet.number}
+          onMenu={() => screens.open('menu')}
+        >
           <MatchFileButtons
             canReplace={canSave}
             hasPrevious={hasPrevious}
@@ -772,7 +796,7 @@ function App() {
 
           <div className="workspace">
             <section className="analysis-panel">
-              <VideoPanel video={video} />
+              <VideoPanel video={video} isVisible={isMatchVisible} />
 
               <PointWarningBar
                 warnings={pointAlerts.alerts}
@@ -906,6 +930,36 @@ function App() {
         </main>
       </div>
     </PlayerNamesContext>
+  );
+
+  // Raz otwarty ekran zostaje w tle, tylko niewidoczny. Dzięki temu film, szkic
+  // akcji i niezapisane formularze są po powrocie takie same.
+  return (
+    <>
+      {screens.screen === 'menu' && (
+        <MainMenu
+          match={match}
+          setNumber={currentSet.number}
+          teamCount={teamData.teams.filter(({ isArchived }) => !isArchived).length}
+          onOpenMatch={() => screens.open('match')}
+          onOpenTeams={() => screens.open('teams')}
+        />
+      )}
+      {screens.wasOpened('match') && <div hidden={!isMatchVisible}>{matchScreen}</div>}
+      {screens.wasOpened('teams') && (
+        <div hidden={screens.screen !== 'teams'}>
+          <TeamsScreen
+            data={teamData}
+            canEdit={teams.canSave}
+            notice={teams.notice}
+            match={match}
+            loadPreviousMatch={loadPreviousMatch}
+            onChange={teams.change}
+            onMenu={() => screens.open('menu')}
+          />
+        </div>
+      )}
+    </>
   );
 }
 

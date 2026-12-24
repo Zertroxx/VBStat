@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import App from '../src/app/App';
 import { replaySet } from '../src/domain/replay';
 import { correctRotation, correctScore, finishSet } from '../src/domain/setOperations';
 import {
@@ -14,7 +13,7 @@ import {
 } from '../src/storage/matchStorage';
 import type { Match } from '../src/types';
 import { newId } from '../src/utils/ids';
-import { matchOf, newSet, opponent, P, serve } from './helpers';
+import { renderMatch, matchOf, newSet, opponent, P, serve } from './helpers';
 
 beforeEach(() => {
   localStorage.clear();
@@ -110,7 +109,7 @@ describe('zapis i odczyt', () => {
 
 describe('aplikacja', () => {
   it('wymaga konfiguracji przed rejestracją', () => {
-    render(<App />);
+    renderMatch();
     expect(screen.queryByRole('button', { name: 'Zarejestruj akcję' })).toBeNull();
     configure();
     expect(text('rotation')).toBe('P1');
@@ -118,7 +117,7 @@ describe('aplikacja', () => {
   });
 
   it('liczy punkty i rotacje, a po ponownym uruchomieniu wraca do tego samego stanu', () => {
-    const { unmount } = render(<App />);
+    const { unmount } = renderMatch();
     configure();
     register(/Marek S\./, 'Zagrywka', 'As');
     register(/Tomek K\./, 'Zagrywka', 'Udana');
@@ -128,7 +127,7 @@ describe('aplikacja', () => {
     expect(text('rotation')).toBe('P6');
 
     unmount();
-    render(<App />);
+    renderMatch();
     expect(score()).toBe('2:1');
     expect(text('rotation')).toBe('P6');
 
@@ -140,7 +139,7 @@ describe('aplikacja', () => {
   });
 
   it('edycja i usunięcie przeliczają wynik i rotację', () => {
-    render(<App />);
+    renderMatch();
     configure();
     register(/Marek S\./, 'Zagrywka', 'As');
     register(/Tomek K\./, 'Zagrywka', 'Udana');
@@ -155,7 +154,7 @@ describe('aplikacja', () => {
   });
 
   it('korekta rotacji w trakcie edycji dotyczy edytowanego zdarzenia', () => {
-    render(<App />);
+    renderMatch();
     configure();
     register(/Marek S\./, 'Zagrywka', 'Udana');
     register(/Tomek K\./, 'Zagrywka', 'Udana');
@@ -168,7 +167,7 @@ describe('aplikacja', () => {
   });
 
   it('zakończenie wymaga wyniku, pokazuje różnicę i pozwala otworzyć set ponownie', () => {
-    render(<App />);
+    renderMatch();
     configure();
     register(/Marek S\./, 'Zagrywka', 'As');
     click('Zakończ set');
@@ -193,7 +192,7 @@ describe('aplikacja', () => {
   });
 
   it('konfiguruje ustawienie z libero i pokazuje skład na boisku', () => {
-    render(<App />);
+    renderMatch();
     click('P1');
     click('Przyjęcie');
     for (let zone = 1; zone <= 6; zone += 1) {

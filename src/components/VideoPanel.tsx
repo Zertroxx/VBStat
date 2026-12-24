@@ -15,7 +15,8 @@ function releaseKeyboard() {
 
 // Film aktywnego nagrania i przyciski sterowania pod nim. Zasady YouTube nie
 // pozwalają niczego kłaść na odtwarzaczu.
-function VideoPanel({ video }: { video: Video }) {
+// Na ukrytym ekranie skróty filmu nie działają.
+function VideoPanel({ video, isVisible }: { video: Video; isVisible: boolean }) {
   const [attempt, setAttempt] = useState(0);
   const { activeRecording, state } = video;
 
@@ -36,7 +37,7 @@ function VideoPanel({ video }: { video: Video }) {
     }
   }
 
-  useVideoShortcuts(activeRecording !== null, {
+  useVideoShortcuts(isVisible && activeRecording !== null, {
     ' ': togglePlay,
     ArrowLeft: () => seekBy(-SEEK_STEP),
     ArrowRight: () => seekBy(SEEK_STEP),

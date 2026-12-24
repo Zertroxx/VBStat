@@ -1,0 +1,73 @@
+import type { ReactNode } from 'react';
+import type { Match } from '../types';
+import { countTeams } from '../utils/teamText';
+
+interface MainMenuProps {
+  match: Match;
+  setNumber: number;
+  teamCount: number;
+  onOpenMatch: () => void;
+  onOpenTeams: () => void;
+}
+
+interface TileProps {
+  title: string;
+  description: string;
+  status: string;
+  isMain?: boolean;
+  icon: ReactNode;
+  onOpen: () => void;
+}
+
+function Tile({ title, description, status, isMain = false, icon, onOpen }: TileProps) {
+  return (
+    <button className={`menu-tile ${isMain ? 'main' : ''}`} onClick={onOpen}>
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        {icon}
+      </svg>
+      <strong>{title}</strong>
+      <span>{description}</span>
+      <span className="menu-status">{status}</span>
+    </button>
+  );
+}
+
+// Menu główne: jeden kafelek na każdy działający moduł.
+function MainMenu({ match, setNumber, teamCount, onOpenMatch, onOpenTeams }: MainMenuProps) {
+  const { team, opponent } = match;
+
+  return (
+    <div className="app main-menu">
+      <header className="topbar">
+        <strong className="app-name">VBStat</strong>
+      </header>
+      <main>
+        <h1>Co chcesz zrobić?</h1>
+        <div className="menu-tiles">
+          <Tile
+            title="Rejestrowanie meczu"
+            description="Film, akcje, sety i historia meczu."
+            status={`Bieżący mecz: ${opponent ? `${team.name} – ${opponent}` : team.name}, set ${setNumber}`}
+            isMain
+            icon={
+              <>
+                <rect x="3" y="6" width="26" height="20" rx="2" />
+                <path d="M16 6v20M10 6v20M22 6v20" />
+              </>
+            }
+            onOpen={onOpenMatch}
+          />
+          <Tile
+            title="Drużyny i zawodnicy"
+            description="Składy drużyn, numery i okresy gry."
+            status={countTeams(teamCount)}
+            icon={<path d="M11 5 4 9l2 6 3-1v13h14V14l3 1 2-6-7-4c-1 3-9 3-10 0z" />}
+            onOpen={onOpenTeams}
+          />
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export default MainMenu;

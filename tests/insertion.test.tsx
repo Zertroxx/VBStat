@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import App from '../src/app/App';
 import type { ActionId } from '../src/data/mockData';
 import { canStartRally, defaultPlace, planInsertion, rallyPlaces } from '../src/domain/insertion';
 import { replaySet } from '../src/domain/replay';
@@ -19,7 +18,7 @@ import type { GameEvent, MatchSet, OpponentEventType } from '../src/types';
 import { newId } from '../src/utils/ids';
 import { describeInsertion } from '../src/utils/insertionText';
 import { installFakeYouTube } from './fakeYouTube';
-import { add, events, matchOf, newSet, opponent, P, receive, scoreOf, serve } from './helpers';
+import { renderMatch, add, events, matchOf, newSet, opponent, P, receive, scoreOf, serve } from './helpers';
 
 const event = (player: number, actionId: ActionId, resultId: string): GameEvent => ({
   kind: 'event',
@@ -278,7 +277,7 @@ describe('aplikacja', () => {
 
   const open = (set = match3()) => {
     saveMatch(matchOf([set], [1, 2, 3, 4, 5, 6]));
-    render(<App />);
+    renderMatch();
   };
   const button = (label: string | RegExp) =>
     screen.getByRole<HTMLButtonElement>('button', { name: label });

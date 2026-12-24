@@ -1,0 +1,441 @@
+import { useRef, useState } from 'react';
+import type { FormEvent } from 'react';
+import {
+  addTeam,
+  changePlayer,
+  changeTeam,
+  removeTeam,
+  sharedNumbers,
+  teamMembers,
+} from '../domain/teamEdits';
+import type { MemberGroup } from '../domain/teamEdits';
+import type { Match, TeamData } from '../types';
+import { currentDay } from '../utils/dates';
+import { newId } from '../utils/ids';
+import type { Id } from '../utils/ids';
+import { countPlayers, formatPeriod } from '../utils/teamText';
+import AddPlayers from './AddPlayers';
+import PlayerForm from './PlayerForm';
+import RemovalBox from './RemovalBox';
+
+const GROUPS: { id: MemberGroup; label: string; empty: string }[] = [
+  { id: 'current', label: 'Obecni', empty: 'Ta drużyna nie ma jeszcze zawodników.' },
+  { id: 'former', label: 'Byli', empty: 'Nikt nie odszedł z tej drużyny.' },
+  { id: 'archived', label: 'Zarchiwizowani', empty: 'Archiwum jest puste.' },
+];
+
+interface TeamsScreenProps {
+  data: TeamData;
+  canEdit: boolean;
+  notice: string | null;
+  match: Match;
+  loadPreviousMatch: () => Match | null;
+  onChange: (data: TeamData) => void;
+  onMenu: () => void;
+}
+
+type View = { kind: 'list' } | { kind: 'add' } | { kind: 'player'; playerId: Id };
+
+// Ekran drużyn i zawodników. Zmienia tylko listę drużyn, nigdy bieżący mecz.
+function TeamsScreen({
+  data,
+  canEdit,
+  notice,
+  match,
+  loadPreviousMatch,
+  onChange,
+  onMenu,
+}: TeamsScreenProps) {
+  const [teamId, setTeamId] = useState<Id | null>(null); // null: pierwsza z listy
+  const [group, setGroup] = useState<MemberGroup>('current');
+  const [view, setView] = useState<View>({ kind: 'list' });
+  const [showArchived, setShowArchived] = useState(false);
+  // Pole nazwy: nowej drużyny albo zmienianej.
+  const [naming, setNaming] = useState<'new' | 'rename' | null>(null);
+  const [teamName, setTeamName] = useState('');
+  const [isRemovingTeam, setIsRemovingTeam] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const hasChanges = useRef(false); // niezapisane zmiany w otwartym formularzu
+
+  const today = currentDay();
+  const team =
+    data.teams.find(({ id }) => id === teamId) ??
+    data.teams.find(({ isArchived }) => !isArchived) ??
+    data.teams[0];
+  const members = teamMembers(data, team.id, today);
+  const shownMembers = members.filter((member) => member.group === group);
+  const edited =
+    view.kind === 'player'
+      ? members.find(({ player }) => player.id === view.playerId)
+      : undefined;
+  const archivedCount = data.teams.filter(({ isArchived }) => isArchived).length;
+  const listedTeams = data.teams.filter(
+    ({ id, isArchived }) => !isArchived || showArchived || id === team.id
+  );
+
+  // Numery, które w tej chwili lub później ma więcej niż jedna osoba.
+  const repeated = new Map<number, Set<string>>();
+  for (const { player } of members.filter((member) => member.group !== 'archived')) {
+    for (const { number } of sharedNumbers(data, team.id, player.id, today)) {
+      repeated.set(number, (repeated.get(number) ?? new Set()).add(player.name));
+    }
+  }
+
+  const removalProblem =
+    match.team.id === team.id
+      ? 'Nie można usunąć: to drużyna z bieżącego meczu.'
+      : data.teams.length === 1
+        ? 'Nie można usunąć jedynej drużyny.'
+        : null;
+
+  // Zamyka formularze. Przy niezapisanych zmianach najpierw pyta o zgodę.
+  function leaveForm(): boolean {
+    if (hasChanges.current && !window.confirm('Porzucić niezapisane zmiany?')) {
+      return false;
+    }
+    closeForms();
+    return true;
+  }
+
+  function closeForms() {
+    hasChanges.current = false;
+    setView({ kind: 'list' });
+    setNaming(null);
+    setIsRemovingTeam(false);
+    setMessage(null);
+  }
+
+  function saveAndClose(next: TeamData, text: string) {
+    onChange(next);
+    closeForms();
+    setMessage(text);
+  }
+
+  function openView(next: View) {
+    if (leaveForm()) {
+      setView(next);
+    }
+  }
+
+  function selectTeam(id: Id) {
+    if (leaveForm()) {
+      setTeamId(id);
+      setGroup('current');
+    }
+  }
+
+  function startNaming(kind: 'new' | 'rename') {
+    if (leaveForm()) {
+      setTeamName(kind === 'new' ? '' : team.name);
+      setNaming(kind);
+    }
+  }
+
+  function saveName(e: FormEvent) {
+    e.preventDefault();
+    const name = teamName.trim();
+    const renamedId = naming === 'rename' ? team.id : null;
+    if (
+      !name ||
+      (data.teams.some((item) => item.name === name && item.id !== renamedId) &&
+        !window.confirm(`Drużyna „${name}” już istnieje. Zapisać drugą o tej samej nazwie?`))
+    ) {
+      return;
+    }
+    if (renamedId) {
+      saveAndClose(changeTeam(data, renamedId, { name }), 'Zmieniono nazwę drużyny.');
+      return;
+    }
+    const id = newId();
+    saveAndClose(addTeam(data, id, name), `Utworzono drużynę „${name}”. Teraz dodaj zawodników.`);
+    setTeamId(id);
+    setGroup('current');
+    setView({ kind: 'add' });
+  }
+
+  function setTeamArchived(isArchived: boolean) {
+    if (leaveForm()) {
+      onChange(changeTeam(data, team.id, { isArchived }));
+      setTeamId(team.id);
+      setMessage(isArchived ? 'Drużyna jest w archiwum.' : 'Przywrócono drużynę.');
+    }
+  }
+
+  // Po zapisie mówi, gdzie szukać zawodnika, jeśli zniknął z otwartej listy.
+  function savePlayer(next: TeamData, playerId: Id) {
+    const saved = teamMembers(next, team.id, today).find(({ player }) => player.id === playerId);
+    const name = saved?.player.name;
+    const nextGroup = saved?.group;
+    const label = GROUPS.find(({ id }) => id === nextGroup)?.label;
+    saveAndClose(
+      next,
+      nextGroup === group ? `Zapisano „${name}”.` : `Zapisano „${name}”. Jest teraz na liście „${label}”.`
+    );
+  }
+
+  function nameForm(label: string, button: string) {
+    return (
+      <form className="team-name-form" onSubmit={saveName}>
+        <input
+          autoFocus
+          aria-label={label}
+          placeholder={label}
+          maxLength={60}
+          value={teamName}
+          onChange={(e) => {
+            setTeamName(e.target.value);
+            hasChanges.current = true;
+          }}
+        />
+        <button type="submit" className="primary-button" disabled={!teamName.trim()}>
+          {button}
+        </button>
+        <button type="button" className="secondary-button" onClick={closeForms}>
+          Anuluj
+        </button>
+      </form>
+    );
+  }
+
+  return (
+    <div className="app teams-screen">
+      <header className="topbar">
+        <button className="secondary-button" onClick={onMenu}>
+          Menu
+        </button>
+        <strong className="app-name">VBStat</strong>
+        <h1>Drużyny i zawodnicy</h1>
+        <p className="match-info">Bieżący mecz: {match.team.name}</p>
+      </header>
+
+      {notice && (
+        <p className="storage-notice" role="alert">
+          {notice}
+        </p>
+      )}
+
+      {canEdit && (
+        <main className={`teams-layout ${edited || view.kind === 'add' ? 'with-form' : ''}`}>
+          <section className="team-panel team-list" aria-label="Lista drużyn">
+            <h2>Drużyny</h2>
+            {listedTeams.map((item) => (
+              <button
+                key={item.id}
+                className={`team-button ${item.id === team.id ? 'selected' : ''}`}
+                aria-pressed={item.id === team.id}
+                onClick={() => selectTeam(item.id)}
+              >
+                <strong>{item.name}</strong>
+                <span>
+                  {countPlayers(
+                    teamMembers(data, item.id, today).filter((member) => member.group === 'current')
+                      .length
+                  )}
+                  {item.isArchived && ' · archiwum'}
+                </span>
+              </button>
+            ))}
+            {naming === 'new' ? (
+              nameForm('Nazwa nowej drużyny', 'Utwórz')
+            ) : (
+              <button className="secondary-button" onClick={() => startNaming('new')}>
+                ＋ Nowa drużyna
+              </button>
+            )}
+            {archivedCount > 0 && (
+              <button className="link-button" onClick={() => setShowArchived(!showArchived)}>
+                {showArchived ? 'Ukryj zarchiwizowane' : `Pokaż zarchiwizowane (${archivedCount})`}
+              </button>
+            )}
+          </section>
+
+          {view.kind === 'add' ? (
+            <AddPlayers
+              key={team.id}
+              data={data}
+              team={team}
+              onEdit={() => {
+                hasChanges.current = true;
+              }}
+              onSave={(next, count) => {
+                saveAndClose(next, `Dodano: ${countPlayers(count)}.`);
+                setGroup('current');
+              }}
+              onCancel={leaveForm}
+            />
+          ) : (
+            <section className="team-panel" aria-label={`Drużyna: ${team.name}`}>
+              <div className="team-heading">
+                {naming === 'rename' ? (
+                  nameForm('Nazwa drużyny', 'Zapisz')
+                ) : (
+                  <>
+                    <h2>{team.name}</h2>
+                    <button className="small-button" onClick={() => startNaming('rename')}>
+                      Zmień nazwę
+                    </button>
+                    <button
+                      className="small-button"
+                      onClick={() => setTeamArchived(!team.isArchived)}
+                    >
+                      {team.isArchived ? 'Przywróć z archiwum' : 'Archiwizuj'}
+                    </button>
+                    <button
+                      className="small-button"
+                      disabled={removalProblem !== null}
+                      title={removalProblem ?? undefined}
+                      onClick={() => {
+                        if (leaveForm()) {
+                          setIsRemovingTeam(true);
+                        }
+                      }}
+                    >
+                      Usuń
+                    </button>
+                  </>
+                )}
+                <button className="primary-button" onClick={() => openView({ kind: 'add' })}>
+                  ＋ Dodaj zawodników
+                </button>
+              </div>
+
+              {message && (
+                <p className="team-note" role="status">
+                  {message}
+                </p>
+              )}
+              {isRemovingTeam && removalProblem === null && (
+                <RemovalBox
+                  question={`Usunąć drużynę „${team.name}” na stałe?`}
+                  warnings={[
+                    ...(loadPreviousMatch()?.team.id === team.id
+                      ? ['Uwaga: do tej drużyny należy kopia poprzedniego meczu w tej przeglądarce.']
+                      : []),
+                    'Aplikacja nie widzi meczów zapisanych w plikach. Jeśli drużyna mogła w którymś grać, wybierz archiwizację.',
+                    'Znikną numery i okresy w tej drużynie. Zawodnicy zostaną i będzie można dodać ich do innej. Usunięcia nie da się cofnąć.',
+                  ]}
+                  confirmLabel="Tak, usuń na stałe"
+                  isArchived={team.isArchived}
+                  onArchive={() => setTeamArchived(true)}
+                  onConfirm={() => {
+                    saveAndClose(removeTeam(data, team.id), `Usunięto drużynę „${team.name}”.`);
+                    setTeamId(null);
+                  }}
+                  onCancel={() => setIsRemovingTeam(false)}
+                />
+              )}
+
+              <div className="team-groups">
+                {GROUPS.map(({ id, label }) => (
+                  <button
+                    key={id}
+                    className={`choice-button ${group === id ? 'selected' : ''}`}
+                    aria-pressed={group === id}
+                    onClick={() => {
+                      if (leaveForm()) {
+                        setGroup(id);
+                      }
+                    }}
+                  >
+                    {label} ({members.filter((member) => member.group === id).length})
+                  </button>
+                ))}
+              </div>
+
+              {group === 'current' && repeated.size > 0 && (
+                <div className="team-warning" role="status">
+                  <strong>Ten sam numer w tym samym czasie</strong>
+                  {[...repeated].map(([number, names]) => (
+                    <p key={number}>
+                      Numer {number}: {[...names].join(', ')}
+                    </p>
+                  ))}
+                </div>
+              )}
+
+              {shownMembers.length === 0 ? (
+                <p className="team-hint">{GROUPS.find(({ id }) => id === group)!.empty}</p>
+              ) : (
+                <table className="team-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Nr</th>
+                      <th scope="col">Zawodnik</th>
+                      <th scope="col">W drużynie</th>
+                      {!edited && <th scope="col">Inne drużyny</th>}
+                      <th scope="col" aria-label="Działania" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {shownMembers.map(({ player, shown }) => (
+                      <tr key={player.id} className={player.id === edited?.player.id ? 'selected' : ''}>
+                        <td>{shown.number}</td>
+                        <th scope="row">{player.name}</th>
+                        <td>{formatPeriod(shown)}</td>
+                        {!edited && (
+                          <td>
+                            {data.teams
+                              .filter(({ id }) => id !== team.id)
+                              .flatMap((other) => {
+                                const member = teamMembers(data, other.id, today).find(
+                                  (item) => item.player.id === player.id
+                                );
+                                return member ? [`${other.name} (nr ${member.shown.number})`] : [];
+                              })
+                              .join(', ')}
+                          </td>
+                        )}
+                        <td>
+                          <button
+                            className="small-button"
+                            aria-label={`Edytuj: ${player.name}`}
+                            onClick={() => openView({ kind: 'player', playerId: player.id })}
+                          >
+                            Edytuj
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+              {group === 'former' && (
+                <p className="team-hint">
+                  Byli zawodnicy zostają w meczach, w których grali. Nie można ich wybrać do
+                  meczu po dacie odejścia.
+                </p>
+              )}
+            </section>
+          )}
+
+          {edited && (
+            <PlayerForm
+              key={`${team.id}:${edited.player.id}`}
+              data={data}
+              team={team}
+              member={edited}
+              match={match}
+              previousMatch={loadPreviousMatch()}
+              onEdit={() => {
+                hasChanges.current = true;
+              }}
+              onSave={(next) => savePlayer(next, edited.player.id)}
+              onSetArchived={(isArchived) => {
+                if (!hasChanges.current || leaveForm()) {
+                  savePlayer(
+                    changePlayer(data, edited.player.id, { isArchived }),
+                    edited.player.id
+                  );
+                }
+              }}
+              onRemove={(next) => saveAndClose(next, `Usunięto „${edited.player.name}”.`)}
+              onCancel={leaveForm}
+            />
+          )}
+        </main>
+      )}
+    </div>
+  );
+}
+
+export default TeamsScreen;

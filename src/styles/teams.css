@@ -1,0 +1,435 @@
+/* Ekran drużyn i zawodników */
+
+.teams-screen .topbar {
+  justify-content: flex-start;
+}
+
+.teams-screen .topbar h1 {
+  color: #cfe0f5;
+  font-size: 16px;
+  letter-spacing: 0;
+}
+
+.teams-screen .match-info {
+  margin: 0 0 0 auto;
+}
+
+/* Lista drużyn, zawodnicy i otwarty formularz obok siebie */
+.teams-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.teams-layout.with-form {
+  grid-template-columns: 230px minmax(0, 1fr) 500px;
+}
+
+/* Dodawanie to jeden formularz w dwóch kolumnach */
+.add-players {
+  display: grid;
+  grid-column: span 2;
+  grid-template-columns: minmax(0, 1fr) 500px;
+  align-items: start;
+  gap: 12px;
+}
+
+@media (max-width: 1150px) {
+  .teams-layout.with-form {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+
+  /* Formularz nad listą zawodników, obie części w szerszej kolumnie */
+  .teams-layout.with-form > .team-panel:not(.team-list) {
+    grid-column: 2;
+  }
+
+  .teams-layout.with-form > .team-form {
+    grid-row: 1;
+  }
+
+  .add-players {
+    grid-column: 2;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.team-panel {
+  padding: 14px 16px;
+  border: 1px solid #303640;
+  border-radius: 12px;
+  background: #191e26;
+}
+
+.team-panel h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.team-panel h3 {
+  margin: 4px 0 0;
+  font-size: 15px;
+}
+
+.team-panel .secondary-button {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+/* --- Lista drużyn --- */
+
+.team-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.team-button {
+  padding: 11px 12px;
+  border: 1px solid #35465c;
+  border-radius: 9px;
+  background: #202d3f;
+  color: #edf0f5;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.team-button:hover {
+  background: #2b3c53;
+}
+
+.team-button.selected {
+  border-color: #58a6ff;
+  background: #23466a;
+  box-shadow: inset 0 0 0 1px #58a6ff;
+}
+
+.team-button strong {
+  font-size: 15px;
+}
+
+.team-button span {
+  display: block;
+  margin-top: 4px;
+  color: #cfe0f5;
+  font-size: 12px;
+}
+
+.team-list .link-button {
+  align-self: flex-start;
+}
+
+/* --- Wybrana drużyna --- */
+
+.team-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.team-heading h2 {
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.team-heading > .primary-button {
+  margin-left: auto;
+}
+
+.team-name-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.team-name-form input {
+  flex: 1 1 180px;
+}
+
+.team-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 6px;
+}
+
+.team-groups .choice-button {
+  padding: 4px 13px;
+}
+
+.team-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.team-table th,
+.team-table td {
+  height: 37px;
+  padding: 2px 10px;
+  border-bottom: 1px solid #2b394c;
+  text-align: left;
+}
+
+.team-table thead th {
+  height: 28px;
+  color: #a9b6c8;
+  font-size: 12px;
+}
+
+.team-table tbody th {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.team-table tr.selected {
+  background: #23466a;
+}
+
+.team-table td:last-child {
+  text-align: right;
+}
+
+.add-players .team-table td:last-child,
+.add-players .team-table th:last-child {
+  width: 110px;
+  text-align: left;
+}
+
+.player-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.player-choice input {
+  width: 17px;
+  height: 17px;
+  accent-color: #58a6ff;
+}
+
+/* --- Formularze --- */
+
+.team-form,
+.team-form form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.team-form form > .secondary-button {
+  align-self: flex-start;
+}
+
+.team-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: #b7c4d6;
+  font-size: 12px;
+}
+
+.team-field input,
+.team-name-form input,
+.number-input {
+  width: 100%;
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid #4a5f7c;
+  border-radius: 7px;
+  background: #101822;
+  color: #edf0f5;
+  color-scheme: dark;
+  font-size: 14px;
+}
+
+.number-input {
+  width: 64px;
+  min-height: 30px;
+}
+
+.period-row {
+  display: grid;
+  grid-template-columns: 58px 1fr 1fr auto;
+  align-items: end;
+  gap: 8px;
+}
+
+.new-player-row {
+  display: grid;
+  grid-template-columns: 1fr 74px auto;
+  align-items: end;
+  gap: 8px;
+}
+
+.new-players {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.new-players li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 5px 5px 12px;
+  border-radius: 8px;
+  background: #202d3f;
+  font-size: 14px;
+}
+
+.new-players span {
+  width: 24px;
+  color: #a9b6c8;
+}
+
+.new-players strong {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+/* Archiwizacja i usuwanie pod formularzem: opis po lewej, przycisk po prawej */
+.team-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #354256;
+}
+
+.team-option .team-hint {
+  flex: 1;
+}
+
+.team-option button {
+  flex-shrink: 0;
+}
+
+.team-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.team-form form > .team-buttons .primary-button,
+.team-form > .team-buttons .primary-button {
+  flex: 1;
+  min-height: 42px;
+  font-size: 14px;
+}
+
+/* --- Przyciski i komunikaty --- */
+
+.primary-button {
+  min-height: 36px;
+  padding: 6px 15px;
+  border: none;
+  border-radius: 8px;
+  background: #1f74c4;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: #2b86dc;
+}
+
+.primary-button:disabled {
+  background: #344256;
+  color: #a3b0c2;
+  cursor: not-allowed;
+}
+
+.small-button {
+  min-height: 28px;
+  padding: 2px 11px;
+  border: 1px solid #40516a;
+  border-radius: 7px;
+  background: transparent;
+  color: #cfe0f5;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.small-button:hover:not(:disabled) {
+  background: #29374a;
+}
+
+.danger-button {
+  min-height: 36px;
+  padding: 6px 13px;
+  border: 1px solid #a85a5a;
+  border-radius: 8px;
+  background: #3b2226;
+  color: #ffd6d6;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.danger-button:hover:not(:disabled) {
+  background: #552d33;
+}
+
+.small-button:disabled,
+.danger-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.team-hint {
+  margin: 0;
+  color: #a9b6c8;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.team-table + .team-hint {
+  margin-top: 12px;
+}
+
+.team-note,
+.team-warning,
+.team-problem {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #40516a;
+  border-radius: 8px;
+  background: #202d3f;
+  color: #dce6f3;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.team-warning {
+  border-color: #a8843f;
+  background: #3d3220;
+  color: #f8e6bf;
+}
+
+.team-warning p {
+  margin: 4px 0 0;
+}
+
+.team-warning .team-buttons,
+.team-warning > .secondary-button {
+  margin-top: 10px;
+}
+
+.team-problem {
+  border-color: #a85a5a;
+  background: #3b2226;
+  color: #ffd6d6;
+}

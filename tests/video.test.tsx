@@ -1,14 +1,13 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import App from '../src/app/App';
 import { loadMatch } from '../src/storage/matchStorage';
 import type { VideoState } from '../src/video/videoController';
 import { createYouTubeController } from '../src/video/youtubeController';
 import { parseYouTubeLink } from '../src/video/youtubeLink';
 import { currentPlayer, FakePlayer, installFakeYouTube, playerReady } from './fakeYouTube';
-import { events, P } from './helpers';
+import { renderMatch, events, P } from './helpers';
 
 const LINK_1 = 'https://youtu.be/WH3BUlqTc-4?is=xGIt_I-uOEz0PuI3';
 const LINK_2 = 'https://www.youtube.com/watch?v=abcdefghijk&t=30s';
@@ -222,7 +221,7 @@ describe('nagrania i timestampy w aplikacji', () => {
   }
 
   it('bez nagrania i przed włączeniem filmu zdarzenia zapisują się bez czasu', async () => {
-    render(<App />);
+    renderMatch();
     configure();
     register(/Marek S\./, 'Zagrywka', 'As');
     expect(screen.queryByText(/Bez czasu nagrania/)).toBeNull();
@@ -235,7 +234,7 @@ describe('nagrania i timestampy w aplikacji', () => {
   });
 
   it('zapisuje czas z chwili kliknięcia i nie zatrzymuje filmu', async () => {
-    render(<App />, { wrapper: StrictMode });
+    renderMatch({ wrapper: StrictMode });
     configure();
     addRecording(LINK_1, 'Cały mecz');
     const player = await playAt(60);
@@ -260,7 +259,7 @@ describe('nagrania i timestampy w aplikacji', () => {
   });
 
   it('kliknięcie czasu skacze do momentu i nie czyści formularza', async () => {
-    render(<App />);
+    renderMatch();
     configure();
     addRecording(LINK_1);
     const player = await playAt(66.3);
@@ -275,7 +274,7 @@ describe('nagrania i timestampy w aplikacji', () => {
   });
 
   it('edycja zdarzeń nie zmienia timestampów', async () => {
-    render(<App />);
+    renderMatch();
     configure();
     addRecording(LINK_1);
     const player = await playAt(10);
@@ -293,7 +292,7 @@ describe('nagrania i timestampy w aplikacji', () => {
   });
 
   it('przełącza nagrania: zdarzenia, skoki i zapamiętana pozycja', async () => {
-    render(<App />);
+    renderMatch();
     configure();
     addRecording(LINK_1, 'Część 1');
     const first = await playAt(100);
@@ -327,7 +326,7 @@ describe('nagrania i timestampy w aplikacji', () => {
   });
 
   it('po usunięciu nagrania czas jest widoczny, ale nieaktywny; ten sam link go przywraca', async () => {
-    render(<App />);
+    renderMatch();
     configure();
     addRecording(LINK_1, 'Mecz');
     await playAt(66);
@@ -345,7 +344,7 @@ describe('nagrania i timestampy w aplikacji', () => {
   });
 
   it('odrzuca zły i powtórzony link, a nazwę można zmienić', async () => {
-    render(<App />);
+    renderMatch();
     addRecording('https://example.com/film');
     expect(screen.getByText(/nie wygląda na link/)).toBeTruthy();
     addRecording(LINK_1);
@@ -360,7 +359,7 @@ describe('nagrania i timestampy w aplikacji', () => {
   });
 
   it('w zakończonym secie timestampy działają, a set można otworzyć i edytować', async () => {
-    render(<App />);
+    renderMatch();
     configure();
     addRecording(LINK_1);
     const player = await playAt(30);
@@ -383,7 +382,7 @@ describe('nagrania i timestampy w aplikacji', () => {
   });
 
   it('każdy set ma swoje nagrania, a mecz listę zbiorczą', async () => {
-    render(<App />);
+    renderMatch();
     configure();
     addRecording(LINK_1, 'Set pierwszy');
     await playerReady();
@@ -401,7 +400,7 @@ describe('nagrania i timestampy w aplikacji', () => {
   });
 
   it('po ponownym uruchomieniu wybiera nagranie z ostatniego zdarzenia', async () => {
-    const { unmount } = render(<App />);
+    const { unmount } = renderMatch();
     configure();
     addRecording(LINK_1);
     addRecording(LINK_2);
@@ -409,12 +408,12 @@ describe('nagrania i timestampy w aplikacji', () => {
     await playAt(8);
     register(/Marek S\./, 'Zagrywka', 'As');
     unmount();
-    render(<App />);
+    renderMatch();
     expect((await playerReady()).options.videoId).toBe('abcdefghijk');
   });
 
   it('błąd filmu nie blokuje rejestrowania i pozwala spróbować ponownie', async () => {
-    render(<App />);
+    renderMatch();
     configure();
     addRecording(LINK_1);
     const player = await playAt(40);
@@ -429,7 +428,7 @@ describe('nagrania i timestampy w aplikacji', () => {
   });
 
   it('sekcja nagrań zwija się po dodaniu pierwszego i pokazuje nazwę aktywnego', () => {
-    render(<App />);
+    renderMatch();
     const toggle = () => screen.getByRole('button', { name: /Nagrania seta/ });
     expect(toggle().getAttribute('aria-expanded')).toBe('true');
     fireEvent.change(screen.getByLabelText('Link do nagrania z YouTube'), {
@@ -444,7 +443,7 @@ describe('nagrania i timestampy w aplikacji', () => {
   });
 
   it('historia pokazuje najnowsze zdarzenia na górze, a zapis zostaje chronologiczny', () => {
-    const { container } = render(<App />);
+    const { container } = renderMatch();
     configure();
     register(/Marek S\./, 'Zagrywka', 'Udana');
     click('Punkt przeciwnika');

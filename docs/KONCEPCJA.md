@@ -250,7 +250,7 @@ Nie jest potrzebny dodatkowy komunikat tekstowy informujący, który zawodnik zo
 
 4.2. Drużyny i przynależność zawodników
 
-Zasady przygotowane 24.12.2026 na podstawie decyzji autora. Wdrożony jest zapis danych (10.1); ekranu drużyn i zawodników jeszcze nie ma.
+Zasady i wygląd ekranu zatwierdzone przez autora 24.12.2026.
 
 Drużyny:
 
@@ -261,20 +261,46 @@ Drużyny:
 Zawodnik w drużynie:
 
 - zawodnik to osoba, która może należeć do kilku drużyn, a w każdej ma osobny numer na koszulce;
-- przynależność do drużyny ma datę początku i opcjonalną datę końca; brak daty końca oznacza, że zawodnik nadal jest w drużynie;
+- nazwa zawodnika jest wspólna dla wszystkich jego drużyn;
+- przynależność do drużyny ma opcjonalną datę początku i opcjonalną datę końca, obie włącznie;
+- brak daty początku oznacza datę nieznaną, więc zawodnika można wybrać także do wcześniejszych meczów; znana data końca nadal ogranicza wybór;
+- brak daty końca oznacza, że zawodnik nadal jest w drużynie;
 - zawodnik może odejść i wrócić, więc w jednej drużynie może mieć kilka takich okresów;
-- skład meczowy wybieramy z zawodników, którzy należeli do drużyny w dniu meczu.
+- okresy tej samej osoby w jednej drużynie nie mogą się nakładać, więc w dniu meczu zawodnik ma dokładnie jeden numer;
+- zmiana numeru rozpoczyna nowy okres, najwcześniej dzień po końcu poprzedniego; poprawka numeru w istniejącym okresie dotyczy całego okresu;
+- gdy dwie osoby mają w drużynie ten sam numer w nakładających się okresach, aplikacja ostrzega, ale nie blokuje zapisu;
+- taka sama nazwa nie oznacza tej samej osoby: przy dopisywaniu znanej nazwy aplikacja pyta, czy to ta sama osoba;
+- skład meczowy wybieramy z zawodników, którzy należeli do drużyny w dniu meczu; gdy mecz nie ma daty, do wyboru są wszyscy z tej drużyny.
 
 Usuwanie i archiwizacja:
 
 - odejście z drużyny zapisujemy datą końca, a nie usunięciem zawodnika; jego mecze, zdarzenia i statystyki zostają bez zmian;
 - drużyn i zawodników, którzy mają zapisane mecze, nie można trwale usunąć, bo zdarzenia i ustawienia wskazywałyby na nieistniejące osoby; można ich zarchiwizować, wtedy znikają z list wyboru;
-- trwale usunąć można tylko wpis dodany przez pomyłkę, z którym nie wiążą się żadne mecze.
+- archiwizacja zawodnika działa we wszystkich drużynach i można ją cofnąć;
+- archiwizacja i zmiany na ekranie drużyn nie zmieniają zapisanych składów meczowych ani zdarzeń;
+- trwale usunąć można tylko wpis dodany przez pomyłkę, z którym nie wiążą się żadne mecze; osobę, która należy też do innej drużyny, usuwa się tylko z wybranej;
+- usunięcie drużyny usuwa jej okresy i numery, a zawodnicy zostają i można ich dodać do innej.
+
+Zasady tymczasowe do czasu Supabase: aplikacja zna tylko bieżący mecz i kopię poprzedniego. Trwałe usunięcie jest zablokowane, gdy zawodnik lub drużyna występuje w bieżącym meczu. W pozostałych przypadkach aplikacja ostrzega, że nie widzi meczów zapisanych w plikach, i proponuje archiwizację. Po wdrożeniu Supabase wrócimy do kontroli wszystkich powiązań w bazie.
+
+Import meczu rozpoznaje drużyny i zawodników po ID: nie tworzy duplikatów i nie nadpisuje aktualnych danych starszymi. Obecnie import w ogóle nie zmienia listy drużyn; szczegóły ustalimy w etapie 7.
 
 Statystyki i dostęp:
 
 - statystyki domyślnie dotyczą jednej drużyny; dla zawodnika będzie można połączyć je ze wszystkich jego drużyn;
 - role (Admin, Statystyk, Obserwator) nadajemy osobno w każdej drużynie.
+
+4.3. Menu główne
+
+Zatwierdzone przez autora 24.12.2026. Każdy moduł ma własny ekran, żeby opcje nie tłoczyły się w jednym miejscu.
+
+- menu pokazuje po jednym kafelku na działający moduł; obecnie "Rejestrowanie meczu" i "Drużyny i zawodnicy", a później "Przegląd meczów" oraz "Statystyki i analizy";
+- modułów, których jeszcze nie ma, menu nie pokazuje;
+- z każdego ekranu wraca się przyciskiem "Menu"; na ekranie meczu nie ma stałego paska modułów, bo miejsce zajmują film i panel;
+- nowe uruchomienie aplikacji otwiera menu, a odświeżenie strony zostawia użytkownika na tym samym ekranie;
+- "Wstecz" i "Dalej" w przeglądarce przechodzą między ekranami;
+- wyjście z ekranu meczu zatrzymuje film, a po powrocie film stoi w tym samym miejscu; szkic akcji i niezapisane formularze też zostają;
+- skróty klawiszowe meczu, w tym "Ctrl+Z", działają tylko na ekranie meczu.
 
 5. Interfejs rejestrowania zdarzeń
 
