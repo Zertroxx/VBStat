@@ -1,0 +1,275 @@
+/* Odtwarzacz i nagrania */
+
+/* Film YouTube (proporcje 16:9) */
+.video-embed {
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #080a0e;
+}
+
+/* Ramkę wstawia biblioteka YouTube */
+.video-embed iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* Sterowanie pod filmem w jednym niskim wierszu: przyciski, pasek, prędkość */
+.video-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 6px;
+}
+
+.video-buttons {
+  display: flex;
+  gap: 3px;
+}
+
+.video-buttons button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-width: 32px;
+  height: 26px;
+  padding: 0 7px;
+  border: 1px solid #35465c;
+  border-radius: 6px;
+  background: #202d3f;
+  color: #dce6f3;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.video-buttons button:hover:not(:disabled) {
+  background: #2b3c53;
+  border-color: #6b8db8;
+}
+
+.video-buttons button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Wybrana prędkość */
+.video-buttons button.selected {
+  border-color: #58a6ff;
+  background: #23466a;
+  color: #ffffff;
+}
+
+/* Pasek postępu zajmuje resztę wiersza */
+.video-progress {
+  flex: 1 1 200px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.video-progress input {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  margin: 0;
+  accent-color: #58a6ff;
+  cursor: pointer;
+}
+
+.video-progress input:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.video-progress span {
+  color: #9eacbf;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Problem z filmem lub linkiem */
+.video-error {
+  width: 100%;
+  margin: 10px 0 0;
+  color: #f0c66b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Ostrzeżenie o podwójnym punkcie pod sterowaniem filmu */
+.point-warnings {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 7px 10px;
+  border: 1px solid #8a6d35;
+  border-radius: 7px;
+  background: #3d3220;
+  color: #f3dfb5;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.point-warnings ul {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Pewny błąd jest wyraźniejszy niż podejrzenie */
+.point-warnings .double {
+  font-weight: 700;
+}
+
+.point-warnings .link-button {
+  margin: 0 0 0 4px;
+}
+
+.point-warnings-close {
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* --- Nagrania seta --- */
+
+.recordings {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #354256;
+}
+
+/* Nagłówek po lewej, "Dodaj nagranie" po prawej */
+.recordings-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Kliknięcie nagłówka zwija lub rozwija sekcję */
+.recordings-toggle {
+  min-width: 0;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: #edf0f5;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.recordings-toggle:hover {
+  color: #8bb8ed;
+}
+
+/* Nazwa aktywnego nagrania, widoczna także po zwinięciu */
+.recordings-toggle small {
+  margin-left: 8px;
+  color: #9eacbf;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+/* Nagrania obok siebie, w razie potrzeby w kilku wierszach */
+.recording-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recording-list li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* Długa nazwa przechodzi do następnej linii */
+.recording-list .choice-button {
+  padding-inline: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* Usunięte nagranie: zostaje na liście, bo wskazują na nie zdarzenia */
+.recording-removed {
+  color: #8493a8;
+  font-size: 13px;
+}
+
+/* Dodawanie nagrania i zmiana nazwy */
+.recording-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.recording-list .recording-form {
+  margin-top: 0;
+}
+
+.recording-form input {
+  flex: 1 1 170px;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid #40516a;
+  border-radius: 8px;
+  background: #151b25;
+  color: #e8edf5;
+  font: inherit;
+  font-size: 14px;
+}
+
+/* Nagrania z wcześniejszego seta: osobny wiersz nad polem na link */
+.recording-reuse {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recording-reuse button {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+/* Rozwijana lista nagrań ze wszystkich setów */
+.match-recordings {
+  margin-top: 12px;
+  color: #9eacbf;
+  font-size: 13px;
+}
+
+.match-recordings summary {
+  cursor: pointer;
+}
+
+.match-recordings ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.9;
+}
+
+.match-recordings .link-button,
+.video-error .link-button {
+  margin: 0;
+}

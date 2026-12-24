@@ -1,0 +1,177 @@
+# VBStat: stan projektu (24.12.2026)
+
+Dokument porównuje kod z koncepcją (`docs/KONCEPCJA.md`). Numery w nawiasach to jej punkty.
+
+Gałąź `main` zawiera sprawdzoną wersję aplikacji.
+Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
+
+## Struktura kodu (`src/`)
+- `app/App.tsx`: stan meczu i formularza, zapis, układ strony. Zmienia dane tylko przez `domain/setOperations.ts`.
+- `app/usePointAlerts.ts`: które ostrzeżenia pokazać w pasku pod filmem.
+- `domain/rotation.ts`: kolejność rotacji i zmiana po zagrywce.
+- `domain/lineup.ts`: ustawienie w danej rotacji, libero, sprawdzanie konfiguracji.
+- `domain/scoring.ts`: tabela punktów i porównanie wyników.
+- `domain/replay.ts`: odtwarza set z historii; jedyne źródło rotacji, wyniku, akcji i ustawienia.
+- `domain/pointWarnings.ts`: ostrzeżenia o podwójnym punkcie, wyliczane z odtworzonego seta.
+- `domain/serveHints.ts`: podpowiedzi o kolejności zagrywki, wyliczane z odtworzonego seta.
+- `domain/setOperations.ts`: wszystkie operacje na secie i cofanie.
+- `domain/recordings.ts`: nagrania seta, zbiorcza lista meczu i moment w nagraniu.
+- `components/SetBar.tsx`: wybór seta, konfiguracja, zakończenie i ponowne otwarcie.
+- `components/SetSetup.tsx`: formularz konfiguracji seta.
+- `components/FinishSetForm.tsx`: wynik rzeczywisty.
+- `components/SetStatus.tsx`: wynik, rotacja, skład na boisku, cofanie.
+- `components/CorrectionRow.tsx`: wiersz historii z korektą ręczną.
+- `components/TopBar.tsx`: nagłówek z danymi meczu.
+- `components/MatchFileButtons.tsx`: eksport, import i powrót do poprzedniego meczu.
+- `components/RosterSetup.tsx`: skład meczowy.
+- `components/VideoPanel.tsx`: film aktywnego nagrania, sterowanie i komunikaty o błędach.
+- `components/VideoControls.tsx`: niski panel pod filmem (przyciski i prędkość).
+- `components/VideoProgress.tsx`: pasek postępu.
+- `components/PointWarningBar.tsx`: pasek ostrzeżenia pod sterowaniem filmu.
+- `components/YouTubePlayer.tsx`: osadzony film YouTube.
+- `components/VideoPlaceholder.tsx`: puste miejsce, gdy set nie ma nagrania.
+- `components/RecordingList.tsx`: nagrania seta i zbiorcza lista meczu.
+- `components/EventHistory.tsx`: historia i zwijanie akcji.
+- `components/EventRow.tsx`: jeden wiersz historii z przyciskami.
+- `components/EventTime.tsx`: czas zdarzenia, który po kliknięciu pokazuje moment w nagraniu.
+- `components/ActionPanel.tsx`: panel rejestracji i edycji zdarzenia.
+- `components/EventTimeEditor.tsx`: zmiana czasu w formularzu edycji.
+- `components/PlayerGrid.tsx`: karty zawodników i "Drużyna".
+- `storage/matchStorage.ts`: zapis i odczyt meczu w przeglądarce, wersja formatu i jej aktualizacje.
+- `storage/matchFile.ts`: mecz w pliku, czyli eksport i sprawdzanie wczytywanego pliku.
+- `video/useVideo.ts`: aktywne nagranie, czas dla nowego zdarzenia i skok do momentu.
+- `video/useVideoShortcuts.ts`: skróty klawiszowe filmu.
+- `video/videoController.ts`: wspólny sposób sterowania filmem, niezależny od źródła nagrania.
+- `video/youtubeController.ts`, `video/youtubeApi.ts`, `video/youtubeLink.ts`: obsługa YouTube.
+- `utils/assignment.ts`: ustala, czy zdarzenie przypisujemy zawodnikowi, czy drużynie.
+- `utils/keyboard.ts`: sprawdza, czy użytkownik pisze w polu tekstowym.
+- `utils/eventDisplay.ts`: zamiana ID na nazwy i sekund na zapis czasu.
+- `types.ts`: model danych meczu, seta i historii.
+- `data/mockData.ts`: lista zawodników, katalog akcji, wyników i rodzajów ataku z ich ID.
+- `styles/index.css`: podstawy całej strony (czcionka, tło, marginesy).
+- `styles/App.css`: wczytuje style części ekranu z tego samego katalogu: `layout.css` (układ strony), `controls.css` (wspólne przyciski i opisy), `setup.css` (skład i sety), `status.css` (stan seta), `registration.css` (rejestracja akcji), `video.css` (odtwarzacz i nagrania), `history.css` (historia).
+
+Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz i cała aplikacja. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
+
+## Jak działa silnik seta
+1. Użytkownik wykonuje operację, np. usuwa zdarzenie. `setOperations.ts` zmienia historię i zapamiętuje, jak to cofnąć.
+2. `replay.ts` przechodzi całą historię od konfiguracji początkowej i liczy od nowa akcje, rotacje, punkty i skład na boisku.
+3. Interfejs pokazuje wynik tego przeliczenia. Sam nie liczy punktów ani rotacji.
+
+Korekta rotacji jest punktem kontrolnym: od niej liczenie zaczyna się od zapisanej rotacji i zagrywającego. Dlatego zmiany przed nią nie wpływają na rotacje za nią. Punkty i korekty wyniku sumują się przez cały set.
+
+## Obecny etap
+Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarządzanie meczami i widok mobilny są planowane na później.
+
+## Zaimplementowane
+- Skład meczowy: wybór aktywnych zawodników z listy 14, domyślnie zaznaczonych 8 (4).
+- Karty zawodników w formie koszulek z numerem i nazwą; wybrana karta jest wyróżniona (4.1).
+- Model zdarzenia: ID zawodnika (lub `team`), akcji, wyniku i rodzaju ataku; moment w nagraniu lub jego brak (10).
+- Przypisanie do zawodnika lub drużyny ustawiane dla rodzaju akcji i pojedynczego wyniku (pole `assignee` w `mockData.ts`). Obecnie "Drużynę" można wybrać tylko dla akcji "Inne" (3.1).
+- "Błąd rotacji" w akcji "Inne": zawsze przypisany drużynie, "Drużyna" wybiera się sama (3.1).
+- Zapis w przeglądarce (localStorage): skład meczowy, sety i cofanie zostają po odświeżeniu, a otwarte karty przeglądarki się synchronizują (10).
+- Wersja formatu zapisu (obecnie 3). Starsze zapisy są przenoszone automatycznie, a kopia sprzed zmiany zostaje w przeglądarce (np. klucz `vbstat:current-match:v2`). Zdarzenia z wersji 1 trafiają do seta 1, a aplikacja prosi o jego konfigurację. Uszkodzony zapis trafia do kopii, a zapis z nowszej wersji aplikacji nie jest nadpisywany; oba przypadki pokazują komunikat (10).
+- Rejestracja zdarzenia: zawodnik lub "Drużyna", rodzaj, wynik. Katalog 7 rodzajów i ich wyników jest zgodny z koncepcją, gdzie są też definicje (3).
+- Dla ataku wybór: "Atak po wystawie" lub "Atak sytuacyjny" (3.2).
+- Reset formularza po zapisaniu zdarzenia (6).
+- Anulowanie edycji przyciskiem "Anuluj", bez zmiany zapisanego zdarzenia (7).
+- Historia: edycja, usuwanie z potwierdzeniem, oznaczanie jako ulubione (7).
+- Wynik po akcji na jej belce i usuwanie całej akcji z potwierdzeniem i cofaniem (8).
+- Grupowanie w akcje: nową zaczyna "Zagrywka", "Przyjęcie" albo uproszczone zdarzenie po zdobytym punkcie; grupy można zwijać (8).
+- Sety: dodawanie, przełączanie, zakończenie z wynikiem rzeczywistym, ponowne otwarcie (9.8).
+- Konfiguracja seta: rotacja początkowa, zagrywka lub przyjęcie, opcjonalnie ustawienie w strefach i libero (9.1, 9.6, 9.7).
+- Automatyczne rotacje, ręczna korekta "−" i "+", przeliczanie po każdej zmianie (9.3–9.5).
+- Punkty z tabeli, "Punkt przeciwnika" i "Błąd przeciwnika", korekty wyniku i porównanie z wynikiem rzeczywistym (3.3, 3.4, 9.8).
+- Panel boczny: aktualny wynik, aktualne ustawienie z rotacją, rejestracja akcji od koszulek (5).
+- Podpowiedź w konfiguracji seta, kto według rotacji i ustawienia jest rozgrywającym (9.6).
+- Ostrzeżenie w historii, gdy według ustawienia zawodnika nie było na boisku albo zagrywa ktoś spoza P1 (9.3, 9.7).
+- Ostrzeżenia o podwójnym punkcie: pasek pod filmem, oznaczenie na belce akcji i podsumowanie przy zakończeniu seta. Drugi punkt w tej samej akcji zatrzymuje film (3.3).
+- Podpowiedzi „Sprawdź zagrywkę” na belce akcji, gdy zagrywa niewłaściwa drużyna lub zawodnik (9.3).
+- Cofanie przyciskiem i `Ctrl+Z`, osobno w każdym secie, do 100 operacji (6).
+- Nagrania YouTube w secie (11.4): dodawanie linku, nazwa, usuwanie, przełączanie i zbiorcza lista meczu.
+- Odtwarzacz YouTube (11.4): odtwórz/pauza, 5 sekund i 1 sekunda w tył i w przód, „Cofnij 5 s i zatrzymaj”, pasek postępu, prędkości 0,25×, 0,5×, 0,75×, 1× i 2×. Panel ma jeden niski wiersz.
+- Skróty filmu: spacja, strzałka w lewo i w prawo (5 s), przecinek i kropka (1 s) (6).
+- Zmiana lub usunięcie czasu w formularzu edycji zdarzenia, zapisywane razem z edycją i cofane jednym krokiem (11.4).
+- Użycie nagrania z najbliższego wcześniejszego seta bez wklejania linku. Nowy set dostaje własne nagranie (11.4).
+- Timestampy (11.4): czas zapisuje się sam przy rejestracji, a kliknięcie go w historii pokazuje dany moment i zatrzymuje film. Działa też w zakończonym secie.
+- Historia przewija się osobno, żeby film był blisko, a najnowsze wpisy są na górze (5).
+- Sekcja nagrań seta jest zwijana.
+- Eksport meczu do pliku i import na innym komputerze (11.4). Import sprawdza plik, pyta o zgodę i zachowuje kopię zastąpionego meczu (jedną, klucz `vbstat:previous-match`). Uszkodzony plik lub brak miejsca na kopię niczego nie zmienia.
+
+## Częściowo gotowe
+- Układ ekranu (5): film i cała rejestracja mieszczą się na ekranie Full HD (okno ok. 930 px, 8 zawodników). Na niższym ekranie lub przy większym składzie panel rejestracji przewija się osobno. Historia jest pod filmem.
+- Grupowanie (8): zależy od kolejności wpisywania, nie od czasu w nagraniu. Zdarzenie dopisane później trafia na koniec historii.
+- Nagłówek meczu: nazwa i data są wpisane na stałe.
+
+## Niezaimplementowane
+### Rejestrowanie
+- Lokalne pliki MP4 (11.4), odłożone na później.
+- Skróty klawiszowe rejestracji zdarzeń (6).
+- Jakość wystawy przy ataku (3.2).
+- Edycja pełnej listy zawodników; jest wpisana w `mockData.ts` (4).
+
+### Dane (1, 10)
+- Automatyczny zapis poza przeglądarką: do czasu Supabase dane są na jednym komputerze i znikną po wyczyszczeniu danych przeglądarki, chyba że mecz wyeksportowano do pliku.
+- Rozpoczęcie nowego meczu: zapisany jest jeden bieżący mecz, a zdarzenia usuwa się pojedynczo.
+- Supabase, logowanie i role: Admin, Statystyk, Obserwator.
+
+### Późniejsze etapy (11)
+- Zarządzanie wieloma meczami.
+- Statystyki i analizy, filtrowanie ulubionych.
+- Eksport do Google Sheets, widok danych na telefonie.
+
+### Świadomie odłożone
+- Zmiany zawodników w trakcie seta i historia ich obecności na boisku.
+- Pełny system zmian libero, np. drugi libero albo ręczne wejścia.
+- Role zawodników (rozgrywający, środkowy itd.). Aplikacja zna tylko libero i parę, którą zmienia w danym secie.
+- Ekrany analityczne. Dane do nich są już wyliczane.
+
+## Ograniczenia silnika seta
+- Zagrywka pominięta w historii nie zmieni rotacji; trzeba użyć korekty ręcznej (9.4).
+- Drużyna zagrywająca wynika z zagrywki lub przyjęcia. Gdy akcja zaczyna się inaczej, przyjmujemy, że zagrywa zdobywca ostatniego punktu ze zdarzeń; korekty wyniku na to nie wpływają.
+- Nowe zdarzenie zawsze trafia na koniec historii. Nie można wstawić zdarzenia w środek.
+- Nie ma ponawiania cofniętej operacji.
+- Aplikacja nie zna zmian zawodników, więc po zmianie zagrywającego może niepotrzebnie podpowiedzieć „Sprawdź zagrywkę”.
+- Kontrola 5 sekund to podejrzenie, a nie pewność: może ostrzec np. przy wpisywaniu dwóch akcji na zatrzymanym filmie, a bez timestampów nie działa.
+
+## Ograniczenia odtwarzacza
+- Zdarzenie dostaje czas dopiero po włączeniu filmu. Wcześniej zapisuje się bez timestampu, a panel o tym informuje.
+- Po kliknięciu w film klawiatura należy do YouTube. Skróty VBStat działają znów, gdy mysz opuści film.
+- Najmniejsza prędkość to 0,25×, bo wolniej YouTube nie odtwarza. Prędkość można wybrać po wczytaniu filmu, a przewijać dopiero po jego włączeniu.
+- Po kliknięciu przycisku myszą spacja steruje filmem. Przycisk wybrany klawiszem Tab spacja nadal naciska.
+- Po odświeżeniu strony film zaczyna się od początku; do miejsca pracy wraca się kliknięciem ostatniego timestampu.
+- Autor sprawdził odtwarzacz na prawdziwym filmie (24.12.2026, Opera GX). Zachowanie podczas reklam nie jest opisane.
+
+## Ograniczenia pliku meczu
+- Plik zawiera ID zawodników, a ich lista jest w kodzie (`mockData.ts`). Oba komputery powinny mieć tę samą wersję aplikacji.
+- Import nie łączy zmian z dwóch komputerów i nie ostrzega, że plik jest starszy niż bieżący mecz. Potwierdzenie pokazuje datę zapisu pliku.
+
+## Znane problemy
+- Na telefonie strona jest za szeroka (historia).
+- Nagłówki kolumn historii lekko przesunięte względem wierszy.
+
+## Do ustalenia przez autora
+1. Jakość wystawy przy ataku (3.2): z jaką dokładnością ją oceniać. Na razie nie rozwijamy, zostają dwa obecne rodzaje ataku.
+2. Skróty klawiszowe rejestracji zdarzeń (6).
+3. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.
+
+## Ustalone zasady
+- Nagrania należą do seta, a zasady odtwarzacza i timestampów opisuje koncepcja (11.4).
+- Operacje na nagraniach nie trafiają do cofania i działają też w zakończonym secie. Nagranie, na które nie wskazuje żadne zdarzenie, po usunięciu znika całkowicie.
+- VBStat to aplikacja webowa, używana przede wszystkim na laptopie (1).
+- "Atak sytuacyjny" zostaje jako rodzaj ataku obok "Atak po wystawie" (3.2).
+- Edycja lub usunięcie zdarzenia przelicza automatyczne rotacje kolejnych zdarzeń aż do najbliższej korekty ręcznej (9.5).
+- Korekta ręczna tworzy checkpoint z rotacją i ostatnim znanym zagrywającym; zmiany przed nim nie wpływają na rotacje za nim (9.5).
+- Obecne wyniki i rodzaje ataku zostają bez zmian, dochodzi tylko "Błąd rotacji", zawsze przypisany drużynie (3).
+- "Drużyna" służy tylko akcji "Inne", np. błędom całego zespołu; zasadę można ustawić osobno dla każdego wyniku (3.1).
+- Korekta ręczna rotacji dotyczy ostatnio zapisanego lub właśnie edytowanego zdarzenia (9.4).
+- "Błąd rotacji" daje punkt przeciwnikowi (3.3).
+- Numer rotacji oznacza strefę rozgrywającego: P1 = rozgrywający w strefie 1 (9.6).
+- Libero jest zawsze w drugiej linii za jednego z dwóch środkowych, poza akcjami, w których ten środkowy zagrywa (9.7).
+- Skład meczowy wybieramy raz na mecz, bez zmian zawodników w trakcie seta (4).
+- Wynik rzeczywisty seta jest oficjalny, a wyliczony ma charakter kontrolny (9.8).
+- Aplikacja ma być darmowa w użytkowaniu i utrzymaniu (1).
+- Nie analizujemy drużyny przeciwnej (1).
+- Koncepcja: autor + ChatGPT. Kod: Claude. Decyzje: autor.
+- Zmiana ustaleń z koncepcji wymaga najpierw przedstawienia problemu i możliwych rozwiązań autorowi (12).
+- Claude nie wysyła zmian na GitHuba bez zgody autora.

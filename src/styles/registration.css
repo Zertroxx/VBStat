@@ -1,0 +1,185 @@
+/* Rejestracja i edycja zdarzenia w panelu bocznym */
+
+/* Nagłówek "Rejestracja akcji" albo "Edycja zdarzenia" */
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Liczba zawodników po prawej */
+.panel-heading > span {
+  color: #9eacbf;
+  font-size: 12px;
+}
+
+/* Czas edytowanego zdarzenia: mały zapis i ikony obok nagłówka */
+.time-editor {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: auto;
+  color: #9eacbf;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Zmiana, która czeka na zapisanie edycji */
+.time-editor .pending {
+  color: #f0c66b;
+}
+
+.time-editor button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: #8b9bb0;
+  cursor: pointer;
+}
+
+.time-editor span + button {
+  margin-left: 4px;
+}
+
+.time-editor button:hover:not(:disabled) {
+  background: #26364a;
+  color: #ffffff;
+}
+
+.time-editor button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Linia oddzielająca rejestrację od stanu seta */
+.registration-heading {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #354256;
+}
+
+/* Siatka kart zawodników: tyle kolumn, ile się zmieści */
+.player-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 6px;
+}
+
+/* Karty: zawodnicy i "Drużyna", koszulka przed nazwiskiem */
+.player-card,
+.team-card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 3px 8px;
+  border: 1px solid #35465c;
+  border-radius: 10px;
+  background: #202d3f;
+  color: #dce6f3;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+/* Podświetlenie: karta wybrana albo wskazana myszą */
+.player-card:hover,
+.player-card.selected,
+.team-card:hover,
+.team-card.selected {
+  background: #385477;
+  border-color: #8bb8ed;
+}
+
+/* Dodatkowa poświata wybranej karty */
+.player-card.selected,
+.team-card.selected {
+  box-shadow: 0 0 0 2px rgba(139, 184, 237, 0.25);
+}
+
+/* Musi być po :hover i .selected, żeby nieaktywna karta się nie podświetlała */
+.player-card:disabled,
+.team-card:disabled {
+  background: #202d3f;
+  border-color: #35465c;
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Rysunek koszulki z numerem */
+.jersey-icon {
+  flex-shrink: 0;
+  width: 30px;
+  height: 27px;
+  color: #9bb9dc;
+}
+
+/* Gwiazdka na karcie "Drużyna" */
+.team-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 27px;
+  color: #f0c66b;
+  font-size: 24px;
+}
+
+/* Nazwa obok koszulki lub gwiazdki */
+.player-name {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* Wybór rodzaju akcji i rezultatu */
+.action-section,
+.result-section {
+  margin-top: 8px;
+  padding-top: 4px;
+  border-top: 1px solid #354256;
+}
+
+/* Rodzaj ataku, widoczny tylko dla akcji "Atak" */
+.attack-detail {
+  margin-top: 6px;
+}
+
+/* Drobna uwaga na dole panelu */
+.form-hint {
+  margin: 8px 0 0;
+  color: #8493a8;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* Ciaśniejszy panel: cała rejestracja ma się zmieścić na ekranie bez przewijania.
+   Tyle przycisków w wierszu, ile się zmieści */
+.action-panel .section-description {
+  margin: 6px 0;
+  font-size: 12px;
+}
+
+.action-panel .choice-grid {
+  grid-template-columns: repeat(auto-fit, minmax(98px, 1fr));
+  gap: 6px;
+}
+
+.action-panel .choice-button {
+  min-height: 34px;
+  padding-block: 4px;
+}
+
+.action-panel .register-button {
+  flex-shrink: 0;
+  min-height: 40px;
+  margin-top: 10px;
+}

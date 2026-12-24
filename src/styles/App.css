@@ -1,0 +1,9 @@
+/* Style aplikacji w podziale na części ekranu.
+   Kolejność ma znaczenie: części ekranu korzystają z układu i elementów wspólnych. */
+@import './layout.css';
+@import './controls.css';
+@import './setup.css';
+@import './status.css';
+@import './registration.css';
+@import './video.css';
+@import './history.css';

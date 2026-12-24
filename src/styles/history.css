@@ -1,0 +1,299 @@
+/* Historia akcji */
+
+/* Odstęp między odtwarzaczem a historią */
+.history {
+  margin-top: 12px;
+}
+
+/* Nagłówek "Historia akcji" */
+.history h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+/* Lista: nagłówek kolumn i kolejne akcje. Przewija się osobno, żeby film był blisko */
+.event-list {
+  max-height: max(320px, 60vh);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* Wspólne kolumny nagłówka i wierszy:
+   czas, rotacja, zawodnik, akcja, wynik, przyciski */
+.event-header,
+.event-row {
+  display: grid;
+  grid-template-columns:
+    58px
+    34px
+    minmax(90px, 1.1fr)
+    minmax(80px, 0.8fr)
+    minmax(110px, 1.4fr)
+    100px;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Nagłówek kolumn: Czas, Rot., Zawodnik... Zostaje na górze przy przewijaniu */
+.event-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex-shrink: 0;
+  background: #191e26;
+  padding: 8px;
+  border-bottom: 1px solid #35465c;
+  color: #8299b5;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+/* Pojedynczy napis w nagłówku */
+.event-header span {
+  min-width: 0;
+}
+
+/* Kolumna "Wynik / szczegół" */
+.event-header span:nth-child(5) {
+  text-align: right;
+}
+
+/* Akcja: zwijana grupa zdarzeń */
+.action-group {
+  margin-bottom: 10px;
+  border: 1px solid #35465c;
+  border-radius: 9px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+/* Belka akcji: przycisk zwijania na całej szerokości i kosz po prawej */
+.action-group-header {
+  display: flex;
+  align-items: center;
+  padding-right: 20px;
+  background: #202d3f;
+}
+
+/* "Akcja 1", wynik i ostrzeżenie: kliknięcie zwija lub rozwija grupę */
+.action-group-toggle {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  padding: 9px 14px;
+  border: none;
+  background: none;
+  color: #dce6f3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.action-group-header:has(.action-group-toggle:hover) {
+  background: #2b3c53;
+}
+
+/* Liczba wpisów po prawej */
+.action-group-header span {
+  color: #8fa7c4;
+  font-size: 12px;
+}
+
+/* Wynik po akcji. Szary, gdy w tej akcji się nie zmienił */
+.action-group-header .rally-score {
+  margin-left: 14px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.action-group-header .rally-score.unchanged {
+  color: #8493a8;
+  font-weight: 400;
+}
+
+/* Ostrzeżenie o punktach obok numeru akcji, widoczne także po zwinięciu */
+.action-group-header .rally-warning {
+  margin-left: 12px;
+  color: #f0c66b;
+  font-weight: 700;
+}
+
+/* Podpowiedź o zagrywce: celowo mniej widoczna niż ostrzeżenie */
+.action-group-header .rally-hint {
+  margin-left: 12px;
+  color: #8fa7c4;
+  font-size: 12px;
+  cursor: help;
+}
+
+.action-group-header .rally-count {
+  margin-left: auto;
+}
+
+/* Wnętrze rozwiniętej grupy */
+.action-group-events {
+  padding: 4px 12px;
+  background: #182435;
+}
+
+/* Wiersz zdarzenia */
+.event-row {
+  width: 100%;
+  padding: 10px 8px;
+  border-bottom: 1px solid #2b394c;
+  border-radius: 7px;
+  background: #202d3f;
+}
+
+/* Ostatni wiersz w grupie bez linii pod spodem */
+.event-row:last-child {
+  border-bottom: none;
+}
+
+/* Zdarzenie, które jest właśnie edytowane */
+.event-row.editing {
+  background: #23466a;
+}
+
+/* Domyślny szary tekst w wierszu, np. czas i rodzaj akcji */
+.event-row span {
+  color: #9eacbf;
+  font-size: 12px;
+}
+
+/* Kolumny mogą się zwężać, gdy brakuje miejsca */
+.event-time,
+.event-player,
+.event-action,
+.event-result {
+  min-width: 0;
+}
+
+/* Czas w nagraniu */
+.event-time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Czas, który można kliknąć, żeby zobaczyć ten moment */
+.event-time-link {
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: #8bb8ed;
+  font-family: inherit;
+  font-size: 12px;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.event-time-link:hover {
+  color: #ffffff;
+}
+
+/* Numer nagrania pod czasem, gdy set ma ich kilka */
+.event-time small {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+/* Zawodnik, "Drużyna" albo "Przeciwnik" */
+.event-player {
+  color: #e8edf5;
+  font-size: 13px;
+}
+
+/* Długie nazwy przechodzą do następnej linii */
+.event-player,
+.event-action {
+  overflow-wrap: anywhere;
+}
+
+/* .event-row w selektorze, bo inaczej wygrałby kolor z ".event-row span" */
+.event-row .event-rotation,
+.event-row .event-result {
+  color: #dce6f3;
+}
+
+/* Rotacja: cyfry równej szerokości */
+.event-rotation {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Wynik zdarzenia: pogrubiony, po prawej */
+.event-result {
+  font-weight: 700;
+  text-align: right;
+}
+
+/* Wynik zdarzenia zawsze w jednej linii */
+.event-result {
+  white-space: nowrap;
+}
+
+/* Znak ostrzeżenia, np. gdy zawodnika nie było na boisku */
+.event-row .event-issue {
+  color: #f0c66b;
+}
+
+/* Wiersz ręcznej korekty */
+.correction-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  border-bottom: 1px solid #2b394c;
+  color: #f0c66b;
+  font-size: 12px;
+}
+
+/* --- Przyciski edycji, usuwania i wyróżnienia --- */
+
+/* Grupa przycisków po prawej stronie wiersza */
+.event-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+}
+
+/* Pojedynczy przycisk z ikoną */
+.event-actions button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #8b9bb0;
+  font-size: 17px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.event-actions button:hover {
+  background: #26364a;
+  color: #ffffff;
+}
+
+/* Gwiazdka wyróżnionego zdarzenia */
+.event-favorite-button.active {
+  color: #f0c66b;
+}
+
+.event-favorite-button.active:hover {
+  color: #ffda7e;
+}

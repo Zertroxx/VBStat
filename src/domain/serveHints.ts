@@ -1,0 +1,95 @@
+// Podpowiedzi o kolejności zagrywki (KONCEPCJA, punkt 9.3). Są wyliczane
+// z odtworzonego seta i tylko informują: nie zmieniają rotacji ani danych.
+import type { GameEvent, TeamSide } from '../types';
+import type { Rally, SetReplay } from './replay';
+
+export type ServeHint = { rallyId: number } & (
+  // Zagrywa nie ta drużyna. isSetStart: niezgodność z konfiguracją seta.
+  | { kind: 'wrong_team'; expected: TeamSide; isSetStart: boolean }
+  // Utrzymaliśmy zagrywkę (albo minął pełny obrót), a zagrywa kto inny.
+  | { kind: 'server_changed'; expectedPlayerId: number; isFullTurn: boolean }
+  // Odzyskaliśmy zagrywkę, a zagrywa ten sam zawodnik co przed jej stratą.
+  | { kind: 'server_repeated'; playerId: number }
+);
+
+const PLAYERS_ON_COURT = 6;
+
+function isGameEvent(entry: Rally['entries'][number]): entry is GameEvent {
+  return entry.kind === 'event' || entry.kind === 'opponent';
+}
+
+// Kto wygrał akcję. null: nie wiadomo na pewno, bo akcja nie ma punktu, ma ich
+// kilka albo użytkownik ręcznie poprawił w niej wynik lub rotację.
+function certainWinner(rally: Rally, { contexts }: SetReplay): TeamSide | null {
+  if (!rally.entries.every(isGameEvent)) {
+    return null;
+  }
+  const points = rally.entries.flatMap((entry) => contexts.get(entry.id)?.point ?? []);
+  return points.length === 1 ? points[0] : null;
+}
+
+// Drużyna i zawodnik z zapisanej zagrywki lub przyjęcia. null: akcja zaczyna
+// się inaczej, więc nie wiadomo, kto zagrywał.
+function recordedServe(rally: Rally): { team: TeamSide; playerId: number | null } | null {
+  const first = rally.entries.find(isGameEvent);
+  if (first?.kind !== 'event') {
+    return null;
+  }
+  if (first.actionId === 'serve') {
+    return { team: 'us', playerId: first.playerId === 'team' ? null : first.playerId };
+  }
+  return first.actionId === 'reception' ? { team: 'opponent', playerId: null } : null;
+}
+
+export function findServeHints(replay: SetReplay, firstServe: TeamSide | null): ServeHint[] {
+  const hints: ServeHint[] = [];
+  let expected = firstServe; // null: nie wiadomo, kto powinien zagrywać
+  // Ostatni nasz zagrywający i liczba odzyskanych od tego czasu zagrywek.
+  // null: w historii jest luka, więc nie ma z kim porównać.
+  let last: { playerId: number; regained: number } | null = null;
+
+  for (const rally of replay.rallies) {
+    const serve = rally.number === 0 ? null : recordedServe(rally);
+    const servingTeam = serve?.team ?? expected;
+
+    if (serve && expected && serve.team !== expected) {
+      hints.push({
+        kind: 'wrong_team',
+        rallyId: rally.id,
+        expected,
+        isSetStart: rally.number === 1,
+      });
+      last = null; // prawdopodobnie brakuje akcji
+    } else if (serve?.playerId != null && last && expected) {
+      const isSamePlayer = serve.playerId === last.playerId;
+      const shouldBeSame = last.regained % PLAYERS_ON_COURT === 0;
+      // Rotacja poprawiona ręcznie przy tej zagrywce: użytkownik już zdecydował.
+      const isCorrected = replay.contexts.get(rally.id)?.isRotationManual;
+
+      if (!isCorrected && shouldBeSame && !isSamePlayer) {
+        hints.push({
+          kind: 'server_changed',
+          rallyId: rally.id,
+          expectedPlayerId: last.playerId,
+          isFullTurn: last.regained > 0,
+        });
+      } else if (!isCorrected && !shouldBeSame && isSamePlayer) {
+        hints.push({ kind: 'server_repeated', rallyId: rally.id, playerId: serve.playerId });
+      }
+    }
+
+    if (serve?.playerId != null) {
+      last = { playerId: serve.playerId, regained: 0 };
+    }
+
+    const winner = certainWinner(rally, replay);
+    if (winner === null) {
+      last = null;
+    } else if (last && winner === 'us' && servingTeam === 'opponent') {
+      last = { ...last, regained: last.regained + 1 };
+    }
+    expected = winner;
+  }
+
+  return hints;
+}

@@ -1,0 +1,35 @@
+/* Podstawy: ustawienia całej strony, wczytywane przed App.css */
+
+/* Czcionka całej aplikacji */
+:root {
+  font-family: Arial, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+/* Szerokość elementu obejmuje jego ramkę i odstęp wewnętrzny */
+* {
+  box-sizing: border-box;
+}
+
+/* Strona wypełnia całe okno, bez marginesów przeglądarki */
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+/* Tło strony i domyślny kolor tekstu */
+body {
+  background: #101318;
+  color: #edf0f5;
+}
+
+/* Przyciski i pola używają czcionki aplikacji zamiast systemowej */
+button,
+input,
+select {
+  font: inherit;
+}

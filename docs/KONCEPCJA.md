@@ -1,0 +1,553 @@
+VBStat — koncepcja aplikacji
+
+1. Cel projektu
+
+VBStat to aplikacja webowa do rejestrowania i analizowania statystyk siatkarskich własnej drużyny.
+
+Głównym zastosowaniem jest analiza nagrań meczowych, przede wszystkim filmów z YouTube. Użytkownik ogląda nagranie i na bieżąco zapisuje poszczególne zagrania zawodników, tworząc szczegółowy dziennik zdarzeń meczowych.
+
+Aplikacja ma zastąpić ręczne zapisywanie statystyk w arkuszach Google Sheets i ograniczyć czas potrzebny na późniejsze opracowywanie danych.
+
+Główne założenia:
+
+- szybkie i wygodne rejestrowanie zdarzeń podczas oglądania meczu;
+- możliwie mało czynności wykonywanych przez użytkownika;
+- automatyzacja obliczeń i grupowania danych;
+- możliwość poprawiania błędów bez konieczności ponownego wprowadzania całej historii;
+- gromadzenie danych w formie umożliwiającej późniejszą analizę indywidualną i zespołową.
+- nie analizujemy drużyny przeciwnej; zapisujemy tylko punkty wynikające z jej gry, bez zawodników i szczegółów (3.4)
+- aplikacja ma być darmowa w użytkowaniu i utrzymaniu
+- baza danych będzie oparta o supabase wraz z rolami Admina, Statystyka z usprawnieniami do dodawania danych do bazy, oraz obserwatora do oglądania wyników i analiz
+
+
+Aplikacja jest tworzona przede wszystkim z myślą o użytkowaniu na laptopie ale w przyszłości dostosujemy do oglądania danych na urządzeniu mobilnym
+
+2. Główna filozofia rejestrowania danych
+
+Podstawową jednostką statystyczną jest pojedyncze wykonanie zawodnika, a nie cała akcja siatkarska.
+
+Przykładowo:
+
+- zawodnik przyjmuje zagrywkę — zapisujemy przyjęcie;
+- rozgrywający wystawia piłkę — zapisujemy rozegranie;
+- zawodnik atakuje — zapisujemy atak;
+- zawodnik wykonuje obronę po ataku przeciwnika — zapisujemy obronę.
+
+Jedna akcja meczowa może więc zawierać kilka osobnych zdarzeń.
+
+Aplikacja powinna rozróżniać:
+
+- zdarzenie — pojedyncze wykonanie konkretnego zawodnika;
+- akcję — grupę zdarzeń należących do jednej wymiany piłki.
+
+Grupowanie zdarzeń ma ułatwiać późniejsze odtwarzanie przebiegu meczu i analizę poszczególnych akcji.
+
+3. Rodzaje zdarzeń i ich wyniki
+
+Podstawowy katalog zdarzeń:
+
+Rodzaj zdarzenia| Możliwe wyniki
+Atak| Punkt, Wybroniony, Zablokowany, Błąd
+Zagrywka| As, Udana, Błąd
+Przyjęcie| Perfekcyjne, Pozytywne, Negatywne, Błąd
+Blok| Punkt, Wyblok, Bez efektu
+Obrona| Obrona, Obrona do kontry, Błąd
+Rozegranie| Pozytywne, Negatywne
+Inne| Błąd siatki, Przekroczenie linii, Przebicie w aut, Błąd rotacji, Inne
+
+Katalog stanowi podstawę rejestrowania zdarzeń. W przyszłości może być rozwijany, ale nowe kategorie powinny wynikać z rzeczywistych potrzeb analitycznych.
+
+3.1. Zasady interpretacji zdarzeń
+
+- Przyjęcie dotyczy przyjęcia zagrywki przeciwnika.
+- Obrona piłki po ataku przeciwnika jest rejestrowana jako Obrona, a nie Przyjęcie.
+- Zagrywka zawsze musi być przypisana do konkretnego zawodnika. Nie można zarejestrować zagrywki jako zdarzenia całej drużyny.
+- To, czy zdarzenie przypisujemy zawodnikowi, czy drużynie, ustala się osobno dla poszczególnych akcji: dla całego rodzaju zdarzenia, a w razie potrzeby dla pojedynczego wyniku.
+
+Obecne przypisanie:
+
+Zdarzenie| Komu przypisujemy
+Atak, Zagrywka, Przyjęcie, Blok, Obrona, Rozegranie| Zawodnik
+Inne: Błąd siatki, Przekroczenie linii, Przebicie w aut, Inne| Zawodnik lub drużyna
+Inne: Błąd rotacji| Drużyna
+
+3.1.1. Definicje wyników
+
+Atak:
+
+- Punkt — atak bezpośrednio kończy wymianę punktem dla nas, także po odbiciu piłki od bloku lub obrońcy.
+- Wybroniony — przeciwnik utrzymał piłkę w grze i wymiana trwa.
+- Zablokowany — przeciwnik zdobył punkt blokiem.
+- Błąd — atak w aut, w siatkę lub z naruszeniem przepisów; punkt dla przeciwnika.
+
+Zagrywka:
+
+- As — zagrywka bezpośrednio daje punkt: piłka wpada w boisko albo przeciwnik nie utrzymuje jej w grze po przyjęciu.
+- Udana — piłka jest w grze, przeciwnik ją przyjął i wymiana trwa.
+- Błąd — zagrywka w aut, w siatkę lub z naruszeniem przepisów; punkt dla przeciwnika.
+
+Przyjęcie:
+
+- Perfekcyjne — piłka dokładnie do rozgrywającego, dostępne są wszystkie warianty ataku.
+- Pozytywne — piłka niedokładna, ale rozgrywający nadal ma do wyboru więcej niż jeden wariant ataku.
+- Negatywne — piłka pozostaje w grze, ale wymusza jeden przewidywalny atak lub oddanie jej przeciwnikowi.
+- Błąd — piłka nie została utrzymana w grze; punkt dla przeciwnika.
+
+Blok:
+
+- Punkt — blok bezpośrednio kończy wymianę punktem dla nas.
+- Wyblok — blok spowolnił lub podbił piłkę i nasza drużyna może grać dalej.
+- Bez efektu — blok nie pomógł drużynie, np. atak go ominął albo piłka wyszła po nim w aut.
+
+Obrona:
+
+- Obrona — piłka po ataku przeciwnika została podbita, ale nie udało się wyprowadzić kontrataku.
+- Obrona do kontry — piłka została podbita tak, że drużyna mogła wyprowadzić kontratak.
+- Błąd — zawodnik miał realną szansę obronić piłkę, ale nie utrzymał jej w grze.
+
+Rozegranie:
+
+- Pozytywne — wystawa pozwala atakującemu wykonać normalny atak.
+- Negatywne — wystawa jest niedokładna i utrudnia lub uniemożliwia atak.
+
+Inne:
+
+- Błąd siatki — niedozwolone dotknięcie siatki.
+- Przekroczenie linii — niedozwolone przejście linii, np. środkowej. Przekroczenie linii przy zagrywce lub ataku zapisujemy jako błąd tej zagrywki lub ataku.
+- Przebicie w aut — piłka przebita w aut zagraniem, które nie było atakiem ani zagrywką.
+- Błąd rotacji — nieprawidłowe ustawienie lub kolejność zagrywania. Dotyczy zawsze całej drużyny.
+- Inne — zdarzenie, które nie pasuje do żadnej z pozostałych kategorii.
+
+3.2. Dodatkowe informacje o ataku
+
+Atak powinien umożliwiać zapisanie dodatkowego kontekstu, w szczególności rodzaju wystawy.
+
+Ustalone rodzaje ataku:
+
+- Atak po wystawie — atak po celowej wystawie, niezależnie od tego, kto ją wykonał. To wartość domyślna.
+- Atak sytuacyjny — atak bez przygotowanej wystawy, np. z piłki przechodzącej lub przypadkowo odbitej.
+
+Docelowo istotna jest również możliwość rozróżnienia jakości sytuacji, z której zawodnik atakował, np.:
+
+- standardowa wystawa;
+- dobra wystawa;
+- wystawa niedokładna lub trudna, wymuszająca atak z gorszej pozycji.
+
+Celem jest uzyskanie bardziej miarodajnej oceny skuteczności zawodnika. Nie każdy błąd atakującego powinien być interpretowany w oderwaniu od jakości rozegrania.
+
+Szczegółowy model tych dodatkowych parametrów wymaga dalszego dopracowania.
+
+3.3. Automatyczne naliczanie punktów
+
+Wynik seta jest liczony z zapisanych zdarzeń. Tabela jest wiążąca:
+
+Punkt| Zdarzenia
+Dla nas| Atak: Punkt; Zagrywka: As; Blok: Punkt
+Dla przeciwnika| Atak: Zablokowany, Błąd; Zagrywka: Błąd; Przyjęcie: Błąd; Obrona: Błąd; Inne: wszystkie wyniki, w tym Błąd rotacji
+Bez zmiany| Wszystkie pozostałe wyniki
+
+"Błędu rotacji" nie było w pierwotnej tabeli. Autor zdecydował 23.12.2026, że daje punkt przeciwnikowi, tak jak pozostałe błędy z kategorii "Inne".
+
+Każde zdarzenie liczy się raz, zgodnie z tabelą. Jedna akcja powinna dać jeden punkt. Zasady ostrzeżeń zatwierdzone przez autora 24.12.2026:
+
+- drugi punkt w tej samej akcji zatrzymuje film i pokazuje ostrzeżenie, bez względu na to, kto punktował;
+- oba zdarzenia zostają w historii i w wyniku, a rejestrować można dalej;
+- "Punkt przeciwnika" lub "Błąd przeciwnika" po zdobytym punkcie zaczyna nową akcję, więc powtórzony punkt poznajemy po czasie: gdy od poprzedniego zdarzenia punktowego w tym samym nagraniu dzieli go najwyżej 5 sekund, aplikacja ostrzega o możliwym podwójnym punkcie, ale nie zatrzymuje filmu;
+- edycja, usuwanie i cofanie mogą wywołać ostrzeżenie, ale nie zatrzymują filmu;
+- zamknięcie komunikatu pod filmem nie usuwa oznaczenia w historii; znika ono dopiero po poprawieniu zdarzeń;
+- korekty ręczne nie są zdarzeniami punktowymi;
+- akcja bez punktu jest dopuszczalna, a ostrzeżenia nie blokują zakończenia seta.
+
+3.4. Uproszczone zdarzenia przeciwnika
+
+- Punkt przeciwnika — +1 dla przeciwnika.
+- Błąd przeciwnika — +1 dla nas.
+
+Nie mają zawodnika ani szczegółów. Służą do odnotowania końca akcji tylko wtedy, gdy punkt nie wynika już z zapisanego zdarzenia. Aplikacja nigdy nie dodaje ich sama. Gdy punkt ostatniej akcji jest już policzony, uproszczone zdarzenie zaczyna nową akcję, a panel o tym informuje.
+
+4. Zawodnicy i skład drużyny
+
+Aplikacja powinna rozróżniać pełną listę zawodników od składu aktywnego w konkretnym meczu.
+
+Założenia:
+
+- pełna lista zawodników jest edytowalna;
+- zawodnik posiada numer na koszulce i nazwę wyświetlaną w aplikacji;
+- w konkretnym meczu można wybrać zawodników aktywnych;
+- użytkownik nie musi wybierać wszystkich zawodników z listy;
+- przykładowo drużyna może mieć 14 zawodników w bazie, ale w danym meczu aktywnych będzie 8.
+
+Wybór zawodników powinien być szybki i wygodny.
+
+Skład meczowy wybieramy raz na cały mecz. To nie to samo co ustawienie na boisku: skład może mieć dowolną liczbę zawodników, a strefy zajmuje zawsze sześciu (9.6). Zawodnika, który jest w ustawieniu seta, nie można usunąć ze składu meczowego.
+
+4.1. Wygląd kart zawodników
+
+Zawodnicy powinni być prezentowani w formie klikalnych kart przypominających koszulki siatkarskie.
+
+Przykład:
+
+#16 Marek S.
+
+Najważniejsze elementy:
+
+- numer zawodnika;
+- imię i nazwisko lub skrócona nazwa;
+- wyraźne zaznaczenie aktualnie wybranego zawodnika.
+
+Nazwa zawodnika powinna być bardziej czytelna niż numer.
+
+Nie jest potrzebny dodatkowy komunikat tekstowy informujący, który zawodnik został wybrany — wystarczy wyróżnienie jego karty.
+
+5. Interfejs rejestrowania zdarzeń
+
+Główny ekran powinien być zoptymalizowany pod kątem pracy podczas oglądania meczu.
+
+Docelowy układ:
+
+Lewa część
+
+- duży odtwarzacz wideo;
+- przede wszystkim obsługa nagrań z YouTube;
+- możliwość kontrolowania nagrania podczas rejestrowania zdarzeń.
+
+Dolna część
+
+- historia zarejestrowanych zdarzeń;
+- oś czasu lub lista zdarzeń z oznaczeniami czasowymi;
+- możliwość wyboru konkretnego zdarzenia z historii;
+- grupowanie zdarzeń w akcje.
+
+Historia powinna zajmować mniej więcej szerokość odtwarzacza.
+
+Prawa część
+
+- wybór zawodnika;
+- wybór rodzaju zdarzenia;
+- wybór wyniku;
+- dodatkowe parametry zależne od rodzaju zdarzenia;
+- informacje o aktualnej rotacji.
+
+Kolejność w panelu: aktualny wynik, aktualne ustawienie z rotacją, a pod nimi rejestracja akcji zaczynająca się od koszulek. Ustawienie dotyczy ostatniej akcji, a podczas edycji edytowanego zdarzenia.
+
+Interfejs powinien mieścić się na ekranie bez konieczności przewijania całej strony. Panele wyboru nie powinny być nieproporcjonalnie wysokie względem odtwarzacza.
+
+6. Szybkość obsługi i ergonomia
+
+Rejestrowanie zdarzeń musi być możliwie szybkie.
+
+Założenia:
+
+- po zapisaniu zdarzenia formularz powinien się resetować;
+- użytkownik powinien móc szybko wybrać kolejnego zawodnika i kolejne zdarzenie;
+- obsługa powinna być możliwa zarówno myszą, jak i klawiaturą;
+- docelowo mają być dostępne skróty klawiszowe, np. wybór pierwszego zawodnika klawiszem "1";
+- użytkownik powinien móc szybko cofnąć ostatnie błędne zdarzenie za pomocą "Ctrl+Z".
+
+Cofanie działa osobno w każdym secie i obejmuje każdą operację: zdarzenia, edycję, usuwanie, wyróżnienie, korekty ręczne, konfigurację, zakończenie i ponowne otwarcie. Pamiętanych jest ostatnich 100 operacji, także po ponownym uruchomieniu aplikacji.
+
+Skróty filmu (ustalone 24.12.2026):
+
+- spacja: odtwarzanie lub pauza;
+- strzałka w lewo i w prawo: 5 sekund w tył i w przód;
+- przecinek i kropka: 1 sekunda w tył i w przód;
+- nie działają podczas pisania ani w listach wyboru.
+
+Skróty rejestracji zdarzeń zostaną ustalone później.
+
+7. Historia zdarzeń i poprawianie błędów
+
+Historia zdarzeń jest jednym z najważniejszych elementów aplikacji.
+
+Użytkownik musi mieć możliwość:
+
+- przeglądania zarejestrowanych zdarzeń;
+- wybierania konkretnego zdarzenia;
+- edytowania jego danych;
+- usuwania zdarzeń;
+- oznaczania zdarzeń jako ulubione.
+
+Edycja powinna umożliwiać poprawienie zawodnika, rodzaju zdarzenia, wyniku i dodatkowych parametrów.
+
+Usunięcie zdarzenia nie powinno powodować niespójności pozostałej historii.
+
+Oznaczanie zdarzeń jako ulubione jest przydatne do późniejszej analizy, ale filtrowanie i rozbudowane wykorzystanie tej funkcji należy pozostawić na etap modułu analitycznego.
+
+8. Akcje i grupowanie zdarzeń
+
+Aplikacja powinna automatycznie grupować zdarzenia należące do jednej akcji.
+
+Punktem odniesienia do rozpoczęcia nowej akcji są:
+
+- zagrywka własnej drużyny;
+- przyjęcie zagrywki przeciwnika;
+- uproszczone zdarzenie przeciwnika, jeśli punkt w poprzedniej akcji już padł (3.4).
+
+Pozwala to rozdzielić kolejne wymiany i uporządkować historię meczu.
+
+Grupowanie powinno być spójne z logiką siatkarską, a nie tylko z kolejnością kliknięć użytkownika.
+
+Zasady belki akcji zatwierdzone przez autora 24.12.2026:
+
+- wynik jest na belce akcji, a nie przy zdarzeniach; to wynik po całej akcji, razem z ręcznymi korektami, a gdy akcja go nie zmieniła, jest szary;
+- całą akcję można usunąć po potwierdzeniu, jednym krokiem cofania;
+- usuwane są tylko zdarzenia tej akcji; ręczne korekty zostają (9.4);
+- po usunięciu granice akcji są liczone od nowa, więc sąsiednie akcje mogą się połączyć; aplikacja uprzedza o tym w potwierdzeniu.
+
+9. Rotacje i konfiguracja rozpoczęcia seta
+
+System rotacji jest osobnym elementem logiki aplikacji. Gramy w systemie 5–1.
+
+Konfiguracja należy do seta, a nie do meczu. W przyszłości będzie częścią procesu rozpoczynania meczu.
+
+Każdy set może rozpoczynać się w innej rotacji.
+
+9.1. Konfiguracja początkowa seta
+
+Przed rozpoczęciem rejestrowania zdarzeń użytkownik powinien określić:
+
+1. początkową rotację własnej drużyny — od P1 do P6;
+2. czy własna drużyna rozpoczyna set zagrywką, czy przyjęciem.
+
+Opcjonalnie podaje też ustawienie sześciu zawodników w strefach (9.6) i libero (9.7). Bez ustawienia rotacje i punkty działają tak samo, ale nie wiadomo, kto był na boisku.
+
+Konfigurację można zmienić później. Cała historia seta jest wtedy przeliczana.
+
+Konfiguracja ta stanowi punkt odniesienia dla automatycznego wykrywania kolejnych rotacji.
+
+9.2. Kolejność rotacji
+
+Rotacje własnej drużyny zmieniają się w następującej kolejności:
+
+P1 → P6 → P5 → P4 → P3 → P2 → P1
+
+9.3. Automatyczne wykrywanie zmian rotacji
+
+Podstawą automatycznego wykrywania rotacji jest zawodnik wykonujący zagrywkę.
+
+Ustalone zasady:
+
+- jeżeli set rozpoczyna się zagrywką własnej drużyny, pierwsza zarejestrowana zagrywka nie powoduje zmiany rotacji;
+- jeżeli set rozpoczyna się przyjęciem, pierwsza zagrywka własnej drużyny oznacza przejście do kolejnej rotacji;
+- przy kolejnych zagrywkach porównywany jest zawodnik zagrywający z zawodnikiem wykonującym poprzednią własną zagrywkę;
+- jeżeli zagrywa ten sam zawodnik, rotacja pozostaje bez zmian;
+- jeżeli zagrywa inny zawodnik, rotacja przesuwa się o jedną pozycję zgodnie z ustaloną kolejnością.
+
+O rotacji decyduje wyłącznie to, kto zagrywa. Wynik akcji i ustawienie zawodników nie zmieniają rotacji. Jeśli według ustawienia w strefie 1 stoi kto inny niż zagrywający, aplikacja tylko pokazuje ostrzeżenie.
+
+Podpowiedzi o kolejności zagrywki (zatwierdzone przez autora 24.12.2026) są wyłącznie informacyjne: nie zatrzymują filmu, nie blokują rejestracji i niczego nie poprawiają. Pojawiają się na belce akcji, gdy:
+
+- zagrywa drużyna, która nie zdobyła poprzedniego punktu, a w pierwszej akcji inna niż w konfiguracji seta;
+- utrzymaliśmy zagrywkę, a zagrywa inny zawodnik;
+- odzyskaliśmy zagrywkę, a zagrywa ten sam zawodnik co przed jej stratą (chyba że minął pełny obrót).
+
+Nie pojawiają się po akcji bez punktu, z kilkoma punktami ani po ręcznej korekcie wyniku lub rotacji. Po takiej luce, a także po akcji z niewłaściwą drużyną, zagrywających porównujemy dopiero od kolejnej zapisanej zagrywki. Poprawienie rotacji ręcznie przy samej zagrywce też usuwa podpowiedź o zawodniku.
+
+9.4. Korekta ręczna
+
+Automatyczne wykrywanie jest podstawowym sposobem pracy, ale użytkownik musi mieć możliwość ręcznej korekty.
+
+Przyczyną mogą być:
+
+- brakujące fragmenty nagrania;
+- pominięte zagrywki;
+- nieciągłość materiału wideo;
+- błędnie zarejestrowane zdarzenia.
+
+W panelu rejestrowania powinien być widoczny aktualny numer rotacji oraz przyciski:
+
+- "−" — poprzednia rotacja;
+- "+" — następna rotacja.
+
+Korekta ręczna powinna wpływać na dalsze automatyczne wyliczanie rotacji. System nie może po chwili automatycznie nadpisać poprawki użytkownika błędnym wyliczeniem.
+
+Korekta ręczna dotyczy ostatnio zapisanego zdarzenia albo zdarzenia, które użytkownik właśnie edytuje.
+
+Każda korekta jest osobnym wpisem w historii seta. Można ją cofnąć lub usunąć. Usunięcie zdarzenia, przy którym wykonano korektę, nie usuwa korekty: działa ona dalej od swojego miejsca w historii.
+
+9.5. Rotacja przypisana do zdarzeń
+
+Każde zarejestrowane zdarzenie powinno przechowywać informację o rotacji, w której wystąpiło.
+
+Korekta wcześniejszego zdarzenia lub rotacji powinna zachowywać spójność dalszej historii.
+
+Zasady przeliczania historii:
+
+- rotacja jest wyliczana z konfiguracji początkowej seta i kolejnych zdarzeń;
+- edycja lub usunięcie zdarzenia zmienia automatycznie przypisane rotacje następujących po nim zdarzeń, aż do najbliższej korekty ręcznej;
+- korekta ręczna zachowuje swoją wartość, a dalsze rotacje są liczone od niej;
+- korekta ręczna tworzy punkt kontrolny (checkpoint), który przechowuje ustawioną rotację oraz ostatniego zagrywającego znanego w momencie korekty;
+- pierwsza zagrywka za checkpointem jest porównywana z zagrywającym zapamiętanym w checkpoincie, więc zmiany przed nim nie wpływają na rotacje za nim;
+- zmiana w jednym secie nie wpływa na rotacje w innych setach.
+
+Przykład: użytkownik poprawia zagrywającego w zdarzeniu nr 10, a przy zdarzeniu nr 30 wcześniej ręcznie ustawił P4. Zmienić się mogą rotacje zdarzeń 10–29. Zdarzenie nr 30 zostaje w P4.
+
+9.6. Ustawienie zawodników na boisku
+
+Strefy: P1 prawa tylna, P2 prawa przednia, P3 środkowa przednia, P4 lewa przednia, P5 lewa tylna, P6 środkowa tylna.
+
+Na początku seta przypisujemy sześciu różnych zawodników do sześciu stref. Numer rotacji oznacza strefę, w której stoi rozgrywający: P1 to rozgrywający w strefie 1. Konfiguracja pokazuje, kto według wybranej rotacji i ustawienia rozgrywa, żeby łatwo zauważyć pomyłkę.
+
+Zapisujemy tylko to jedno ustawienie. Ustawienia w kolejnych rotacjach są wyliczane: przy każdej zmianie rotacji wszyscy przechodzą o jedną strefę (2 → 1, 1 → 6, 6 → 5, 5 → 4, 4 → 3, 3 → 2).
+
+9.7. Libero
+
+Zasada zaakceptowana przez autora 23.12.2026. Libero nie należy do szóstki. W konfiguracji wskazujemy libero i dwóch zawodników, których zmienia (zwykle środkowych). Muszą stać naprzeciwko siebie: P1 i P4, P2 i P5 albo P3 i P6. Dzięki temu dokładnie jeden z nich jest zawsze w drugiej linii.
+
+Zmieniany zawodnik jest w| Kto jest na boisku
+P5 lub P6| Libero
+P1, zagrywa przeciwnik| Libero
+P1, zagrywamy my| Ten zawodnik, bo libero nie zagrywa
+P2, P3 lub P4| Ten zawodnik
+
+To wyliczenie, a nie system zmian: w trakcie seta użytkownik niczego nie klika. Zdarzenie zawodnika, którego według wyliczenia nie było na boisku, zapisuje się normalnie, z ostrzeżeniem.
+
+9.8. Wynik seta
+
+- Wynik automatyczny: suma punktów ze zdarzeń (3.3, 3.4).
+- Korekty ręczne: +1 lub −1 dla wybranej drużyny. Każda jest osobnym wpisem, a edycja i usuwanie zdarzeń ich nie zmienia.
+- Wynik rzeczywisty: wpisywany obowiązkowo przy zakończeniu seta. To oficjalny wynik seta.
+
+Aplikacja porównuje wynik rzeczywisty z sumą dwóch pierwszych i pokazuje różnicę. Nie tworzy zdarzeń, żeby ją wyrównać. Zakończony set można otworzyć ponownie, poprawić i zakończyć z innym wynikiem.
+
+10. Dane i model przechowywania
+
+Dane powinny być przechowywane w uporządkowanej strukturze, umożliwiającej późniejsze filtrowanie, agregowanie i analizowanie statystyk.
+
+Docelowo podstawowe informacje będą obejmowały:
+
+- identyfikator meczu;
+- datę;
+- przeciwnika;
+- numer seta;
+- zawodnika;
+- rodzaj zdarzenia;
+- wynik zdarzenia;
+- dodatkowe parametry;
+- czas w nagraniu;
+- numer rotacji;
+- informację o ulubionym zdarzeniu.
+
+Istotne jest zachowanie relacji pomiędzy meczem, setem, zawodnikami, akcjami i pojedynczymi zdarzeniami.
+
+Aplikacja obsługuje obecnie jeden mecz z dowolną liczbą setów. Zarządzanie wieloma meczami powstanie później.
+
+10.1. Model danych
+
+Typy są w "src/types.ts".
+
+Element| Co zawiera
+Mecz| skład meczowy, sety, ID bieżącego seta
+Set| numer, nagrania, konfiguracja początkowa, status, wynik rzeczywisty, historia, kroki cofania
+Nagranie| stałe ID, nazwa, rodzaj (YouTube z ID filmu albo plik lokalny), oznaczenie usunięcia
+Konfiguracja seta| rotacja początkowa, kto zagrywa pierwszy, ustawienie (strefa → ID zawodnika), libero i para, którą zmienia
+Historia| jedna lista wpisów w kolejności zapisania
+
+Rodzaje wpisów w historii:
+
+- zdarzenie: moment w nagraniu (ID nagrania i sekunda) lub jego brak, zawodnik lub drużyna, rodzaj, wynik, rodzaj ataku, ulubione;
+- uproszczone zdarzenie przeciwnika: moment w nagraniu lub jego brak, rodzaj, ulubione;
+- korekta rotacji: ustawiona rotacja, zdarzenie, którego dotyczy, ostatni znany zagrywający;
+- korekta wyniku: drużyna, +1 lub −1.
+
+10.2. Jedno źródło prawdy
+
+Zapisujemy tylko dane wprowadzone przez użytkownika. Resztę wyliczamy od początku seta po każdej zmianie, więc historia, rotacja, wynik i ustawienie nie mogą sobie przeczyć.
+
+Doprecyzowanie punktu 9.5: rotacja jest przypisana do każdego zdarzenia, ale jako wartość wyliczana, a nie zapisana kopia. Zapisana kopia mogłaby się zdezaktualizować po edycji wcześniejszego zdarzenia.
+
+Dla każdego zdarzenia aplikacja wylicza: set, numer akcji, rotację, drużynę zagrywającą, szóstkę w strefach, skład na boisku z libero, zdobyty punkt oraz wynik przed zdarzeniem i po nim. Te dane wystarczą do planowanych statystyk: punkty, atak, przyjęcie i zagrywka w rotacjach, skuteczność zawodników w ustawieniach oraz zestawienia zawodników na boisku.
+
+Przyszłe zmiany zawodników można dodać jako kolejny rodzaj wpisu w historii, bez zmiany istniejących.
+
+11. Przyszłe kierunki rozwoju
+
+Poniższe funkcje są pomysłami na kolejne etapy projektu, a nie wymaganiami do natychmiastowej implementacji.
+
+11.1. Moduł analityczny
+
+- statystyki indywidualne zawodników;
+- statystyki całej drużyny;
+- analiza skuteczności poszczególnych elementów;
+- analiza wyników w podziale na rotacje;
+- filtrowanie zdarzeń, w tym oznaczonych jako ulubione;
+- porównywanie zawodników i meczów.
+
+11.2. Zarządzanie meczami
+
+- tworzenie i rozpoczynanie meczów;
+- przypisywanie składu do meczu;
+- wynik całego meczu.
+
+Sety, ich konfiguracja i wyniki są już wdrożone (9).
+
+11.3. Integracja z danymi zewnętrznymi
+
+- możliwość przechowywania danych w Google Drive lub innym rozwiązaniu chmurowym;
+- eksport danych do Google Sheets;
+- automatyczne przygotowywanie zestawień dla drużyny;
+- możliwość przenoszenia aplikacji i danych na inny komputer.
+
+11.4. Obsługa nagrań
+
+Zasady zaakceptowane przez autora 23.12.2026. Nagranie jest dodatkiem: wszystkie funkcje statystyczne działają bez niego.
+
+Nagrania:
+
+- źródłem jest link YouTube albo plik MP4 z dysku użytkownika;
+- nagrania należą do seta; set może mieć ich dowolnie wiele, np. gdy film jest przerwany;
+- mecz pokazuje zbiorczą listę nagrań ze wszystkich setów;
+- plik MP4 nie jest nigdzie wysyłany, a jego ścieżki nie zapisujemy;
+- użytkownik sam wskazuje plik MP4, a aplikacja nie sprawdza, czy to ten sam film co poprzednio;
+- w trakcie jednej sesji przełączanie wskazanych plików nie wymaga ponownego wyboru; po odświeżeniu lub ponownym uruchomieniu plik trzeba wskazać jeszcze raz;
+- działanie nie zależy od rodzaju przeglądarki;
+- nowy set może użyć nagrania z wcześniejszego seta bez wklejania linku; dostaje wtedy własne nagranie, niezależne od tamtego.
+
+Timestampy:
+
+- czas i aktywne nagranie zapisują się same w chwili rejestracji, także dla "Punktu przeciwnika" i "Błędu przeciwnika";
+- czas przechowujemy z dokładnością do 0,1 sekundy, a w historii pokazujemy w czytelnej formie;
+- bez nagrania zdarzenie zapisuje się normalnie, a w historii zamiast czasu jest "–";
+- edycja zdarzenia nie zmienia jego timestampu; zmiana wymaga osobnej, świadomej operacji;
+- w formularzu edycji można ustawić czas z filmu albo go usunąć; zmiana zapisuje się razem z edycją i można ją cofnąć;
+- kliknięcie timestampu przenosi dokładnie do zapisanego momentu i zatrzymuje film;
+- rejestracja nie zatrzymuje filmu; jedyny wyjątek to drugi punkt w tej samej akcji (3.3);
+- timestampy działają w setach aktywnych i zakończonych;
+- po usunięciu nagrania jego dane i powiązania ze zdarzeniami zostają; nagranie jest oznaczone jako usunięte, a timestampy są widoczne, ale nieaktywne; ponowne dodanie tego samego linku w secie je przywraca.
+
+Odtwarzacz nie zmienia zasad edycji: zakończony set nadal można ponownie otworzyć i poprawić (9.8).
+
+Przenoszenie meczu między komputerami:
+
+- cały mecz można wyeksportować do pliku i wczytać na innym komputerze; plik zawiera skład, sety, historię, timestampy i linki, ale nie filmy ani ścieżki;
+- wczytanie pliku zastępuje bieżący mecz, więc aplikacja pyta o zgodę i zachowuje kopię zastąpionego meczu, do której można wrócić;
+- docelowo tę rolę przejmie Supabase, a plik zostanie kopią zapasową.
+
+11.5. Rozbudowa aplikacji
+
+- dodatkowe zakładki i moduły;
+- wygodniejsze zarządzanie zawodnikami;
+- bardziej zaawansowane narzędzia do analizy nagrań;
+- dalsza automatyzacja rejestrowania zdarzeń.
+
+12. Zasady projektowe
+
+Podczas rozwoju VBStat należy przestrzegać następujących zasad:
+
+1. Logika siatkarska jest nadrzędna. Aplikacja ma odzwierciedlać rzeczywisty przebieg gry i sposób interpretacji zdarzeń.
+2. Szybkość obsługi jest kluczowa. Rejestrowanie zdarzeń nie może odciągać uwagi od oglądania meczu.
+3. Automatyzacja z możliwością korekty. System powinien sam wykonywać powtarzalne czynności, ale użytkownik musi zachować kontrolę.
+4. Spójność danych. Edycja lub usunięcie wcześniejszego zdarzenia nie może pozostawiać błędnych zależności w historii.
+5. Rozwój etapami. Nie należy implementować wszystkich przyszłych funkcji od razu.
+6. Przygotowanie na rozbudowę. Aktualne rozwiązania powinny umożliwiać późniejsze dodanie zarządzania meczami, setami, bazą danych i modułem analitycznym.
+7. Brak samowolnych zmian koncepcji. Jeżeli implementacja wymaga zmiany wcześniej ustalonych zasad, należy najpierw przedstawić problem i możliwe rozwiązania użytkownikowi.
+
+---
+
+13. Podział na stan obecny i przyszłość
+
+Dokument opisuje docelową koncepcję aplikacji, a nie listę funkcji już zaimplementowanych.
+
+Aktualny stan techniczny i lista ukończonych funkcji powinny być prowadzone osobno w "docs/STAN.md".
+
+Konkretne zadania programistyczne, kryteria akceptacji i ograniczenia bieżących prac powinny znajdować się w "docs/ZADANIA.md".

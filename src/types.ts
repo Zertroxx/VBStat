@@ -1,0 +1,137 @@
+// Wspólne typy używane w kilku plikach aplikacji.
+// Zapisujemy tylko to, co wprowadził użytkownik. Rotacja, wynik i ustawienie na
+// boisku są zawsze wyliczane z tych danych w domain/replay.ts.
+import type { ActionId, AttackTypeId } from './data/mockData';
+
+// Numer rotacji, a zarazem numer strefy boiska (P1–P6).
+export type Rotation = 1 | 2 | 3 | 4 | 5 | 6;
+
+export type TeamSide = 'us' | 'opponent';
+
+export interface Score {
+  us: number;
+  opponent: number;
+}
+
+// --- Konfiguracja początkowa seta ---
+
+// Kto stoi w której strefie: numer strefy → ID zawodnika.
+export type Lineup = Record<Rotation, number>;
+
+// Libero nie należy do szóstki. Zastępuje w drugiej linii jednego z dwóch
+// zawodników (zwykle środkowych), którzy stoją naprzeciwko siebie.
+export interface LiberoSetup {
+  playerId: number;
+  replaces: [number, number];
+}
+
+export interface SetConfig {
+  startRotation: Rotation;
+  firstServe: TeamSide; // 'us': zaczynamy zagrywką, 'opponent': przyjęciem
+  lineup: Lineup | null; // null: ustawienia nie podano
+  libero: LiberoSetup | null;
+}
+
+// --- Nagrania ---
+
+// Skąd pochodzi nagranie. Dla pliku z dysku nie zapisujemy ścieżki ani samego
+// pliku: użytkownik wskazuje go w aplikacji na komputerze, na którym pracuje.
+export type RecordingSource = { kind: 'youtube'; videoId: string } | { kind: 'local' };
+
+export interface Recording {
+  id: string; // stałe, także po zmianie nazwy i przeniesieniu na inny komputer
+  name: string;
+  source: RecordingSource;
+  isRemoved: boolean; // usunięte z listy, ale wskazują na nie wydarzenia
+}
+
+// Moment w nagraniu. Czas i nagranie są zawsze razem: sam czas nic nie znaczy.
+export interface VideoMark {
+  recordingId: string;
+  seconds: number; // z dokładnością do 0,1 s
+}
+
+// --- Historia seta: wpisy od najstarszego do najnowszego ---
+
+// Pojedyncze zdarzenie, np. przyjęcie lub atak konkretnego zawodnika.
+// Przechowuje same ID; nazwy do wyświetlenia daje utils/eventDisplay.ts.
+export interface VolleyballEvent {
+  kind: 'event';
+  id: number;
+  video: VideoMark | null; // null: zapisano bez nagrania
+  playerId: number | 'team';
+  actionId: ActionId;
+  resultId: string;
+  attackTypeId: AttackTypeId | null; // tylko dla ataku
+  isFavorite: boolean;
+}
+
+// Uproszczone zdarzenie: punkt lub błąd przeciwnika, bez zawodnika i szczegółów.
+export type OpponentEventType = 'opponent_point' | 'opponent_error';
+
+export interface OpponentEvent {
+  kind: 'opponent';
+  id: number;
+  video: VideoMark | null;
+  type: OpponentEventType;
+  isFavorite: boolean;
+}
+
+// Ręczna korekta rotacji, czyli punkt kontrolny (KONCEPCJA, punkt 9.5).
+export interface RotationCorrection {
+  kind: 'rotation';
+  id: number;
+  rotation: Rotation; // rotacja ustawiona przez użytkownika
+  eventId: number | null; // zdarzenie, którego dotyczy; null: początek seta
+  lastServerId: number | null; // ostatni zagrywający znany w chwili korekty
+}
+
+// Ręczna korekta wyniku o jeden punkt.
+export interface ScoreCorrection {
+  kind: 'score';
+  id: number;
+  team: TeamSide;
+  delta: 1 | -1;
+}
+
+export type GameEvent = VolleyballEvent | OpponentEvent;
+export type TimelineEntry = GameEvent | RotationCorrection | ScoreCorrection;
+
+// --- Set i mecz ---
+
+export type SetStatus = 'in_progress' | 'finished';
+
+// Część seta, którą zmieniają operacje użytkownika i którą można cofnąć.
+export interface SetState {
+  config: SetConfig | null; // null: jeszcze nie podano
+  status: SetStatus;
+  officialScore: Score | null; // rzeczywisty wynik wpisany przez użytkownika
+  timeline: TimelineEntry[];
+}
+
+// Jak wrócić do stanu sprzed operacji: poprzednie pola oraz fragment historii
+// do przywrócenia (usuń `added` wpisów od pozycji `start`, wstaw `removed`).
+export interface UndoStep {
+  label: string;
+  config: SetConfig | null;
+  status: SetStatus;
+  officialScore: Score | null;
+  timeline: { start: number; added: number; removed: TimelineEntry[] };
+}
+
+// Nagrania są poza SetState, więc cofanie operacji ich nie zmienia.
+export interface MatchSet extends SetState {
+  id: number;
+  number: number;
+  recordings: Recording[];
+  undo: UndoStep[]; // ostatnia operacja na końcu
+}
+
+export interface Match {
+  activePlayers: number[]; // ID zawodników w składzie meczowym
+  sets: MatchSet[];
+  currentSetId: number;
+}
+
+// Wybór w panelu: ID zawodnika, cała drużyna albo nic.
+export type SelectedPlayer = number | 'team' | null;

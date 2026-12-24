@@ -1,0 +1,92 @@
+/* Stan seta w panelu bocznym: wynik, rotacja, skład na boisku */
+
+/* Wynik i rotacja: trzy pola obok siebie */
+.score-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* Jedno pole: "My", "Przeciwnik" albo "Rotacja" */
+.score-team {
+  padding: 5px 4px;
+  border-radius: 8px;
+  background: #202d3f;
+  color: #9eacbf;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Wartość z przyciskami − i +: punkty i rotacja */
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+/* Duża liczba punktów albo numer rotacji */
+.stepper strong {
+  min-width: 34px;
+  color: #ffffff;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Przyciski − i + */
+.stepper button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #40516a;
+  border-radius: 6px;
+  background: #29374a;
+  color: #e8edf5;
+  cursor: pointer;
+}
+
+/* Opis nad boiskiem, np. "Na boisku: ostatnia akcja" */
+.court-label {
+  margin: 8px 0 0;
+  color: #9eacbf;
+  font-size: 12px;
+}
+
+/* Boisko: 6 stref, przerywana linia u góry to siatka */
+.court {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 2px dashed #6b8db8;
+}
+
+/* Jedna strefa z nazwiskiem zawodnika */
+.court div {
+  padding: 4px;
+  border-radius: 6px;
+  background: #202d3f;
+  color: #dce6f3;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Numer strefy przed nazwiskiem */
+.court small {
+  color: #8fa7c4;
+  margin-right: 5px;
+}
+
+/* Strefa, w której stoi libero (żółte tło) */
+.court .libero {
+  background: #4b3d1c;
+  color: #ffe4a3;
+}
+
+/* Niższy przycisk cofania */
+.set-status .cancel-button {
+  min-height: 30px;
+  font-size: 13px;
+}
