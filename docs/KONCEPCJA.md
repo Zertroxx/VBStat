@@ -252,7 +252,7 @@ Nie jest potrzebny dodatkowy komunikat tekstowy informujący, który zawodnik zo
 
 4.2. Drużyny i przynależność zawodników
 
-Zasady przygotowane 24.12.2026 na podstawie decyzji autora. Jeszcze niewdrożone.
+Zasady przygotowane 24.12.2026 na podstawie decyzji autora. Wdrożony jest zapis danych (10.1); ekranu drużyn i zawodników jeszcze nie ma.
 
 Drużyny:
 
@@ -541,13 +541,19 @@ Aplikacja obsługuje obecnie jeden mecz z dowolną liczbą setów. Zarządzanie 
 Typy są w "src/types.ts".
 
 Element| Co zawiera
-Mecz| stałe ID, wersja reguł, skład meczowy, sety, ID bieżącego seta
+Drużyna| stałe ID, nazwa, oznaczenie archiwizacji
+Zawodnik| stałe ID, nazwa wyświetlana, oznaczenie archiwizacji
+Przynależność| zawodnik, drużyna, numer na koszulce, data początku, data końca
+Mecz| stałe ID, wersja reguł, nasza drużyna (ID i nazwa z chwili meczu), data, przeciwnik, skład meczowy, sety, ID bieżącego seta
+Skład meczowy| ID zawodnika, jego nazwa i numer z chwili meczu, oznaczenie, czy jest w składzie
 Set| stałe ID, numer, nagrania, konfiguracja początkowa, status, wynik rzeczywisty, historia, kroki cofania
 Nagranie| stałe ID, nazwa, rodzaj (YouTube z ID filmu albo plik lokalny), oznaczenie usunięcia
 Konfiguracja seta| rotacja początkowa, kto zagrywa pierwszy, ustawienie (strefa → ID zawodnika), libero i para, którą zmienia
 Historia| jedna lista wpisów w kolejności zapisania
 
 ID meczu, setów, wpisów i zawodników są unikalne między meczami i komputerami (UUID). Nic nie mówią o kolejności: o niej decyduje miejsce na liście.
+
+Drużyny, zawodnicy i przynależność są zapisane osobno od meczu, bo jedna drużyna gra wiele meczów. Data początku lub meczu może być nieznana (pusta) i wtedy jej nie zgadujemy. Zawodnik usunięty ze składu, na którego wskazują zdarzenia, zostaje w meczu jako nieaktywny, żeby historia znała jego nazwisko.
 
 Rodzaje wpisów w historii:
 
@@ -568,7 +574,7 @@ Przyszłe zmiany zawodników można dodać jako kolejny rodzaj wpisu w historii,
 
 10.3. Plan modelu danych
 
-Założenia zatwierdzone przez autora 24.12.2026 po audycie. Wdrożone są stałe ID i wersja reguł. Pozostałe etapy są w "docs/ZADANIA.md".
+Założenia zatwierdzone przez autora 24.12.2026 po audycie. Wdrożone są stałe ID, wersja reguł oraz zapis drużyn, zawodników, składu i danych meczu (10.1). Pozostałe etapy są w "docs/ZADANIA.md".
 
 Element| Co zawiera
 Drużyna| stałe ID, nazwa, oznaczenie archiwizacji

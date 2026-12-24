@@ -1,5 +1,6 @@
 import { legacyPlayerIds } from '../src/data/legacyPlayerIds';
 import type { ActionId } from '../src/data/mockData';
+import { startingPlayers, startingTeam } from '../src/data/startingTeam';
 import { addEvent, configureSet, createMatch, createSet } from '../src/domain/setOperations';
 import { replaySet } from '../src/domain/replay';
 import type { GameEvent, Lineup, Match, MatchSet, OpponentEventType, SetConfig } from '../src/types';
@@ -58,7 +59,15 @@ export function contexts(set: MatchSet) {
 export const rotations = (set: MatchSet) => contexts(set).map((item) => item.rotation);
 export const scoreOf = (set: MatchSet) => replaySet(set).score;
 
-// Mecz z podanymi setami i zawodnikami, otwarty na pierwszym secie.
+// Pusty mecz z zawodnikami o podanych miejscach na liście.
+export function newMatch(places: number[]): Match {
+  return createMatch(
+    startingTeam,
+    places.map((place) => ({ ...startingPlayers[place - 1], isActive: true }))
+  );
+}
+
+// Mecz z podanymi setami, otwarty na pierwszym z nich.
 export function matchOf(sets: MatchSet[], places: number[]): Match {
-  return { ...createMatch(places.map(P)), sets, currentSetId: sets[0].id };
+  return { ...newMatch(places), sets, currentSetId: sets[0].id };
 }

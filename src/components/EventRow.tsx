@@ -1,8 +1,10 @@
+import { useContext } from 'react';
 import type { EventContext } from '../domain/replay';
 import type { GameEvent, Recording, VideoMark } from '../types';
 import { describeEvent, issueLabels } from '../utils/eventDisplay';
 import EventTime from './EventTime';
 import type { Id } from '../utils/ids';
+import { PlayerNamesContext } from '../utils/playerNames';
 
 interface EventRowProps {
   event: GameEvent;
@@ -28,7 +30,8 @@ function EventRow({
   onToggleFavorite,
   onShowMoment,
 }: EventRowProps) {
-  const display = describeEvent(event);
+  const playerName = useContext(PlayerNamesContext);
+  const display = describeEvent(event, playerName);
 
   return (
     <div

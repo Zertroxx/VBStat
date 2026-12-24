@@ -24,7 +24,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 ## Zadania
 
 ### Zmiany po audycie modelu danych
-- **Status:** plan zatwierdzony przez autora (24.12.2026); etap 1 do sprawdzenia przez autora
+- **Status:** plan zatwierdzony przez autora (24.12.2026); etap 1 gotowy, etap 2 do sprawdzenia przez autora
 - **Cel:** przygotować dane na wiele meczów, drużyn i Supabase, bez przebudowy działającej aplikacji.
 - **Zasady:** `KONCEPCJA.md`, punkty 3.1.1, 3.2.1, 3.2.2, 4.2, 8.1 i 10.3.
 - **W każdym etapie:** osobny pull request z testami, następny dopiero po akceptacji poprzedniego. Dotychczasowy mecz otwiera się bez utraty danych, a zasady punktacji, rotacji, libero, akcji, nagrań, korekt i cofania się nie zmieniają.
@@ -41,7 +41,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 | 8 | Przygotowanie do Supabase | 7, decyzje o dostępie |
 
 #### Etap 1. Stałe ID i wersja reguł
-- **Status:** do sprawdzenia przez autora
+- **Status:** gotowe (24.12.2026)
 - **Zakres:** ID meczu, setów, wpisów i zawodników unikalne między meczami; wersja reguł w meczu; nowa wersja formatu. Wygląd bez zmian.
 - **Gotowe, gdy:**
   - Mecz z wersji 1, 2 i 3 ma po otwarciu ten sam wynik, rotacje, akcje, korekty i nagrania.
@@ -51,6 +51,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
   - Starszy plik się wczytuje, a plik z nowszej wersji jest odrzucany z komunikatem.
 
 #### Etap 2. Drużyna, zawodnicy i dane meczu w zapisie
+- **Status:** do sprawdzenia przez autora
 - **Zakres:** drużyny, zawodnicy, przynależność i skład meczowy z numerami jako dane; data i przeciwnik meczu. Bez ekranu edycji.
 - **Gotowe, gdy:**
   - Nazwiska i numery nie pochodzą już z listy w kodzie.

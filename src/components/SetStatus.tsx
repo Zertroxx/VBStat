@@ -1,7 +1,9 @@
+import { useContext } from 'react';
 import type { SetReplay } from '../domain/replay';
 import type { Lineup, Rotation, TeamSide } from '../types';
-import { playerName, teamLabels } from '../utils/eventDisplay';
+import { teamLabels } from '../utils/eventDisplay';
 import type { Id } from '../utils/ids';
+import { PlayerNamesContext } from '../utils/playerNames';
 
 interface SetStatusProps {
   replay: SetReplay;
@@ -34,6 +36,7 @@ function SetStatus({
   onNextRotation,
   onUndo,
 }: SetStatusProps) {
+  const playerName = useContext(PlayerNamesContext);
   const { automaticScore, corrections, score } = replay;
   const hasCorrections = corrections.us !== 0 || corrections.opponent !== 0;
 

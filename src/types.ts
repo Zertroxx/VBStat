@@ -98,6 +98,44 @@ export interface ScoreCorrection {
 export type GameEvent = VolleyballEvent | OpponentEvent;
 export type TimelineEntry = GameEvent | RotationCorrection | ScoreCorrection;
 
+// --- Drużyny i zawodnicy (KONCEPCJA, punkt 4.2) ---
+
+export interface Team {
+  id: Id;
+  name: string;
+  isArchived: boolean;
+}
+
+export interface Player {
+  id: Id;
+  name: string;
+  isArchived: boolean;
+}
+
+// Okres, w którym zawodnik należy do drużyny. Może mieć ich kilka.
+export interface Membership {
+  playerId: Id;
+  teamId: Id;
+  number: number; // na koszulce w tej drużynie
+  from: string | null; // "2026-12-24"; null: początek nieznany
+  to: string | null; // ostatni dzień; null: nadal w drużynie
+}
+
+export interface TeamData {
+  teams: Team[];
+  players: Player[];
+  memberships: Membership[];
+}
+
+// Zawodnik w składzie meczowym. Nazwa i numer to kopia z chwili meczu, więc
+// późniejsza zmiana danych zawodnika ich nie zmienia. Statystyki łączy ID.
+export interface MatchPlayer {
+  id: Id; // ID zawodnika
+  name: string;
+  number: number;
+  isActive: boolean; // false: poza składem, ale wskazują na niego dane meczu
+}
+
 // --- Set i mecz ---
 
 export type SetStatus = 'in_progress' | 'finished';
@@ -131,7 +169,10 @@ export interface MatchSet extends SetState {
 export interface Match {
   id: Id;
   rulesVersion: number; // wersja katalogu i punktacji (domain/scoring.ts)
-  activePlayers: Id[]; // ID zawodników w składzie meczowym
+  team: { id: Id; name: string }; // nasza drużyna; nazwa z chwili meczu
+  date: string | null; // "2026-12-24"; null: nieuzupełniona
+  opponent: string | null;
+  players: MatchPlayer[];
   sets: MatchSet[];
   currentSetId: Id;
 }

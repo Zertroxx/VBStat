@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
 import { legacyPlayerIds } from '../src/data/legacyPlayerIds';
-import { roster } from '../src/data/mockData';
+import { startingPlayers } from '../src/data/startingTeam';
 import { findPointWarnings } from '../src/domain/pointWarnings';
 import { replaySet } from '../src/domain/replay';
 import { RULES_VERSION } from '../src/domain/scoring';
 import { findServeHints } from '../src/domain/serveHints';
-import { createMatch, undoLast } from '../src/domain/setOperations';
+import { undoLast } from '../src/domain/setOperations';
 import {
   FORMAT_VERSION,
   loadMatch,
@@ -22,7 +22,7 @@ import { isId } from '../src/utils/ids';
 // Mecz zapisany przez aplikację sprzed zmiany (wersja 3) i to, co wtedy z niego
 // wyliczała: dla każdego seta stan końcowy, a potem po każdym cofnięciu.
 import fixture from './fixtures/match-v3.json';
-import { events, P } from './helpers';
+import { events, newMatch, P } from './helpers';
 
 const raw = JSON.stringify(fixture.saved);
 
@@ -116,10 +116,12 @@ describe('aktualizacja z wersji 3', () => {
 
   it('daje zawodnikom te same ID na każdym komputerze, a meczom różne', () => {
     const [first, second] = [migrated(), migrated()];
-    expect(first.activePlayers).toEqual([1, 2, 3, 4, 5, 6, 7, 9].map(P));
-    expect(second.activePlayers).toEqual(first.activePlayers);
+    expect(first.players.filter((item) => item.isActive).map((item) => item.id)).toEqual(
+      [1, 2, 3, 4, 5, 6, 7, 9].map(P)
+    );
+    expect(second.players).toEqual(first.players);
     expect(second.id).not.toBe(first.id);
-    expect(roster.map((player) => player.id)).toEqual(Object.values(legacyPlayerIds));
+    expect(startingPlayers.map((player) => player.id)).toEqual(Object.values(legacyPlayerIds));
     // Zmiana tej tabeli podmieniłaby zawodników w starych meczach.
     expect([legacyPlayerIds[1], legacyPlayerIds[14]]).toMatchInlineSnapshot(`
       [
@@ -150,11 +152,11 @@ describe('aktualizacja z wersji 3', () => {
 
 describe('wersja reguł', () => {
   const text = (changes: object) =>
-    JSON.stringify({ formatVersion: FORMAT_VERSION, match: { ...createMatch([P(1)]), ...changes } });
+    JSON.stringify({ formatVersion: FORMAT_VERSION, match: { ...newMatch([1]), ...changes } });
 
   it('jest zapisana w meczu', () => {
     expect(migrated().rulesVersion).toBe(1);
-    expect(migrated(serializeMatch(createMatch([]))).rulesVersion).toBe(RULES_VERSION);
+    expect(migrated(serializeMatch(newMatch([]))).rulesVersion).toBe(RULES_VERSION);
   });
 
   it('mecz według nowszych reguł jest odrzucany i nie jest nadpisywany', () => {

@@ -7,7 +7,6 @@ import { findServeHints } from '../src/domain/serveHints';
 import {
   correctRotation,
   correctScore,
-  createMatch,
   finishSet,
   removeEntry,
   undoLast,
@@ -21,6 +20,7 @@ import {
   config,
   contexts,
   events,
+  newMatch,
   newSet,
   opponent,
   P,
@@ -193,7 +193,7 @@ describe('podpowiedzi w aplikacji', () => {
   const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 
   it('nie zatrzymują filmu, nie pokazują paska i nie zmieniają danych', async () => {
-    saveMatch(createMatch([1, 2, 3, 4, 5, 6, 7, 8].map(P)));
+    saveMatch(newMatch([1, 2, 3, 4, 5, 6, 7, 8]));
     render(<App />);
     click('P1');
     click('Nasza zagrywka');
@@ -229,7 +229,7 @@ describe('podpowiedzi w aplikacji', () => {
   it('opisują każdy przypadek i są widoczne w zakończonym secie', () => {
     let set = receive(newSet(), 5, 'error');
     set = serve(sideOut(lost(serve(set, 1, 'ace'), 1)), 1);
-    const match = createMatch([1, 2, 3, 4, 5, 6, 7, 8].map(P));
+    const match = newMatch([1, 2, 3, 4, 5, 6, 7, 8]);
     saveMatch({ ...match, sets: [finishSet(set, { us: 25, opponent: 20 })] });
     render(<App />);
     expect(screen.getAllByText(/Sprawdź zagrywkę/).map((item) => item.title)).toEqual([

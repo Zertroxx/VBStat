@@ -6,7 +6,6 @@ import { replaySet } from '../src/domain/replay';
 import {
   correctRotation,
   correctScore,
-  createMatch,
   finishSet,
   planRallyRemoval,
   removeRally,
@@ -16,7 +15,7 @@ import {
 import { loadMatch, saveMatch } from '../src/storage/matchStorage';
 import type { MatchSet } from '../src/types';
 import { newId } from '../src/utils/ids';
-import { add, events, newSet, opponent, P, receive, rotations, scoreOf, serve } from './helpers';
+import { add, events, newMatch, newSet, opponent, receive, rotations, scoreOf, serve } from './helpers';
 
 const rallies = (set: MatchSet) => replaySet(set).rallies;
 const scores = (set: MatchSet) =>
@@ -134,7 +133,7 @@ describe('historia w aplikacji', () => {
   const confirm = vi.spyOn(window, 'confirm');
 
   function show(set: MatchSet) {
-    const match = createMatch([1, 2, 3, 4, 5, 6, 7, 8].map(P));
+    const match = newMatch([1, 2, 3, 4, 5, 6, 7, 8]);
     saveMatch({ ...match, sets: [{ ...set, id: match.sets[0].id }] });
     return render(<App />);
   }

@@ -10,7 +10,6 @@ import {
   configureSet,
   correctRotation,
   correctScore,
-  createMatch,
   createSet,
   finishSet,
   removeEntry,
@@ -23,7 +22,7 @@ import {
   updateSet,
 } from '../src/domain/setOperations';
 import type { MatchSet, Score } from '../src/types';
-import { add, config, contexts, events, newSet, opponent, P, receive, scoreOf, serve } from './helpers';
+import { add, config, contexts, events, newMatch, newSet, opponent, P, receive, scoreOf, serve } from './helpers';
 
 const US: Score = { us: 1, opponent: 0 };
 const OPPONENT: Score = { us: 0, opponent: 1 };
@@ -279,7 +278,7 @@ describe('sety', () => {
   });
 
   it('kolejny set dopiero po zakończeniu poprzedniego, zmiany się nie mieszają', () => {
-    let match = createMatch([P(1), P(2)]);
+    let match = newMatch([1, 2]);
     expect(addSet(match)).toBe(match);
     const firstId = match.currentSetId;
     match = updateSet(match, firstId, (s) =>

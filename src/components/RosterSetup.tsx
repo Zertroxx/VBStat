@@ -1,18 +1,16 @@
 import { useState } from 'react';
-import { roster } from '../data/mockData';
+import type { MatchPlayer } from '../types';
 import type { Id } from '../utils/ids';
 
 interface RosterSetupProps {
-  activePlayers: Id[];
-  matchPlayersCount: number;
+  choices: MatchPlayer[]; // zawodnicy drużyny i ci, którzy są już w meczu
   lockedPlayers: Set<Id>; // są w ustawieniu któregoś seta
-  onTogglePlayer: (playerId: Id) => void;
+  onTogglePlayer: (player: MatchPlayer) => void;
 }
 
 // Skład meczowy: wybór zawodników biorących udział w meczu.
 function RosterSetup({
-  activePlayers,
-  matchPlayersCount,
+  choices,
   lockedPlayers,
   onTogglePlayer,
 }: RosterSetupProps) {
@@ -24,7 +22,7 @@ function RosterSetup({
         <div className="roster-title">
           <h2>Skład meczowy</h2>
           <p>
-            {matchPlayersCount} z {roster.length} zawodników
+            {choices.filter((player) => player.isActive).length} z {choices.length} zawodników
           </p>
         </div>
 
@@ -43,7 +41,7 @@ function RosterSetup({
           </p>
 
           <div className="checkbox-grid">
-            {roster.map((player) => (
+            {choices.map((player) => (
               <label
                 className="roster-checkbox"
                 key={player.id}
@@ -55,11 +53,9 @@ function RosterSetup({
               >
                 <input
                   type="checkbox"
-                  checked={activePlayers.includes(player.id)}
-                  disabled={
-                    lockedPlayers.has(player.id) && activePlayers.includes(player.id)
-                  }
-                  onChange={() => onTogglePlayer(player.id)}
+                  checked={player.isActive}
+                  disabled={lockedPlayers.has(player.id) && player.isActive}
+                  onChange={() => onTogglePlayer(player)}
                 />
                 <span className="small-number">#{player.number}</span>
                 <span>{player.name}</span>

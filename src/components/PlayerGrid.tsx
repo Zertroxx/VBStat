@@ -1,8 +1,7 @@
-import type { Player } from '../data/mockData';
-import type { SelectedPlayer } from '../types';
+import type { MatchPlayer, SelectedPlayer } from '../types';
 
 interface PlayerGridProps {
-  players: Player[];
+  players: MatchPlayer[];
   selectedPlayer: SelectedPlayer;
   playersAllowed: boolean;
   teamAllowed: boolean;

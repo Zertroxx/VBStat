@@ -3,6 +3,7 @@
 import type {
   GameEvent,
   Match,
+  MatchPlayer,
   MatchSet,
   OpponentEvent,
   Rotation,
@@ -321,12 +322,15 @@ export function reopenSet(set: MatchSet): MatchSet {
 
 // --- Mecz ---
 
-export function createMatch(activePlayers: Id[]): Match {
+export function createMatch(team: Match['team'], players: MatchPlayer[]): Match {
   const set = createSet(1);
   return {
     id: newId(),
     rulesVersion: RULES_VERSION,
-    activePlayers,
+    team,
+    date: null,
+    opponent: null,
+    players,
     sets: [set],
     currentSetId: set.id,
   };
