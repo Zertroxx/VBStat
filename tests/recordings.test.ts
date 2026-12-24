@@ -22,9 +22,9 @@ import {
   updateOpponentEvent,
   updateSet,
 } from '../src/domain/setOperations';
+import { FORMAT_VERSION } from '../src/storage/matchFormat';
 import {
   BACKUP_KEY,
-  FORMAT_VERSION,
   loadMatch,
   parseMatch,
   saveMatch,

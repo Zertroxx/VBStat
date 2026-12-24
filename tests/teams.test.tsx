@@ -3,15 +3,8 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createStartingTeamData, startingTeam } from '../src/data/startingTeam';
 import { rosterChoices, teamPlayers, togglePlayer } from '../src/domain/teams';
-import {
-  FORMAT_VERSION,
-  loadMatch,
-  readMatch,
-  saveMatch,
-  serializeMatch,
-  STORAGE_KEY,
-  upgradeBackupKey,
-} from '../src/storage/matchStorage';
+import { FORMAT_VERSION, readMatch, serializeMatch } from '../src/storage/matchFormat';
+import { loadMatch, saveMatch, STORAGE_KEY, upgradeBackupKey } from '../src/storage/matchStorage';
 import {
   loadTeamData,
   TEAMS_BACKUP_KEY,

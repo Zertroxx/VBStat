@@ -12,14 +12,8 @@ import {
   undoLast,
   updateEvent,
 } from '../src/domain/setOperations';
-import {
-  FORMAT_VERSION,
-  loadMatch,
-  readMatch,
-  saveMatch,
-  serializeMatch,
-  STORAGE_KEY,
-} from '../src/storage/matchStorage';
+import { FORMAT_VERSION, readMatch, serializeMatch } from '../src/storage/matchFormat';
+import { loadMatch, saveMatch, STORAGE_KEY } from '../src/storage/matchStorage';
 import type { MatchSet } from '../src/types';
 import { installFakeYouTube } from './fakeYouTube';
 import { renderMatch, add, contexts, events, matchOf, newSet, opponent, P, receive, scoreOf, serve } from './helpers';

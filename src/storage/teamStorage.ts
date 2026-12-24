@@ -4,6 +4,7 @@ import { createStartingTeamData } from '../data/startingTeam';
 import type { TeamData } from '../types';
 import { isDate } from '../utils/dates';
 import { isId } from '../utils/ids';
+import type { LoadedTeams, TeamStore } from './stores';
 
 export const TEAMS_KEY = 'vbstat:teams';
 export const TEAMS_BACKUP_KEY = 'vbstat:teams:backup';
@@ -42,12 +43,6 @@ function isTeamData(value: unknown): value is TeamData {
         (item.to === null || isDate(item.to))
     )
   );
-}
-
-export interface LoadedTeams {
-  data: TeamData;
-  canSave: boolean; // false: zapis mógłby zniszczyć dane, których nie umiemy odczytać
-  notice: string | null;
 }
 
 const NEWER_NOTICE =
@@ -111,3 +106,23 @@ function parse(raw: string): JsonObject | null {
     return null;
   }
 }
+
+export const browserTeamStore: TeamStore = {
+  load: loadTeamData,
+  save: saveTeamData,
+
+  subscribe(onChange) {
+    function handleStorage(change: StorageEvent) {
+      const loaded =
+        change.key === TEAMS_KEY && change.newValue !== null
+          ? parseTeamData(change.newValue)
+          : null;
+      if (loaded) {
+        onChange(loaded);
+      }
+    }
+
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  },
+};

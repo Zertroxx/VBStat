@@ -7,13 +7,11 @@ import { replaySet } from '../src/domain/replay';
 import { RULES_VERSION } from '../src/domain/scoring';
 import { findServeHints } from '../src/domain/serveHints';
 import { undoLast } from '../src/domain/setOperations';
+import { FORMAT_VERSION, readMatch, serializeMatch } from '../src/storage/matchFormat';
 import {
-  FORMAT_VERSION,
   loadMatch,
   parseMatch,
-  readMatch,
   saveMatch,
-  serializeMatch,
   STORAGE_KEY,
   upgradeBackupKey,
 } from '../src/storage/matchStorage';

@@ -2,7 +2,7 @@
 // Plik zawiera skład, sety, historię i linki do nagrań, ale nie filmy.
 import type { Match } from '../types';
 import { formatDate } from '../utils/eventDisplay';
-import { readMatch, serializeMatch } from './matchStorage';
+import { readMatch, serializeMatch } from './matchFormat';
 
 // Zapis meczu jest mały. Większy plik to pomyłka, np. film, a jego wczytanie
 // mogłoby zawiesić stronę.

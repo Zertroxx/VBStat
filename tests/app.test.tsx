@@ -3,9 +3,9 @@ import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { replaySet } from '../src/domain/replay';
 import { correctRotation, correctScore, finishSet } from '../src/domain/setOperations';
+import { FORMAT_VERSION } from '../src/storage/matchFormat';
 import {
   BACKUP_KEY,
-  FORMAT_VERSION,
   loadMatch,
   parseMatch,
   saveMatch,
