@@ -23,7 +23,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 ## Zadania
 
 ### Odtwarzacz wideo i timestampy
-- **Status:** w toku
+- **Status:** gotowe (24.12.2026), oprócz lokalnych MP4 odłożonych na później
 - **Cel:** zdarzenia mają czas z nagrania, a kliknięcie czasu w historii pokazuje dany moment.
 - **Zasady:** `KONCEPCJA.md`, punkt 11.4. Każdy etap to osobny pull request z testami.
 - **Etapy:**
