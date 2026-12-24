@@ -1,12 +1,13 @@
 import type { SetReplay } from '../domain/replay';
 import type { Lineup, Rotation, TeamSide } from '../types';
 import { playerName, teamLabels } from '../utils/eventDisplay';
+import type { Id } from '../utils/ids';
 
 interface SetStatusProps {
   replay: SetReplay;
   rotation: Rotation | null; // aktualna albo rotacja edytowanego zdarzenia
   court: Lineup | null;
-  liberoId: number | null;
+  liberoId: Id | null;
   isEditing: boolean;
   isLocked: boolean; // set zakończony albo bez konfiguracji
   undoLabel: string | null; // null: nie ma czego cofnąć

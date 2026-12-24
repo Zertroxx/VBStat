@@ -5,7 +5,7 @@ import App from '../src/app/App';
 import { replaySet } from '../src/domain/replay';
 import { loadMatch } from '../src/storage/matchStorage';
 import { currentPlayer, installFakeYouTube, playerReady } from './fakeYouTube';
-import { events } from './helpers';
+import { events, P } from './helpers';
 
 const LINK_1 = 'https://youtu.be/WH3BUlqTc-4';
 const LINK_2 = 'https://youtu.be/abcdefghijk';
@@ -310,9 +310,9 @@ describe('zmiana czasu zdarzenia', () => {
     click('Ustaw czas z filmu');
     click(/Tomek K\./);
     click('Zapisz zmiany');
-    expect(events(saved().sets[0])[0]).toMatchObject({ playerId: 2, video: { seconds: 42 } });
+    expect(events(saved().sets[0])[0]).toMatchObject({ playerId: P(2), video: { seconds: 42 } });
     click(/^Cofnij: edycja/);
-    expect(events(saved().sets[0])[0]).toMatchObject({ playerId: 1, video: { seconds: 10 } });
+    expect(events(saved().sets[0])[0]).toMatchObject({ playerId: P(1), video: { seconds: 10 } });
   });
 
   it('usuwa czas, a „Anuluj” i rezygnacja ze zmiany niczego nie zapisują', async () => {

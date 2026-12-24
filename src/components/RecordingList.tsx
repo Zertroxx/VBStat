@@ -2,13 +2,14 @@ import { useState } from 'react';
 import type { SubmitEvent } from 'react';
 import type { MatchRecording } from '../domain/recordings';
 import type { Recording } from '../types';
+import type { Id } from '../utils/ids';
 
 interface RecordingListProps {
   recordings: Recording[]; // nagrania bieżącego seta, także usunięte
   matchRecordings: MatchRecording[]; // nagrania ze wszystkich setów
   activeId: string | null;
   onChoose: (recordingId: string) => void;
-  onChooseInMatch: (setId: number, recordingId: string) => void;
+  onChooseInMatch: (setId: Id, recordingId: string) => void;
   onAdd: (link: string, name: string) => string | null; // zwraca opis błędu
   reusable: MatchRecording[]; // z wcześniejszego seta, do użycia bez wklejania linku
   onReuse: (recording: Recording) => void;

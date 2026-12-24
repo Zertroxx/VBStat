@@ -24,7 +24,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 ## Zadania
 
 ### Zmiany po audycie modelu danych
-- **Status:** plan zatwierdzony kierunkowo przez autora (24.12.2026); etap 1 do zrobienia
+- **Status:** plan zatwierdzony przez autora (24.12.2026); etap 1 do sprawdzenia przez autora
 - **Cel:** przygotować dane na wiele meczów, drużyn i Supabase, bez przebudowy działającej aplikacji.
 - **Zasady:** `KONCEPCJA.md`, punkty 3.1.1, 3.2.1, 3.2.2, 4.2, 8.1 i 10.3.
 - **W każdym etapie:** osobny pull request z testami, następny dopiero po akceptacji poprzedniego. Dotychczasowy mecz otwiera się bez utraty danych, a zasady punktacji, rotacji, libero, akcji, nagrań, korekt i cofania się nie zmieniają.
@@ -34,13 +34,14 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 | 1 | Stałe ID i wersja reguł | – |
 | 2 | Drużyna, zawodnicy i dane meczu w zapisie | 1 |
 | 3 | Rozegranie, nazwa "Nieskończony" i automatyczny rodzaj ataku | 1 |
-| 4 | Rodzaje obrony | 3 |
+| 4 | Rodzaje obrony | 3, potwierdzone zasady asekuracji |
 | 5 | Dodawanie zdarzenia lub całej akcji we wcześniejsze miejsce | 3, zatwierdzony wygląd |
 | 6 | Ekran drużyn i zawodników | 2 |
 | 7 | Nowy mecz i dane meczu | 6 |
 | 8 | Przygotowanie do Supabase | 7, decyzje o dostępie |
 
 #### Etap 1. Stałe ID i wersja reguł
+- **Status:** do sprawdzenia przez autora
 - **Zakres:** ID meczu, setów, wpisów i zawodników unikalne między meczami; wersja reguł w meczu; nowa wersja formatu. Wygląd bez zmian.
 - **Gotowe, gdy:**
   - Mecz z wersji 1, 2 i 3 ma po otwarciu ten sam wynik, rotacje, akcje, korekty i nagrania.
@@ -54,13 +55,13 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 - **Gotowe, gdy:**
   - Nazwiska i numery nie pochodzą już z listy w kodzie.
   - Plik meczu pokazuje właściwe nazwiska także na komputerze, który ich nie zna.
-  - Zmiana nazwy, numeru lub drużyny zawodnika nie zmienia składu w starym meczu.
+  - Zmiana nazwy, numeru lub drużyny zawodnika nie zmienia składu w starym meczu, a zdarzenia nadal łączą się z nim przez stałe ID.
   - Dotychczasowy mecz bez daty działa normalnie, a nagłówek nie pokazuje zmyślonych danych.
 
 #### Etap 3. Rozegranie, nazwa "Nieskończony" i automatyczny rodzaj ataku
 - **Zakres:** wyniki "Błąd" i "Wystawa sytuacyjna", automatyczny rodzaj ataku, zmiana nazwy "Wybroniony" na "Nieskończony".
 - **Gotowe, gdy:**
-  - Panel i historia, także w starych meczach, pokazują "Nieskończony". Punkty się nie zmieniają.
+  - Panel i historia, także w starych meczach, pokazują "Nieskończony". ID wyniku i punkty się nie zmieniają.
   - "Błąd" daje punkt przeciwnikowi, a "Wystawa sytuacyjna" nie zmienia wyniku.
   - Wystawa sytuacyjna, potem atak: atak jest sytuacyjny bez dodatkowego kliknięcia.
   - Zmiana wystawy na pozytywną zmienia ten atak na "po wystawie", chyba że rodzaj wybrano ręcznie.
@@ -78,7 +79,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
   - Stare obrony mają te same wyniki i punkty.
 
 #### Etap 5. Dodawanie zdarzenia lub całej akcji we wcześniejsze miejsce
-- **Zakres:** najpierw projekt wyglądu do akceptacji, potem kod. Projekt oceni też przenoszenie akcji przez przeciąganie.
+- **Zakres:** najpierw projekt wyglądu do akceptacji, potem kod. Bez przenoszenia akcji przeciąganiem: to osobny pomysł do osobnej akceptacji.
 - **Gotowe, gdy:**
   - Zdarzenie trafia dokładnie w wybrane miejsce, niezależnie od czasu w nagraniu.
   - Całą pominiętą akcję można wstawić między istniejące, a kolejność pozostałych zdarzeń się nie zmienia.

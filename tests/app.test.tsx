@@ -13,7 +13,8 @@ import {
   STORAGE_KEY,
 } from '../src/storage/matchStorage';
 import type { Match } from '../src/types';
-import { newSet, opponent, serve } from './helpers';
+import { newId } from '../src/utils/ids';
+import { matchOf, newSet, opponent, P, serve } from './helpers';
 
 beforeEach(() => {
   localStorage.clear();
@@ -40,10 +41,10 @@ function register(player: RegExp, action: string, result: string) {
 
 describe('zapis i odczyt', () => {
   function sampleMatch(): Match {
-    let set = newSet({ libero: { playerId: 7, replaces: [3, 6] } });
+    let set = newSet({ libero: { playerId: P(7), replaces: [P(3), P(6)] } });
     set = correctRotation(opponent(serve(set, 1), 'opponent_error'), () => 4);
     set = finishSet(correctScore(set, 'opponent', 1), { us: 25, opponent: 23 });
-    return { activePlayers: [1, 2, 3, 4, 5, 6, 7], sets: [set], currentSetId: 1 };
+    return matchOf([set], [1, 2, 3, 4, 5, 6, 7]);
   }
 
   it('odtwarza cały mecz razem z cofaniem', () => {
@@ -78,17 +79,19 @@ describe('zapis i odczyt', () => {
     });
     const { match, notice } = parseMatch(raw);
     expect(notice).toBeNull();
-    expect(match?.activePlayers).toEqual([1, 2]);
+    expect(match?.activePlayers).toEqual([P(1), P(2)]);
     expect(match?.sets[0].config).toBeNull();
-    expect(match?.sets[0].timeline.map((entry) => entry.id)).toEqual([1, 2]);
-    expect(match?.sets[0].timeline[0]).toMatchObject({ kind: 'event', isFavorite: true });
+    expect(match?.sets[0].timeline).toMatchObject([
+      { kind: 'event', actionId: 'serve', playerId: P(1), isFavorite: true },
+      { kind: 'event', actionId: 'block', playerId: P(1), isFavorite: false },
+    ]);
     expect(replaySet(match!.sets[0]).score).toEqual({ us: 1, opponent: 0 });
   });
 
   it('pomija uszkodzone wpisy i robi kopię', () => {
     const match = sampleMatch();
     const broken = structuredClone(match) as unknown as { sets: { timeline: unknown[] }[] };
-    broken.sets[0].timeline.push({ kind: 'score', id: 5, team: 'us', delta: 7 });
+    broken.sets[0].timeline.push({ kind: 'score', id: newId(), team: 'us', delta: 7 });
     const raw = JSON.stringify({ formatVersion: FORMAT_VERSION, match: broken });
     const result = parseMatch(raw);
     expect(result.match?.sets[0].timeline).toEqual(match.sets[0].timeline);
@@ -195,14 +198,14 @@ describe('aplikacja', () => {
     click('Przyjęcie');
     for (let zone = 1; zone <= 6; zone += 1) {
       fireEvent.change(screen.getByLabelText(`Zawodnik w strefie P${zone}`), {
-        target: { value: String(zone) },
+        target: { value: P(zone) },
       });
     }
     expect(screen.getByText(/Rozgrywający:/).textContent).toContain('Marek S. (P1)');
     click('P2');
     expect(screen.getByText(/Rozgrywający:/).textContent).toContain('Tomek K. (P2)');
     click('P1');
-    fireEvent.change(screen.getByLabelText('Libero'), { target: { value: '7' } });
+    fireEvent.change(screen.getByLabelText('Libero'), { target: { value: P(7) } });
     const save = screen.getByRole<HTMLButtonElement>('button', { name: 'Zapisz konfigurację' });
     expect(save.disabled).toBe(true);
     fireEvent.change(screen.getByLabelText('Zawodnicy zmieniani przez libero'), {

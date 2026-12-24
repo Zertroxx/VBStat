@@ -16,7 +16,19 @@ import {
 import { loadMatch, saveMatch } from '../src/storage/matchStorage';
 import type { MatchSet } from '../src/types';
 import { installFakeYouTube, playerReady } from './fakeYouTube';
-import { add, config, contexts, events, newSet, opponent, receive, rotations, scoreOf, serve } from './helpers';
+import {
+  add,
+  config,
+  contexts,
+  events,
+  newSet,
+  opponent,
+  P,
+  receive,
+  rotations,
+  scoreOf,
+  serve,
+} from './helpers';
 
 // Np. "3 server_changed": numer akcji i rodzaj podpowiedzi.
 function hints(set: MatchSet) {
@@ -155,7 +167,7 @@ describe('historia', () => {
     expect(rotations(set)).toEqual([1, 1, 6]);
     expect(scoreOf(set)).toEqual({ us: 1, opponent: 0 });
     const fixed = updateEvent(set, last.id, {
-      playerId: 1,
+      playerId: P(1),
       actionId: 'serve',
       resultId: 'in_play',
       attackTypeId: null,
@@ -181,7 +193,7 @@ describe('podpowiedzi w aplikacji', () => {
   const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 
   it('nie zatrzymują filmu, nie pokazują paska i nie zmieniają danych', async () => {
-    saveMatch(createMatch([1, 2, 3, 4, 5, 6, 7, 8]));
+    saveMatch(createMatch([1, 2, 3, 4, 5, 6, 7, 8].map(P)));
     render(<App />);
     click('P1');
     click('Nasza zagrywka');
@@ -217,7 +229,7 @@ describe('podpowiedzi w aplikacji', () => {
   it('opisują każdy przypadek i są widoczne w zakończonym secie', () => {
     let set = receive(newSet(), 5, 'error');
     set = serve(sideOut(lost(serve(set, 1, 'ace'), 1)), 1);
-    const match = createMatch([1, 2, 3, 4, 5, 6, 7, 8]);
+    const match = createMatch([1, 2, 3, 4, 5, 6, 7, 8].map(P));
     saveMatch({ ...match, sets: [finishSet(set, { us: 25, opponent: 20 })] });
     render(<App />);
     expect(screen.getAllByText(/Sprawdź zagrywkę/).map((item) => item.title)).toEqual([

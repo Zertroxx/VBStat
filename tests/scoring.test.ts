@@ -23,7 +23,7 @@ import {
   updateSet,
 } from '../src/domain/setOperations';
 import type { MatchSet, Score } from '../src/types';
-import { add, config, contexts, events, newSet, opponent, receive, scoreOf, serve } from './helpers';
+import { add, config, contexts, events, newSet, opponent, P, receive, scoreOf, serve } from './helpers';
 
 const US: Score = { us: 1, opponent: 0 };
 const OPPONENT: Score = { us: 0, opponent: 1 };
@@ -165,7 +165,7 @@ describe('korekty wyniku', () => {
   it('edycja zdarzenia przelicza tylko wynik automatyczny', () => {
     const set = correctScore(serve(newSet(), 1, 'ace'), 'us', 1);
     const edited = updateEvent(set, events(set)[0].id, {
-      playerId: 1,
+      playerId: P(1),
       actionId: 'serve',
       resultId: 'error',
       attackTypeId: null,
@@ -189,7 +189,7 @@ describe('korekty wyniku', () => {
 
 describe('cofanie', () => {
   it('odtwarza każdy poprzedni stan po mieszanych operacjach', () => {
-    const base = createSet(1, 1);
+    const base = createSet(1);
     const steps: ((set: MatchSet) => MatchSet)[] = [
       (s) => configureSet(s, config()),
       (s) => serve(s, 1),
@@ -274,24 +274,27 @@ describe('zakończenie i ponowne otwarcie', () => {
 
 describe('sety', () => {
   it('bez konfiguracji nie można rejestrować zdarzeń', () => {
-    const set = createSet(1, 1);
+    const set = createSet(1);
     expect(addEvent(set, { kind: 'opponent', video: null, type: 'opponent_point' })).toBe(set);
   });
 
   it('kolejny set dopiero po zakończeniu poprzedniego, zmiany się nie mieszają', () => {
-    let match = createMatch([1, 2]);
+    let match = createMatch([P(1), P(2)]);
     expect(addSet(match)).toBe(match);
-    match = updateSet(match, 1, (s) =>
+    const firstId = match.currentSetId;
+    match = updateSet(match, firstId, (s) =>
       finishSet(serve(configureSet(s, config()), 1, 'ace'), { us: 25, opponent: 0 })
     );
     match = addSet(match);
-    expect(match.currentSetId).toBe(2);
-    expect(canRemoveSet(match, 2)).toBe(true);
-    expect(removeSet(match, 2).currentSetId).toBe(1);
+    const secondId = match.sets[1].id;
+    expect(match.currentSetId).toBe(secondId);
+    expect(match.sets.map((set) => set.number)).toEqual([1, 2]);
+    expect(canRemoveSet(match, secondId)).toBe(true);
+    expect(removeSet(match, secondId).currentSetId).toBe(firstId);
 
     const firstSet = match.sets[0];
-    match = updateSet(match, 2, (s) => serve(configureSet(s, config({ startRotation: 4 })), 1));
+    match = updateSet(match, secondId, (s) => serve(configureSet(s, config({ startRotation: 4 })), 1));
     expect(match.sets[0]).toBe(firstSet);
-    expect(canRemoveSet(match, 2)).toBe(false);
+    expect(canRemoveSet(match, secondId)).toBe(false);
   });
 });

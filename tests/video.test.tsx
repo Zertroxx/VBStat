@@ -8,7 +8,7 @@ import type { VideoState } from '../src/video/videoController';
 import { createYouTubeController } from '../src/video/youtubeController';
 import { parseYouTubeLink } from '../src/video/youtubeLink';
 import { currentPlayer, FakePlayer, installFakeYouTube, playerReady } from './fakeYouTube';
-import { events } from './helpers';
+import { events, P } from './helpers';
 
 const LINK_1 = 'https://youtu.be/WH3BUlqTc-4?is=xGIt_I-uOEz0PuI3';
 const LINK_2 = 'https://www.youtube.com/watch?v=abcdefghijk&t=30s';
@@ -289,7 +289,7 @@ describe('nagrania i timestampy w aplikacji', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Edytuj zdarzenie' }).toReversed()[1]);
     click('Błąd przeciwnika');
     expect(marks()).toEqual([10, 20]);
-    expect(events(saved().sets[0])[0]).toMatchObject({ playerId: 2 });
+    expect(events(saved().sets[0])[0]).toMatchObject({ playerId: P(2) });
   });
 
   it('przełącza nagrania: zdarzenia, skoki i zapamiętana pozycja', async () => {

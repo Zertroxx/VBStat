@@ -10,7 +10,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `app/usePointAlerts.ts`: które ostrzeżenia pokazać w pasku pod filmem.
 - `domain/rotation.ts`: kolejność rotacji i zmiana po zagrywce.
 - `domain/lineup.ts`: ustawienie w danej rotacji, libero, sprawdzanie konfiguracji.
-- `domain/scoring.ts`: tabela punktów i porównanie wyników.
+- `domain/scoring.ts`: wersja reguł, tabela punktów i porównanie wyników.
 - `domain/replay.ts`: odtwarza set z historii; jedyne źródło rotacji, wyniku, akcji i ustawienia.
 - `domain/pointWarnings.ts`: ostrzeżenia o podwójnym punkcie, wyliczane z odtworzonego seta.
 - `domain/serveHints.ts`: podpowiedzi o kolejności zagrywki, wyliczane z odtworzonego seta.
@@ -43,15 +43,17 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `video/useVideoShortcuts.ts`: skróty klawiszowe filmu.
 - `video/videoController.ts`: wspólny sposób sterowania filmem, niezależny od źródła nagrania.
 - `video/youtubeController.ts`, `video/youtubeApi.ts`, `video/youtubeLink.ts`: obsługa YouTube.
+- `utils/ids.ts`: tworzenie i sprawdzanie stałych ID.
 - `utils/assignment.ts`: ustala, czy zdarzenie przypisujemy zawodnikowi, czy drużynie.
 - `utils/keyboard.ts`: sprawdza, czy użytkownik pisze w polu tekstowym.
 - `utils/eventDisplay.ts`: zamiana ID na nazwy i sekund na zapis czasu.
 - `types.ts`: model danych meczu, seta i historii.
 - `data/mockData.ts`: lista zawodników, katalog akcji, wyników i rodzajów ataku z ich ID.
+- `data/legacyPlayerIds.ts`: stałe ID zawodników dla meczów z wersji 1–3. Tej tabeli nie wolno zmieniać.
 - `styles/index.css`: podstawy całej strony (czcionka, tło, marginesy).
 - `styles/App.css`: wczytuje style części ekranu z tego samego katalogu: `layout.css` (układ strony), `controls.css` (wspólne przyciski i opisy), `setup.css` (skład i sety), `status.css` (stan seta), `registration.css` (rejestracja akcji), `video.css` (odtwarzacz i nagrania), `history.css` (historia).
 
-Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz i cała aplikacja. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
+Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz, aktualizacja starszego zapisu i cała aplikacja. `tests/fixtures/match-v3.json` to wzorcowy mecz zapisany wersją 3. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
 
 ## Jak działa silnik seta
 1. Użytkownik wykonuje operację, np. usuwa zdarzenie. `setOperations.ts` zmienia historię i zapamiętuje, jak to cofnąć.
@@ -70,7 +72,8 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Przypisanie do zawodnika lub drużyny ustawiane dla rodzaju akcji i pojedynczego wyniku (pole `assignee` w `mockData.ts`). Obecnie "Drużynę" można wybrać tylko dla akcji "Inne" (3.1).
 - "Błąd rotacji" w akcji "Inne": zawsze przypisany drużynie, "Drużyna" wybiera się sama (3.1).
 - Zapis w przeglądarce (localStorage): skład meczowy, sety i cofanie zostają po odświeżeniu, a otwarte karty przeglądarki się synchronizują (10).
-- Wersja formatu zapisu (obecnie 3). Starsze zapisy są przenoszone automatycznie, a kopia sprzed zmiany zostaje w przeglądarce (np. klucz `vbstat:current-match:v2`). Zdarzenia z wersji 1 trafiają do seta 1, a aplikacja prosi o jego konfigurację. Uszkodzony zapis trafia do kopii, a zapis z nowszej wersji aplikacji nie jest nadpisywany; oba przypadki pokazują komunikat (10).
+- Stałe ID meczu, setów, wpisów i zawodników oraz wersja reguł w meczu (10.1, 10.3).
+- Wersja formatu zapisu (obecnie 4). Starsze zapisy są przenoszone automatycznie, a kopia sprzed zmiany zostaje w przeglądarce (np. klucz `vbstat:current-match:v3`). Zdarzenia z wersji 1 trafiają do seta 1, a aplikacja prosi o jego konfigurację. Uszkodzony zapis trafia do kopii, a zapis z nowszej wersji aplikacji nie jest nadpisywany; oba przypadki pokazują komunikat (10).
 - Rejestracja zdarzenia: zawodnik lub "Drużyna", rodzaj, wynik. Katalog ma 7 rodzajów, a definicje wyników są w koncepcji. Zmiany w Rozegraniu i Obronie z 24.12.2026 nie są jeszcze wdrożone (3).
 - Dla ataku wybór: "Atak po wystawie" lub "Atak sytuacyjny" (3.2).
 - Reset formularza po zapisaniu zdarzenia (6).
@@ -115,7 +118,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Edycja pełnej listy zawodników; jest wpisana w `mockData.ts` (4).
 
 ### Dane (1, 10)
-- Stałe ID, drużyny, zawodnicy i dane meczu w zapisie, wersja reguł (4.2, 10.3).
+- Drużyny, zawodnicy i dane meczu w zapisie (4.2, 10.3).
 - Automatyczny zapis poza przeglądarką: do czasu Supabase dane są na jednym komputerze i znikną po wyczyszczeniu danych przeglądarki, chyba że mecz wyeksportowano do pliku.
 - Rozpoczęcie nowego meczu: zapisany jest jeden bieżący mecz i nie da się go wyczyścić jednym przyciskiem. Usuwać można pojedyncze zdarzenia i całe akcje.
 - Supabase, logowanie i role: Admin, Statystyk, Obserwator.
@@ -150,6 +153,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 
 ## Ograniczenia pliku meczu
 - Plik zawiera ID zawodników, a ich lista jest w kodzie (`mockData.ts`). Oba komputery powinny mieć tę samą wersję aplikacji.
+- Ten sam plik z wersji 1–3 wczytany na dwóch komputerach dostanie na każdym inne ID meczu. ID zawodników będą takie same. Plik z wersji 4 zachowuje wszystkie ID.
 - Import nie łączy zmian z dwóch komputerów i nie ostrzega, że plik jest starszy niż bieżący mecz. Potwierdzenie pokazuje datę zapisu pliku.
 
 ## Znane problemy
@@ -157,10 +161,11 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Nagłówki kolumn historii lekko przesunięte względem wierszy.
 
 ## Do ustalenia przez autora
-1. Wygląd dodawania zdarzenia i całej akcji oraz ewentualne przenoszenie akcji przeciąganiem (8.1).
-2. Przed Supabase: kto widzi statystyki zawodników oraz szczegóły edycji przez jedną osobę i wspólnych ulubionych (10.3).
-3. Skróty klawiszowe rejestracji zdarzeń (6).
-4. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.
+1. Kiedy nieudana asekuracja to "Atak: Zablokowany", a kiedy punkt wynika z innego zdarzenia: propozycja w koncepcji (3.2.2) czeka na potwierdzenie przed etapem 4.
+2. Wygląd dodawania zdarzenia i całej akcji, przed etapem 5 (8.1). Przenoszenie akcji przeciąganiem to osobny pomysł poza tym etapem.
+3. Przed Supabase: kto widzi statystyki zawodników oraz szczegóły edycji przez jedną osobę i wspólnych ulubionych (10.3).
+4. Skróty klawiszowe rejestracji zdarzeń (6).
+5. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.
 
 ## Ustalone zasady
 - Nagrania należą do seta, a zasady odtwarzacza i timestampów opisuje koncepcja (11.4).

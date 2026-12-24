@@ -6,18 +6,19 @@ import type { GameEvent, Recording, VideoMark } from '../types';
 import { describeServeHint, formatPoints, formatScore } from '../utils/eventDisplay';
 import CorrectionRow from './CorrectionRow';
 import EventRow from './EventRow';
+import type { Id } from '../utils/ids';
 
 interface EventHistoryProps {
   replay: SetReplay;
   pointWarnings: PointWarning[];
   serveHints: ServeHint[];
   recordings: Recording[];
-  editingEventId: number | null;
+  editingEventId: Id | null;
   isLocked: boolean; // set zakończony albo bez konfiguracji
   onEditEvent: (event: GameEvent) => void;
-  onDeleteEntry: (entryId: number) => void;
-  onDeleteRally: (rallyId: number) => void;
-  onToggleFavorite: (eventId: number) => void;
+  onDeleteEntry: (entryId: Id) => void;
+  onDeleteRally: (rallyId: Id) => void;
+  onToggleFavorite: (eventId: Id) => void;
   onShowMoment: (video: VideoMark) => void;
 }
 
@@ -42,7 +43,7 @@ function EventHistory({
   onShowMoment,
 }: EventHistoryProps) {
   // Klucz to ID akcji, wartość true oznacza akcję zwiniętą.
-  const [collapsedActions, setCollapsedActions] = useState<Record<number, boolean>>({});
+  const [collapsedActions, setCollapsedActions] = useState<Record<Id, boolean>>({});
 
   const { rallies, contexts, rotationChanges } = replay;
 

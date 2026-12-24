@@ -33,7 +33,7 @@ import {
 } from '../src/storage/matchStorage';
 import type { MatchSet, VideoMark } from '../src/types';
 import { formatTime } from '../src/utils/eventDisplay';
-import { config, events, newSet, scoreOf } from './helpers';
+import { config, events, matchOf, newSet, P, scoreOf } from './helpers';
 
 beforeEach(() => localStorage.clear());
 
@@ -45,7 +45,7 @@ const ace = (set: MatchSet, video: VideoMark | null) =>
   addEvent(set, {
     kind: 'event',
     video,
-    playerId: 1,
+    playerId: P(1),
     actionId: 'serve',
     resultId: 'ace',
     attackTypeId: null,
@@ -94,17 +94,22 @@ describe('nagrania seta', () => {
   });
 
   it('mecz zbiera nagrania ze wszystkich setów', () => {
-    let match = updateSet(createMatch([1]), 1, (set) =>
+    const empty = createMatch([P(1)]);
+    const firstId = empty.currentSetId;
+    let match = updateSet(empty, firstId, (set) =>
       finishSet(addRecording(configureSet(set, config()), film), { us: 25, opponent: 0 })
     );
-    match = updateSet(addSet(match), 2, (set) => addRecording(set, file));
+    match = addSet(match);
+    const secondId = match.currentSetId;
+    match = updateSet(match, secondId, (set) => addRecording(set, file));
     expect(matchRecordings(match)).toEqual([
-      { setId: 1, setNumber: 1, recording: film },
-      { setId: 2, setNumber: 2, recording: file },
+      { setId: firstId, setNumber: 1, recording: film },
+      { setId: secondId, setNumber: 2, recording: file },
     ]);
     // Set z nagraniem nie jest pusty.
-    expect(canRemoveSet(match, 2)).toBe(false);
-    expect(canRemoveSet(updateSet(match, 2, (set) => removeRecording(set, file.id)), 2)).toBe(true);
+    expect(canRemoveSet(match, secondId)).toBe(false);
+    const removed = updateSet(match, secondId, (set) => removeRecording(set, file.id));
+    expect(canRemoveSet(removed, secondId)).toBe(true);
   });
 });
 
@@ -124,7 +129,7 @@ describe('timestampy', () => {
     let set = opponentPoint(ace(withFilms(), first), second);
     const [event, point] = events(set);
     set = updateEvent(set, event.id, {
-      playerId: 2,
+      playerId: P(2),
       actionId: 'attack',
       resultId: 'error',
       attackTypeId: 'after_set',
@@ -148,12 +153,10 @@ describe('timestampy', () => {
   });
 });
 
-describe('zapis w wersji 3', () => {
-  const matchOf = (set: MatchSet) => ({ activePlayers: [1, 2], sets: [set], currentSetId: 1 });
-
+describe('zapis nagrań', () => {
   it('zapisuje i odczytuje nagrania, timestampy i cofanie', () => {
     const set = opponentPoint(ace(withFilms(), createVideoMark(film.id, 66.3)), null);
-    const match = matchOf(removeRecording(set, film.id));
+    const match = matchOf([removeRecording(set, film.id)], [1, 2]);
     saveMatch(match);
     expect(loadMatch()).toEqual({ match, canSave: true, notice: null });
   });
@@ -171,9 +174,15 @@ describe('zapis w wersji 3', () => {
       attackTypeId: null,
       isFavorite: false,
     });
+    const oldConfig = {
+      startRotation: 1,
+      firstServe: 'us',
+      lineup: { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 },
+      libero: null,
+    };
     const step = (label: string, timeline: object) => ({
       label,
-      config: config(),
+      config: oldConfig,
       status: 'in_progress',
       officialScore: null,
       timeline,
@@ -187,7 +196,7 @@ describe('zapis w wersji 3', () => {
           {
             id: 1,
             number: 1,
-            config: config(),
+            config: oldConfig,
             status: 'in_progress',
             officialScore: null,
             timeline: [
@@ -210,7 +219,10 @@ describe('zapis w wersji 3', () => {
     expect(scoreOf(set)).toEqual({ us: 2, opponent: 1 });
 
     const restored = undoLast(set);
-    expect(events(restored).map((item) => item.id)).toEqual([1, 2, 3]);
+    expect(events(restored).map((item) => item.kind)).toEqual(['event', 'event', 'opponent']);
+    expect([events(restored)[0].id, events(restored)[2].id]).toEqual(
+      events(set).map((item) => item.id)
+    );
     expect(events(restored)[1].video).toBeNull();
 
     expect(localStorage.getItem(upgradeBackupKey(2))).toBe(raw);
@@ -218,7 +230,7 @@ describe('zapis w wersji 3', () => {
   });
 
   it('pomija uszkodzone nagranie, ale zachowuje zdarzenia i ich czasy', () => {
-    const match = matchOf(ace(withFilms(), createVideoMark(film.id, 7)));
+    const match = matchOf([ace(withFilms(), createVideoMark(film.id, 7))], [1, 2]);
     const broken = structuredClone(match) as unknown as { sets: { recordings: unknown[] }[] };
     broken.sets[0].recordings[0] = { id: film.id };
     const raw = JSON.stringify({ formatVersion: FORMAT_VERSION, match: broken });

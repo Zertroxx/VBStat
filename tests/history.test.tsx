@@ -15,7 +15,8 @@ import {
 } from '../src/domain/setOperations';
 import { loadMatch, saveMatch } from '../src/storage/matchStorage';
 import type { MatchSet } from '../src/types';
-import { add, events, newSet, opponent, receive, rotations, scoreOf, serve } from './helpers';
+import { newId } from '../src/utils/ids';
+import { add, events, newSet, opponent, P, receive, rotations, scoreOf, serve } from './helpers';
 
 const rallies = (set: MatchSet) => replaySet(set).rallies;
 const scores = (set: MatchSet) =>
@@ -120,7 +121,7 @@ describe('usuwanie całej akcji', () => {
     expect(rallies(remove(reopenSet(finished), 1))).toHaveLength(2);
     const corrected = correctScore(newSet(), 'us', 1);
     expect(removeRally(corrected, rallies(corrected)[0].id)).toBe(corrected);
-    expect(removeRally(set, 123)).toBe(set);
+    expect(removeRally(set, newId())).toBe(set);
   });
 });
 
@@ -133,7 +134,7 @@ describe('historia w aplikacji', () => {
   const confirm = vi.spyOn(window, 'confirm');
 
   function show(set: MatchSet) {
-    const match = createMatch([1, 2, 3, 4, 5, 6, 7, 8]);
+    const match = createMatch([1, 2, 3, 4, 5, 6, 7, 8].map(P));
     saveMatch({ ...match, sets: [{ ...set, id: match.sets[0].id }] });
     return render(<App />);
   }

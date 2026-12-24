@@ -17,7 +17,7 @@ import {
 import { loadMatch, saveMatch } from '../src/storage/matchStorage';
 import type { MatchSet, OpponentEventType, VideoMark } from '../src/types';
 import { installFakeYouTube, playerReady } from './fakeYouTube';
-import { add, events, newSet, opponent, receive, scoreOf, serve } from './helpers';
+import { add, events, newSet, opponent, P, receive, scoreOf, serve } from './helpers';
 
 const warnings = (set: MatchSet) => findPointWarnings(replaySet(set));
 const kinds = (set: MatchSet) => warnings(set).map((item) => `${item.kind} ${item.rallyNumber}`);
@@ -72,7 +72,7 @@ describe('dwa punkty w jednej akcji', () => {
   it('pojawia się i znika po edycji, usunięciu i cofnięciu', () => {
     const plain = add(add(serve(newSet(), 1), 2, 'attack', 'defended'), 5, 'defense', 'error');
     const attack = events(plain)[1];
-    const data = { playerId: 2, actionId: 'attack', attackTypeId: 'after_set' } as const;
+    const data = { playerId: P(2), actionId: 'attack', attackTypeId: 'after_set' } as const;
     const edited = updateEvent(plain, attack.id, { ...data, resultId: 'point' });
     expect(kinds(edited)).toEqual(['double 1']);
     expect(kinds(updateEvent(edited, attack.id, { ...data, resultId: 'defended' }))).toEqual([]);
@@ -93,7 +93,7 @@ describe('kontrola 5 sekund', () => {
   const simple = (set: MatchSet, video: VideoMark | null, type: OpponentEventType = 'opponent_point') =>
     addEvent(set, { kind: 'opponent', video, type });
   const detailed = (set: MatchSet, actionId: ActionId, resultId: string, video: VideoMark | null) =>
-    addEvent(set, { kind: 'event', video, playerId: 5, actionId, resultId, attackTypeId: null });
+    addEvent(set, { kind: 'event', video, playerId: P(5), actionId, resultId, attackTypeId: null });
   const lost = (video: VideoMark | null) => detailed(newSet(), 'reception', 'error', video);
 
   it.each([

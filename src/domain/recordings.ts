@@ -1,6 +1,7 @@
 // Operacje na nagraniach seta. Nie zmieniają historii, wyniku ani rotacji,
 // dlatego działają też w zakończonym secie i nie trafiają do cofania.
 import type { Match, MatchSet, Recording, RecordingSource, VideoMark } from '../types';
+import type { Id } from '../utils/ids';
 
 export function createRecording(name: string, source: RecordingSource): Recording {
   return { id: crypto.randomUUID(), name: name.trim(), source, isRemoved: false };
@@ -66,7 +67,7 @@ export function lastUsedRecordingId(set: MatchSet): string | null {
 }
 
 export interface MatchRecording {
-  setId: number;
+  setId: Id;
   setNumber: number;
   recording: Recording;
 }
@@ -80,7 +81,7 @@ export function matchRecordings(match: Match): MatchRecording[] {
 
 // Nagrania z najbliższego wcześniejszego seta, który jakieś ma, bez tych, które
 // są już w bieżącym. Służą do dodania tego samego filmu bez wklejania linku.
-export function reusableRecordings(match: Match, setId: number): MatchRecording[] {
+export function reusableRecordings(match: Match, setId: Id): MatchRecording[] {
   const index = match.sets.findIndex((set) => set.id === setId);
   const available = (set: MatchSet) =>
     set.recordings.flatMap((recording) =>

@@ -1,41 +1,45 @@
+import { legacyPlayerIds } from '../src/data/legacyPlayerIds';
 import type { ActionId } from '../src/data/mockData';
-import { addEvent, configureSet, createSet } from '../src/domain/setOperations';
+import { addEvent, configureSet, createMatch, createSet } from '../src/domain/setOperations';
 import { replaySet } from '../src/domain/replay';
-import type { GameEvent, Lineup, MatchSet, OpponentEventType, SetConfig } from '../src/types';
+import type { GameEvent, Lineup, Match, MatchSet, OpponentEventType, SetConfig } from '../src/types';
 
-// ID zawodników z listy w mockData.ts; numer oznacza strefę na początku seta.
-export const LINEUP: Lineup = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 };
-export const LIBERO = 7;
+// ID zawodnika o danym miejscu na liście w mockData.ts, od 1.
+export const P = (place: number) => legacyPlayerIds[place];
+
+// Miejsce na liście oznacza strefę na początku seta.
+export const LINEUP: Lineup = { 1: P(1), 2: P(2), 3: P(3), 4: P(4), 5: P(5), 6: P(6) };
+export const LIBERO = P(7);
 
 export function config(changes: Partial<SetConfig> = {}): SetConfig {
   return { startRotation: 1, firstServe: 'us', lineup: LINEUP, libero: null, ...changes };
 }
 
 export function newSet(changes: Partial<SetConfig> = {}): MatchSet {
-  return configureSet(createSet(1, 1), config(changes));
+  return configureSet(createSet(1), config(changes));
 }
 
 export function add(
   set: MatchSet,
-  playerId: number | 'team',
+  player: number | 'team', // miejsce na liście
   actionId: ActionId,
   resultId: string
 ): MatchSet {
   return addEvent(set, {
     kind: 'event',
     video: null,
-    playerId,
+    playerId: player === 'team' ? 'team' : P(player),
     actionId,
     resultId,
     attackTypeId: actionId === 'attack' ? 'after_set' : null,
   });
 }
 
-export const serve = (set: MatchSet, playerId: number, resultId = 'in_play') =>
-  add(set, playerId, 'serve', resultId);
+export const serve = (set: MatchSet, player: number, resultId = 'in_play') =>
+  add(set, player, 'serve', resultId);
 
-export const receive = (set: MatchSet, playerId = 5, resultId = 'positive') =>
-  add(set, playerId, 'reception', resultId);
+export const receive = (set: MatchSet, player = 5, resultId = 'positive') =>
+  add(set, player, 'reception', resultId);
 
 export const opponent = (set: MatchSet, type: OpponentEventType) =>
   addEvent(set, { kind: 'opponent', video: null, type });
@@ -53,3 +57,8 @@ export function contexts(set: MatchSet) {
 
 export const rotations = (set: MatchSet) => contexts(set).map((item) => item.rotation);
 export const scoreOf = (set: MatchSet) => replaySet(set).score;
+
+// Mecz z podanymi setami i zawodnikami, otwarty na pierwszym secie.
+export function matchOf(sets: MatchSet[], places: number[]): Match {
+  return { ...createMatch(places.map(P)), sets, currentSetId: sets[0].id };
+}

@@ -7,6 +7,7 @@ import type { MatchSet, Score, SetConfig } from '../types';
 import { formatScore } from '../utils/eventDisplay';
 import FinishSetForm from './FinishSetForm';
 import SetSetup from './SetSetup';
+import type { Id } from '../utils/ids';
 
 interface SetBarProps {
   sets: MatchSet[];
@@ -16,7 +17,7 @@ interface SetBarProps {
   players: Player[];
   canAddSet: boolean;
   canRemoveSet: boolean;
-  onSelectSet: (setId: number) => void;
+  onSelectSet: (setId: Id) => void;
   onAddSet: () => void;
   onRemoveSet: () => void;
   onConfigure: (config: SetConfig) => void;

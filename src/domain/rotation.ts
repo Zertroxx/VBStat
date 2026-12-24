@@ -1,5 +1,6 @@
 // Zasady rotacji (KONCEPCJA, punkty 9.2 i 9.3).
 import type { Rotation, TeamSide } from '../types';
+import type { Id } from '../utils/ids';
 
 export const ROTATIONS: Rotation[] = [1, 2, 3, 4, 5, 6];
 
@@ -24,8 +25,8 @@ export function rotationSteps(from: Rotation, to: Rotation): number {
 // Rotacja po własnej zagrywce. Decyduje wyłącznie to, kto zagrywa.
 export function rotationAfterServe(
   rotation: Rotation,
-  serverId: number,
-  lastServerId: number | null,
+  serverId: Id,
+  lastServerId: Id | null,
   firstServe: TeamSide
 ): Rotation {
   // Pierwsza własna zagrywka: zmiana tylko wtedy, gdy set zaczęliśmy przyjęciem.

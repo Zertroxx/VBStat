@@ -4,6 +4,7 @@ import { findConfigProblem, OPPOSITE_ZONES } from '../domain/lineup';
 import { ROTATIONS } from '../domain/rotation';
 import type { Lineup, Rotation, SetConfig, TeamSide } from '../types';
 import { playerName } from '../utils/eventDisplay';
+import type { Id } from '../utils/ids';
 
 interface SetSetupProps {
   config: SetConfig | null;
@@ -25,7 +26,7 @@ const ZONE_NAMES: Record<Rotation, string> = {
   6: 'środkowa tylna',
 };
 
-type DraftLineup = Partial<Record<Rotation, number>>;
+type DraftLineup = Partial<Record<Rotation, Id>>;
 
 // Indeks pary stref, którą zmienia libero w zapisanej konfiguracji.
 function findPair(config: SetConfig | null): number | null {
@@ -58,7 +59,7 @@ function SetSetup({ config, previousConfig, players, onSave, onCancel }: SetSetu
       if (value === '') {
         delete next[zone];
       } else {
-        next[zone] = Number(value);
+        next[zone] = value as Id;
       }
       return next;
     });
@@ -196,7 +197,7 @@ function SetSetup({ config, previousConfig, players, onSave, onCancel }: SetSetu
                 value={liberoId ?? ''}
                 disabled={!isLineupComplete}
                 onChange={(e) =>
-                  setLiberoId(e.target.value === '' ? null : Number(e.target.value))
+                  setLiberoId(e.target.value === '' ? null : (e.target.value as Id))
                 }
               >
                 <option value="">bez libero</option>

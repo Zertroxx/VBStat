@@ -13,20 +13,21 @@ import type {
 import { applyLibero, lineupInRotation, lineupPlayers } from './lineup';
 import { rotationAfterServe } from './rotation';
 import { addPoints, pointFor, sumScores } from './scoring';
+import type { Id } from '../utils/ids';
 
 // Podejrzane sytuacje, które pokazujemy użytkownikowi, ale nie poprawiamy sami.
 export type EventIssue = 'player_off_court' | 'server_not_in_zone_1';
 
 // Sytuacja, w której wystąpiło zdarzenie.
 export interface EventContext {
-  setId: number;
+  setId: Id;
   rallyNumber: number;
   rotation: Rotation | null; // null: brak konfiguracji seta
   isRotationManual: boolean;
   servingTeam: TeamSide | null;
   lineup: Lineup | null; // szóstka w strefach, bez libero
   court: Lineup | null; // faktycznie na boisku, z libero
-  lastServerId: number | null; // ostatni zagrywający, łącznie z tym zdarzeniem
+  lastServerId: Id | null; // ostatni zagrywający, łącznie z tym zdarzeniem
   point: TeamSide | null;
   scoreBefore: Score;
   scoreAfter: Score;
@@ -34,7 +35,7 @@ export interface EventContext {
 }
 
 export interface RotationChange {
-  entryId: number;
+  entryId: Id;
   from: Rotation;
   to: Rotation;
   cause: 'serve' | 'manual';
@@ -44,7 +45,7 @@ export interface RotationChange {
 // wykonane przed pierwszym zdarzeniem.
 export interface Rally {
   number: number;
-  id: number; // ID pierwszego wpisu
+  id: Id; // ID pierwszego wpisu
   servingTeam: TeamSide | null;
   hasPoint: boolean;
   scoreAfter: Score; // po ostatnim wpisie akcji, razem z korektami ręcznymi
@@ -52,11 +53,11 @@ export interface Rally {
 }
 
 export interface SetReplay {
-  contexts: Map<number, EventContext>; // ID zdarzenia → sytuacja
+  contexts: Map<Id, EventContext>; // ID zdarzenia → sytuacja
   rallies: Rally[];
   rotationChanges: RotationChange[];
   rotation: Rotation | null;
-  lastServerId: number | null;
+  lastServerId: Id | null;
   court: Lineup | null;
   automaticScore: Score;
   corrections: Score;
@@ -93,12 +94,12 @@ function rallyServingTeam(
 
 export function replaySet(set: Pick<MatchSet, 'id' | 'config' | 'timeline'>): SetReplay {
   const { config } = set;
-  const contexts = new Map<number, EventContext>();
+  const contexts = new Map<Id, EventContext>();
   const rallies: Rally[] = [];
   const rotationChanges: RotationChange[] = [];
 
   let rotation: Rotation | null = config?.startRotation ?? null;
-  let lastServerId: number | null = null;
+  let lastServerId: Id | null = null;
   let lastPoint: TeamSide | null = null;
   let automaticScore: Score = { us: 0, opponent: 0 };
   let corrections: Score = { us: 0, opponent: 0 };

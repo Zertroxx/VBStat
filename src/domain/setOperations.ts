@@ -17,12 +17,15 @@ import type {
 } from '../types';
 import { findConfigProblem } from './lineup';
 import { replaySet } from './replay';
+import { RULES_VERSION } from './scoring';
+import { newId } from '../utils/ids';
+import type { Id } from '../utils/ids';
 
 const MAX_UNDO_STEPS = 100;
 
-export function createSet(id: number, number: number): MatchSet {
+export function createSet(number: number): MatchSet {
   return {
-    id,
+    id: newId(),
     number,
     recordings: [],
     config: null,
@@ -31,13 +34,6 @@ export function createSet(id: number, number: number): MatchSet {
     timeline: [],
     undo: [],
   };
-}
-
-// ID oparte na czasie, ale zawsze większe od istniejących, także w historii
-// cofania. Dwie szybkie operacje w tej samej milisekundzie nie dostaną tego samego.
-function nextEntryId(set: MatchSet): number {
-  const used = [...set.timeline, ...set.undo.flatMap((step) => step.timeline.removed)];
-  return used.reduce((id, entry) => Math.max(id, entry.id + 1), Date.now());
 }
 
 function isGameEvent(entry: TimelineEntry): entry is GameEvent {
@@ -125,13 +121,13 @@ export function addEvent(set: MatchSet, event: NewGameEvent): MatchSet {
   if (!isOpen(set) || !set.config) {
     return set;
   }
-  const entry: GameEvent = { ...event, id: nextEntryId(set), isFavorite: false };
+  const entry: GameEvent = { ...event, id: newId(), isFavorite: false };
   return apply(set, 'dodanie zdarzenia', { timeline: [...set.timeline, entry] });
 }
 
 function replaceEntry(
   set: MatchSet,
-  entryId: number,
+  entryId: Id,
   label: string,
   change: (event: GameEvent) => GameEvent
 ): MatchSet {
@@ -150,7 +146,7 @@ function replaceEntry(
 // null, czyli usunięcie czasu. Całość to jeden krok cofania.
 export function updateEvent(
   set: MatchSet,
-  eventId: number,
+  eventId: Id,
   changes: Pick<VolleyballEvent, 'playerId' | 'actionId' | 'resultId' | 'attackTypeId'>,
   video?: VideoMark | null
 ): MatchSet {
@@ -161,7 +157,7 @@ export function updateEvent(
 
 export function updateOpponentEvent(
   set: MatchSet,
-  eventId: number,
+  eventId: Id,
   type: OpponentEvent['type'],
   video?: VideoMark | null
 ): MatchSet {
@@ -170,7 +166,7 @@ export function updateOpponentEvent(
   );
 }
 
-export function toggleFavorite(set: MatchSet, eventId: number): MatchSet {
+export function toggleFavorite(set: MatchSet, eventId: Id): MatchSet {
   return replaceEntry(set, eventId, 'zmiana wyróżnienia', (event) => ({
     ...event,
     isFavorite: !event.isFavorite,
@@ -179,7 +175,7 @@ export function toggleFavorite(set: MatchSet, eventId: number): MatchSet {
 
 // Usuwa zdarzenie albo korektę. Korekta rotacji zostaje, gdy znika zdarzenie,
 // przy którym ją wykonano: to osobna operacja i działa dalej od swojego miejsca.
-export function removeEntry(set: MatchSet, entryId: number): MatchSet {
+export function removeEntry(set: MatchSet, entryId: Id): MatchSet {
   const entry = set.timeline.find((item) => item.id === entryId);
   if (!isOpen(set) || !entry) {
     return set;
@@ -191,7 +187,7 @@ export function removeEntry(set: MatchSet, entryId: number): MatchSet {
 
 export interface RallyRemoval {
   rallyNumber: number;
-  eventIds: number[];
+  eventIds: Id[];
   correctionCount: number; // korekty ręczne, które zostaną w historii
   // Następna akcja połączy się z poprzednią, bo sama nie ma zagrywki ani
   // przyjęcia, a w poprzedniej nie padł punkt.
@@ -200,7 +196,7 @@ export interface RallyRemoval {
 
 // Co się stanie po usunięciu akcji. Akcje są wyliczane, więc ustalamy
 // wydarzenia jednej z nich, a nowe granice odczytujemy z przeliczonego seta.
-export function planRallyRemoval(set: MatchSet, rallyId: number): RallyRemoval | null {
+export function planRallyRemoval(set: MatchSet, rallyId: Id): RallyRemoval | null {
   const { rallies } = replaySet(set);
   const index = rallies.findIndex((rally) => rally.id === rallyId);
   const rally = rallies[index];
@@ -222,13 +218,13 @@ export function planRallyRemoval(set: MatchSet, rallyId: number): RallyRemoval |
   };
 }
 
-function withoutEntries(set: MatchSet, ids: number[]): TimelineEntry[] {
+function withoutEntries(set: MatchSet, ids: Id[]): TimelineEntry[] {
   return set.timeline.filter((entry) => !ids.includes(entry.id));
 }
 
 // Usuwa wydarzenia jednej akcji jako jeden krok cofania. Korekty ręczne
 // zostają, tak samo jak przy usuwaniu pojedynczego zdarzenia.
-export function removeRally(set: MatchSet, rallyId: number): MatchSet {
+export function removeRally(set: MatchSet, rallyId: Id): MatchSet {
   const plan = planRallyRemoval(set, rallyId);
   return isOpen(set) && plan
     ? apply(set, 'usunięcie akcji', { timeline: withoutEntries(set, plan.eventIds) })
@@ -242,14 +238,14 @@ export function removeRally(set: MatchSet, rallyId: number): MatchSet {
 export function correctRotation(
   set: MatchSet,
   change: (rotation: Rotation) => Rotation,
-  eventId: number | null = null
+  eventId: Id | null = null
 ): MatchSet {
   const replay = replaySet(set);
   if (!isOpen(set) || replay.rotation === null) {
     return set;
   }
 
-  const id = nextEntryId(set);
+  const id = newId();
 
   if (eventId !== null) {
     const context = replay.contexts.get(eventId);
@@ -297,7 +293,7 @@ export function correctScore(set: MatchSet, team: TeamSide, delta: 1 | -1): Matc
     return set;
   }
   return apply(set, 'korekta wyniku', {
-    timeline: [...set.timeline, { kind: 'score', id: nextEntryId(set), team, delta }],
+    timeline: [...set.timeline, { kind: 'score', id: newId(), team, delta }],
   });
 }
 
@@ -325,8 +321,15 @@ export function reopenSet(set: MatchSet): MatchSet {
 
 // --- Mecz ---
 
-export function createMatch(activePlayers: number[]): Match {
-  return { activePlayers, sets: [createSet(1, 1)], currentSetId: 1 };
+export function createMatch(activePlayers: Id[]): Match {
+  const set = createSet(1);
+  return {
+    id: newId(),
+    rulesVersion: RULES_VERSION,
+    activePlayers,
+    sets: [set],
+    currentSetId: set.id,
+  };
 }
 
 // Czy w meczu nic jeszcze nie zapisano, więc nie ma czego stracić.
@@ -342,7 +345,7 @@ export function isEmptyMatch(match: Match): boolean {
 
 export function updateSet(
   match: Match,
-  setId: number,
+  setId: Id,
   change: (set: MatchSet) => MatchSet
 ): Match {
   return {
@@ -360,14 +363,13 @@ export function addSet(match: Match): Match {
   if (!canAddSet(match)) {
     return match;
   }
-  const id = Math.max(0, ...match.sets.map((set) => set.id)) + 1;
-  const set = createSet(id, match.sets.length + 1);
-  return { ...match, sets: [...match.sets, set], currentSetId: id };
+  const set = createSet(match.sets.length + 1);
+  return { ...match, sets: [...match.sets, set], currentSetId: set.id };
 }
 
 // Usunąć można tylko ostatni set, w którym nic jeszcze nie zapisano
 // i do którego nie dodano nagrań.
-export function canRemoveSet(match: Match, setId: number): boolean {
+export function canRemoveSet(match: Match, setId: Id): boolean {
   const last = match.sets.at(-1);
   return (
     match.sets.length > 1 &&
@@ -378,7 +380,7 @@ export function canRemoveSet(match: Match, setId: number): boolean {
   );
 }
 
-export function removeSet(match: Match, setId: number): Match {
+export function removeSet(match: Match, setId: Id): Match {
   if (!canRemoveSet(match, setId)) {
     return match;
   }
@@ -387,7 +389,7 @@ export function removeSet(match: Match, setId: number): Match {
 }
 
 // Zawodników z ustawienia lub libero nie można usunąć ze składu meczowego.
-export function playersInLineups(match: Match): Set<number> {
+export function playersInLineups(match: Match): Set<Id> {
   return new Set(
     match.sets.flatMap(({ config }) => [
       ...Object.values(config?.lineup ?? {}),
