@@ -1,5 +1,7 @@
 // Format zapisanego meczu: odczyt, sprawdzanie i aktualizacja starszych wersji.
 // Jest wspólny dla przeglądarki i pliku, a sam niczego nigdzie nie zapisuje.
+import { DEFAULT_GAME_SYSTEM, gameSystems } from '../data/gameSystems';
+import type { GameSystem } from '../data/gameSystems';
 import { legacyPlayerIds } from '../data/legacyPlayerIds';
 import { startingPlayers, startingTeam } from '../data/startingTeam';
 import { isRotation, ROTATIONS } from '../domain/rotation';
@@ -34,7 +36,8 @@ import type {
 // Wersja 5: drużyna, data, przeciwnik oraz skład z nazwami i numerami.
 // Wersja 6: nowe wyniki Rozegrania i automatyczny rodzaj ataku (attackTypeId: null).
 // Wersja 7: robocza, z osobnym rodzajem obrony. Wersja 8: nowe wyniki Obrony.
-export const FORMAT_VERSION = 8;
+// Wersja 9: system gry w meczu i w konfiguracji seta.
+export const FORMAT_VERSION = 9;
 
 type JsonObject = Record<string, unknown>;
 
@@ -177,6 +180,18 @@ function withDefenseResult(entry: unknown): unknown {
     : event;
 }
 
+// Dotąd był tylko jeden system. Kroki cofania też przechowują konfigurację.
+function withGameSystem(set: unknown): unknown {
+  const change = (value: unknown) =>
+    isObject(value) && isObject(value.config)
+      ? { ...value, config: { gameSystem: DEFAULT_GAME_SYSTEM, ...value.config } }
+      : value;
+  const changed = change(set);
+  return isObject(changed) && Array.isArray(changed.undo)
+    ? { ...changed, undo: changed.undo.map(change) }
+    : changed;
+}
+
 // Kroki aktualizacji starszych zapisów. Klucz to wersja, z której przechodzimy.
 const migrations: Record<number, (match: JsonObject) => JsonObject> = {
   // Wszystkie dotychczasowe zdarzenia trafiają do seta 1, od najstarszego.
@@ -254,10 +269,19 @@ const migrations: Record<number, (match: JsonObject) => JsonObject> = {
     rulesVersion: match.rulesVersion === 2 ? 3 : match.rulesVersion,
     sets: mapEntries(match.sets, withDefenseResult),
   }),
+  8: (match) => ({
+    ...match,
+    gameSystem: DEFAULT_GAME_SYSTEM,
+    sets: Array.isArray(match.sets) ? match.sets.map(withGameSystem) : match.sets,
+  }),
 };
 
 function isTeam(value: unknown): value is TeamSide {
   return value === 'us' || value === 'opponent';
+}
+
+function isGameSystem(value: unknown): value is GameSystem {
+  return gameSystems.some(({ id }) => id === value);
 }
 
 function isIdOrNull(value: unknown): value is Id | null {
@@ -337,7 +361,12 @@ function isEntry(value: unknown): value is TimelineEntry {
 }
 
 function isConfig(value: unknown): value is SetConfig {
-  if (!isObject(value) || !isRotation(value.startRotation) || !isTeam(value.firstServe)) {
+  if (
+    !isObject(value) ||
+    !isGameSystem(value.gameSystem) ||
+    !isRotation(value.startRotation) ||
+    !isTeam(value.firstServe)
+  ) {
     return false;
   }
   const { lineup, libero } = value;
@@ -349,7 +378,6 @@ function isConfig(value: unknown): value is SetConfig {
     (isObject(libero) &&
       isId(libero.playerId) &&
       Array.isArray(libero.replaces) &&
-      libero.replaces.length === 2 &&
       libero.replaces.every(isId));
 
   return lineupOk && liberoOk && findConfigProblem(value as unknown as SetConfig) === null;
@@ -460,7 +488,8 @@ export function readMatch(raw: string): ReadResult {
     match = migrate(match);
   }
 
-  const { id, rulesVersion, team, date, opponent, players, sets, currentSetId } = match;
+  const { id, rulesVersion, team, date, opponent, gameSystem, players, sets, currentSetId } =
+    match;
   if (!Array.isArray(players) || !Array.isArray(sets)) {
     return { kind: 'unreadable' };
   }
@@ -481,6 +510,7 @@ export function readMatch(raw: string): ReadResult {
   const validPlayers = players.filter(isMatchPlayer);
   const teamOk = isMatchTeam(team);
   const dateOk = date === null || isDate(date);
+  const systemOk = isGameSystem(gameSystem);
   const opponentOk = opponent === null || typeof opponent === 'string';
   return {
     kind: 'match',
@@ -491,6 +521,7 @@ export function readMatch(raw: string): ReadResult {
       team: teamOk ? team : startingTeam,
       date: dateOk ? date : null,
       opponent: opponentOk ? opponent : null,
+      gameSystem: systemOk ? gameSystem : DEFAULT_GAME_SYSTEM,
       players: validPlayers,
       sets: validSets,
       currentSetId: validSets.some((set) => set.id === currentSetId)
@@ -498,7 +529,7 @@ export function readMatch(raw: string): ReadResult {
         : validSets[validSets.length - 1].id,
     },
     skipped:
-      [isId(id), rulesOk, teamOk, dateOk, opponentOk].filter((ok) => !ok).length +
+      [isId(id), rulesOk, teamOk, dateOk, opponentOk, systemOk].filter((ok) => !ok).length +
       players.length -
       validPlayers.length +
       results.length -

@@ -56,6 +56,49 @@ export function applyLibero(
   });
 }
 
+// System uproszczony: libero jest w szóstce i zawsze gra z tyłu, a środkowy z przodu.
+// Gdy z samej rotacji wychodzi odwrotnie, zamieniają się miejscami.
+function swapLibero(lineup: Lineup, { playerId, replaces }: LiberoSetup): Lineup {
+  if (BACK_ROW.some((zone) => lineup[zone] === playerId)) {
+    return lineup;
+  }
+  const [middleId] = replaces;
+  return buildLineup((zone) => {
+    const id = lineup[zone];
+    return id === playerId ? middleId : id === middleId ? playerId : id;
+  });
+}
+
+// Szóstka w strefach i skład na boisku w danej rotacji. null: nie podano ustawienia.
+export function positionsInRotation(
+  config: SetConfig,
+  rotation: Rotation,
+  servingTeam: TeamSide
+): { lineup: Lineup; court: Lineup } | null {
+  if (!config.lineup) {
+    return null;
+  }
+  const { gameSystem, libero } = config;
+  const lineup = lineupInRotation(config.lineup, config.startRotation, rotation);
+  if (gameSystem === 'simplified_5_1' && libero) {
+    const court = swapLibero(lineup, libero);
+    return { lineup: court, court };
+  }
+  return { lineup, court: applyLibero(lineup, libero, servingTeam) };
+}
+
+export function oppositeZone(zone: Rotation): Rotation {
+  return (zone > 3 ? zone - 3 : zone + 3) as Rotation;
+}
+
+// Strefy, w których w systemie uproszczonym może zaczynać libero: tylna linia bez
+// rozgrywającego i atakującego, który stoi naprzeciwko niego.
+export function liberoZones(startRotation: Rotation): Rotation[] {
+  return BACK_ROW.filter(
+    (zone) => zone !== startRotation && zone !== oppositeZone(startRotation)
+  ).toSorted();
+}
+
 // Zwraca opis pierwszego problemu w konfiguracji albo null, gdy jest poprawna.
 export function findConfigProblem(config: SetConfig): string | null {
   const { lineup, libero } = config;
@@ -69,6 +112,18 @@ export function findConfigProblem(config: SetConfig): string | null {
     return 'Każda strefa musi mieć innego zawodnika.';
   }
 
+  if (config.gameSystem === 'simplified_5_1') {
+    const zones = liberoZones(config.startRotation);
+    const zone = zones.find((item) => lineup[item] === libero?.playerId);
+    if (!libero || !zone) {
+      return 'Wskaż, kto jest libero.';
+    }
+    const [middleId, ...others] = libero.replaces;
+    return middleId === lineup[oppositeZone(zone)] && others.length === 0
+      ? null
+      : 'Środkowy musi stać naprzeciwko libero.';
+  }
+
   if (libero) {
     if (players.includes(libero.playerId)) {
       return 'Libero nie może być jednocześnie w szóstce.';
@@ -78,7 +133,7 @@ export function findConfigProblem(config: SetConfig): string | null {
       ([a, b]) =>
         libero.replaces.includes(lineup[a]) && libero.replaces.includes(lineup[b])
     );
-    if (!isOppositePair) {
+    if (!isOppositePair || libero.replaces.length !== 2) {
       return 'Zawodnicy zmieniani przez libero muszą stać naprzeciwko siebie.';
     }
   }

@@ -12,7 +12,7 @@ import type {
 } from '../types';
 import type { AttackTypeId } from '../data/mockData';
 import { automaticAttackType } from './attackType';
-import { applyLibero, lineupInRotation, lineupPlayers } from './lineup';
+import { lineupPlayers, positionsInRotation } from './lineup';
 import { rotationAfterServe } from './rotation';
 import { addPoints, pointFor, sumScores } from './scoring';
 import type { Id } from '../utils/ids';
@@ -27,7 +27,7 @@ export interface EventContext {
   rotation: Rotation | null; // null: brak konfiguracji seta
   isRotationManual: boolean;
   servingTeam: TeamSide | null;
-  lineup: Lineup | null; // szóstka w strefach, bez libero
+  lineup: Lineup | null; // szóstka w strefach; w systemie pełnym bez libero
   court: Lineup | null; // faktycznie na boisku, z libero
   lastServerId: Id | null; // ostatni zagrywający, łącznie z tym zdarzeniem
   attackType: AttackTypeId | null; // ręczny albo automatyczny; null: to nie atak
@@ -109,14 +109,11 @@ export function replaySet(set: Pick<MatchSet, 'id' | 'config' | 'timeline'>): Se
 
   // Szóstka i skład na boisku w danej rotacji.
   function positions(inRotation: Rotation | null, servingTeam: TeamSide | null) {
-    if (!config?.lineup || inRotation === null) {
-      return { lineup: null, court: null };
-    }
-    const lineup = lineupInRotation(config.lineup, config.startRotation, inRotation);
-    return {
-      lineup,
-      court: applyLibero(lineup, config.libero, servingTeam ?? config.firstServe),
-    };
+    const result =
+      config && inRotation !== null
+        ? positionsInRotation(config, inRotation, servingTeam ?? config.firstServe)
+        : null;
+    return result ?? { lineup: null, court: null };
   }
 
   function findIssue(event: GameEvent, court: Lineup | null): EventIssue | null {

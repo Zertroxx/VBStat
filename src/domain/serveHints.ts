@@ -42,7 +42,13 @@ function recordedServe(rally: Rally): { team: TeamSide; playerId: Id | null } | 
   return first.actionId === 'reception' ? { team: 'opponent', playerId: null } : null;
 }
 
-export function findServeHints(replay: SetReplay, firstServe: TeamSide | null): ServeHint[] {
+// twiceServerId: libero w systemie uproszczonym, który zagrywa też za środkowego,
+// więc wraca na zagrywkę po trzech rotacjach.
+export function findServeHints(
+  replay: SetReplay,
+  firstServe: TeamSide | null,
+  twiceServerId: Id | null = null
+): ServeHint[] {
   const hints: ServeHint[] = [];
   let expected = firstServe; // null: nie wiadomo, kto powinien zagrywać
   // Ostatni nasz zagrywający i liczba odzyskanych od tego czasu zagrywek.
@@ -64,6 +70,8 @@ export function findServeHints(replay: SetReplay, firstServe: TeamSide | null): 
     } else if (serve?.playerId != null && last && expected) {
       const isSamePlayer = serve.playerId === last.playerId;
       const shouldBeSame = last.regained % PLAYERS_ON_COURT === 0;
+      const canBeSame =
+        serve.playerId === twiceServerId && last.regained % (PLAYERS_ON_COURT / 2) === 0;
       // Rotacja poprawiona ręcznie przy tej zagrywce: użytkownik już zdecydował.
       const isCorrected = replay.contexts.get(rally.id)?.isRotationManual;
 
@@ -74,7 +82,7 @@ export function findServeHints(replay: SetReplay, firstServe: TeamSide | null): 
           expectedPlayerId: last.playerId,
           isFullTurn: last.regained > 0,
         });
-      } else if (!isCorrected && !shouldBeSame && isSamePlayer) {
+      } else if (!isCorrected && !shouldBeSame && !canBeSame && isSamePlayer) {
         hints.push({ kind: 'server_repeated', rallyId: rally.id, playerId: serve.playerId });
       }
     }

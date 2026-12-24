@@ -730,6 +730,7 @@ function App({ stores = browserStores }: { stores?: Stores }) {
 
             <SetBar
               key={currentSet.id}
+              matchSystem={match.gameSystem}
               sets={match.sets}
               currentSet={currentSet}
               replay={replay}
@@ -798,7 +799,13 @@ function App({ stores = browserStores }: { stores?: Stores }) {
               <EventHistory
                 replay={replay}
                 pointWarnings={pointWarnings}
-                serveHints={findServeHints(replay, currentSet.config?.firstServe ?? null)}
+                serveHints={findServeHints(
+                  replay,
+                  currentSet.config?.firstServe ?? null,
+                  currentSet.config?.gameSystem === 'simplified_5_1'
+                    ? currentSet.config.libero?.playerId
+                    : null
+                )}
                 recordings={currentSet.recordings}
                 editingEventId={editingEventId}
                 insertion={insertion}

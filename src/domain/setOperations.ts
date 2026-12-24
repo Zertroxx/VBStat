@@ -17,6 +17,7 @@ import type {
   VolleyballEvent,
 } from '../types';
 import { findConfigProblem } from './lineup';
+import { DEFAULT_GAME_SYSTEM } from '../data/gameSystems';
 import type { AttackTypeId } from '../data/mockData';
 import { replaySet } from './replay';
 import { RULES_VERSION } from './scoring';
@@ -360,6 +361,7 @@ export function createMatch(team: Match['team'], players: MatchPlayer[]): Match 
     team,
     date: null,
     opponent: null,
+    gameSystem: DEFAULT_GAME_SYSTEM,
     players,
     sets: [set],
     currentSetId: set.id,

@@ -4,6 +4,7 @@ import { isTeamKnown, rosterMismatches } from '../domain/matchRoster';
 import { describeMatch, matchTitle } from '../storage/matchFile';
 import type { Match, TeamData } from '../types';
 import { DATE_LIMITS, formatPeriod } from '../utils/teamText';
+import GameSystemPicker from './GameSystemPicker';
 
 interface MatchDetailsProps {
   match: Match;
@@ -12,7 +13,7 @@ interface MatchDetailsProps {
   canReplace: boolean; // false: przeglądarka nie zapisuje zmian
   notice: ReactNode;
   question: ReactNode; // pytanie przed zastąpieniem meczu, zamiast formularzy
-  onSave: (changes: Pick<Match, 'date' | 'opponent'>) => void;
+  onSave: (changes: Pick<Match, 'date' | 'opponent' | 'gameSystem'>) => void;
   onNewMatch: () => void;
   onExport: () => void;
   onImport: (file: File) => void;
@@ -39,11 +40,16 @@ function MatchDetails({
 }: MatchDetailsProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   // Tylko to, co zmieniono w formularzu. Reszta pochodzi z meczu.
-  const [changes, setChanges] = useState<{ date?: string; opponent?: string }>({});
+  const [changes, setChanges] = useState<{
+    date?: string;
+    opponent?: string;
+    gameSystem?: Match['gameSystem'];
+  }>({});
   const [isSaved, setIsSaved] = useState(false);
 
   const date = changes.date ?? match.date ?? '';
   const opponent = changes.opponent ?? match.opponent ?? '';
+  const gameSystem = changes.gameSystem ?? match.gameSystem;
   const mismatches = date ? rosterMismatches(match, data, date) : [];
   const outside = mismatches.filter(({ numberThen }) => numberThen === null);
   const renumbered = mismatches.filter(({ numberThen }) => numberThen !== null);
@@ -55,7 +61,7 @@ function MatchDetails({
 
   function save(e: FormEvent) {
     e.preventDefault();
-    onSave({ date: date || null, opponent: opponent.trim() || null });
+    onSave({ date: date || null, opponent: opponent.trim() || null, gameSystem });
     setChanges({});
     setIsSaved(true);
   }
@@ -113,6 +119,19 @@ function MatchDetails({
                 onChange={(e) => change({ opponent: e.target.value })}
               />
             </label>
+            <div className="team-field">
+              System gry
+              <GameSystemPicker
+                value={gameSystem}
+                onChange={(value) => change({ gameSystem: value })}
+              />
+            </div>
+            {match.sets.some(({ config }) => config) && (
+              <p className="team-hint">
+                Zmiana dotyczy setów, które dopiero skonfigurujesz. System skonfigurowanego seta
+                zmienisz w jego konfiguracji.
+              </p>
+            )}
 
             {mismatches.length > 0 && (
               <div className="team-warning" role="status">

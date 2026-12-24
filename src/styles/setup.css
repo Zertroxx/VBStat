@@ -198,6 +198,14 @@
   opacity: 0.5;
 }
 
+/* Opis wybranego systemu gry */
+.system-hint {
+  margin: 8px 0 0;
+  color: #a9b6c8;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
 /* Podpowiedź, kto według ustawienia jest rozgrywającym */
 .setter-hint {
   margin: 12px 0 0;

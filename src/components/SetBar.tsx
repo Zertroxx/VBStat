@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { GameSystem } from '../data/gameSystems';
 import type { PointWarning } from '../domain/pointWarnings';
 import type { SetReplay } from '../domain/replay';
 import { scoreDifference } from '../domain/scoring';
@@ -9,6 +10,7 @@ import SetSetup from './SetSetup';
 import type { Id } from '../utils/ids';
 
 interface SetBarProps {
+  matchSystem: GameSystem; // podpowiedź dla nieskonfigurowanego seta
   sets: MatchSet[];
   currentSet: MatchSet;
   replay: SetReplay;
@@ -30,6 +32,7 @@ function signed(value: number): string {
 
 // Pasek setów: wybór seta, jego konfiguracja, zakończenie i ponowne otwarcie.
 function SetBar({
+  matchSystem,
   sets,
   currentSet,
   replay,
@@ -79,6 +82,7 @@ function SetBar({
             <p>
               Start w P{config.startRotation},{' '}
               {config.firstServe === 'us' ? 'nasza zagrywka' : 'przyjęcie'}
+              {config.gameSystem === 'simplified_5_1' && ', 5-1 Uproszczony'}
               {!config.lineup && '. Nie podano ustawienia zawodników'}.
             </p>
           )}
@@ -119,6 +123,7 @@ function SetBar({
       {!isFinished && (!config || openForm === 'setup') && (
         <SetSetup
           config={config}
+          matchSystem={matchSystem}
           previousConfig={previousSet?.config ?? null}
           players={players}
           onSave={(next) => {

@@ -146,7 +146,7 @@ Bez łączenia z bazą. Każda część to osobny pull request.
 Aplikacja zawsze zapisuje najpierw lokalnie, a wysyłanie do bazy będzie działać za tym zapisem. Dzięki temu rejestrowanie nigdy nie czeka na internet.
 
 **8C. Podstawowy podgląd statystyk bieżącego meczu**
-- **Status:** do sprawdzenia przez autora (projekt zaakceptowany 24.12.2026)
+- **Status:** gotowe (25.12.2026)
 - **Cel:** wcześnie sprawdzić, czy zapisane zdarzenia wystarczą do potrzebnych wyników.
 - **Zakres:**
   1. Osobny moduł w menu, „Statystyki meczu”: podsumowanie i osobna tabela każdego elementu.
@@ -157,6 +157,17 @@ Aplikacja zawsze zapisuje najpierw lokalnie, a wysyłanie do bazy będzie dział
 - **Zasady:** `KONCEPCJA.md`, punkt 11.1.
 - **Poza zakresem:** baza, wiele meczów, wykresy, porównania, filtry, eksport.
 - **Gotowe, gdy:** liczby zgadzają się z ręcznym policzeniem jednego seta, a autor wie, czego w danych brakuje.
+
+**System gry: 5-1 Pełny i 5-1 Uproszczony**
+- **Status:** do sprawdzenia przez autora (projekt zaakceptowany 25.12.2026)
+- **Cel:** poprawne strefy i mniej fałszywych ostrzeżeń, gdy drużyna gra z jednym środkowym i libero w szóstce.
+- **Zasady:** `KONCEPCJA.md`, punkt 9.9.
+- **Zakres:** system w meczu i w konfiguracji seta, zamiana środkowego z libero, wersja 9 zapisu z aktualizacją starszych meczów.
+- **Poza zakresem:** inne systemy, zmiany zawodników (8D), pozycje (8E).
+- **Gotowe, gdy:** strefy, zagrywający i ostrzeżenia zgadzają się we wszystkich sześciu rotacjach obu systemów, a zmiana systemu nie rusza wyniku, historii ani numerów rotacji.
+
+**8D i 8E. Zmiany zawodników i pozycje**
+- **Status:** odłożone przez autora (25.12.2026) do próby na jednym całym meczu
 
 #### Dalsze etapy
 Plan zaakceptowany przez autora 24.12.2026. Nie jest zgodą na implementację: każdy etap wymaga osobnego polecenia. Zasady: `BAZA.md`.
