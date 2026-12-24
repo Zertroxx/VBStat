@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MockInstance } from 'vitest';
-import App from '../src/app/App';
 import { addRecording, createRecording, createVideoMark } from '../src/domain/recordings';
 import { addEvent, finishSet } from '../src/domain/setOperations';
 import { matchFileName, readMatchFile } from '../src/storage/matchFile';
@@ -21,7 +20,7 @@ import {
 import type { Match } from '../src/types';
 import { installFakeYouTube, playerReady } from './fakeYouTube';
 import { newId } from '../src/utils/ids';
-import { matchOf, newSet, serve } from './helpers';
+import { renderMatch, matchOf, newSet, serve } from './helpers';
 
 let confirm: MockInstance<typeof window.confirm>;
 
@@ -146,7 +145,7 @@ describe('eksport i import w aplikacji', () => {
       return 'blob:mecz';
     }) as typeof URL.createObjectURL;
     const download = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    const { unmount } = render(<App />);
+    const { unmount } = renderMatch();
     click('Eksportuj mecz');
     expect(download).toHaveBeenCalledOnce();
     const text = await exported!.text();
@@ -154,7 +153,7 @@ describe('eksport i import w aplikacji', () => {
 
     // Komputer B: pusta przeglądarka.
     localStorage.clear();
-    render(<App />);
+    renderMatch();
     choose(fileOf(text));
     await screen.findByText('Wczytano mecz z pliku.');
     expect(confirm.mock.calls[0][0]).toContain('sety: 1, zdarzenia: 2');
@@ -175,7 +174,7 @@ describe('eksport i import w aplikacji', () => {
     const before = otherMatch();
     const imported = playedMatch();
     saveMatch(before);
-    render(<App />);
+    renderMatch();
     expect(screen.queryByRole('button', { name: 'Przywróć poprzedni mecz' })).toBeNull();
 
     choose(fileOf(serializeMatch(imported)));
@@ -194,7 +193,7 @@ describe('eksport i import w aplikacji', () => {
   it('kopia jest dostępna także po ponownym uruchomieniu', () => {
     const previous = playedMatch();
     savePreviousMatch(previous);
-    render(<App />);
+    renderMatch();
     click('Przywróć poprzedni mecz');
     expect(current()).toEqual(previous);
   });
@@ -202,7 +201,7 @@ describe('eksport i import w aplikacji', () => {
   it('rezygnacja i zły plik niczego nie zmieniają', async () => {
     const before = otherMatch();
     saveMatch(before);
-    render(<App />);
+    renderMatch();
     confirm.mockReturnValue(false);
     choose(fileOf(serializeMatch(playedMatch())));
     await waitFor(() => expect(confirm).toHaveBeenCalledOnce());
@@ -218,7 +217,7 @@ describe('eksport i import w aplikacji', () => {
   it('uprzedza o uszkodzonym pliku', async () => {
     const broken = JSON.parse(serializeMatch(playedMatch()));
     broken.match.sets[0].timeline.push({ kind: 'score', id: newId(), team: 'us', delta: 7 });
-    render(<App />);
+    renderMatch();
     choose(fileOf(JSON.stringify(broken)));
     await screen.findByText(/Wczytano mecz/);
     expect(confirm.mock.calls[0][0]).toContain('Pominięte elementy: 1');
@@ -227,7 +226,7 @@ describe('eksport i import w aplikacji', () => {
   it('bez miejsca na kopię nie zastępuje meczu', async () => {
     const before = otherMatch();
     saveMatch(before);
-    render(<App />);
+    renderMatch();
     const setItem = Storage.prototype.setItem;
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
       if (key === PREVIOUS_KEY) {
@@ -245,7 +244,7 @@ describe('eksport i import w aplikacji', () => {
       STORAGE_KEY,
       JSON.stringify({ formatVersion: FORMAT_VERSION + 1, match: {} })
     );
-    render(<App />);
+    renderMatch();
     const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name });
     expect(button('Importuj mecz').disabled).toBe(true);
     expect(button('Eksportuj mecz').disabled).toBe(false);
@@ -253,7 +252,7 @@ describe('eksport i import w aplikacji', () => {
 
   it('zamyka formularze i edycję dotyczące poprzedniego meczu', async () => {
     saveMatch(otherMatch());
-    render(<App />);
+    renderMatch();
     click('Edytuj zdarzenie');
     click('Zakończ set');
     expect(screen.getByRole('button', { name: 'Zapisz wynik i zakończ' })).toBeTruthy();

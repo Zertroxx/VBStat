@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import App from '../src/app/App';
 import { replaySet } from '../src/domain/replay';
 import { RULES_VERSION } from '../src/domain/scoring';
 import { removeEntry, undoLast } from '../src/domain/setOperations';
@@ -14,7 +13,7 @@ import {
 } from '../src/storage/matchStorage';
 import type { MatchSet } from '../src/types';
 import { installFakeYouTube } from './fakeYouTube';
-import { add, events, matchOf, newSet, receive, scoreOf } from './helpers';
+import { renderMatch, add, events, matchOf, newSet, receive, scoreOf } from './helpers';
 
 beforeEach(() => {
   localStorage.clear();
@@ -37,7 +36,7 @@ describe('wyniki obrony', () => {
 
   it('w panelu każdy to jedno kliknięcie, bez dodatkowego rodzaju', () => {
     saveMatch(matchOf([receive(newSet())], [1, 2, 3, 4, 5, 6]));
-    render(<App />);
+    renderMatch();
     const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
     const labels = ['Obrona po ataku', 'Asekuracja', 'Freeball', 'Błąd'];
     for (const label of labels) {

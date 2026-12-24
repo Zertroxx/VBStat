@@ -1,3 +1,8 @@
+import { render } from '@testing-library/react';
+import type { RenderOptions } from '@testing-library/react';
+import { createElement } from 'react';
+import App from '../src/app/App';
+import { TAB_KEY } from '../src/app/useScreen';
 import { legacyPlayerIds } from '../src/data/legacyPlayerIds';
 import type { ActionId } from '../src/data/mockData';
 import { startingPlayers, startingTeam } from '../src/data/startingTeam';
@@ -70,4 +75,11 @@ export function newMatch(places: number[]): Match {
 // Mecz z podanymi setami, otwarty na pierwszym z nich.
 export function matchOf(sets: MatchSet[], places: number[]): Match {
   return { ...newMatch(places), sets, currentSetId: sets[0].id };
+}
+
+// Aplikacja od razu na ekranie meczu, jak po odświeżeniu strony w trakcie pracy.
+export function renderMatch(options?: RenderOptions) {
+  sessionStorage.setItem(TAB_KEY, '1');
+  window.history.replaceState(null, '', '#mecz');
+  return render(createElement(App), options);
 }

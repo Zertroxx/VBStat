@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import App from '../src/app/App';
 import type { AttackTypeId } from '../src/data/mockData';
 import { RULES_VERSION } from '../src/domain/scoring';
 import {
@@ -23,7 +22,7 @@ import {
 } from '../src/storage/matchStorage';
 import type { MatchSet } from '../src/types';
 import { installFakeYouTube } from './fakeYouTube';
-import { add, contexts, events, matchOf, newSet, opponent, P, receive, scoreOf, serve } from './helpers';
+import { renderMatch, add, contexts, events, matchOf, newSet, opponent, P, receive, scoreOf, serve } from './helpers';
 
 const attack = (set: MatchSet, attackTypeId: AttackTypeId | null = null, resultId = 'point') =>
   addEvent(set, {
@@ -155,7 +154,7 @@ describe('panel i historia', () => {
     installFakeYouTube();
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     saveMatch(matchOf([receive(newSet())], [1, 2, 3, 4, 5, 6]));
-    render(<App />);
+    renderMatch();
   });
   afterEach(() => {
     cleanup();
