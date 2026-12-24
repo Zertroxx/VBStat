@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PointWarning } from '../domain/pointWarnings';
-import type { SetReplay } from '../domain/replay';
+import type { Rally, SetReplay } from '../domain/replay';
 import type { GameEvent, Recording, VideoMark } from '../types';
-import { formatPoints } from '../utils/eventDisplay';
+import { formatPoints, formatScore } from '../utils/eventDisplay';
 import CorrectionRow from './CorrectionRow';
 import EventRow from './EventRow';
 
@@ -14,8 +14,14 @@ interface EventHistoryProps {
   isLocked: boolean; // set zakończony albo bez konfiguracji
   onEditEvent: (event: GameEvent) => void;
   onDeleteEntry: (entryId: number) => void;
+  onDeleteRally: (rallyId: number) => void;
   onToggleFavorite: (eventId: number) => void;
   onShowMoment: (video: VideoMark) => void;
+}
+
+// Czy wynik zmienił się w tej akcji. Jeśli nie, na belce jest szary.
+function changesScore(rally: Rally): boolean {
+  return rally.hasPoint || rally.entries.some((entry) => entry.kind === 'score');
 }
 
 // Historia seta: zdarzenia i korekty pogrupowane w akcje, które można zwijać.
@@ -28,6 +34,7 @@ function EventHistory({
   isLocked,
   onEditEvent,
   onDeleteEntry,
+  onDeleteRally,
   onToggleFavorite,
   onShowMoment,
 }: EventHistoryProps) {
@@ -59,38 +66,58 @@ function EventHistory({
             <span>Zawodnik</span>
             <span>Akcja</span>
             <span>Wynik / szczegół</span>
-            <span>Stan</span>
             <span></span>
           </div>
           {rallies.toReversed().map((rally) => (
             <div className="action-group" key={rally.id}>
-              <button
-                className="action-group-header"
-                onClick={() =>
-                  setCollapsedActions((current) => ({
-                    ...current,
-                    [rally.id]: !current[rally.id],
-                  }))
-                }
-              >
-                <strong>
-                  {rally.number === 0 ? 'Przed pierwszą akcją' : `Akcja ${rally.number}`}
-                </strong>
-                {pointWarnings
-                  .filter((warning) => warning.rallyId === rally.id)
-                  .map((warning) => (
-                    <span key={warning.key} className="rally-warning">
-                      ⚠{' '}
-                      {warning.kind === 'double'
-                        ? formatPoints(warning.events.length)
-                        : 'Możliwy podwójny punkt'}
-                    </span>
-                  ))}
-                <span className="rally-count">
-                  Liczba wpisów: {rally.entries.length}
-                  {collapsedActions[rally.id] ? '  + ' : '  − '}
-                </span>
-              </button>
+              <div className="action-group-header">
+                <button
+                  className="action-group-toggle"
+                  aria-expanded={!collapsedActions[rally.id]}
+                  onClick={() =>
+                    setCollapsedActions((current) => ({
+                      ...current,
+                      [rally.id]: !current[rally.id],
+                    }))
+                  }
+                >
+                  <strong>
+                    {rally.number === 0 ? 'Przed pierwszą akcją' : `Akcja ${rally.number}`}
+                  </strong>{' '}
+                  <span
+                    className={`rally-score ${changesScore(rally) ? '' : 'unchanged'}`}
+                    title="Wynik po tej akcji (my : przeciwnik)"
+                  >
+                    {formatScore(rally.scoreAfter)}
+                  </span>{' '}
+                  {pointWarnings
+                    .filter((warning) => warning.rallyId === rally.id)
+                    .map((warning) => (
+                      <span key={warning.key} className="rally-warning">
+                        ⚠{' '}
+                        {warning.kind === 'double'
+                          ? formatPoints(warning.events.length)
+                          : 'Możliwy podwójny punkt'}
+                      </span>
+                    ))}
+                  <span className="rally-count">
+                    Liczba wpisów: {rally.entries.length}
+                    {collapsedActions[rally.id] ? '  + ' : '  − '}
+                  </span>
+                </button>
+                {rally.number > 0 && (
+                  <div className="event-actions">
+                    <button
+                      disabled={isLocked}
+                      onClick={() => onDeleteRally(rally.id)}
+                      title="Usuń całą akcję"
+                      aria-label={`Usuń akcję ${rally.number}`}
+                    >
+                      🗑
+                    </button>
+                  </div>
+                )}
+              </div>
 
               {!collapsedActions[rally.id] && (
                 <div className="action-group-events">

@@ -1,6 +1,6 @@
 import type { EventContext } from '../domain/replay';
 import type { GameEvent, Recording, VideoMark } from '../types';
-import { describeEvent, formatScore, issueLabels } from '../utils/eventDisplay';
+import { describeEvent, issueLabels } from '../utils/eventDisplay';
 import EventTime from './EventTime';
 
 interface EventRowProps {
@@ -59,10 +59,6 @@ function EventRow({
       <span className="event-action">{display.action}</span>
 
       <span className="event-result">{display.result}</span>
-
-      <span className="event-score">
-        {context?.point ? formatScore(context.scoreAfter) : ''}
-      </span>
 
       <div className="event-actions">
         <button

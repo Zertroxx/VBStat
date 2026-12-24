@@ -75,6 +75,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Reset formularza po zapisaniu zdarzenia (6).
 - Anulowanie edycji przyciskiem "Anuluj", bez zmiany zapisanego zdarzenia (7).
 - Historia: edycja, usuwanie z potwierdzeniem, oznaczanie jako ulubione (7).
+- Wynik po akcji na jej belce i usuwanie całej akcji z potwierdzeniem i cofaniem (8).
 - Grupowanie w akcje: nową zaczyna "Zagrywka", "Przyjęcie" albo uproszczone zdarzenie po zdobytym punkcie; grupy można zwijać (8).
 - Sety: dodawanie, przełączanie, zakończenie z wynikiem rzeczywistym, ponowne otwarcie (9.8).
 - Konfiguracja seta: rotacja początkowa, zagrywka lub przyjęcie, opcjonalnie ustawienie w strefach i libero (9.1, 9.6, 9.7).

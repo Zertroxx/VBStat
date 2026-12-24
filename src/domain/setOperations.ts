@@ -189,6 +189,52 @@ export function removeEntry(set: MatchSet, entryId: number): MatchSet {
   });
 }
 
+export interface RallyRemoval {
+  rallyNumber: number;
+  eventIds: number[];
+  correctionCount: number; // korekty ręczne, które zostaną w historii
+  // Następna akcja połączy się z poprzednią, bo sama nie ma zagrywki ani
+  // przyjęcia, a w poprzedniej nie padł punkt.
+  merge: { next: number; previous: number } | null;
+}
+
+// Co się stanie po usunięciu akcji. Akcje są wyliczane, więc ustalamy
+// wydarzenia jednej z nich, a nowe granice odczytujemy z przeliczonego seta.
+export function planRallyRemoval(set: MatchSet, rallyId: number): RallyRemoval | null {
+  const { rallies } = replaySet(set);
+  const index = rallies.findIndex((rally) => rally.id === rallyId);
+  const rally = rallies[index];
+  if (!rally || rally.number === 0) {
+    return null; // same korekty przed pierwszą akcją
+  }
+
+  const eventIds = rally.entries.filter(isGameEvent).map((entry) => entry.id);
+  const next = rallies[index + 1];
+  const previous = rallies[index - 1];
+  const after = replaySet({ ...set, timeline: withoutEntries(set, eventIds) }).rallies;
+  const isMerged = next && previous && !after.some((item) => item.id === next.id);
+
+  return {
+    rallyNumber: rally.number,
+    eventIds,
+    correctionCount: rally.entries.length - eventIds.length,
+    merge: isMerged ? { next: next.number, previous: previous.number } : null,
+  };
+}
+
+function withoutEntries(set: MatchSet, ids: number[]): TimelineEntry[] {
+  return set.timeline.filter((entry) => !ids.includes(entry.id));
+}
+
+// Usuwa wydarzenia jednej akcji jako jeden krok cofania. Korekty ręczne
+// zostają, tak samo jak przy usuwaniu pojedynczego zdarzenia.
+export function removeRally(set: MatchSet, rallyId: number): MatchSet {
+  const plan = planRallyRemoval(set, rallyId);
+  return isOpen(set) && plan
+    ? apply(set, 'usunięcie akcji', { timeline: withoutEntries(set, plan.eventIds) })
+    : set;
+}
+
 // --- Korekty ręczne ---
 
 // Ustawia rotację przy edytowanym zdarzeniu (eventId) albo, gdy eventId to null,
