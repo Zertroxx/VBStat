@@ -10,8 +10,8 @@ import EventTimeEditor from '../components/EventTimeEditor';
 import SetStatus from '../components/SetStatus';
 import TopBar from '../components/TopBar';
 import VideoPanel from '../components/VideoPanel';
-import { actionTypes } from '../data/mockData';
-import type { ActionId, ActionType, AttackTypeId } from '../data/mockData';
+import { actionTypes, defaultDefenseType, isDefenseResultAllowed } from '../data/mockData';
+import type { ActionId, ActionType, AttackTypeId, DefenseTypeId } from '../data/mockData';
 import {
   addRecording,
   createRecording,
@@ -110,6 +110,8 @@ function App() {
   const [selectedResult, setSelectedResult] = useState<string | null>(null);
   // Rodzaj ataku wybrany ręcznie. null: ustala go poprzednia wystawa.
   const [attackType, setAttackType] = useState<AttackTypeId | null>(null);
+  // null tylko podczas edycji obrony ze starszego zapisu, bez podanego rodzaju.
+  const [defenseType, setDefenseType] = useState<DefenseTypeId | null>(defaultDefenseType);
   const [editingEventId, setEditingEventId] = useState<Id | null>(null);
   // Nowy czas edytowanego zdarzenia, zapisywany dopiero z całą edycją.
   // undefined: bez zmiany, null: usunięcie czasu.
@@ -333,6 +335,14 @@ function App() {
     }
   }
 
+  // Asekuracja nie ma wyniku "Błąd", więc zmiana rodzaju usuwa ten wybór.
+  function chooseDefenseType(type: DefenseTypeId) {
+    setDefenseType(type);
+    if (selectedResult && !isDefenseResultAllowed(type, selectedResult)) {
+      setSelectedResult(null);
+    }
+  }
+
   // Czyści formularz i wraca do rejestrowania nowych zdarzeń.
   // Służy też jako "Anuluj": nie zmienia zapisanych zdarzeń.
   function resetForm() {
@@ -341,6 +351,7 @@ function App() {
     setSelectedAction(null);
     setSelectedResult(null);
     setAttackType(null);
+    setDefenseType(defaultDefenseType);
     setTimeChange(undefined);
   }
 
@@ -354,6 +365,9 @@ function App() {
       setSelectedAction(event.actionId);
       setSelectedResult(event.resultId);
       setAttackType(event.attackTypeId);
+      if (event.actionId === 'defense') {
+        setDefenseType(event.defenseTypeId);
+      }
     }
   }
 
@@ -496,6 +510,7 @@ function App() {
       actionId: currentAction.id,
       resultId: selectedResult,
       attackTypeId: currentAction.id === 'attack' ? attackType : null,
+      defenseTypeId: currentAction.id === 'defense' ? defenseType : null,
     };
 
     if (editingEventId !== null) {
@@ -688,6 +703,8 @@ function App() {
               onChooseAction={chooseAction}
               onSelectResult={chooseResult}
               onSelectAttackType={setAttackType}
+              defenseType={defenseType}
+              onSelectDefenseType={chooseDefenseType}
               onRegister={registerEvent}
               onCancelEdit={resetForm}
             />

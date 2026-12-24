@@ -41,7 +41,8 @@ export function upgradeBackupKey(version: number): string {
 // Wersja 4: stałe ID (UUID) meczu, setów, wpisów i zawodników oraz wersja reguł.
 // Wersja 5: drużyna, data, przeciwnik oraz skład z nazwami i numerami.
 // Wersja 6: nowe wyniki Rozegrania i automatyczny rodzaj ataku (attackTypeId: null).
-export const FORMAT_VERSION = 6;
+// Wersja 7: rodzaj obrony.
+export const FORMAT_VERSION = 7;
 
 export interface LoadResult {
   match: Match | null; // null: brak zapisu albo nie da się go odczytać
@@ -65,8 +66,27 @@ function withoutTime(entry: unknown): unknown {
   return { ...rest, video: null };
 }
 
-function mapEntries(entries: unknown): unknown {
-  return Array.isArray(entries) ? entries.map(withoutTime) : entries;
+// Zmienia wszystkie wpisy setów. Kroki cofania przechowują kopie zdarzeń, więc
+// zmieniamy je tak samo.
+function mapEntries(sets: unknown, change: (entry: unknown) => unknown): unknown {
+  const changeAll = (entries: unknown) =>
+    Array.isArray(entries) ? entries.map(change) : entries;
+  const changeStep = (step: unknown) =>
+    isObject(step) && isObject(step.timeline)
+      ? { ...step, timeline: { ...step.timeline, removed: changeAll(step.timeline.removed) } }
+      : step;
+
+  return Array.isArray(sets)
+    ? sets.map((set) =>
+        isObject(set)
+          ? {
+              ...set,
+              timeline: changeAll(set.timeline),
+              undo: Array.isArray(set.undo) ? set.undo.map(changeStep) : set.undo,
+            }
+          : set
+      )
+    : sets;
 }
 
 // Zamienia numer zawodnika ze starego zapisu na stałe ID. Numer spoza listy też
@@ -181,33 +201,14 @@ const migrations: Record<number, (match: JsonObject) => JsonObject> = {
     ],
     currentSetId: 1,
   }),
-  // Kroki cofania przechowują kopie zdarzeń, więc zmieniamy je tak samo.
   2: (match) => ({
     ...match,
-    sets: Array.isArray(match.sets)
-      ? match.sets.map((set) =>
-          isObject(set)
-            ? {
-                ...set,
-                recordings: [],
-                timeline: mapEntries(set.timeline),
-                undo: Array.isArray(set.undo)
-                  ? set.undo.map((step) =>
-                      isObject(step) && isObject(step.timeline)
-                        ? {
-                            ...step,
-                            timeline: {
-                              ...step.timeline,
-                              removed: mapEntries(step.timeline.removed),
-                            },
-                          }
-                        : step
-                    )
-                  : set.undo,
-              }
-            : set
-        )
-      : match.sets,
+    sets: mapEntries(
+      Array.isArray(match.sets)
+        ? match.sets.map((set) => (isObject(set) ? { ...set, recordings: [] } : set))
+        : match.sets,
+      withoutTime
+    ),
   }),
   // Kolejność setów i wpisów się nie zmienia, zmieniają się tylko ID.
   3: (match) => {
@@ -246,6 +247,14 @@ const migrations: Record<number, (match: JsonObject) => JsonObject> = {
   5: (match) => ({
     ...match,
     rulesVersion: match.rulesVersion === 1 ? 2 : match.rulesVersion,
+  }),
+  // Rodzaju dotychczasowych obron nie znamy i nie zgadujemy.
+  6: (match) => ({
+    ...match,
+    rulesVersion: match.rulesVersion === 2 ? 3 : match.rulesVersion,
+    sets: mapEntries(match.sets, (entry) =>
+      isObject(entry) && entry.kind === 'event' ? { ...entry, defenseTypeId: null } : entry
+    ),
   }),
 };
 
@@ -308,6 +317,7 @@ function isEntry(value: unknown): value is TimelineEntry {
         typeof value.actionId === 'string' &&
         typeof value.resultId === 'string' &&
         (typeof value.attackTypeId === 'string' || value.attackTypeId === null) &&
+        (typeof value.defenseTypeId === 'string' || value.defenseTypeId === null) &&
         typeof value.isFavorite === 'boolean'
       );
     case 'opponent':

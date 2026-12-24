@@ -170,6 +170,7 @@ describe('korekty wyniku', () => {
       actionId: 'serve',
       resultId: 'error',
       attackTypeId: null,
+      defenseTypeId: null,
     });
     expect(replaySet(edited).automaticScore).toEqual(OPPONENT);
     expect(replaySet(edited).corrections).toEqual(US);

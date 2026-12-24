@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/app/App';
 import type { AttackTypeId } from '../src/data/mockData';
+import { RULES_VERSION } from '../src/domain/scoring';
 import {
   addEvent,
   correctRotation,
@@ -32,6 +33,7 @@ const attack = (set: MatchSet, attackTypeId: AttackTypeId | null = null, resultI
     actionId: 'attack',
     resultId,
     attackTypeId,
+    defenseTypeId: null,
   });
 const setBall = (set: MatchSet, resultId: string) => add(set, 1, 'setting', resultId);
 const changeSetting = (set: MatchSet, index: number, resultId: string) =>
@@ -40,6 +42,7 @@ const changeSetting = (set: MatchSet, index: number, resultId: string) =>
     actionId: 'setting',
     resultId,
     attackTypeId: null,
+    defenseTypeId: null,
   });
 // Rodzaje wszystkich ataków w secie.
 const types = (set: MatchSet) =>
@@ -135,7 +138,7 @@ describe('zapis', () => {
     old.formatVersion = 5;
     old.match.rulesVersion = 1;
     const result = readMatch(JSON.stringify(old));
-    expect(result).toMatchObject({ kind: 'match', skipped: 0, match: { rulesVersion: 2 } });
+    expect(result).toMatchObject({ kind: 'match', skipped: 0, match: { rulesVersion: RULES_VERSION } });
     const migrated = result.kind === 'match' ? result.match.sets[0] : set;
     expect(migrated).toEqual(set);
     expect(types(changeSetting(migrated, 0, 'situational'))).toEqual(['after_set', 'situational']);

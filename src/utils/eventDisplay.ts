@@ -1,4 +1,4 @@
-import { actionTypes, attackTypes } from '../data/mockData';
+import { actionTypes, attackTypes, defenseTypes } from '../data/mockData';
 import type { AttackTypeId } from '../data/mockData';
 import type { EventIssue } from '../domain/replay';
 import type { ServeHint } from '../domain/serveHints';
@@ -82,11 +82,15 @@ export function describeEvent(
   const action = actionTypes.find((item) => item.id === event.actionId);
   const result = action?.results.find((item) => item.id === event.resultId);
   const attackType = attackTypes.find((item) => item.id === attackTypeId);
+  // Asekurację i freeball widać zamiast słowa "Obrona".
+  const defenseType = defenseTypes.find(
+    ({ id }) => id === event.defenseTypeId && id !== 'after_attack'
+  );
   const resultLabel = result?.label ?? 'Nieznany wynik';
 
   return {
     player: playerName(event.playerId),
-    action: action?.label ?? 'Nieznana akcja',
+    action: defenseType?.label ?? action?.label ?? 'Nieznana akcja',
     result: attackType ? `${resultLabel} · ${attackType.label}` : resultLabel,
   };
 }

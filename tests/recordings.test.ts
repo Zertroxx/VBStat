@@ -48,6 +48,7 @@ const ace = (set: MatchSet, video: VideoMark | null) =>
     actionId: 'serve',
     resultId: 'ace',
     attackTypeId: null,
+    defenseTypeId: null,
   });
 const opponentPoint = (set: MatchSet, video: VideoMark | null) =>
   addEvent(set, { kind: 'opponent', video, type: 'opponent_point' });
@@ -132,6 +133,7 @@ describe('timestampy', () => {
       actionId: 'attack',
       resultId: 'error',
       attackTypeId: 'after_set',
+      defenseTypeId: null,
     });
     set = updateOpponentEvent(set, point.id, 'opponent_error');
     expect(events(set).map((item) => item.video)).toEqual([first, second]);

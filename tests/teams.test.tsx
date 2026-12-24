@@ -125,7 +125,9 @@ describe('aktualizacja z wersji 4', () => {
     const { match, notice } = loadMatch();
     expect(notice).toBeNull();
     expect(match).toMatchObject({ team: startingTeam, date: null, opponent: null });
-    expect(match!.sets).toEqual(version4.match.sets);
+    // Wersja 7 dodaje później tylko pusty rodzaj obrony.
+    const sets = JSON.stringify(match!.sets).replaceAll(',"defenseTypeId":null', '');
+    expect(JSON.parse(sets)).toEqual(version4.match.sets);
     expect(match!.id).toBe(version4.match.id);
     expect(match!.players.map(({ number, name, isActive }) => [number, name, isActive])).toEqual([
       [16, 'Marek S.', true],

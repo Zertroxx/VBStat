@@ -5,7 +5,8 @@ import type { GameEvent, OpponentEventType, Score, TeamSide } from '../types';
 // Wersja reguł, czyli katalogu zdarzeń i punktacji. Każdy mecz pamięta, według
 // której powstał. Podnosimy ją razem z wersją formatu, gdy zmieniają się reguły.
 // Wersja 2: "Błąd" i "Wystawa sytuacyjna" w Rozegraniu.
-export const RULES_VERSION = 2;
+// Wersja 3: rodzaje obrony.
+export const RULES_VERSION = 3;
 
 // Kto zdobywa punkt po danym wyniku. null: wynik się nie zmienia.
 export const scoringRules: Record<ActionId, Record<string, TeamSide | null>> = {

@@ -56,7 +56,7 @@ Obrona| Obrona, Obrona do kontry, Błąd
 Rozegranie| Pozytywne, Negatywne, Błąd, Wystawa sytuacyjna
 Inne| Błąd siatki, Przekroczenie linii, Przebicie w aut, Błąd rotacji, Inne
 
-Wyniki Rozegrania "Błąd" i "Wystawa sytuacyjna", nazwę ataku "Nieskończony" (wcześniej "Wybroniony") oraz rodzaje obrony (3.2.2) autor zatwierdził 24.12.2026 po audycie modelu danych. Rodzaje obrony są jeszcze niewdrożone.
+Wyniki Rozegrania "Błąd" i "Wystawa sytuacyjna", nazwę ataku "Nieskończony" (wcześniej "Wybroniony") oraz rodzaje obrony (3.2.2) autor zatwierdził 24.12.2026 po audycie modelu danych.
 
 Katalog stanowi podstawę rejestrowania zdarzeń. W przyszłości może być rozwijany, ale nowe kategorie powinny wynikać z rzeczywistych potrzeb analitycznych.
 
@@ -160,10 +160,10 @@ Panel pokazuje, czy rodzaj jest automatyczny, czy ustalony. Kliknięcie rodzaju 
 
 3.2.2. Rodzaje obrony
 
-Rodzaje zatwierdzone przez autora 24.12.2026. Jeszcze niewdrożone.
+Rodzaje zatwierdzone przez autora 24.12.2026.
 
 - Obrona po ataku — obrona po ataku przeciwnika. To wartość domyślna.
-- Asekuracja — podbicie piłki po odbiciu naszego ataku od bloku przeciwnika.
+- Asekuracja — podbicie piłki po odbiciu naszego ataku od bloku przeciwnika. Zapisujemy ją tylko wtedy, gdy po ataku "Nieskończonym" piłka została w grze po naszej stronie.
 - Freeball — przyjęcie łatwej piłki przebitej przez przeciwnika bez właściwego ataku.
 
 W danych i statystykach są rozdzielone: asekuracja i freeball nie zwiększają liczby obron po ataku. Obrony zapisane przed tą zmianą zostają bez rodzaju i nie zgadujemy go. W statystykach liczymy je jako obrony po ataku, bo taka była ich definicja.
@@ -177,7 +177,7 @@ Asekuracja| bez zmiany wyniku| bez zmiany wyniku| brak tego wyniku
 
 Nieudaną asekurację zapisujemy jako "Atak: Zablokowany", bo ten wynik już daje punkt przeciwnikowi. Osobny błąd asekuracji policzyłby ten sam punkt drugi raz.
 
-Kiedy punkt wynika z ataku, a kiedy z innego zdarzenia (propozycja, do potwierdzenia przez autora przed etapem 4):
+Kiedy punkt wynika z ataku, a kiedy z innego zdarzenia (potwierdzone przez autora 24.12.2026):
 
 Sytuacja po bloku przeciwnika| Co zapisujemy| Skąd punkt
 Piłka spada po naszej stronie, nikt jej nie podbił| Atak: Zablokowany| z ataku
@@ -188,7 +188,7 @@ Piłka po bloku wychodzi w aut na korzyść naszej drużyny| Atak: Punkt| z atak
 
 Przyjęte uproszczenie: nieudana asekuracja obciąża tylko atakującego i nie widać jej w statystykach asekurującego. Dlatego nie da się wyliczyć skuteczności asekuracji, a jedynie liczbę udanych.
 
-Wybór w panelu działa tak jak rodzaj ataku. Po wybraniu "Obrony" widać wyniki, a pod nimi trzy rodzaje z zaznaczoną "Obroną po ataku". Zwykła obrona nie wymaga dodatkowego kliknięcia, a asekuracja i freeball wymagają jednego.
+Wybór w panelu działa tak jak rodzaj ataku. Po wybraniu "Obrony" widać wyniki, a pod nimi trzy rodzaje z zaznaczoną "Obroną po ataku". Zwykła obrona nie wymaga dodatkowego kliknięcia, a asekuracja i freeball wymagają jednego. Przy asekuracji "Błąd" jest niedostępny. W historii zamiast słowa "Obrona" widać "Asekuracja" albo "Freeball".
 
 3.3. Automatyczne naliczanie punktów
 
