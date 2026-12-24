@@ -13,6 +13,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `domain/scoring.ts`: tabela punktów i porównanie wyników.
 - `domain/replay.ts`: odtwarza set z historii; jedyne źródło rotacji, wyniku, akcji i ustawienia.
 - `domain/pointWarnings.ts`: ostrzeżenia o podwójnym punkcie, wyliczane z odtworzonego seta.
+- `domain/serveHints.ts`: podpowiedzi o kolejności zagrywki, wyliczane z odtworzonego seta.
 - `domain/setOperations.ts`: wszystkie operacje na secie i cofanie.
 - `domain/recordings.ts`: nagrania seta, zbiorcza lista meczu i moment w nagraniu.
 - `components/SetBar.tsx`: wybór seta, konfiguracja, zakończenie i ponowne otwarcie.
@@ -85,6 +86,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Podpowiedź w konfiguracji seta, kto według rotacji i ustawienia jest rozgrywającym (9.6).
 - Ostrzeżenie w historii, gdy według ustawienia zawodnika nie było na boisku albo zagrywa ktoś spoza P1 (9.3, 9.7).
 - Ostrzeżenia o podwójnym punkcie: pasek pod filmem, oznaczenie na belce akcji i podsumowanie przy zakończeniu seta. Drugi punkt w tej samej akcji zatrzymuje film (3.3).
+- Podpowiedzi „Sprawdź zagrywkę” na belce akcji, gdy zagrywa niewłaściwa drużyna lub zawodnik (9.3).
 - Cofanie przyciskiem i `Ctrl+Z`, osobno w każdym secie, do 100 operacji (6).
 - Nagrania YouTube w secie (11.4): dodawanie linku, nazwa, usuwanie, przełączanie i zbiorcza lista meczu.
 - Odtwarzacz YouTube (11.4): odtwórz/pauza, 5 sekund w tył i w przód, „Cofnij 5 s i zatrzymaj”, pasek postępu, prędkości 0,25×, 0,5×, 0,75×, 1× i 2×. Panel ma jeden niski wiersz.
@@ -105,7 +107,6 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 ### Rejestrowanie
 - Lokalne pliki MP4 (11.4), odłożone na później.
 - Skróty klawiszowe rejestracji zdarzeń (6).
-- Walidacja kolejności zagrywki (9.3).
 - Jakość wystawy przy ataku (3.2).
 - Edycja pełnej listy zawodników; jest wpisana w `mockData.ts` (4).
 
@@ -130,6 +131,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Drużyna zagrywająca wynika z zagrywki lub przyjęcia. Gdy akcja zaczyna się inaczej, przyjmujemy, że zagrywa zdobywca ostatniego punktu ze zdarzeń; korekty wyniku na to nie wpływają.
 - Nowe zdarzenie zawsze trafia na koniec historii. Nie można wstawić zdarzenia w środek.
 - Nie ma ponawiania cofniętej operacji.
+- Aplikacja nie zna zmian zawodników, więc po zmianie zagrywającego może niepotrzebnie podpowiedzieć „Sprawdź zagrywkę”.
 - Kontrola 5 sekund to podejrzenie, a nie pewność: może ostrzec np. przy wpisywaniu dwóch akcji na zatrzymanym filmie, a bez timestampów nie działa.
 
 ## Ograniczenia odtwarzacza

@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PointWarning } from '../domain/pointWarnings';
 import type { Rally, SetReplay } from '../domain/replay';
+import type { ServeHint } from '../domain/serveHints';
 import type { GameEvent, Recording, VideoMark } from '../types';
-import { formatPoints, formatScore } from '../utils/eventDisplay';
+import { describeServeHint, formatPoints, formatScore } from '../utils/eventDisplay';
 import CorrectionRow from './CorrectionRow';
 import EventRow from './EventRow';
 
 interface EventHistoryProps {
   replay: SetReplay;
   pointWarnings: PointWarning[];
+  serveHints: ServeHint[];
   recordings: Recording[];
   editingEventId: number | null;
   isLocked: boolean; // set zakończony albo bez konfiguracji
@@ -29,6 +31,7 @@ function changesScore(rally: Rally): boolean {
 function EventHistory({
   replay,
   pointWarnings,
+  serveHints,
   recordings,
   editingEventId,
   isLocked,
@@ -98,6 +101,13 @@ function EventHistory({
                         {warning.kind === 'double'
                           ? formatPoints(warning.events.length)
                           : 'Możliwy podwójny punkt'}
+                      </span>
+                    ))}
+                  {serveHints
+                    .filter((hint) => hint.rallyId === rally.id)
+                    .map((hint) => (
+                      <span key={hint.kind} className="rally-hint" title={describeServeHint(hint)}>
+                        ⓘ Sprawdź zagrywkę
                       </span>
                     ))}
                   <span className="rally-count">

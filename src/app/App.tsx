@@ -24,6 +24,7 @@ import {
 } from '../domain/recordings';
 import { endsWithDoublePoint, findPointWarnings } from '../domain/pointWarnings';
 import { replaySet } from '../domain/replay';
+import { findServeHints } from '../domain/serveHints';
 import { nextRotation, previousRotation } from '../domain/rotation';
 import {
   addEvent,
@@ -606,6 +607,7 @@ function App() {
             <EventHistory
               replay={replay}
               pointWarnings={pointWarnings}
+              serveHints={findServeHints(replay, currentSet.config?.firstServe ?? null)}
               recordings={currentSet.recordings}
               editingEventId={editingEventId}
               isLocked={isLocked}

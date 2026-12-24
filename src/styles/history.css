@@ -126,6 +126,14 @@
   font-weight: 700;
 }
 
+/* Podpowiedź o zagrywce: celowo mniej widoczna niż ostrzeżenie */
+.action-group-header .rally-hint {
+  margin-left: 12px;
+  color: #8fa7c4;
+  font-size: 12px;
+  cursor: help;
+}
+
 .action-group-header .rally-count {
   margin-left: auto;
 }

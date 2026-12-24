@@ -40,8 +40,8 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 - **Zasady:** `KONCEPCJA.md`, punkt 3.3. Akcje bez punktu i luki w historii są dopuszczalne.
 - **Etapy** (każdy to osobny pull request, kolejny po akceptacji poprzedniego):
   1. Podwójny punkt w akcji. **Status:** gotowe (24.12.2026).
-  2. Historia: wynik na belce akcji i usuwanie całej akcji. **Status:** do sprawdzenia przez autora.
-  3. Kolejność zagrywki. **Status:** do zrobienia.
+  2. Historia: wynik na belce akcji i usuwanie całej akcji. **Status:** gotowe (24.12.2026).
+  3. Kolejność zagrywki. **Status:** do sprawdzenia przez autora.
 
 ### Przewijanie filmu o 1 sekundę
 - **Status:** do zrobienia (PR 4, po walidacji zagrywki)
