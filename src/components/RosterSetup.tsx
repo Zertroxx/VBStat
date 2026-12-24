@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { roster } from '../data/mockData';
+import type { Id } from '../utils/ids';
 
 interface RosterSetupProps {
-  activePlayers: number[];
+  activePlayers: Id[];
   matchPlayersCount: number;
-  lockedPlayers: Set<number>; // są w ustawieniu któregoś seta
-  onTogglePlayer: (playerId: number) => void;
+  lockedPlayers: Set<Id>; // są w ustawieniu któregoś seta
+  onTogglePlayer: (playerId: Id) => void;
 }
 
 // Skład meczowy: wybór zawodników biorących udział w meczu.

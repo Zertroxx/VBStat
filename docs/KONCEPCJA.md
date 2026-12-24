@@ -175,6 +175,17 @@ Asekuracja| bez zmiany wyniku| bez zmiany wyniku| brak tego wyniku
 
 Nieudaną asekurację zapisujemy jako "Atak: Zablokowany", bo ten wynik już daje punkt przeciwnikowi. Osobny błąd asekuracji policzyłby ten sam punkt drugi raz.
 
+Kiedy punkt wynika z ataku, a kiedy z innego zdarzenia (propozycja, do potwierdzenia przez autora przed etapem 4):
+
+Sytuacja po bloku przeciwnika| Co zapisujemy| Skąd punkt
+Piłka spada po naszej stronie, nikt jej nie podbił| Atak: Zablokowany| z ataku
+Asekurujący dotknął piłki, ale jej nie utrzymał| Atak: Zablokowany| z ataku
+Asekuracja udana, gramy dalej| Atak: Nieskończony, potem Asekuracja| z późniejszego zdarzenia
+Asekuracja udana, ale następne zagranie jest błędem| Atak: Nieskończony, Asekuracja, potem to zagranie, np. Rozegranie: Błąd| z tego zagrania
+Piłka po bloku wychodzi w aut na korzyść naszej drużyny| Atak: Punkt| z ataku
+
+Przyjęte uproszczenie: nieudana asekuracja obciąża tylko atakującego i nie widać jej w statystykach asekurującego. Dlatego nie da się wyliczyć skuteczności asekuracji, a jedynie liczbę udanych.
+
 Wybór w panelu działa tak jak rodzaj ataku. Po wybraniu "Obrony" widać wyniki, a pod nimi trzy rodzaje z zaznaczoną "Obroną po ataku". Zwykła obrona nie wymaga dodatkowego kliknięcia, a asekuracja i freeball wymagają jednego.
 
 3.3. Automatyczne naliczanie punktów
@@ -381,7 +392,7 @@ W ten sam sposób można wstawić całą pominiętą akcję między istniejące:
 - wynik, rotacje i ostrzeżenia są liczone od nowa;
 - całą wstawioną akcję cofa jedno "Ctrl+Z", niezależnie od liczby jej zdarzeń.
 
-Pomysł do oceny razem z projektem wyglądu: przenoszenie całej akcji w inne miejsce kolejności przez przeciągnięcie jej lewym przyciskiem myszy. Do rozstrzygnięcia jest wtedy, czy ręczne korekty z tej akcji przenoszą się razem z nią.
+Pomysł poza zakresem etapu 5, wymaga osobnej akceptacji autora: przenoszenie całej akcji w inne miejsce kolejności przez przeciągnięcie jej lewym przyciskiem myszy. Do rozstrzygnięcia jest wtedy, czy ręczne korekty z tej akcji przenoszą się razem z nią.
 
 9. Rotacje i konfiguracja rozpoczęcia seta
 
@@ -530,11 +541,13 @@ Aplikacja obsługuje obecnie jeden mecz z dowolną liczbą setów. Zarządzanie 
 Typy są w "src/types.ts".
 
 Element| Co zawiera
-Mecz| skład meczowy, sety, ID bieżącego seta
-Set| numer, nagrania, konfiguracja początkowa, status, wynik rzeczywisty, historia, kroki cofania
+Mecz| stałe ID, wersja reguł, skład meczowy, sety, ID bieżącego seta
+Set| stałe ID, numer, nagrania, konfiguracja początkowa, status, wynik rzeczywisty, historia, kroki cofania
 Nagranie| stałe ID, nazwa, rodzaj (YouTube z ID filmu albo plik lokalny), oznaczenie usunięcia
 Konfiguracja seta| rotacja początkowa, kto zagrywa pierwszy, ustawienie (strefa → ID zawodnika), libero i para, którą zmienia
 Historia| jedna lista wpisów w kolejności zapisania
+
+ID meczu, setów, wpisów i zawodników są unikalne między meczami i komputerami (UUID). Nic nie mówią o kolejności: o niej decyduje miejsce na liście.
 
 Rodzaje wpisów w historii:
 
@@ -555,7 +568,7 @@ Przyszłe zmiany zawodników można dodać jako kolejny rodzaj wpisu w historii,
 
 10.3. Plan modelu danych
 
-Założenia zatwierdzone przez autora 24.12.2026 po audycie. Jeszcze niewdrożone. Etapy są w "docs/ZADANIA.md".
+Założenia zatwierdzone przez autora 24.12.2026 po audycie. Wdrożone są stałe ID i wersja reguł. Pozostałe etapy są w "docs/ZADANIA.md".
 
 Element| Co zawiera
 Drużyna| stałe ID, nazwa, oznaczenie archiwizacji

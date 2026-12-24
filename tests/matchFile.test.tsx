@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MockInstance } from 'vitest';
 import App from '../src/app/App';
 import { addRecording, createRecording, createVideoMark } from '../src/domain/recordings';
-import { addEvent, createMatch, finishSet, updateSet } from '../src/domain/setOperations';
+import { addEvent, finishSet } from '../src/domain/setOperations';
 import { matchFileName, readMatchFile } from '../src/storage/matchFile';
 import {
   BACKUP_KEY,
@@ -20,7 +20,8 @@ import {
 } from '../src/storage/matchStorage';
 import type { Match } from '../src/types';
 import { installFakeYouTube, playerReady } from './fakeYouTube';
-import { newSet, serve } from './helpers';
+import { newId } from '../src/utils/ids';
+import { matchOf, newSet, serve } from './helpers';
 
 let confirm: MockInstance<typeof window.confirm>;
 
@@ -45,12 +46,10 @@ function playedMatch(): Match {
     video: createVideoMark(film.id, 66.3),
     type: 'opponent_point',
   });
-  return updateSet(createMatch([1, 2, 3, 4, 5, 6]), 1, () =>
-    finishSet(set, { us: 25, opponent: 20 })
-  );
+  return matchOf([finishSet(set, { us: 25, opponent: 20 })], [1, 2, 3, 4, 5, 6]);
 }
 
-const otherMatch = () => updateSet(createMatch([1, 2]), 1, () => serve(newSet(), 2));
+const otherMatch = () => matchOf([serve(newSet(), 2)], [1, 2]);
 
 const fileOf = (text: string, name = 'mecz.json') => new File([text], name);
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
@@ -218,7 +217,7 @@ describe('eksport i import w aplikacji', () => {
 
   it('uprzedza o uszkodzonym pliku', async () => {
     const broken = JSON.parse(serializeMatch(playedMatch()));
-    broken.match.sets[0].timeline.push({ kind: 'score', id: 5, team: 'us', delta: 7 });
+    broken.match.sets[0].timeline.push({ kind: 'score', id: newId(), team: 'us', delta: 7 });
     render(<App />);
     choose(fileOf(JSON.stringify(broken)));
     await screen.findByText(/Wczytano mecz/);

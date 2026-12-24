@@ -6,9 +6,10 @@ import { createVideoMark, lastUsedRecordingId } from '../domain/recordings';
 import type { MatchSet, Recording, VideoMark } from '../types';
 import { initialVideoState } from './videoController';
 import type { VideoController, VideoState } from './videoController';
+import type { Id } from '../utils/ids';
 
 // ID seta → ID nagrania, od którego zaczynamy: to z ostatniego zdarzenia.
-function initialChoice(sets: MatchSet[]): Record<number, string | null> {
+function initialChoice(sets: MatchSet[]): Record<Id, string | null> {
   return Object.fromEntries(sets.map((set) => [set.id, lastUsedRecordingId(set)]));
 }
 

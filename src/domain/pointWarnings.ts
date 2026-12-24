@@ -2,6 +2,7 @@
 // z odtworzonego seta: niczego nie zapisują i nie zmieniają wyniku.
 import type { GameEvent, TeamSide } from '../types';
 import type { Rally, SetReplay } from './replay';
+import type { Id } from '../utils/ids';
 
 // Tyle sekund może dzielić dwa punkty, żeby drugi wyglądał na pomyłkę.
 export const MAX_GAP_SECONDS = 5;
@@ -12,7 +13,7 @@ export interface ScoringEvent {
   rallyNumber: number;
 }
 
-export type PointWarning = { key: string; rallyId: number; rallyNumber: number } & (
+export type PointWarning = { key: string; rallyId: Id; rallyNumber: number } & (
   | { kind: 'double'; events: ScoringEvent[] } // co najmniej dwa punkty w jednej akcji
   | { kind: 'possible'; events: [ScoringEvent, ScoringEvent]; gap: number }
 );

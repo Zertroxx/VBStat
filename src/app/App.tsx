@@ -73,6 +73,7 @@ import { isTyping } from '../utils/keyboard';
 import { useVideo } from '../video/useVideo';
 import { parseYouTubeLink } from '../video/youtubeLink';
 import { usePointAlerts } from './usePointAlerts';
+import type { Id } from '../utils/ids';
 import '../styles/App.css';
 
 // Główny komponent: przechowuje wspólny stan i przekazuje go do paneli.
@@ -95,7 +96,7 @@ function App() {
   const [selectedAction, setSelectedAction] = useState<ActionId | null>(null);
   const [selectedResult, setSelectedResult] = useState<string | null>(null);
   const [attackType, setAttackType] = useState<AttackTypeId>(defaultAttackType);
-  const [editingEventId, setEditingEventId] = useState<number | null>(null);
+  const [editingEventId, setEditingEventId] = useState<Id | null>(null);
   // Nowy czas edytowanego zdarzenia, zapisywany dopiero z całą edycją.
   // undefined: bez zmiany, null: usunięcie czasu.
   const [timeChange, setTimeChange] = useState<VideoMark | null | undefined>(undefined);
@@ -252,7 +253,7 @@ function App() {
     resetForm();
   }
 
-  function selectSet(setId: number) {
+  function selectSet(setId: Id) {
     setMatch((current) => ({ ...current, currentSetId: setId }));
     resetForm();
   }
@@ -263,7 +264,7 @@ function App() {
   }
 
   // Dodaje zawodnika do składu meczowego lub go z niego usuwa.
-  function togglePlayer(playerId: number) {
+  function togglePlayer(playerId: Id) {
     setMatch((current) => ({
       ...current,
       activePlayers: current.activePlayers.includes(playerId)
@@ -350,7 +351,7 @@ function App() {
   }
 
   // Usuwa z historii zdarzenie albo ręczną korektę.
-  function deleteEntry(entryId: number) {
+  function deleteEntry(entryId: Id) {
     const isEvent = replay.contexts.has(entryId);
     const confirmed = window.confirm(
       isEvent
@@ -371,7 +372,7 @@ function App() {
 
   // Usuwa wszystkie wydarzenia jednej akcji. Uprzedza o korektach, które
   // zostaną, i o zmianie granic sąsiednich akcji.
-  function deleteRally(rallyId: number) {
+  function deleteRally(rallyId: Id) {
     const plan = planRallyRemoval(currentSet, rallyId);
     if (!plan) {
       return;

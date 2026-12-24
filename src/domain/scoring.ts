@@ -2,6 +2,10 @@
 import type { ActionId } from '../data/mockData';
 import type { GameEvent, OpponentEventType, Score, TeamSide } from '../types';
 
+// Wersja reguł, czyli katalogu zdarzeń i punktacji. Każdy mecz pamięta, według
+// której powstał. Podnosimy ją razem z wersją formatu, gdy zmieniają się reguły.
+export const RULES_VERSION = 1;
+
 // Kto zdobywa punkt po danym wyniku. null: wynik się nie zmienia.
 export const scoringRules: Record<ActionId, Record<string, TeamSide | null>> = {
   attack: { point: 'us', defended: null, blocked: 'opponent', error: 'opponent' },

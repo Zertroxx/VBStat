@@ -2,6 +2,7 @@
 // Zapisujemy tylko to, co wprowadził użytkownik. Rotacja, wynik i ustawienie na
 // boisku są zawsze wyliczane z tych danych w domain/replay.ts.
 import type { ActionId, AttackTypeId } from './data/mockData';
+import type { Id } from './utils/ids';
 
 // Numer rotacji, a zarazem numer strefy boiska (P1–P6).
 export type Rotation = 1 | 2 | 3 | 4 | 5 | 6;
@@ -16,13 +17,13 @@ export interface Score {
 // --- Konfiguracja początkowa seta ---
 
 // Kto stoi w której strefie: numer strefy → ID zawodnika.
-export type Lineup = Record<Rotation, number>;
+export type Lineup = Record<Rotation, Id>;
 
 // Libero nie należy do szóstki. Zastępuje w drugiej linii jednego z dwóch
 // zawodników (zwykle środkowych), którzy stoją naprzeciwko siebie.
 export interface LiberoSetup {
-  playerId: number;
-  replaces: [number, number];
+  playerId: Id;
+  replaces: [Id, Id];
 }
 
 export interface SetConfig {
@@ -57,9 +58,9 @@ export interface VideoMark {
 // Przechowuje same ID; nazwy do wyświetlenia daje utils/eventDisplay.ts.
 export interface VolleyballEvent {
   kind: 'event';
-  id: number;
+  id: Id;
   video: VideoMark | null; // null: zapisano bez nagrania
-  playerId: number | 'team';
+  playerId: Id | 'team';
   actionId: ActionId;
   resultId: string;
   attackTypeId: AttackTypeId | null; // tylko dla ataku
@@ -71,7 +72,7 @@ export type OpponentEventType = 'opponent_point' | 'opponent_error';
 
 export interface OpponentEvent {
   kind: 'opponent';
-  id: number;
+  id: Id;
   video: VideoMark | null;
   type: OpponentEventType;
   isFavorite: boolean;
@@ -80,16 +81,16 @@ export interface OpponentEvent {
 // Ręczna korekta rotacji, czyli punkt kontrolny (KONCEPCJA, punkt 9.5).
 export interface RotationCorrection {
   kind: 'rotation';
-  id: number;
+  id: Id;
   rotation: Rotation; // rotacja ustawiona przez użytkownika
-  eventId: number | null; // zdarzenie, którego dotyczy; null: początek seta
-  lastServerId: number | null; // ostatni zagrywający znany w chwili korekty
+  eventId: Id | null; // zdarzenie, którego dotyczy; null: początek seta
+  lastServerId: Id | null; // ostatni zagrywający znany w chwili korekty
 }
 
 // Ręczna korekta wyniku o jeden punkt.
 export interface ScoreCorrection {
   kind: 'score';
-  id: number;
+  id: Id;
   team: TeamSide;
   delta: 1 | -1;
 }
@@ -121,17 +122,19 @@ export interface UndoStep {
 
 // Nagrania są poza SetState, więc cofanie operacji ich nie zmienia.
 export interface MatchSet extends SetState {
-  id: number;
+  id: Id;
   number: number;
   recordings: Recording[];
   undo: UndoStep[]; // ostatnia operacja na końcu
 }
 
 export interface Match {
-  activePlayers: number[]; // ID zawodników w składzie meczowym
+  id: Id;
+  rulesVersion: number; // wersja katalogu i punktacji (domain/scoring.ts)
+  activePlayers: Id[]; // ID zawodników w składzie meczowym
   sets: MatchSet[];
-  currentSetId: number;
+  currentSetId: Id;
 }
 
 // Wybór w panelu: ID zawodnika, cała drużyna albo nic.
-export type SelectedPlayer = number | 'team' | null;
+export type SelectedPlayer = Id | 'team' | null;

@@ -1,6 +1,9 @@
 
+import type { Id } from '../utils/ids';
+import { legacyPlayerIds } from './legacyPlayerIds';
+
 export interface Player {
-  id: number;
+  id: Id;
   number: number;
   name: string;
 }
@@ -38,20 +41,20 @@ export interface AttackType {
 }
 
 export const roster: Player[] = [
-  { id: 1, number: 16, name: 'Marek S.' },
-  { id: 2, number: 7, name: 'Tomek K.' },
-  { id: 3, number: 12, name: 'Paweł W.' },
-  { id: 4, number: 4, name: 'Kuba M.' },
-  { id: 5, number: 9, name: 'Michał P.' },
-  { id: 6, number: 3, name: 'Bartek L.' },
-  { id: 7, number: 11, name: 'Adam R.' },
-  { id: 8, number: 5, name: 'Piotr Z.' },
-  { id: 9, number: 2, name: 'Kamil D.' },
-  { id: 10, number: 8, name: 'Łukasz C.' },
-  { id: 11, number: 13, name: 'Daniel B.' },
-  { id: 12, number: 6, name: 'Filip N.' },
-  { id: 13, number: 10, name: 'Szymon G.' },
-  { id: 14, number: 14, name: 'Oskar J.' },
+  { id: legacyPlayerIds[1], number: 16, name: 'Marek S.' },
+  { id: legacyPlayerIds[2], number: 7, name: 'Tomek K.' },
+  { id: legacyPlayerIds[3], number: 12, name: 'Paweł W.' },
+  { id: legacyPlayerIds[4], number: 4, name: 'Kuba M.' },
+  { id: legacyPlayerIds[5], number: 9, name: 'Michał P.' },
+  { id: legacyPlayerIds[6], number: 3, name: 'Bartek L.' },
+  { id: legacyPlayerIds[7], number: 11, name: 'Adam R.' },
+  { id: legacyPlayerIds[8], number: 5, name: 'Piotr Z.' },
+  { id: legacyPlayerIds[9], number: 2, name: 'Kamil D.' },
+  { id: legacyPlayerIds[10], number: 8, name: 'Łukasz C.' },
+  { id: legacyPlayerIds[11], number: 13, name: 'Daniel B.' },
+  { id: legacyPlayerIds[12], number: 6, name: 'Filip N.' },
+  { id: legacyPlayerIds[13], number: 10, name: 'Szymon G.' },
+  { id: legacyPlayerIds[14], number: 14, name: 'Oskar J.' },
 ];
 
 // ID trafiają do zapisanych zdarzeń, więc nie należy ich zmieniać. Etykiety można.

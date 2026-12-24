@@ -1,10 +1,11 @@
 import type { PointWarning, ScoringEvent } from '../domain/pointWarnings';
 import type { GameEvent } from '../types';
 import { describeEvent, formatPoints, teamLabels } from '../utils/eventDisplay';
+import type { Id } from '../utils/ids';
 
 interface PointWarningBarProps {
   warnings: PointWarning[];
-  editingEventId: number | null;
+  editingEventId: Id | null;
   isLocked: boolean;
   onEdit: (event: GameEvent) => void;
   onClose: () => void;

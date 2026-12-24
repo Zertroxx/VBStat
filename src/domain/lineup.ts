@@ -1,6 +1,7 @@
 // Ustawienie zawodników w strefach i skład na boisku z uwzględnieniem libero.
 import type { LiberoSetup, Lineup, Rotation, SetConfig, TeamSide } from '../types';
 import { ROTATIONS, rotationSteps } from './rotation';
+import type { Id } from '../utils/ids';
 
 const BACK_ROW: Rotation[] = [1, 6, 5];
 
@@ -11,11 +12,11 @@ export const OPPOSITE_ZONES: [Rotation, Rotation][] = [
   [3, 6],
 ];
 
-export function lineupPlayers(lineup: Lineup): number[] {
+export function lineupPlayers(lineup: Lineup): Id[] {
   return ROTATIONS.map((zone) => lineup[zone]);
 }
 
-function buildLineup(playerInZone: (zone: Rotation) => number): Lineup {
+function buildLineup(playerInZone: (zone: Rotation) => Id): Lineup {
   return Object.fromEntries(
     ROTATIONS.map((zone) => [zone, playerInZone(zone)])
   ) as Lineup;

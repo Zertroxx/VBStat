@@ -10,13 +10,14 @@ import {
   updateEvent,
 } from '../src/domain/setOperations';
 import type { MatchSet, Rotation } from '../src/types';
-import { config, contexts, events, LIBERO, LINEUP, newSet, receive, rotations, serve } from './helpers';
+import type { Id } from '../src/utils/ids';
+import { config, contexts, events, LIBERO, LINEUP, newSet, P, receive, rotations, serve } from './helpers';
 
 const setTo = (rotation: Rotation) => () => rotation;
 
-function changeServer(set: MatchSet, index: number, playerId: number) {
+function changeServer(set: MatchSet, index: number, player: number) {
   return updateEvent(set, events(set)[index].id, {
-    playerId,
+    playerId: P(player),
     actionId: 'serve',
     resultId: 'in_play',
     attackTypeId: null,
@@ -158,7 +159,14 @@ describe('przeliczanie historii', () => {
 
 describe('ustawienie w strefach', () => {
   it('po jednej zmianie rotacji zagrywa zawodnik ze strefy 2', () => {
-    expect(lineupInRotation(LINEUP, 1, 6)).toEqual({ 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 1 });
+    expect(lineupInRotation(LINEUP, 1, 6)).toEqual({
+      1: P(2),
+      2: P(3),
+      3: P(4),
+      4: P(5),
+      5: P(6),
+      6: P(1),
+    });
   });
 
   it.each(ROTATIONS)('w każdej rotacji od startu w P%i zawodnicy idą 1 → 6 → 5 → …', (start) => {
@@ -178,8 +186,8 @@ describe('ustawienie w strefach', () => {
 
   it('zdarzenie dostaje ustawienie ze swojej rotacji, także po korekcie', () => {
     const set = serve(serve(newSet(), 1), 2);
-    expect(contexts(set)[1].lineup?.[1]).toBe(2);
-    expect(contexts(correctRotation(set, nextRotation))[1].lineup?.[1]).toBe(3);
+    expect(contexts(set)[1].lineup?.[1]).toBe(P(2));
+    expect(contexts(correctRotation(set, nextRotation))[1].lineup?.[1]).toBe(P(3));
   });
 
   it('bez ustawienia rotacje nadal działają', () => {
@@ -191,7 +199,7 @@ describe('ustawienie w strefach', () => {
 
 describe('libero', () => {
   // Środkowi zaczynają w strefach 3 i 6.
-  const libero = { playerId: LIBERO, replaces: [3, 6] as [number, number] };
+  const libero = { playerId: LIBERO, replaces: [P(3), P(6)] as [Id, Id] };
 
   it.each(ROTATIONS)('w rotacji P%i przy przyjęciu zawsze jest w drugiej linii', (rotation) => {
     const court = applyLibero(lineupInRotation(LINEUP, 1, rotation), libero, 'opponent');
@@ -205,24 +213,24 @@ describe('libero', () => {
       const lineup = lineupInRotation(LINEUP, 1, rotation);
       return !Object.values(applyLibero(lineup, libero, 'us')).includes(LIBERO);
     });
-    expect(without.map((rotation) => lineupInRotation(LINEUP, 1, rotation)[1])).toEqual([6, 3]);
+    expect(without.map((rotation) => lineupInRotation(LINEUP, 1, rotation)[1])).toEqual([P(6), P(3)]);
   });
 
   it('wraca za środkowego, gdy ten straci zagrywkę', () => {
     // Set zaczyna środkowy (6) w strefie 1.
-    const lineup = { 1: 6, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5 };
-    const set = receive(serve(newSet({ lineup, libero }), 6, 'error'), LIBERO);
+    const lineup = { 1: P(6), 2: P(1), 3: P(2), 4: P(3), 5: P(4), 6: P(5) };
+    const set = receive(serve(newSet({ lineup, libero }), 6, 'error'), 7);
     const [serving, receiving] = contexts(set);
-    expect(serving.court?.[1]).toBe(6);
+    expect(serving.court?.[1]).toBe(P(6));
     expect(receiving.court?.[1]).toBe(LIBERO);
-    expect(receiving.lineup?.[1]).toBe(6);
+    expect(receiving.lineup?.[1]).toBe(P(6));
     expect(receiving.issue).toBeNull();
   });
 
   it('ostrzega o zawodniku spoza boiska, ale zapisuje zdarzenie', () => {
     const set = receive(newSet({ firstServe: 'opponent', libero }), 6);
     expect(contexts(set)[0].issue).toBe('player_off_court');
-    expect(contexts(receive(newSet({ libero }), LIBERO))[0].issue).toBeNull();
+    expect(contexts(receive(newSet({ libero }), 7))[0].issue).toBeNull();
   });
 
   it('ostrzega, gdy zagrywa zawodnik spoza strefy 1', () => {
@@ -233,17 +241,17 @@ describe('libero', () => {
 
 describe('sprawdzanie konfiguracji', () => {
   it('odrzuca błędne ustawienia', () => {
-    const twice = { ...LINEUP, 2: 1 };
+    const twice = { ...LINEUP, 2: P(1) };
     expect(findConfigProblem(config({ lineup: twice }))).not.toBeNull();
     expect(
-      findConfigProblem(config({ libero: { playerId: 1, replaces: [3, 6] } }))
+      findConfigProblem(config({ libero: { playerId: P(1), replaces: [P(3), P(6)] } }))
     ).not.toBeNull();
     expect(
-      findConfigProblem(config({ libero: { playerId: 7, replaces: [3, 4] } }))
+      findConfigProblem(config({ libero: { playerId: P(7), replaces: [P(3), P(4)] } }))
     ).not.toBeNull();
     expect(
-      findConfigProblem(config({ lineup: null, libero: { playerId: 7, replaces: [3, 6] } }))
+      findConfigProblem(config({ lineup: null, libero: { playerId: P(7), replaces: [P(3), P(6)] } }))
     ).not.toBeNull();
-    expect(findConfigProblem(config({ libero: { playerId: 7, replaces: [6, 3] } }))).toBeNull();
+    expect(findConfigProblem(config({ libero: { playerId: P(7), replaces: [P(6), P(3)] } }))).toBeNull();
   });
 });

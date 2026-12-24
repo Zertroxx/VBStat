@@ -2,6 +2,7 @@ import type { EventContext } from '../domain/replay';
 import type { GameEvent, Recording, VideoMark } from '../types';
 import { describeEvent, issueLabels } from '../utils/eventDisplay';
 import EventTime from './EventTime';
+import type { Id } from '../utils/ids';
 
 interface EventRowProps {
   event: GameEvent;
@@ -10,8 +11,8 @@ interface EventRowProps {
   isLocked: boolean;
   isEditing: boolean;
   onEdit: (event: GameEvent) => void;
-  onDelete: (eventId: number) => void;
-  onToggleFavorite: (eventId: number) => void;
+  onDelete: (eventId: Id) => void;
+  onToggleFavorite: (eventId: Id) => void;
   onShowMoment: (video: VideoMark) => void;
 }
 

@@ -1,7 +1,11 @@
 // Zapis meczu w przeglądarce (localStorage): skład, sety i ich historia.
+import { legacyPlayerIds } from '../data/legacyPlayerIds';
 import { isRotation, ROTATIONS } from '../domain/rotation';
 import { findConfigProblem } from '../domain/lineup';
-import { createSet, isValidScore } from '../domain/setOperations';
+import { RULES_VERSION } from '../domain/scoring';
+import { isValidScore } from '../domain/setOperations';
+import { isId, newId } from '../utils/ids';
+import type { Id } from '../utils/ids';
 import { isYouTubeVideoId } from '../video/youtubeLink';
 import type {
   Match,
@@ -26,10 +30,12 @@ export function upgradeBackupKey(version: number): string {
 
 // Wersja formatu zapisu. Podnosimy ją tylko wtedy, gdy zmienia się kształt danych
 // (np. nowe wymagane pole), i dopisujemy wtedy krok do listy migrations.
-// Nowy wynik lub rodzaj akcji w katalogu nie wymaga nowej wersji.
+// Także nowy wynik lub rodzaj zdarzenia wymaga nowej wersji: starsza aplikacja
+// nie zna jego punktacji, więc musi odmówić odczytu zamiast pokazać zły wynik.
 // Wersja 1: jedna lista zdarzeń. Wersja 2: sety z konfiguracją i historią.
 // Wersja 3: nagrania w setach i moment w nagraniu zamiast samego czasu.
-export const FORMAT_VERSION = 3;
+// Wersja 4: stałe ID (UUID) meczu, setów, wpisów i zawodników oraz wersja reguł.
+export const FORMAT_VERSION = 4;
 
 export interface LoadResult {
   match: Match | null; // null: brak zapisu albo nie da się go odczytać
@@ -57,6 +63,95 @@ function mapEntries(entries: unknown): unknown {
   return Array.isArray(entries) ? entries.map(withoutTime) : entries;
 }
 
+// Zamienia numer zawodnika ze starego zapisu na stałe ID. Numer spoza listy też
+// dostaje zawsze to samo ID, żeby jego zdarzenia nie przepadły.
+function playerIdFromNumber(value: unknown): unknown {
+  if (typeof value !== 'number') {
+    return value; // "team", null albo uszkodzone dane, które odrzuci odczyt
+  }
+  return (
+    legacyPlayerIds[value] ??
+    `00000000-0000-4000-8000-${String(value).padStart(12, '0')}`
+  );
+}
+
+// Zamienia numery na nowe ID. Ten sam numer dostaje zawsze to samo ID, więc
+// powiązania, także w krokach cofania, zostają.
+function idReplacer() {
+  const ids = new Map<number, Id>();
+  return (value: unknown): unknown => {
+    if (typeof value !== 'number') {
+      return value;
+    }
+    const id = ids.get(value) ?? newId();
+    ids.set(value, id);
+    return id;
+  };
+}
+
+function configWithIds(config: unknown): unknown {
+  if (!isObject(config)) {
+    return config;
+  }
+  const { lineup, libero } = config;
+  return {
+    ...config,
+    lineup: isObject(lineup)
+      ? Object.fromEntries(
+          Object.entries(lineup).map(([zone, player]) => [zone, playerIdFromNumber(player)])
+        )
+      : lineup,
+    libero: isObject(libero)
+      ? {
+          ...libero,
+          playerId: playerIdFromNumber(libero.playerId),
+          replaces: Array.isArray(libero.replaces)
+            ? libero.replaces.map(playerIdFromNumber)
+            : libero.replaces,
+        }
+      : libero,
+  };
+}
+
+function setWithIds(set: JsonObject): JsonObject {
+  const entryId = idReplacer();
+
+  function entries(list: unknown): unknown {
+    return Array.isArray(list)
+      ? list.map((entry) => {
+          if (!isObject(entry)) {
+            return entry;
+          }
+          const changed: JsonObject = { ...entry, id: entryId(entry.id) };
+          if (entry.kind === 'event') {
+            changed.playerId = playerIdFromNumber(entry.playerId);
+          } else if (entry.kind === 'rotation') {
+            changed.eventId = entryId(entry.eventId);
+            changed.lastServerId = playerIdFromNumber(entry.lastServerId);
+          }
+          return changed;
+        })
+      : list;
+  }
+
+  return {
+    ...set,
+    config: configWithIds(set.config),
+    timeline: entries(set.timeline),
+    undo: Array.isArray(set.undo)
+      ? set.undo.map((step) =>
+          isObject(step) && isObject(step.timeline)
+            ? {
+                ...step,
+                config: configWithIds(step.config),
+                timeline: { ...step.timeline, removed: entries(step.timeline.removed) },
+              }
+            : step
+        )
+      : set.undo,
+  };
+}
+
 // Kroki aktualizacji starszych zapisów. Klucz to wersja, z której przechodzimy.
 const migrations: Record<number, (match: JsonObject) => JsonObject> = {
   // Wszystkie dotychczasowe zdarzenia trafiają do seta 1, od najstarszego.
@@ -65,7 +160,12 @@ const migrations: Record<number, (match: JsonObject) => JsonObject> = {
     activePlayers,
     sets: [
       {
-        ...createSet(1, 1),
+        id: 1,
+        number: 1,
+        config: null,
+        status: 'in_progress',
+        officialScore: null,
+        undo: [],
         timeline: Array.isArray(events)
           ? events
               .map((event) => (isObject(event) ? { kind: 'event', ...event } : event))
@@ -103,14 +203,32 @@ const migrations: Record<number, (match: JsonObject) => JsonObject> = {
         )
       : match.sets,
   }),
+  // Kolejność setów i wpisów się nie zmienia, zmieniają się tylko ID.
+  3: (match) => {
+    const setId = idReplacer();
+    return {
+      ...match,
+      id: newId(),
+      rulesVersion: 1,
+      activePlayers: Array.isArray(match.activePlayers)
+        ? match.activePlayers.map(playerIdFromNumber)
+        : match.activePlayers,
+      sets: Array.isArray(match.sets)
+        ? match.sets.map((set) =>
+            isObject(set) ? { ...setWithIds(set), id: setId(set.id) } : set
+          )
+        : match.sets,
+      currentSetId: setId(match.currentSetId),
+    };
+  },
 };
 
 function isTeam(value: unknown): value is TeamSide {
   return value === 'us' || value === 'opponent';
 }
 
-function isNumberOrNull(value: unknown): value is number | null {
-  return value === null || typeof value === 'number';
+function isIdOrNull(value: unknown): value is Id | null {
+  return value === null || isId(value);
 }
 
 function isRecording(value: unknown): value is Recording {
@@ -138,7 +256,7 @@ function isVideoMarkOrNull(value: unknown): value is VideoMark | null {
 // Sprawdza kształt wpisu. Celowo nie sprawdza, czy ID są w katalogu:
 // nieznane ID historia pokaże jako "Nieznany...", a dane nie przepadną.
 function isEntry(value: unknown): value is TimelineEntry {
-  if (!isObject(value) || typeof value.id !== 'number') {
+  if (!isObject(value) || !isId(value.id)) {
     return false;
   }
 
@@ -146,7 +264,7 @@ function isEntry(value: unknown): value is TimelineEntry {
     case 'event':
       return (
         isVideoMarkOrNull(value.video) &&
-        (typeof value.playerId === 'number' || value.playerId === 'team') &&
+        (isId(value.playerId) || value.playerId === 'team') &&
         typeof value.actionId === 'string' &&
         typeof value.resultId === 'string' &&
         (typeof value.attackTypeId === 'string' || value.attackTypeId === null) &&
@@ -161,8 +279,8 @@ function isEntry(value: unknown): value is TimelineEntry {
     case 'rotation':
       return (
         isRotation(value.rotation) &&
-        isNumberOrNull(value.eventId) &&
-        isNumberOrNull(value.lastServerId)
+        isIdOrNull(value.eventId) &&
+        isIdOrNull(value.lastServerId)
       );
     case 'score':
       return isTeam(value.team) && (value.delta === 1 || value.delta === -1);
@@ -178,14 +296,14 @@ function isConfig(value: unknown): value is SetConfig {
   const { lineup, libero } = value;
   const lineupOk =
     lineup === null ||
-    (isObject(lineup) && ROTATIONS.every((zone) => typeof lineup[zone] === 'number'));
+    (isObject(lineup) && ROTATIONS.every((zone) => isId(lineup[zone])));
   const liberoOk =
     libero === null ||
     (isObject(libero) &&
-      typeof libero.playerId === 'number' &&
+      isId(libero.playerId) &&
       Array.isArray(libero.replaces) &&
       libero.replaces.length === 2 &&
-      libero.replaces.every((id) => typeof id === 'number'));
+      libero.replaces.every(isId));
 
   return lineupOk && liberoOk && findConfigProblem(value as unknown as SetConfig) === null;
 }
@@ -214,7 +332,7 @@ function isUndoStep(value: unknown): value is UndoStep {
 function readSet(value: unknown): { set: MatchSet; skipped: number } | null {
   if (
     !isObject(value) ||
-    typeof value.id !== 'number' ||
+    !isId(value.id) ||
     typeof value.number !== 'number' ||
     !Array.isArray(value.timeline) ||
     !Array.isArray(value.recordings)
@@ -313,9 +431,15 @@ export function readMatch(raw: string): ReadResult {
     match = migrate(match);
   }
 
-  const { activePlayers, sets, currentSetId } = match;
+  const { id, rulesVersion, activePlayers, sets, currentSetId } = match;
   if (!Array.isArray(activePlayers) || !Array.isArray(sets)) {
     return { kind: 'unreadable' };
+  }
+
+  // Mecz według nowszych reguł policzylibyśmy błędnie.
+  const rulesOk = Number.isInteger(rulesVersion) && (rulesVersion as number) >= 1;
+  if (rulesOk && (rulesVersion as number) > RULES_VERSION) {
+    return { kind: 'newer' };
   }
 
   const results = sets.map(readSet);
@@ -325,17 +449,23 @@ export function readMatch(raw: string): ReadResult {
   }
 
   const validSets = readable.map((result) => result.set);
+  const validPlayers = activePlayers.filter(isId);
   return {
     kind: 'match',
     version: savedVersion,
     match: {
-      activePlayers: activePlayers.filter((id): id is number => typeof id === 'number'),
+      id: isId(id) ? id : newId(),
+      rulesVersion: rulesOk ? (rulesVersion as number) : RULES_VERSION,
+      activePlayers: validPlayers,
       sets: validSets,
       currentSetId: validSets.some((set) => set.id === currentSetId)
-        ? (currentSetId as number)
+        ? (currentSetId as Id)
         : validSets[validSets.length - 1].id,
     },
     skipped:
+      [isId(id), rulesOk].filter((ok) => !ok).length +
+      activePlayers.length -
+      validPlayers.length +
       results.length -
       readable.length +
       readable.reduce((sum, result) => sum + result.skipped, 0),

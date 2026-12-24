@@ -2,6 +2,7 @@ import { actionTypes, attackTypes, roster } from '../data/mockData';
 import type { EventIssue } from '../domain/replay';
 import type { ServeHint } from '../domain/serveHints';
 import type { GameEvent, OpponentEventType, Score, TeamSide } from '../types';
+import type { Id } from './ids';
 
 export const opponentEventLabels: Record<OpponentEventType, string> = {
   opponent_point: 'Punkt przeciwnika',
@@ -29,7 +30,7 @@ export function formatPoints(count: number): string {
   return `${count} ${count < 5 ? 'punkty' : 'punktów'}`;
 }
 
-export function playerName(playerId: number | 'team'): string {
+export function playerName(playerId: Id | 'team'): string {
   return playerId === 'team'
     ? 'Drużyna'
     : roster.find((item) => item.id === playerId)?.name ?? 'Nieznany zawodnik';

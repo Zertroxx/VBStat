@@ -1,12 +1,13 @@
 import type { RotationChange } from '../domain/replay';
 import type { RotationCorrection, ScoreCorrection } from '../types';
 import { teamLabels } from '../utils/eventDisplay';
+import type { Id } from '../utils/ids';
 
 interface CorrectionRowProps {
   entry: RotationCorrection | ScoreCorrection;
   rotationChange: RotationChange | undefined;
   isLocked: boolean;
-  onDelete: (entryId: number) => void;
+  onDelete: (entryId: Id) => void;
 }
 
 // Wiersz historii z ręczną korektą rotacji lub wyniku.

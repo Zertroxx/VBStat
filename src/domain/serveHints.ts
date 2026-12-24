@@ -2,14 +2,15 @@
 // z odtworzonego seta i tylko informują: nie zmieniają rotacji ani danych.
 import type { GameEvent, TeamSide } from '../types';
 import type { Rally, SetReplay } from './replay';
+import type { Id } from '../utils/ids';
 
-export type ServeHint = { rallyId: number } & (
+export type ServeHint = { rallyId: Id } & (
   // Zagrywa nie ta drużyna. isSetStart: niezgodność z konfiguracją seta.
   | { kind: 'wrong_team'; expected: TeamSide; isSetStart: boolean }
   // Utrzymaliśmy zagrywkę (albo minął pełny obrót), a zagrywa kto inny.
-  | { kind: 'server_changed'; expectedPlayerId: number; isFullTurn: boolean }
+  | { kind: 'server_changed'; expectedPlayerId: Id; isFullTurn: boolean }
   // Odzyskaliśmy zagrywkę, a zagrywa ten sam zawodnik co przed jej stratą.
-  | { kind: 'server_repeated'; playerId: number }
+  | { kind: 'server_repeated'; playerId: Id }
 );
 
 const PLAYERS_ON_COURT = 6;
@@ -30,7 +31,7 @@ function certainWinner(rally: Rally, { contexts }: SetReplay): TeamSide | null {
 
 // Drużyna i zawodnik z zapisanej zagrywki lub przyjęcia. null: akcja zaczyna
 // się inaczej, więc nie wiadomo, kto zagrywał.
-function recordedServe(rally: Rally): { team: TeamSide; playerId: number | null } | null {
+function recordedServe(rally: Rally): { team: TeamSide; playerId: Id | null } | null {
   const first = rally.entries.find(isGameEvent);
   if (first?.kind !== 'event') {
     return null;
@@ -46,7 +47,7 @@ export function findServeHints(replay: SetReplay, firstServe: TeamSide | null): 
   let expected = firstServe; // null: nie wiadomo, kto powinien zagrywać
   // Ostatni nasz zagrywający i liczba odzyskanych od tego czasu zagrywek.
   // null: w historii jest luka, więc nie ma z kim porównać.
-  let last: { playerId: number; regained: number } | null = null;
+  let last: { playerId: Id; regained: number } | null = null;
 
   for (const rally of replay.rallies) {
     const serve = rally.number === 0 ? null : recordedServe(rally);
