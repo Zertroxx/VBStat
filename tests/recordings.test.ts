@@ -14,7 +14,6 @@ import {
   addSet,
   canRemoveSet,
   configureSet,
-  createMatch,
   finishSet,
   removeEntry,
   reopenSet,
@@ -33,7 +32,7 @@ import {
 } from '../src/storage/matchStorage';
 import type { MatchSet, VideoMark } from '../src/types';
 import { formatTime } from '../src/utils/eventDisplay';
-import { config, events, matchOf, newSet, P, scoreOf } from './helpers';
+import { config, events, matchOf, newMatch, newSet, P, scoreOf } from './helpers';
 
 beforeEach(() => localStorage.clear());
 
@@ -94,7 +93,7 @@ describe('nagrania seta', () => {
   });
 
   it('mecz zbiera nagrania ze wszystkich setów', () => {
-    const empty = createMatch([P(1)]);
+    const empty = newMatch([1]);
     const firstId = empty.currentSetId;
     let match = updateSet(empty, firstId, (set) =>
       finishSet(addRecording(configureSet(set, config()), film), { us: 25, opponent: 0 })

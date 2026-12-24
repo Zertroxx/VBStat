@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { actionTypes, attackTypes } from '../data/mockData';
-import type { ActionId, ActionType, Assignee, AttackTypeId, Player } from '../data/mockData';
-import type { OpponentEventType, SelectedPlayer } from '../types';
+import type { ActionId, ActionType, Assignee, AttackTypeId } from '../data/mockData';
+import type { MatchPlayer, OpponentEventType, SelectedPlayer } from '../types';
 import { opponentEventLabels } from '../utils/eventDisplay';
 import PlayerGrid from './PlayerGrid';
 
@@ -16,7 +16,7 @@ interface ActionPanelProps {
   onOpponentEvent: (type: OpponentEventType) => void;
   currentAction: ActionType | undefined;
   assignee: Assignee;
-  matchPlayers: Player[];
+  matchPlayers: MatchPlayer[];
   selectedPlayer: SelectedPlayer;
   selectedAction: ActionId | null;
   selectedResult: string | null;

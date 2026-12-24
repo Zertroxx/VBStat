@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import type { PointWarning } from '../domain/pointWarnings';
 import type { Rally, SetReplay } from '../domain/replay';
 import type { ServeHint } from '../domain/serveHints';
@@ -7,6 +7,7 @@ import { describeServeHint, formatPoints, formatScore } from '../utils/eventDisp
 import CorrectionRow from './CorrectionRow';
 import EventRow from './EventRow';
 import type { Id } from '../utils/ids';
+import { PlayerNamesContext } from '../utils/playerNames';
 
 interface EventHistoryProps {
   replay: SetReplay;
@@ -42,6 +43,7 @@ function EventHistory({
   onToggleFavorite,
   onShowMoment,
 }: EventHistoryProps) {
+  const playerName = useContext(PlayerNamesContext);
   // Klucz to ID akcji, wartość true oznacza akcję zwiniętą.
   const [collapsedActions, setCollapsedActions] = useState<Record<Id, boolean>>({});
 
@@ -107,7 +109,7 @@ function EventHistory({
                   {serveHints
                     .filter((hint) => hint.rallyId === rally.id)
                     .map((hint) => (
-                      <span key={hint.kind} className="rally-hint" title={describeServeHint(hint)}>
+                      <span key={hint.kind} className="rally-hint" title={describeServeHint(hint, playerName)}>
                         ⓘ Sprawdź zagrywkę
                       </span>
                     ))}

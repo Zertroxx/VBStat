@@ -14,6 +14,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `domain/replay.ts`: odtwarza set z historii; jedyne źródło rotacji, wyniku, akcji i ustawienia.
 - `domain/pointWarnings.ts`: ostrzeżenia o podwójnym punkcie, wyliczane z odtworzonego seta.
 - `domain/serveHints.ts`: podpowiedzi o kolejności zagrywki, wyliczane z odtworzonego seta.
+- `domain/teams.ts`: zawodnicy drużyny w dniu meczu i skład meczowy.
 - `domain/setOperations.ts`: wszystkie operacje na secie i cofanie.
 - `domain/recordings.ts`: nagrania seta, zbiorcza lista meczu i moment w nagraniu.
 - `components/SetBar.tsx`: wybór seta, konfiguracja, zakończenie i ponowne otwarcie.
@@ -38,22 +39,26 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `components/EventTimeEditor.tsx`: zmiana czasu w formularzu edycji.
 - `components/PlayerGrid.tsx`: karty zawodników i "Drużyna".
 - `storage/matchStorage.ts`: zapis i odczyt meczu w przeglądarce, wersja formatu i jej aktualizacje.
+- `storage/teamStorage.ts`: zapis drużyn, zawodników i przynależności w przeglądarce.
 - `storage/matchFile.ts`: mecz w pliku, czyli eksport i sprawdzanie wczytywanego pliku.
 - `video/useVideo.ts`: aktywne nagranie, czas dla nowego zdarzenia i skok do momentu.
 - `video/useVideoShortcuts.ts`: skróty klawiszowe filmu.
 - `video/videoController.ts`: wspólny sposób sterowania filmem, niezależny od źródła nagrania.
 - `video/youtubeController.ts`, `video/youtubeApi.ts`, `video/youtubeLink.ts`: obsługa YouTube.
+- `utils/playerNames.ts`: nazwy zawodników bieżącego meczu.
+- `utils/dates.ts`: sprawdzanie daty.
 - `utils/ids.ts`: tworzenie i sprawdzanie stałych ID.
 - `utils/assignment.ts`: ustala, czy zdarzenie przypisujemy zawodnikowi, czy drużynie.
 - `utils/keyboard.ts`: sprawdza, czy użytkownik pisze w polu tekstowym.
 - `utils/eventDisplay.ts`: zamiana ID na nazwy i sekund na zapis czasu.
 - `types.ts`: model danych meczu, seta i historii.
-- `data/mockData.ts`: lista zawodników, katalog akcji, wyników i rodzajów ataku z ich ID.
+- `data/startingTeam.ts`: drużyna początkowa; z niej pochodzą też nazwiska w meczach z wersji 1–4.
+- `data/mockData.ts`: katalog akcji, wyników i rodzajów ataku z ich ID.
 - `data/legacyPlayerIds.ts`: stałe ID zawodników dla meczów z wersji 1–3. Tej tabeli nie wolno zmieniać.
 - `styles/index.css`: podstawy całej strony (czcionka, tło, marginesy).
 - `styles/App.css`: wczytuje style części ekranu z tego samego katalogu: `layout.css` (układ strony), `controls.css` (wspólne przyciski i opisy), `setup.css` (skład i sety), `status.css` (stan seta), `registration.css` (rejestracja akcji), `video.css` (odtwarzacz i nagrania), `history.css` (historia).
 
-Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz, aktualizacja starszego zapisu i cała aplikacja. `tests/fixtures/match-v3.json` to wzorcowy mecz zapisany wersją 3. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
+Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz, aktualizacja starszego zapisu i cała aplikacja. `tests/fixtures/match-v3.json` to wzorcowy mecz zapisany wersją 3, a `match-v4.json` wersją 4. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
 
 ## Jak działa silnik seta
 1. Użytkownik wykonuje operację, np. usuwa zdarzenie. `setOperations.ts` zmienia historię i zapamiętuje, jak to cofnąć.
@@ -66,14 +71,15 @@ Korekta rotacji jest punktem kontrolnym: od niej liczenie zaczyna się od zapisa
 Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarządzanie meczami i widok mobilny są planowane na później.
 
 ## Zaimplementowane
-- Skład meczowy: wybór aktywnych zawodników z listy 14, domyślnie zaznaczonych 8 (4).
+- Skład meczowy: wybór aktywnych zawodników drużyny (na razie drużyna początkowa z 14), domyślnie zaznaczonych 8 (4).
+- Zapis drużyn, zawodników i przynależności osobno od meczu, a w meczu: drużyna, data, przeciwnik oraz skład z nazwami i numerami z chwili meczu (4.2, 10.1). Plik meczu pokazuje właściwe nazwiska na każdym komputerze.
 - Karty zawodników w formie koszulek z numerem i nazwą; wybrana karta jest wyróżniona (4.1).
 - Model zdarzenia: ID zawodnika (lub `team`), akcji, wyniku i rodzaju ataku; moment w nagraniu lub jego brak (10).
 - Przypisanie do zawodnika lub drużyny ustawiane dla rodzaju akcji i pojedynczego wyniku (pole `assignee` w `mockData.ts`). Obecnie "Drużynę" można wybrać tylko dla akcji "Inne" (3.1).
 - "Błąd rotacji" w akcji "Inne": zawsze przypisany drużynie, "Drużyna" wybiera się sama (3.1).
 - Zapis w przeglądarce (localStorage): skład meczowy, sety i cofanie zostają po odświeżeniu, a otwarte karty przeglądarki się synchronizują (10).
 - Stałe ID meczu, setów, wpisów i zawodników oraz wersja reguł w meczu (10.1, 10.3).
-- Wersja formatu zapisu (obecnie 4). Starsze zapisy są przenoszone automatycznie, a kopia sprzed zmiany zostaje w przeglądarce (np. klucz `vbstat:current-match:v3`). Zdarzenia z wersji 1 trafiają do seta 1, a aplikacja prosi o jego konfigurację. Uszkodzony zapis trafia do kopii, a zapis z nowszej wersji aplikacji nie jest nadpisywany; oba przypadki pokazują komunikat (10).
+- Wersja formatu zapisu (obecnie 5). Starsze zapisy są przenoszone automatycznie, a kopia sprzed zmiany zostaje w przeglądarce (np. klucz `vbstat:current-match:v4`). Zdarzenia z wersji 1 trafiają do seta 1, a aplikacja prosi o jego konfigurację. Uszkodzony zapis trafia do kopii, a zapis z nowszej wersji aplikacji nie jest nadpisywany; oba przypadki pokazują komunikat (10).
 - Rejestracja zdarzenia: zawodnik lub "Drużyna", rodzaj, wynik. Katalog ma 7 rodzajów, a definicje wyników są w koncepcji. Zmiany w Rozegraniu i Obronie z 24.12.2026 nie są jeszcze wdrożone (3).
 - Dla ataku wybór: "Atak po wystawie" lub "Atak sytuacyjny" (3.2).
 - Reset formularza po zapisaniu zdarzenia (6).
@@ -105,7 +111,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 ## Częściowo gotowe
 - Układ ekranu (5): film i cała rejestracja mieszczą się na ekranie Full HD (okno ok. 930 px, 8 zawodników). Na niższym ekranie lub przy większym składzie panel rejestracji przewija się osobno. Historia jest pod filmem.
 - Grupowanie (8): zależy od kolejności wpisywania, nie od czasu w nagraniu. Zdarzenie dopisane później trafia na koniec historii.
-- Nagłówek meczu: nazwa i data są wpisane na stałe.
+- Nagłówek meczu: pokazuje drużynę, przeciwnika i datę z zapisu, ale nie można ich jeszcze wpisać (etap 7). Bez daty pokazuje „Data nieuzupełniona”.
 
 ## Niezaimplementowane
 ### Rejestrowanie
@@ -115,10 +121,9 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Rodzaje obrony: po ataku, asekuracja, freeball (3.2.2).
 - Nazwa ataku "Nieskończony" zamiast "Wybroniony" (3.1.1).
 - Dodawanie zdarzenia lub całej akcji we wcześniejsze miejsce (8.1).
-- Edycja pełnej listy zawodników; jest wpisana w `mockData.ts` (4).
+- Ekran drużyn i zawodników. Do tego czasu aplikacja zaczyna od drużyny z `startingTeam.ts` (4, 4.2).
 
 ### Dane (1, 10)
-- Drużyny, zawodnicy i dane meczu w zapisie (4.2, 10.3).
 - Automatyczny zapis poza przeglądarką: do czasu Supabase dane są na jednym komputerze i znikną po wyczyszczeniu danych przeglądarki, chyba że mecz wyeksportowano do pliku.
 - Rozpoczęcie nowego meczu: zapisany jest jeden bieżący mecz i nie da się go wyczyścić jednym przyciskiem. Usuwać można pojedyncze zdarzenia i całe akcje.
 - Supabase, logowanie i role: Admin, Statystyk, Obserwator.
@@ -152,7 +157,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Autor sprawdził odtwarzacz na prawdziwym filmie (24.12.2026, Opera GX). Zachowanie podczas reklam nie jest opisane.
 
 ## Ograniczenia pliku meczu
-- Plik zawiera ID zawodników, a ich lista jest w kodzie (`mockData.ts`). Oba komputery powinny mieć tę samą wersję aplikacji.
+- Plik zawiera drużynę i zawodników tego meczu, ale nie całą listę drużyn. Zawodników drużyny nieznanej na danym komputerze nie da się tam dodać do składu.
 - Ten sam plik z wersji 1–3 wczytany na dwóch komputerach dostanie na każdym inne ID meczu. ID zawodników będą takie same. Plik z wersji 4 zachowuje wszystkie ID.
 - Import nie łączy zmian z dwóch komputerów i nie ostrzega, że plik jest starszy niż bieżący mecz. Potwierdzenie pokazuje datę zapisu pliku.
 

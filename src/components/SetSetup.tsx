@@ -1,15 +1,14 @@
-import { useState } from 'react';
-import type { Player } from '../data/mockData';
+import { useContext, useState } from 'react';
 import { findConfigProblem, OPPOSITE_ZONES } from '../domain/lineup';
 import { ROTATIONS } from '../domain/rotation';
-import type { Lineup, Rotation, SetConfig, TeamSide } from '../types';
-import { playerName } from '../utils/eventDisplay';
+import type { Lineup, MatchPlayer, Rotation, SetConfig, TeamSide } from '../types';
 import type { Id } from '../utils/ids';
+import { PlayerNamesContext } from '../utils/playerNames';
 
 interface SetSetupProps {
   config: SetConfig | null;
   previousConfig: SetConfig | null; // z poprzedniego seta, do przepisania
-  players: Player[]; // skład meczowy
+  players: MatchPlayer[]; // skład meczowy
   onSave: (config: SetConfig) => void;
   onCancel: (() => void) | null; // null: konfiguracja jest obowiązkowa
 }
@@ -39,6 +38,7 @@ function findPair(config: SetConfig | null): number | null {
 
 // Konfiguracja początkowa seta: rotacja, kto zagrywa, szóstka i libero.
 function SetSetup({ config, previousConfig, players, onSave, onCancel }: SetSetupProps) {
+  const playerName = useContext(PlayerNamesContext);
   const [startRotation, setStartRotation] = useState(config?.startRotation ?? null);
   const [firstServe, setFirstServe] = useState<TeamSide | null>(config?.firstServe ?? null);
   const [lineup, setLineup] = useState<DraftLineup>(config?.lineup ?? {});

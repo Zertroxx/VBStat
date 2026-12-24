@@ -1,14 +1,18 @@
 // Zapis meczu w przeglądarce (localStorage): skład, sety i ich historia.
 import { legacyPlayerIds } from '../data/legacyPlayerIds';
+import { startingPlayers, startingTeam } from '../data/startingTeam';
 import { isRotation, ROTATIONS } from '../domain/rotation';
 import { findConfigProblem } from '../domain/lineup';
 import { RULES_VERSION } from '../domain/scoring';
 import { isValidScore } from '../domain/setOperations';
+import { isPlayerUsed } from '../domain/teams';
+import { isDate } from '../utils/dates';
 import { isId, newId } from '../utils/ids';
 import type { Id } from '../utils/ids';
 import { isYouTubeVideoId } from '../video/youtubeLink';
 import type {
   Match,
+  MatchPlayer,
   MatchSet,
   Recording,
   Score,
@@ -35,7 +39,8 @@ export function upgradeBackupKey(version: number): string {
 // Wersja 1: jedna lista zdarzeń. Wersja 2: sety z konfiguracją i historią.
 // Wersja 3: nagrania w setach i moment w nagraniu zamiast samego czasu.
 // Wersja 4: stałe ID (UUID) meczu, setów, wpisów i zawodników oraz wersja reguł.
-export const FORMAT_VERSION = 4;
+// Wersja 5: drużyna, data, przeciwnik oraz skład z nazwami i numerami.
+export const FORMAT_VERSION = 5;
 
 export interface LoadResult {
   match: Match | null; // null: brak zapisu albo nie da się go odczytać
@@ -221,6 +226,20 @@ const migrations: Record<number, (match: JsonObject) => JsonObject> = {
       currentSetId: setId(match.currentSetId),
     };
   },
+  // Dotąd był tylko jeden zespół, a nazwiska i numery były w kodzie. Kopiujemy
+  // je do meczu, także dla zawodników spoza składu, którzy mają w nim zdarzenia.
+  // Daty nie znamy, więc zostaje pusta.
+  4: ({ activePlayers, ...match }) => ({
+    ...match,
+    team: startingTeam,
+    date: null,
+    opponent: null,
+    players: Array.isArray(activePlayers)
+      ? startingPlayers
+          .map((player) => ({ ...player, isActive: activePlayers.includes(player.id) }))
+          .filter(({ id, isActive }) => isActive || isPlayerUsed(match.sets, id))
+      : activePlayers,
+  }),
 };
 
 function isTeam(value: unknown): value is TeamSide {
@@ -229,6 +248,20 @@ function isTeam(value: unknown): value is TeamSide {
 
 function isIdOrNull(value: unknown): value is Id | null {
   return value === null || isId(value);
+}
+
+function isMatchTeam(value: unknown): value is Match['team'] {
+  return isObject(value) && isId(value.id) && typeof value.name === 'string';
+}
+
+function isMatchPlayer(value: unknown): value is MatchPlayer {
+  return (
+    isObject(value) &&
+    isId(value.id) &&
+    typeof value.name === 'string' &&
+    Number.isInteger(value.number) &&
+    typeof value.isActive === 'boolean'
+  );
 }
 
 function isRecording(value: unknown): value is Recording {
@@ -431,8 +464,8 @@ export function readMatch(raw: string): ReadResult {
     match = migrate(match);
   }
 
-  const { id, rulesVersion, activePlayers, sets, currentSetId } = match;
-  if (!Array.isArray(activePlayers) || !Array.isArray(sets)) {
+  const { id, rulesVersion, team, date, opponent, players, sets, currentSetId } = match;
+  if (!Array.isArray(players) || !Array.isArray(sets)) {
     return { kind: 'unreadable' };
   }
 
@@ -449,22 +482,28 @@ export function readMatch(raw: string): ReadResult {
   }
 
   const validSets = readable.map((result) => result.set);
-  const validPlayers = activePlayers.filter(isId);
+  const validPlayers = players.filter(isMatchPlayer);
+  const teamOk = isMatchTeam(team);
+  const dateOk = date === null || isDate(date);
+  const opponentOk = opponent === null || typeof opponent === 'string';
   return {
     kind: 'match',
     version: savedVersion,
     match: {
       id: isId(id) ? id : newId(),
       rulesVersion: rulesOk ? (rulesVersion as number) : RULES_VERSION,
-      activePlayers: validPlayers,
+      team: teamOk ? team : startingTeam,
+      date: dateOk ? date : null,
+      opponent: opponentOk ? opponent : null,
+      players: validPlayers,
       sets: validSets,
       currentSetId: validSets.some((set) => set.id === currentSetId)
         ? (currentSetId as Id)
         : validSets[validSets.length - 1].id,
     },
     skipped:
-      [isId(id), rulesOk].filter((ok) => !ok).length +
-      activePlayers.length -
+      [isId(id), rulesOk, teamOk, dateOk, opponentOk].filter((ok) => !ok).length +
+      players.length -
       validPlayers.length +
       results.length -
       readable.length +

@@ -10,7 +10,7 @@ import EventTimeEditor from '../components/EventTimeEditor';
 import SetStatus from '../components/SetStatus';
 import TopBar from '../components/TopBar';
 import VideoPanel from '../components/VideoPanel';
-import { actionTypes, defaultAttackType, roster } from '../data/mockData';
+import { actionTypes, defaultAttackType } from '../data/mockData';
 import type { ActionId, ActionType, AttackTypeId } from '../data/mockData';
 import {
   addRecording,
@@ -25,6 +25,7 @@ import {
 import { endsWithDoublePoint, findPointWarnings } from '../domain/pointWarnings';
 import { replaySet } from '../domain/replay';
 import { findServeHints } from '../domain/serveHints';
+import { rosterChoices, teamPlayers, togglePlayer } from '../domain/teams';
 import { nextRotation, previousRotation } from '../domain/rotation';
 import {
   addEvent,
@@ -58,23 +59,35 @@ import {
   savePreviousMatch,
   STORAGE_KEY,
 } from '../storage/matchStorage';
+import { loadTeamData } from '../storage/teamStorage';
 import type {
   GameEvent,
   Match,
+  MatchPlayer,
   MatchSet,
   OpponentEventType,
   Recording,
   Rotation,
   SelectedPlayer,
+  TeamData,
   VideoMark,
 } from '../types';
 import { getAssignee } from '../utils/assignment';
 import { isTyping } from '../utils/keyboard';
+import { playerNames, PlayerNamesContext } from '../utils/playerNames';
 import { useVideo } from '../video/useVideo';
 import { parseYouTubeLink } from '../video/youtubeLink';
 import { usePointAlerts } from './usePointAlerts';
 import type { Id } from '../utils/ids';
 import '../styles/App.css';
+
+// Pierwszy mecz, gdy w przeglądarce nie ma żadnego: pierwsza drużyna z listy
+// i ośmiu jej zawodników.
+function createFirstMatch(data: TeamData): Match {
+  const { id, name } = data.teams[0];
+  const players = teamPlayers(data, id, null).slice(0, 8);
+  return createMatch({ id, name }, players.map((player) => ({ ...player, isActive: true })));
+}
 
 // Główny komponent: przechowuje wspólny stan i przekazuje go do paneli.
 function App() {
@@ -88,10 +101,9 @@ function App() {
   // Zmienia się po wczytaniu innego meczu, żeby formularze zaczęły od nowa.
   const [matchKey, setMatchKey] = useState(0);
 
-  const [match, setMatch] = useState<Match>(
-    () =>
-      loaded.match ?? createMatch(roster.slice(0, 8).map((player) => player.id))
-  );
+  // Drużyny i zawodnicy. Do czasu ekranu drużyn aplikacja ich nie zmienia.
+  const [teamData] = useState(loadTeamData);
+  const [match, setMatch] = useState<Match>(() => loaded.match ?? createFirstMatch(teamData));
   const [selectedPlayer, setSelectedPlayer] = useState<SelectedPlayer>(null);
   const [selectedAction, setSelectedAction] = useState<ActionId | null>(null);
   const [selectedResult, setSelectedResult] = useState<string | null>(null);
@@ -101,7 +113,6 @@ function App() {
   // undefined: bez zmiany, null: usunięcie czasu.
   const [timeChange, setTimeChange] = useState<VideoMark | null | undefined>(undefined);
 
-  const { activePlayers } = match;
   const currentSet =
     match.sets.find((set) => set.id === match.currentSetId) ?? match.sets[0];
 
@@ -264,22 +275,16 @@ function App() {
   }
 
   // Dodaje zawodnika do składu meczowego lub go z niego usuwa.
-  function togglePlayer(playerId: Id) {
-    setMatch((current) => ({
-      ...current,
-      activePlayers: current.activePlayers.includes(playerId)
-        ? current.activePlayers.filter((id) => id !== playerId)
-        : [...current.activePlayers, playerId],
-    }));
+  function changeRoster(player: MatchPlayer) {
+    setMatch((current) => togglePlayer(current, player));
 
-    if (selectedPlayer === playerId) {
+    if (selectedPlayer === player.id) {
       setSelectedPlayer(null);
     }
   }
 
-  const matchPlayers = roster.filter((player) =>
-    activePlayers.includes(player.id)
-  );
+  const choices = rosterChoices(match, teamData);
+  const matchPlayers = choices.filter((player) => player.isActive);
 
   const currentAction: ActionType | undefined = actionTypes.find(
     (action) => action.id === selectedAction
@@ -501,189 +506,190 @@ function App() {
   }
 
   return (
-    <div className="app">
-      <TopBar setNumber={currentSet.number}>
-        <MatchFileButtons
-          canReplace={canSave}
-          hasPrevious={hasPrevious}
-          onExport={() => exportMatch(match)}
-          onImport={importMatch}
-          onRestore={restorePrevious}
-        />
-      </TopBar>
+    <PlayerNamesContext value={playerNames(match.players)}>
+      <div className="app">
+        <TopBar match={match} setNumber={currentSet.number}>
+          <MatchFileButtons
+            canReplace={canSave}
+            hasPrevious={hasPrevious}
+            onExport={() => exportMatch(match)}
+            onImport={importMatch}
+            onRestore={restorePrevious}
+          />
+        </TopBar>
 
-      {fileNotice && (
-        <p
-          className={`file-notice ${fileNotice.failed ? 'failed' : ''}`}
-          role={fileNotice.failed ? 'alert' : 'status'}
-        >
-          {fileNotice.text}
-          <button className="link-button" onClick={() => setFileNotice(null)}>
-            Zamknij
-          </button>
-        </p>
-      )}
-
-      <main key={matchKey}>
-        {(storageNotice || saveFailed) && (
-          <p className="storage-notice" role="alert">
-            {saveFailed
-              ? 'Nie udało się zapisać ostatnich zmian w przeglądarce. Nie zamykaj strony.'
-              : storageNotice}
+        {fileNotice && (
+          <p
+            className={`file-notice ${fileNotice.failed ? 'failed' : ''}`}
+            role={fileNotice.failed ? 'alert' : 'status'}
+          >
+            {fileNotice.text}
+            <button className="link-button" onClick={() => setFileNotice(null)}>
+              Zamknij
+            </button>
           </p>
         )}
 
-        <div className="match-setup">
-          <RosterSetup
-            activePlayers={activePlayers}
-            matchPlayersCount={matchPlayers.length}
-            lockedPlayers={playersInLineups(match)}
-            onTogglePlayer={togglePlayer}
-          />
+        <main key={matchKey}>
+          {(storageNotice || saveFailed) && (
+            <p className="storage-notice" role="alert">
+              {saveFailed
+                ? 'Nie udało się zapisać ostatnich zmian w przeglądarce. Nie zamykaj strony.'
+                : storageNotice}
+            </p>
+          )}
 
-          <SetBar
-            key={currentSet.id}
-            sets={match.sets}
-            currentSet={currentSet}
-            replay={replay}
-            pointWarnings={pointWarnings}
-            players={matchPlayers}
-            canAddSet={canAddSet(match)}
-            canRemoveSet={canRemoveSet(match, currentSet.id)}
-            onSelectSet={selectSet}
-            onAddSet={() => {
-              setMatch(addSet);
-              resetForm();
-            }}
-            onRemoveSet={() => {
-              setMatch((current) => removeSet(current, currentSetId));
-              resetForm();
-            }}
-            onConfigure={(config) => changeSet((set) => configureSet(set, config))}
-            onFinish={(score) => {
-              changeSet((set) => finishSet(set, score));
-              resetForm();
-            }}
-            onReopen={() => changeSet(reopenSet)}
-          />
-        </div>
-
-        <div className="workspace">
-          <section className="analysis-panel">
-            <VideoPanel video={video} />
-
-            <PointWarningBar
-              warnings={pointAlerts.alerts}
-              editingEventId={editingEventId}
-              isLocked={isLocked}
-              onEdit={editEvent}
-              onClose={pointAlerts.close}
+          <div className="match-setup">
+            <RosterSetup
+              choices={choices}
+              lockedPlayers={playersInLineups(match)}
+              onTogglePlayer={changeRoster}
             />
 
-            <RecordingList
+            <SetBar
               key={currentSet.id}
-              recordings={currentSet.recordings}
-              matchRecordings={matchRecordings(match)}
-              activeId={video.activeRecording?.id ?? null}
-              onChoose={video.choose}
-              onChooseInMatch={(setId, recordingId) => {
-                video.choose(recordingId, setId);
-                if (setId !== currentSet.id) {
-                  selectSet(setId);
-                }
-              }}
-              onAdd={addYouTubeRecording}
-              reusable={reusableRecordings(match, currentSet.id)}
-              onReuse={({ source, name }) => {
-                if (source.kind === 'youtube') {
-                  addYouTubeVideo(source.videoId, name);
-                }
-              }}
-              onRename={(recordingId, name) =>
-                changeSet((set) => renameRecording(set, recordingId, name))
-              }
-              onRemove={deleteRecording}
-            />
-
-            <EventHistory
+              sets={match.sets}
+              currentSet={currentSet}
               replay={replay}
               pointWarnings={pointWarnings}
-              serveHints={findServeHints(replay, currentSet.config?.firstServe ?? null)}
-              recordings={currentSet.recordings}
-              editingEventId={editingEventId}
-              isLocked={isLocked}
-              onEditEvent={editEvent}
-              onDeleteEntry={deleteEntry}
-              onDeleteRally={deleteRally}
-              onToggleFavorite={(eventId) =>
-                changeSet((set) => toggleFavorite(set, eventId))
-              }
-              onShowMoment={video.showMoment}
+              players={matchPlayers}
+              canAddSet={canAddSet(match)}
+              canRemoveSet={canRemoveSet(match, currentSet.id)}
+              onSelectSet={selectSet}
+              onAddSet={() => {
+                setMatch(addSet);
+                resetForm();
+              }}
+              onRemoveSet={() => {
+                setMatch((current) => removeSet(current, currentSetId));
+                resetForm();
+              }}
+              onConfigure={(config) => changeSet((set) => configureSet(set, config))}
+              onFinish={(score) => {
+                changeSet((set) => finishSet(set, score));
+                resetForm();
+              }}
+              onReopen={() => changeSet(reopenSet)}
             />
-          </section>
+          </div>
 
-          <ActionPanel
-            status={
-              <SetStatus
-                replay={replay}
-                rotation={editedContext?.rotation ?? replay.rotation}
-                court={editedContext?.court ?? replay.court}
-                liberoId={currentSet.config?.libero?.playerId ?? null}
-                isEditing={editingEventId !== null}
+          <div className="workspace">
+            <section className="analysis-panel">
+              <VideoPanel video={video} />
+
+              <PointWarningBar
+                warnings={pointAlerts.alerts}
+                editingEventId={editingEventId}
                 isLocked={isLocked}
-                undoLabel={currentSet.undo.at(-1)?.label ?? null}
-                onCorrectScore={(team, delta) =>
-                  changeSet((set) => correctScore(set, team, delta))
-                }
-                onPreviousRotation={() => changeRotation(previousRotation)}
-                onNextRotation={() => changeRotation(nextRotation)}
-                onUndo={undo}
+                onEdit={editEvent}
+                onClose={pointAlerts.close}
               />
-            }
-            lockedMessage={
-              isFinished
-                ? 'Set jest zakończony. Aby coś zmienić, otwórz go ponownie.'
-                : currentSet.config === null
-                  ? 'Najpierw podaj konfigurację seta.'
-                  : null
-            }
-            editedOpponentType={
-              editedEvent?.kind === 'opponent' ? editedEvent.type : null
-            }
-            timeEditor={
-              editedEvent && 'video' in editedEvent ? (
-                <EventTimeEditor
-                  saved={editedEvent.video}
-                  change={timeChange}
-                  canSet={video.state.hasTime}
-                  onSet={() => setTimeChange(video.currentMark() ?? undefined)}
-                  onRemove={() => setTimeChange(null)}
-                  onReset={() => setTimeChange(undefined)}
+
+              <RecordingList
+                key={currentSet.id}
+                recordings={currentSet.recordings}
+                matchRecordings={matchRecordings(match)}
+                activeId={video.activeRecording?.id ?? null}
+                onChoose={video.choose}
+                onChooseInMatch={(setId, recordingId) => {
+                  video.choose(recordingId, setId);
+                  if (setId !== currentSet.id) {
+                    selectSet(setId);
+                  }
+                }}
+                onAdd={addYouTubeRecording}
+                reusable={reusableRecordings(match, currentSet.id)}
+                onReuse={({ source, name }) => {
+                  if (source.kind === 'youtube') {
+                    addYouTubeVideo(source.videoId, name);
+                  }
+                }}
+                onRename={(recordingId, name) =>
+                  changeSet((set) => renameRecording(set, recordingId, name))
+                }
+                onRemove={deleteRecording}
+              />
+
+              <EventHistory
+                replay={replay}
+                pointWarnings={pointWarnings}
+                serveHints={findServeHints(replay, currentSet.config?.firstServe ?? null)}
+                recordings={currentSet.recordings}
+                editingEventId={editingEventId}
+                isLocked={isLocked}
+                onEditEvent={editEvent}
+                onDeleteEntry={deleteEntry}
+                onDeleteRally={deleteRally}
+                onToggleFavorite={(eventId) =>
+                  changeSet((set) => toggleFavorite(set, eventId))
+                }
+                onShowMoment={video.showMoment}
+              />
+            </section>
+
+            <ActionPanel
+              status={
+                <SetStatus
+                  replay={replay}
+                  rotation={editedContext?.rotation ?? replay.rotation}
+                  court={editedContext?.court ?? replay.court}
+                  liberoId={currentSet.config?.libero?.playerId ?? null}
+                  isEditing={editingEventId !== null}
+                  isLocked={isLocked}
+                  undoLabel={currentSet.undo.at(-1)?.label ?? null}
+                  onCorrectScore={(team, delta) =>
+                    changeSet((set) => correctScore(set, team, delta))
+                  }
+                  onPreviousRotation={() => changeRotation(previousRotation)}
+                  onNextRotation={() => changeRotation(nextRotation)}
+                  onUndo={undo}
                 />
-              ) : null
-            }
-            hasTimeChange={timeChange !== undefined}
-            lastRallyHasPoint={replay.rallies.at(-1)?.hasPoint ?? false}
-            isVideoWaiting={video.activeRecording !== null && !video.state.hasTime}
-            onOpponentEvent={registerOpponentEvent}
-            currentAction={currentAction}
-            assignee={assignee}
-            matchPlayers={matchPlayers}
-            selectedPlayer={selectedPlayer}
-            selectedAction={selectedAction}
-            selectedResult={selectedResult}
-            attackType={attackType}
-            isEditing={editingEventId !== null}
-            onSelectPlayer={setSelectedPlayer}
-            onChooseAction={chooseAction}
-            onSelectResult={chooseResult}
-            onSelectAttackType={setAttackType}
-            onRegister={registerEvent}
-            onCancelEdit={resetForm}
-          />
-        </div>
-      </main>
-    </div>
+              }
+              lockedMessage={
+                isFinished
+                  ? 'Set jest zakończony. Aby coś zmienić, otwórz go ponownie.'
+                  : currentSet.config === null
+                    ? 'Najpierw podaj konfigurację seta.'
+                    : null
+              }
+              editedOpponentType={
+                editedEvent?.kind === 'opponent' ? editedEvent.type : null
+              }
+              timeEditor={
+                editedEvent && 'video' in editedEvent ? (
+                  <EventTimeEditor
+                    saved={editedEvent.video}
+                    change={timeChange}
+                    canSet={video.state.hasTime}
+                    onSet={() => setTimeChange(video.currentMark() ?? undefined)}
+                    onRemove={() => setTimeChange(null)}
+                    onReset={() => setTimeChange(undefined)}
+                  />
+                ) : null
+              }
+              hasTimeChange={timeChange !== undefined}
+              lastRallyHasPoint={replay.rallies.at(-1)?.hasPoint ?? false}
+              isVideoWaiting={video.activeRecording !== null && !video.state.hasTime}
+              onOpponentEvent={registerOpponentEvent}
+              currentAction={currentAction}
+              assignee={assignee}
+              matchPlayers={matchPlayers}
+              selectedPlayer={selectedPlayer}
+              selectedAction={selectedAction}
+              selectedResult={selectedResult}
+              attackType={attackType}
+              isEditing={editingEventId !== null}
+              onSelectPlayer={setSelectedPlayer}
+              onChooseAction={chooseAction}
+              onSelectResult={chooseResult}
+              onSelectAttackType={setAttackType}
+              onRegister={registerEvent}
+              onCancelEdit={resetForm}
+            />
+          </div>
+        </main>
+      </div>
+    </PlayerNamesContext>
   );
 }
 

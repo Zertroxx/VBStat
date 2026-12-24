@@ -1,8 +1,8 @@
-import { actionTypes, attackTypes, roster } from '../data/mockData';
+import { actionTypes, attackTypes } from '../data/mockData';
 import type { EventIssue } from '../domain/replay';
 import type { ServeHint } from '../domain/serveHints';
 import type { GameEvent, OpponentEventType, Score, TeamSide } from '../types';
-import type { Id } from './ids';
+import type { PlayerNames } from './playerNames';
 
 export const opponentEventLabels: Record<OpponentEventType, string> = {
   opponent_point: 'Punkt przeciwnika',
@@ -30,14 +30,13 @@ export function formatPoints(count: number): string {
   return `${count} ${count < 5 ? 'punkty' : 'punktów'}`;
 }
 
-export function playerName(playerId: Id | 'team'): string {
-  return playerId === 'team'
-    ? 'Drużyna'
-    : roster.find((item) => item.id === playerId)?.name ?? 'Nieznany zawodnik';
+// Data "2026-12-24" jako 24.12.2026.
+export function formatDate(date: string): string {
+  return date.split('-').reverse().join('.');
 }
 
 // Opis podpowiedzi o zagrywce, widoczny po najechaniu na znak na belce akcji.
-export function describeServeHint(hint: ServeHint): string {
+export function describeServeHint(hint: ServeHint, playerName: PlayerNames): string {
   switch (hint.kind) {
     case 'wrong_team': {
       const who = hint.expected === 'us' ? 'powinniśmy zagrywać my' : 'powinien zagrywać przeciwnik';
@@ -65,7 +64,7 @@ export function formatTime(totalSeconds: number): string {
 }
 
 // Zamienia ID zapisane w zdarzeniu na teksty widoczne w historii.
-export function describeEvent(event: GameEvent) {
+export function describeEvent(event: GameEvent, playerName: PlayerNames) {
   if (event.kind === 'opponent') {
     return {
       player: teamLabels.opponent,

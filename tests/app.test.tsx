@@ -79,7 +79,7 @@ describe('zapis i odczyt', () => {
     });
     const { match, notice } = parseMatch(raw);
     expect(notice).toBeNull();
-    expect(match?.activePlayers).toEqual([P(1), P(2)]);
+    expect(match?.players.map((player) => player.id)).toEqual([P(1), P(2)]);
     expect(match?.sets[0].config).toBeNull();
     expect(match?.sets[0].timeline).toMatchObject([
       { kind: 'event', actionId: 'serve', playerId: P(1), isFavorite: true },

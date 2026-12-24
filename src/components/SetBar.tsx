@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import type { Player } from '../data/mockData';
 import type { PointWarning } from '../domain/pointWarnings';
 import type { SetReplay } from '../domain/replay';
 import { scoreDifference } from '../domain/scoring';
-import type { MatchSet, Score, SetConfig } from '../types';
+import type { MatchPlayer, MatchSet, Score, SetConfig } from '../types';
 import { formatScore } from '../utils/eventDisplay';
 import FinishSetForm from './FinishSetForm';
 import SetSetup from './SetSetup';
@@ -14,7 +13,7 @@ interface SetBarProps {
   currentSet: MatchSet;
   replay: SetReplay;
   pointWarnings: PointWarning[];
-  players: Player[];
+  players: MatchPlayer[];
   canAddSet: boolean;
   canRemoveSet: boolean;
   onSelectSet: (setId: Id) => void;

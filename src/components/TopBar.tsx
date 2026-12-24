@@ -1,12 +1,17 @@
 import type { ReactNode } from 'react';
+import type { Match } from '../types';
+import { formatDate } from '../utils/eventDisplay';
 
 interface TopBarProps {
+  match: Match;
   setNumber: number;
   children: ReactNode; // przyciski pliku meczu
 }
 
-// Górny pasek: nazwa aplikacji i dane meczu (nazwa i data są na razie wpisane na stałe).
-function TopBar({ setNumber, children }: TopBarProps) {
+// Górny pasek: nazwa aplikacji i dane meczu.
+function TopBar({ match, setNumber, children }: TopBarProps) {
+  const { team, opponent, date } = match;
+
   return (
     <header className="topbar">
       <h1 title="Analiza meczu siatkarskiego">VBStat</h1>
@@ -14,8 +19,10 @@ function TopBar({ setNumber, children }: TopBarProps) {
       {children}
 
       <div className="match-info">
-        <strong>Przykładowy mecz</strong>
-        <span>05.12.2026 · Set {setNumber}</span>
+        <strong>{opponent ? `${team.name} – ${opponent}` : team.name}</strong>
+        <span>
+          {date ? formatDate(date) : 'Data nieuzupełniona'} · Set {setNumber}
+        </span>
       </div>
     </header>
   );
