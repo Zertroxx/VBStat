@@ -1,18 +1,29 @@
 import { useState } from 'react';
+import type { PointWarning } from '../domain/pointWarnings';
 import { isValidScore } from '../domain/setOperations';
 import type { Score } from '../types';
 import { formatScore } from '../utils/eventDisplay';
 
 interface FinishSetFormProps {
   calculatedScore: Score;
+  pointWarnings: PointWarning[];
   previousScore: Score | null; // wpisany wcześniej, gdy set otwarto ponownie
   onFinish: (score: Score) => void;
   onCancel: () => void;
 }
 
+// Numery akcji z ostrzeżeniem danego rodzaju, np. "12, 31".
+function rallyNumbers(warnings: PointWarning[], kind: PointWarning['kind']): string {
+  return warnings
+    .filter((warning) => warning.kind === kind)
+    .map((warning) => warning.rallyNumber)
+    .join(', ');
+}
+
 // Zakończenie seta: obowiązkowy rzeczywisty wynik końcowy.
 function FinishSetForm({
   calculatedScore,
+  pointWarnings,
   previousScore,
   onFinish,
   onCancel,
@@ -22,6 +33,8 @@ function FinishSetForm({
     previousScore ? String(previousScore.opponent) : ''
   );
 
+  const doubles = rallyNumbers(pointWarnings, 'double');
+  const possible = rallyNumbers(pointWarnings, 'possible');
   const score: Score = { us: Number(us), opponent: Number(opponent) };
   const isComplete = us.trim() !== '' && opponent.trim() !== '' && isValidScore(score);
 
@@ -39,6 +52,13 @@ function FinishSetForm({
       <p className="section-description">
         Wpisz wynik z meczu. Z historii wychodzi {formatScore(calculatedScore)}.
       </p>
+      {(doubles || possible) && (
+        <p className="finish-warning">
+          ⚠ {doubles && `Akcje z więcej niż jednym punktem: ${doubles}. `}
+          {possible && `Możliwy podwójny punkt w akcjach: ${possible}. `}
+          Set można zakończyć mimo to.
+        </p>
+      )}
       <div className="finish-fields">
         <label>
           My

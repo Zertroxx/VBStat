@@ -23,6 +23,11 @@ export function formatScore(score: Score): string {
   return `${score.us}:${score.opponent}`;
 }
 
+// 2 punkty, 5 punktów. Używane tylko dla co najmniej dwóch.
+export function formatPoints(count: number): string {
+  return `${count} ${count < 5 ? 'punkty' : 'punktów'}`;
+}
+
 export function playerName(playerId: number | 'team'): string {
   return playerId === 'team'
     ? 'Drużyna'

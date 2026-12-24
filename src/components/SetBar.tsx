@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Player } from '../data/mockData';
+import type { PointWarning } from '../domain/pointWarnings';
 import type { SetReplay } from '../domain/replay';
 import { scoreDifference } from '../domain/scoring';
 import type { MatchSet, Score, SetConfig } from '../types';
@@ -11,6 +12,7 @@ interface SetBarProps {
   sets: MatchSet[];
   currentSet: MatchSet;
   replay: SetReplay;
+  pointWarnings: PointWarning[];
   players: Player[];
   canAddSet: boolean;
   canRemoveSet: boolean;
@@ -31,6 +33,7 @@ function SetBar({
   sets,
   currentSet,
   replay,
+  pointWarnings,
   players,
   canAddSet,
   canRemoveSet,
@@ -129,6 +132,7 @@ function SetBar({
       {!isFinished && config && openForm === 'finish' && (
         <FinishSetForm
           calculatedScore={replay.score}
+          pointWarnings={pointWarnings}
           previousScore={officialScore}
           onFinish={(score) => {
             onFinish(score);

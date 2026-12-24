@@ -7,10 +7,12 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 
 ## Struktura kodu (`src/`)
 - `app/App.tsx`: stan meczu i formularza, zapis, układ strony. Zmienia dane tylko przez `domain/setOperations.ts`.
+- `app/usePointAlerts.ts`: które ostrzeżenia pokazać w pasku pod filmem.
 - `domain/rotation.ts`: kolejność rotacji i zmiana po zagrywce.
 - `domain/lineup.ts`: ustawienie w danej rotacji, libero, sprawdzanie konfiguracji.
 - `domain/scoring.ts`: tabela punktów i porównanie wyników.
 - `domain/replay.ts`: odtwarza set z historii; jedyne źródło rotacji, wyniku, akcji i ustawienia.
+- `domain/pointWarnings.ts`: ostrzeżenia o podwójnym punkcie, wyliczane z odtworzonego seta.
 - `domain/setOperations.ts`: wszystkie operacje na secie i cofanie.
 - `domain/recordings.ts`: nagrania seta, zbiorcza lista meczu i moment w nagraniu.
 - `components/SetBar.tsx`: wybór seta, konfiguracja, zakończenie i ponowne otwarcie.
@@ -24,6 +26,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `components/VideoPanel.tsx`: film aktywnego nagrania, sterowanie i komunikaty o błędach.
 - `components/VideoControls.tsx`: niski panel pod filmem (przyciski i prędkość).
 - `components/VideoProgress.tsx`: pasek postępu.
+- `components/PointWarningBar.tsx`: pasek ostrzeżenia pod sterowaniem filmu.
 - `components/YouTubePlayer.tsx`: osadzony film YouTube.
 - `components/VideoPlaceholder.tsx`: puste miejsce, gdy set nie ma nagrania.
 - `components/RecordingList.tsx`: nagrania seta i zbiorcza lista meczu.
@@ -80,6 +83,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Panel boczny: aktualny wynik, aktualne ustawienie z rotacją, rejestracja akcji od koszulek (5).
 - Podpowiedź w konfiguracji seta, kto według rotacji i ustawienia jest rozgrywającym (9.6).
 - Ostrzeżenie w historii, gdy według ustawienia zawodnika nie było na boisku albo zagrywa ktoś spoza P1 (9.3, 9.7).
+- Ostrzeżenia o podwójnym punkcie: pasek pod filmem, oznaczenie na belce akcji i podsumowanie przy zakończeniu seta. Drugi punkt w tej samej akcji zatrzymuje film (3.3).
 - Cofanie przyciskiem i `Ctrl+Z`, osobno w każdym secie, do 100 operacji (6).
 - Nagrania YouTube w secie (11.4): dodawanie linku, nazwa, usuwanie, przełączanie i zbiorcza lista meczu.
 - Odtwarzacz YouTube (11.4): odtwórz/pauza, 5 sekund w tył i w przód, „Cofnij 5 s i zatrzymaj”, pasek postępu, prędkości 0,25×, 0,5×, 0,75×, 1× i 2×. Panel ma jeden niski wiersz.
@@ -100,7 +104,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 ### Rejestrowanie
 - Lokalne pliki MP4 (11.4), odłożone na później.
 - Skróty klawiszowe rejestracji zdarzeń (6).
-- Walidacja zakończenia akcji, np. dwa punkty w jednej akcji (3.3).
+- Walidacja kolejności zagrywki (9.3).
 - Jakość wystawy przy ataku (3.2).
 - Edycja pełnej listy zawodników; jest wpisana w `mockData.ts` (4).
 
@@ -125,6 +129,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Drużyna zagrywająca wynika z zagrywki lub przyjęcia. Gdy akcja zaczyna się inaczej, przyjmujemy, że zagrywa zdobywca ostatniego punktu ze zdarzeń; korekty wyniku na to nie wpływają.
 - Nowe zdarzenie zawsze trafia na koniec historii. Nie można wstawić zdarzenia w środek.
 - Nie ma ponawiania cofniętej operacji.
+- Kontrola 5 sekund to podejrzenie, a nie pewność: może ostrzec np. przy wpisywaniu dwóch akcji na zatrzymanym filmie, a bez timestampów nie działa.
 
 ## Ograniczenia odtwarzacza
 - Zdarzenie dostaje czas dopiero po włączeniu filmu. Wcześniej zapisuje się bez timestampu, a panel o tym informuje.

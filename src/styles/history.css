@@ -98,6 +98,17 @@
   font-size: 12px;
 }
 
+/* Ostrzeżenie o punktach obok numeru akcji, widoczne także po zwinięciu */
+.action-group-header .rally-warning {
+  margin-left: 12px;
+  color: #f0c66b;
+  font-weight: 700;
+}
+
+.action-group-header .rally-count {
+  margin-left: auto;
+}
+
 /* Wnętrze rozwiniętej grupy */
 .action-group-events {
   padding: 4px 12px;

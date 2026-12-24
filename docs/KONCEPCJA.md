@@ -148,7 +148,15 @@ Bez zmiany| Wszystkie pozostałe wyniki
 
 "Błędu rotacji" nie było w pierwotnej tabeli. Autor zdecydował 23.12.2026, że daje punkt przeciwnikowi, tak jak pozostałe błędy z kategorii "Inne".
 
-Każde zdarzenie liczy się raz, zgodnie z tabelą. Dwa zdarzenia punktowe w jednej akcji (np. Atak: Zablokowany i Obrona: Błąd) dałyby dwa punkty. Według autora taka sytuacja nie będzie występować; walidacja zakończenia akcji jest osobnym zadaniem w "docs/ZADANIA.md".
+Każde zdarzenie liczy się raz, zgodnie z tabelą. Jedna akcja powinna dać jeden punkt. Zasady ostrzeżeń zatwierdzone przez autora 24.12.2026:
+
+- drugi punkt w tej samej akcji zatrzymuje film i pokazuje ostrzeżenie, bez względu na to, kto punktował;
+- oba zdarzenia zostają w historii i w wyniku, a rejestrować można dalej;
+- "Punkt przeciwnika" lub "Błąd przeciwnika" po zdobytym punkcie zaczyna nową akcję, więc powtórzony punkt poznajemy po czasie: gdy od poprzedniego zdarzenia punktowego w tym samym nagraniu dzieli go najwyżej 5 sekund, aplikacja ostrzega o możliwym podwójnym punkcie, ale nie zatrzymuje filmu;
+- edycja, usuwanie i cofanie mogą wywołać ostrzeżenie, ale nie zatrzymują filmu;
+- zamknięcie komunikatu pod filmem nie usuwa oznaczenia w historii; znika ono dopiero po poprawieniu zdarzeń;
+- korekty ręczne nie są zdarzeniami punktowymi;
+- akcja bez punktu jest dopuszczalna, a ostrzeżenia nie blokują zakończenia seta.
 
 3.4. Uproszczone zdarzenia przeciwnika
 
@@ -487,6 +495,7 @@ Timestampy:
 - edycja zdarzenia nie zmienia jego timestampu; zmiana wymaga osobnej, świadomej operacji;
 - w formularzu edycji można ustawić czas z filmu albo go usunąć; zmiana zapisuje się razem z edycją i można ją cofnąć;
 - kliknięcie timestampu przenosi dokładnie do zapisanego momentu i zatrzymuje film;
+- rejestracja nie zatrzymuje filmu; jedyny wyjątek to drugi punkt w tej samej akcji (3.3);
 - timestampy działają w setach aktywnych i zakończonych;
 - po usunięciu nagrania jego dane i powiązania ze zdarzeniami zostają; nagranie jest oznaczone jako usunięte, a timestampy są widoczne, ale nieaktywne; ponowne dodanie tego samego linku w secie je przywraca.
 

@@ -122,7 +122,8 @@
 }
 
 /* Ostrzeżenie: wynik rzeczywisty różni się od wyniku z historii */
-.score-difference {
+.score-difference,
+.finish-warning {
   margin: 10px 0 0;
   color: #f3dfb5;
   font-size: 13px;
