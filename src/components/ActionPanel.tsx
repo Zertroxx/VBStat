@@ -9,6 +9,8 @@ interface ActionPanelProps {
   status: ReactNode; // wynik, rotacja i cofanie
   lockedMessage: string | null; // dlaczego nie można teraz rejestrować zdarzeń
   editedOpponentType: OpponentEventType | null; // edytowane zdarzenie uproszczone
+  timeEditor: ReactNode; // czas edytowanego zdarzenia
+  hasTimeChange: boolean;
   lastRallyHasPoint: boolean;
   isVideoWaiting: boolean; // jest nagranie, ale nie podaje jeszcze czasu
   onOpponentEvent: (type: OpponentEventType) => void;
@@ -35,6 +37,8 @@ function ActionPanel({
   status,
   lockedMessage,
   editedOpponentType,
+  timeEditor,
+  hasTimeChange,
   lastRallyHasPoint,
   isVideoWaiting,
   onOpponentEvent,
@@ -59,6 +63,7 @@ function ActionPanel({
 
       <div className="panel-heading registration-heading">
         <h2>{isEditing ? 'Edycja zdarzenia' : 'Rejestracja akcji'}</h2>
+        {timeEditor}
         <span>{matchPlayers.length} zawodników</span>
       </div>
 
@@ -169,6 +174,14 @@ function ActionPanel({
               </button>
             ))}
           </div>
+          {editedOpponentType !== null && hasTimeChange && (
+            <button
+              className="register-button"
+              onClick={() => onOpponentEvent(editedOpponentType)}
+            >
+              Zapisz zmiany
+            </button>
+          )}
         </div>
       )}
 

@@ -2,10 +2,12 @@
 // nagranie, więc kolejne źródło (np. plik MP4) wymaga tylko nowej implementacji.
 export interface VideoController {
   getTime(): number | null; // null: film niegotowy, nieuruchomiony lub niedostępny
+  getDuration(): number | null; // null: długość nieznana, np. transmisja na żywo
   play(): void;
   pause(): void;
   seek(seconds: number): void; // film gra dalej albo dalej stoi
   showAt(seconds: number): void; // skok do momentu i zatrzymanie filmu
+  setRate(rate: number): void; // 1 to zwykła prędkość
 }
 
 // Stan potrzebny do wyświetlenia przycisków i komunikatów. Bieżący czas celowo
@@ -14,6 +16,7 @@ export interface VideoState {
   isReady: boolean;
   isPlaying: boolean;
   hasTime: boolean; // czy zdarzenie dostanie teraz timestamp
+  rate: number; // prędkość, także zmieniona w menu samego odtwarzacza
   error: string | null;
 }
 
@@ -21,5 +24,6 @@ export const initialVideoState: VideoState = {
   isReady: false,
   isPlaying: false,
   hasTime: false,
+  rate: 1,
   error: null,
 };

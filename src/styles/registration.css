@@ -14,6 +14,49 @@
   font-size: 12px;
 }
 
+/* Czas edytowanego zdarzenia: mały zapis i ikony obok nagłówka */
+.time-editor {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: auto;
+  color: #9eacbf;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Zmiana, która czeka na zapisanie edycji */
+.time-editor .pending {
+  color: #f0c66b;
+}
+
+.time-editor button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: #8b9bb0;
+  cursor: pointer;
+}
+
+.time-editor span + button {
+  margin-left: 4px;
+}
+
+.time-editor button:hover:not(:disabled) {
+  background: #26364a;
+  color: #ffffff;
+}
+
+.time-editor button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 /* Linia oddzielająca rejestrację od stanu seta */
 .registration-heading {
   margin-top: 10px;

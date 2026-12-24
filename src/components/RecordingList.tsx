@@ -10,6 +10,8 @@ interface RecordingListProps {
   onChoose: (recordingId: string) => void;
   onChooseInMatch: (setId: number, recordingId: string) => void;
   onAdd: (link: string, name: string) => string | null; // zwraca opis błędu
+  reusable: MatchRecording[]; // z wcześniejszego seta, do użycia bez wklejania linku
+  onReuse: (recording: Recording) => void;
   onRename: (recordingId: string, name: string) => void;
   onRemove: (recording: Recording) => void;
 }
@@ -24,6 +26,8 @@ function RecordingList({
   onChoose,
   onChooseInMatch,
   onAdd,
+  reusable,
+  onReuse,
   onRename,
   onRemove,
 }: RecordingListProps) {
@@ -143,6 +147,23 @@ function RecordingList({
 
       {isOpen && showForm && (
         <form className="recording-form" onSubmit={submitNew}>
+          {reusable.length > 0 && (
+            <div className="recording-reuse">
+              {reusable.map(({ setNumber, recording }) => (
+                <button
+                  key={recording.id}
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => {
+                    onReuse(recording);
+                    closeForm();
+                  }}
+                >
+                  Użyj nagrania z seta {setNumber}: {recording.name}
+                </button>
+              ))}
+            </div>
+          )}
           <input
             aria-label="Link do nagrania z YouTube"
             placeholder="Link z YouTube"

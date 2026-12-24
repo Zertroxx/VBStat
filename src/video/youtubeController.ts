@@ -91,12 +91,20 @@ export function createYouTubeController(
     }
   }
 
+  // Prędkość wybrana przed startem filmu mogła się nie przyjąć.
+  function applyRate() {
+    if (player && player.getPlaybackRate() !== state.rate) {
+      player.setPlaybackRate(state.rate);
+    }
+  }
+
   function handleReady() {
     if (isDestroyed) {
       return;
     }
     player = created;
     update({ isReady: true });
+    applyRate();
     if (requestedMoment !== null) {
       showAt(requestedMoment);
       requestedMoment = null;
@@ -104,6 +112,9 @@ export function createYouTubeController(
   }
 
   function handleStateChange(playerState: number) {
+    if (playerState === PLAYING && !state.hasTime) {
+      applyRate();
+    }
     if (playerState === PLAYING && preview) {
       seekTo(preview.seconds);
       player?.pauseVideo();
@@ -135,6 +146,12 @@ export function createYouTubeController(
         events: {
           onReady: handleReady,
           onStateChange: (event) => handleStateChange(event.data),
+          // Przed startem filmu obowiązuje prędkość wybrana w aplikacji.
+          onPlaybackRateChange: (event) => {
+            if (state.hasTime) {
+              update({ rate: event.data });
+            }
+          },
           onError: (event) => {
             endPreview();
             update({ isPlaying: false, hasTime: false, error: describeError(event.data) });
@@ -159,6 +176,9 @@ export function createYouTubeController(
         Math.abs(reported - lastSeek.seconds) > 1;
       return isSettling && lastSeek ? lastSeek.seconds : reported;
     },
+    getDuration() {
+      return player?.getDuration() || null;
+    },
     play() {
       endPreview();
       player?.playVideo();
@@ -174,6 +194,14 @@ export function createYouTubeController(
       seekTo(Math.min(Math.max(seconds, 0), duration));
     },
     showAt,
+    setRate(rate) {
+      if (state.hasTime) {
+        player?.setPlaybackRate(rate); // stan zmieni się po potwierdzeniu z YouTube
+      } else {
+        update({ rate });
+        applyRate();
+      }
+    },
     destroy() {
       isDestroyed = true;
       created?.destroy();

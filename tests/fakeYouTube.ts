@@ -12,6 +12,7 @@ export class FakePlayer implements YouTubePlayer {
   time = 0;
   playerState = 5; // 5: okładka, 1: gra, 2: pauza, 0: koniec
   muted = false;
+  rate = 1;
   isDestroyed = false;
   autoplayBlocked = false;
   options: Options;
@@ -51,6 +52,13 @@ export class FakePlayer implements YouTubePlayer {
   }
   getDuration() {
     return 6000;
+  }
+  getPlaybackRate() {
+    return this.rate;
+  }
+  setPlaybackRate(rate: number) {
+    this.rate = rate;
+    this.options.events.onPlaybackRateChange({ data: rate });
   }
   mute() {
     this.muted = true;

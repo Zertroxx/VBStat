@@ -12,6 +12,7 @@ import type {
   TeamSide,
   TimelineEntry,
   UndoStep,
+  VideoMark,
   VolleyballEvent,
 } from '../types';
 import { findConfigProblem } from './lineup';
@@ -145,23 +146,27 @@ function replaceEntry(
   });
 }
 
+// Edycja zmienia czas tylko wtedy, gdy podano `video`: moment w nagraniu albo
+// null, czyli usunięcie czasu. Całość to jeden krok cofania.
 export function updateEvent(
   set: MatchSet,
   eventId: number,
-  changes: Pick<VolleyballEvent, 'playerId' | 'actionId' | 'resultId' | 'attackTypeId'>
+  changes: Pick<VolleyballEvent, 'playerId' | 'actionId' | 'resultId' | 'attackTypeId'>,
+  video?: VideoMark | null
 ): MatchSet {
   return replaceEntry(set, eventId, 'edycja zdarzenia', (event) =>
-    event.kind === 'event' ? { ...event, ...changes } : event
+    event.kind === 'event' ? { ...event, ...changes, ...(video !== undefined && { video }) } : event
   );
 }
 
 export function updateOpponentEvent(
   set: MatchSet,
   eventId: number,
-  type: OpponentEvent['type']
+  type: OpponentEvent['type'],
+  video?: VideoMark | null
 ): MatchSet {
   return replaceEntry(set, eventId, 'edycja zdarzenia', (event) =>
-    event.kind === 'opponent' ? { ...event, type } : event
+    event.kind === 'opponent' ? { ...event, type, ...(video !== undefined && { video }) } : event
   );
 }
 

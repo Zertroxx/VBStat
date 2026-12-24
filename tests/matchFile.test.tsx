@@ -160,7 +160,8 @@ describe('eksport i import w aplikacji', () => {
     await screen.findByText('Wczytano mecz z pliku.');
     expect(confirm.mock.calls[0][0]).toContain('sety: 1, zdarzenia: 2');
     expect(confirm.mock.calls[0][0]).not.toContain('Zastąpi');
-    expect(current()).toEqual(match);
+    // Zapis następuje chwilę po pokazaniu komunikatu.
+    await waitFor(() => expect(current()).toEqual(match));
     expect(localStorage.getItem(PREVIOUS_KEY)).toBeNull();
 
     const player = await playerReady();
@@ -181,7 +182,7 @@ describe('eksport i import w aplikacji', () => {
     choose(fileOf(serializeMatch(imported)));
     await screen.findByText(/Wczytano mecz z pliku/);
     expect(confirm.mock.calls[0][0]).toContain('Zastąpi on obecny mecz: sety: 1, zdarzenia: 1');
-    expect(current()).toEqual(imported);
+    await waitFor(() => expect(current()).toEqual(imported));
     expect(loadPreviousMatch()).toEqual(before);
 
     click('Przywróć poprzedni mecz');
