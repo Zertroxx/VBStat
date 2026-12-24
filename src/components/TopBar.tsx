@@ -9,10 +9,7 @@ interface TopBarProps {
 function TopBar({ setNumber, children }: TopBarProps) {
   return (
     <header className="topbar">
-      <div>
-        <h1>VBStat</h1>
-        <p>Analiza meczu siatkarskiego</p>
-      </div>
+      <h1 title="Analiza meczu siatkarskiego">VBStat</h1>
 
       {children}
 

@@ -16,30 +16,27 @@
 
 /* Linia oddzielająca rejestrację od stanu seta */
 .registration-heading {
-  margin-top: 20px;
-  padding-top: 18px;
+  margin-top: 10px;
+  padding-top: 10px;
   border-top: 1px solid #354256;
 }
 
-/* Siatka kart zawodników w 3 kolumnach */
+/* Siatka kart zawodników: tyle kolumn, ile się zmieści */
 .player-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 6px;
 }
 
-/* Karty: zawodnicy i "Drużyna" */
+/* Karty: zawodnicy i "Drużyna", koszulka przed nazwiskiem */
 .player-card,
 .team-card {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 3px;
+  gap: 6px;
   min-width: 0;
-  min-height: 88px;
-  padding: 6px 4px;
+  min-height: 40px;
+  padding: 3px 8px;
   border: 1px solid #35465c;
   border-radius: 10px;
   background: #202d3f;
@@ -75,8 +72,8 @@
 /* Rysunek koszulki z numerem */
 .jersey-icon {
   flex-shrink: 0;
-  width: 36px;
-  height: 33px;
+  width: 30px;
+  height: 27px;
   color: #9bb9dc;
 }
 
@@ -85,32 +82,32 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 43px;
-  height: 39px;
+  width: 30px;
+  height: 27px;
   color: #f0c66b;
-  font-size: 34px;
+  font-size: 24px;
 }
 
-/* Nazwa pod koszulką lub gwiazdką */
+/* Nazwa obok koszulki lub gwiazdki */
 .player-name {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 1.2;
-  text-align: center;
+  text-align: left;
   overflow-wrap: anywhere;
 }
 
 /* Wybór rodzaju akcji i rezultatu */
 .action-section,
 .result-section {
-  margin-top: 18px;
-  padding-top: 12px;
+  margin-top: 8px;
+  padding-top: 4px;
   border-top: 1px solid #354256;
 }
 
 /* Rodzaj ataku, widoczny tylko dla akcji "Atak" */
 .attack-detail {
-  margin-top: 14px;
+  margin-top: 6px;
 }
 
 /* Drobna uwaga na dole panelu */
@@ -121,12 +118,25 @@
   text-align: center;
 }
 
-/* Wąskie okno (do 800 px): mniejsze karty zawodników */
-@media (max-width: 800px) {
-  .player-grid {
-    grid-template-columns: repeat(3, minmax(0, 105px));
-    justify-content: start;
-    gap: 8px;
-    margin-top: 14px;
-  }
+/* Ciaśniejszy panel: cała rejestracja ma się zmieścić na ekranie bez przewijania.
+   Tyle przycisków w wierszu, ile się zmieści */
+.action-panel .section-description {
+  margin: 6px 0;
+  font-size: 12px;
+}
+
+.action-panel .choice-grid {
+  grid-template-columns: repeat(auto-fit, minmax(98px, 1fr));
+  gap: 6px;
+}
+
+.action-panel .choice-button {
+  min-height: 34px;
+  padding-block: 4px;
+}
+
+.action-panel .register-button {
+  flex-shrink: 0;
+  min-height: 40px;
+  margin-top: 10px;
 }

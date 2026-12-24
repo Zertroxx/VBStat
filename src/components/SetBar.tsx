@@ -45,12 +45,13 @@ function SetBar({
 
   const { config, officialScore } = currentSet;
   const isFinished = currentSet.status === 'finished';
+  const isFormOpen = !isFinished && (!config || openForm !== null);
   const previousSet = sets[sets.indexOf(currentSet) - 1];
   const difference =
     isFinished && officialScore ? scoreDifference(officialScore, replay.score) : null;
 
   return (
-    <section className="setup-section">
+    <section className={`setup-section set-bar ${isFormOpen ? 'expanded' : ''}`}>
       <div className="setup-heading">
         <div className="set-tabs">
           {sets.map((set) => (
@@ -70,6 +71,13 @@ function SetBar({
             <button className="secondary-button" onClick={onAddSet}>
               Nowy set
             </button>
+          )}
+          {config && (
+            <p>
+              Start w P{config.startRotation},{' '}
+              {config.firstServe === 'us' ? 'nasza zagrywka' : 'przyjęcie'}
+              {!config.lineup && '. Nie podano ustawienia zawodników'}.
+            </p>
           )}
         </div>
 
@@ -96,14 +104,6 @@ function SetBar({
           )}
         </div>
       </div>
-
-      {config && (
-        <p className="section-description">
-          Start w P{config.startRotation},{' '}
-          {config.firstServe === 'us' ? 'nasza zagrywka' : 'przyjęcie'}
-          {!config.lineup && '. Nie podano ustawienia zawodników'}.
-        </p>
-      )}
 
       {isFinished && officialScore && (
         <p className={difference ? 'score-difference' : 'section-description'}>

@@ -469,37 +469,39 @@ function App() {
           </p>
         )}
 
-        <RosterSetup
-          activePlayers={activePlayers}
-          matchPlayersCount={matchPlayers.length}
-          lockedPlayers={playersInLineups(match)}
-          onTogglePlayer={togglePlayer}
-        />
+        <div className="match-setup">
+          <RosterSetup
+            activePlayers={activePlayers}
+            matchPlayersCount={matchPlayers.length}
+            lockedPlayers={playersInLineups(match)}
+            onTogglePlayer={togglePlayer}
+          />
 
-        <SetBar
-          key={currentSet.id}
-          sets={match.sets}
-          currentSet={currentSet}
-          replay={replay}
-          players={matchPlayers}
-          canAddSet={canAddSet(match)}
-          canRemoveSet={canRemoveSet(match, currentSet.id)}
-          onSelectSet={selectSet}
-          onAddSet={() => {
-            setMatch(addSet);
-            resetForm();
-          }}
-          onRemoveSet={() => {
-            setMatch((current) => removeSet(current, currentSetId));
-            resetForm();
-          }}
-          onConfigure={(config) => changeSet((set) => configureSet(set, config))}
-          onFinish={(score) => {
-            changeSet((set) => finishSet(set, score));
-            resetForm();
-          }}
-          onReopen={() => changeSet(reopenSet)}
-        />
+          <SetBar
+            key={currentSet.id}
+            sets={match.sets}
+            currentSet={currentSet}
+            replay={replay}
+            players={matchPlayers}
+            canAddSet={canAddSet(match)}
+            canRemoveSet={canRemoveSet(match, currentSet.id)}
+            onSelectSet={selectSet}
+            onAddSet={() => {
+              setMatch(addSet);
+              resetForm();
+            }}
+            onRemoveSet={() => {
+              setMatch((current) => removeSet(current, currentSetId));
+              resetForm();
+            }}
+            onConfigure={(config) => changeSet((set) => configureSet(set, config))}
+            onFinish={(score) => {
+              changeSet((set) => finishSet(set, score));
+              resetForm();
+            }}
+            onReopen={() => changeSet(reopenSet)}
+          />
+        </div>
 
         <div className="workspace">
           <section className="analysis-panel">
