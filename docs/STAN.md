@@ -14,6 +14,8 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `domain/replay.ts`: odtwarza set z historii; jedyne źródło rotacji, wyniku, akcji i ustawienia.
 - `domain/pointWarnings.ts`: ostrzeżenia o podwójnym punkcie, wyliczane z odtworzonego seta.
 - `domain/serveHints.ts`: podpowiedzi o kolejności zagrywki, wyliczane z odtworzonego seta.
+- `domain/insertion.ts`: miejsca w akcji i skutki dodania zdarzenia lub akcji.
+- `domain/timeline.ts`: podstawowe działania na liście wpisów.
 - `domain/attackType.ts`: automatyczny rodzaj ataku.
 - `domain/teams.ts`: zawodnicy drużyny w dniu meczu i skład meczowy.
 - `domain/setOperations.ts`: wszystkie operacje na secie i cofanie.
@@ -48,6 +50,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `video/youtubeController.ts`, `video/youtubeApi.ts`, `video/youtubeLink.ts`: obsługa YouTube.
 - `utils/playerNames.ts`: nazwy zawodników bieżącego meczu.
 - `utils/dates.ts`: sprawdzanie daty.
+- `utils/insertionText.ts`: opis skutków wstawienia.
 - `utils/ids.ts`: tworzenie i sprawdzanie stałych ID.
 - `utils/assignment.ts`: ustala, czy zdarzenie przypisujemy zawodnikowi, czy drużynie.
 - `utils/keyboard.ts`: sprawdza, czy użytkownik pisze w polu tekstowym.
@@ -88,6 +91,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Anulowanie edycji przyciskiem "Anuluj", bez zmiany zapisanego zdarzenia (7).
 - Historia: edycja, usuwanie z potwierdzeniem, oznaczanie jako ulubione (7).
 - Wynik po akcji na jej belce i usuwanie całej akcji z potwierdzeniem i cofaniem (8).
+- Dodawanie zdarzenia do wcześniejszej akcji i wstawianie całej pominiętej akcji, z zapowiedzią skutków i jednym krokiem cofania (8.1).
 - Grupowanie w akcje: nową zaczyna "Zagrywka", "Przyjęcie" albo uproszczone zdarzenie po zdobytym punkcie; grupy można zwijać (8).
 - Sety: dodawanie, przełączanie, zakończenie z wynikiem rzeczywistym, ponowne otwarcie i usuwanie ostatniego pustego seta (9.8).
 - Przepisanie rotacji i ustawienia z poprzedniego seta w konfiguracji nowego (9.1).
@@ -112,14 +116,13 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 
 ## Częściowo gotowe
 - Układ ekranu (5): film i cała rejestracja mieszczą się na ekranie Full HD (okno ok. 930 px, 8 zawodników). Na niższym ekranie lub przy większym składzie panel rejestracji przewija się osobno. Historia jest pod filmem.
-- Grupowanie (8): zależy od kolejności wpisywania, nie od czasu w nagraniu. Zdarzenie dopisane później trafia na koniec historii.
+- Grupowanie (8): zależy od kolejności wpisywania, nie od czasu w nagraniu. Zwykła rejestracja dopisuje na końcu historii, a wcześniejsze miejsce wybiera się osobno (8.1).
 - Nagłówek meczu: pokazuje drużynę, przeciwnika i datę z zapisu, ale nie można ich jeszcze wpisać (etap 7). Bez daty pokazuje „Data nieuzupełniona”.
 
 ## Niezaimplementowane
 ### Rejestrowanie
 - Lokalne pliki MP4 (11.4), odłożone na później.
 - Skróty klawiszowe rejestracji zdarzeń (6).
-- Dodawanie zdarzenia lub całej akcji we wcześniejsze miejsce (8.1).
 - Ekran drużyn i zawodników. Do tego czasu aplikacja zaczyna od drużyny z `startingTeam.ts` (4, 4.2).
 
 ### Dane (1, 10)
@@ -142,7 +145,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 ## Ograniczenia silnika seta
 - Zagrywka pominięta w historii nie zmieni rotacji; trzeba użyć korekty ręcznej (9.4).
 - Drużyna zagrywająca wynika z zagrywki lub przyjęcia. Gdy akcja zaczyna się inaczej, przyjmujemy, że zagrywa zdobywca ostatniego punktu ze zdarzeń; korekty wyniku na to nie wpływają.
-- Nowe zdarzenie zawsze trafia na koniec historii. Nie można wstawić zdarzenia w środek.
+- Szkic wstawianej akcji nie jest zapisywany w przeglądarce: znika po odświeżeniu strony i po zmianie meczu w innej karcie.
 - Nie ma ponawiania cofniętej operacji.
 - Aplikacja nie zna zmian zawodników, więc po zmianie zagrywającego może niepotrzebnie podpowiedzieć „Sprawdź zagrywkę”.
 - Kontrola 5 sekund to podejrzenie, a nie pewność: może ostrzec np. przy wpisywaniu dwóch akcji na zatrzymanym filmie, a bez timestampów nie działa.
@@ -165,7 +168,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Nagłówki kolumn historii lekko przesunięte względem wierszy.
 
 ## Do ustalenia przez autora
-1. Wygląd dodawania zdarzenia i całej akcji, przed etapem 5 (8.1). Przenoszenie akcji przeciąganiem to osobny pomysł poza tym etapem.
+1. Przenoszenie akcji przeciąganiem: osobny pomysł, do osobnej decyzji (8.1).
 2. Przed Supabase: kto widzi statystyki zawodników oraz szczegóły edycji przez jedną osobę i wspólnych ulubionych (10.3).
 3. Skróty klawiszowe rejestracji zdarzeń (6).
 4. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.

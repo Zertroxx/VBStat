@@ -20,6 +20,8 @@ import { findConfigProblem } from './lineup';
 import type { AttackTypeId } from '../data/mockData';
 import { replaySet } from './replay';
 import { RULES_VERSION } from './scoring';
+import { insertAt, isGameEvent } from './timeline';
+import type { Place } from './timeline';
 import { newId } from '../utils/ids';
 import type { Id } from '../utils/ids';
 
@@ -36,10 +38,6 @@ export function createSet(number: number): MatchSet {
     timeline: [],
     undo: [],
   };
-}
-
-function isGameEvent(entry: TimelineEntry): entry is GameEvent {
-  return entry.kind === 'event' || entry.kind === 'opponent';
 }
 
 // Porównuje historię przed i po operacji; zapamiętuje tylko zmieniony fragment.
@@ -125,6 +123,20 @@ export function addEvent(set: MatchSet, event: NewGameEvent): MatchSet {
   }
   const entry: GameEvent = { ...event, id: newId(), isFavorite: false };
   return apply(set, 'dodanie zdarzenia', { timeline: [...set.timeline, entry] });
+}
+
+// Wstawia zdarzenia w podane miejsce jako jeden krok cofania. Reszta historii
+// i ręczne korekty zostają w tej samej kolejności.
+export function insertEvents(
+  set: MatchSet,
+  place: Place,
+  events: GameEvent[],
+  label: string
+): MatchSet {
+  const timeline = insertAt(set.timeline, place, events);
+  return isOpen(set) && set.config && timeline && events.length > 0
+    ? apply(set, label, { timeline })
+    : set;
 }
 
 function replaceEntry(

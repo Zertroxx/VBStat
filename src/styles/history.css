@@ -297,3 +297,64 @@
 .event-favorite-button.active:hover {
   color: #ffda7e;
 }
+
+/* --- Dodawanie we wcześniejsze miejsce --- */
+
+/* Przycisk między akcjami. Mało widoczny, dopóki nie wskaże go mysz */
+.insertion-gap {
+  flex-shrink: 0;
+  margin: -8px 0 2px;
+  padding: 3px;
+  border: 1px dashed #35465c;
+  border-radius: 7px;
+  background: transparent;
+  color: #8fa7c4;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.insertion-gap:hover,
+.insertion-gap:focus-visible {
+  border-color: #58a6ff;
+  color: #ffffff;
+}
+
+/* Akcja, do której dodajemy zdarzenie, i szkic nowej akcji */
+.action-group.target {
+  border: 2px solid #58a6ff;
+}
+
+.action-group.draft {
+  border: 2px dashed #58a6ff;
+}
+
+.action-group-header.draft-header {
+  gap: 12px;
+  padding: 9px 14px;
+}
+
+/* Miejsce, w które można dodać zdarzenie */
+.insertion-place {
+  display: block;
+  width: 100%;
+  margin: 5px 0;
+  padding: 6px 8px;
+  border: 1px dashed #55769d;
+  border-radius: 7px;
+  background: transparent;
+  color: #a9c6e8;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.insertion-place:hover {
+  background: #26364a;
+}
+
+.insertion-place.selected {
+  border: 2px solid #58a6ff;
+  background: #23466a;
+  color: #ffffff;
+  font-weight: 700;
+}
