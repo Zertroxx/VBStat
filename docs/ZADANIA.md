@@ -15,12 +15,28 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 3. Zapis lokalny w przeglądarce: zdarzenia, skład meczowy i wersja formatu; "Błąd rotacji" i przypisywanie zawodnika lub drużyny na poziomie wyniku. **Status:** gotowe (23.12.2026).
 4. Odtwarzacz wideo: YouTube, lokalne MP4 i timestampy. Etapy są niżej.
 5. Poprawki historii, w tym przesunięte nagłówki kolumn. Porządki w CSS bez zmian w wyglądzie: **gotowe** (23.12.2026).
-6. Supabase: logowanie, role, RLS.
+6. Supabase: logowanie, drużyny, role w każdej drużynie, RLS. Szczegóły niżej.
 7. Analizy i statystyki. Dane w podziale na rotacje i ustawienia są już wyliczane (`src/domain/replay.ts`).
 8. Widok na telefonie, na późniejszym etapie.
 9. Układ strony: ciaśniejszy, żeby film i rejestracja mieściły się na ekranie Full HD bez przewijania. **Status:** gotowe (24.12.2026). Dalsze prace nad wyglądem na późniejszym etapie, np. mały laptop.
+10. Drużyny i zawodnicy. Szczegóły niżej. Etapy obejmują też Supabase (6). Analizy (7) po nich.
 
 ## Zadania
+
+### Drużyny i zawodnicy
+- **Status:** do zrobienia
+- **Cel:** kilka drużyn z własnymi zawodnikami, zamiast listy wpisanej w kodzie.
+- **Zasady:** `KONCEPCJA.md`, punkt 4.2.
+- **Etapy** (każdy po akceptacji poprzedniego):
+  1. Model danych bez kodu: drużyna, zawodnik, przynależność w przedziale czasu, mecz, użytkownik i rola. **Status:** do zrobienia.
+  2. Aplikacja, jeszcze bez Supabase: dodawanie i edycja drużyn oraz zawodników, numery, daty przynależności, archiwizacja. Lista zawodników trafia też do pliku meczu. **Status:** do zrobienia.
+  3. Supabase: logowanie, drużyny, role w każdej drużynie, RLS. **Status:** do zrobienia.
+  4. Mecze w bazie: lista meczów, nowy mecz przypisany do drużyny, przeniesienie meczu zapisanego w przeglądarce. **Status:** do zrobienia.
+- **Gotowe, gdy:**
+  - Ta sama osoba może być w dwóch drużynach z różnymi numerami.
+  - Zawodnik z datą końca nie pojawia się w składzie późniejszych meczów, a w starszych jego zdarzenia i nazwisko zostają.
+  - Zawodnika z zapisanym meczem nie da się trwale usunąć.
+  - Dotychczasowy mecz otwiera się bez utraty danych.
 
 ### Odtwarzacz wideo i timestampy
 - **Status:** gotowe (24.12.2026), oprócz lokalnych MP4 odłożonych na później

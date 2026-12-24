@@ -15,6 +15,7 @@ Główne założenia:
 - automatyzacja obliczeń i grupowania danych;
 - możliwość poprawiania błędów bez konieczności ponownego wprowadzania całej historii;
 - gromadzenie danych w formie umożliwiającej późniejszą analizę indywidualną i zespołową.
+- aplikacja obsługuje kilka własnych drużyn, także jednorazowe, np. na jednodniowy turniej (4.2)
 - nie analizujemy drużyny przeciwnej; zapisujemy tylko punkty wynikające z jej gry, bez zawodników i szczegółów (3.4)
 - aplikacja ma być darmowa w użytkowaniu i utrzymaniu
 - baza danych będzie oparta o supabase wraz z rolami Admina, Statystyka z usprawnieniami do dodawania danych do bazy, oraz obserwatora do oglądania wyników i analiz
@@ -167,7 +168,7 @@ Nie mają zawodnika ani szczegółów. Służą do odnotowania końca akcji tylk
 
 4. Zawodnicy i skład drużyny
 
-Aplikacja powinna rozróżniać pełną listę zawodników od składu aktywnego w konkretnym meczu.
+Aplikacja powinna rozróżniać pełną listę zawodników drużyny od składu aktywnego w konkretnym meczu. Zasady dla kilku drużyn opisuje punkt 4.2.
 
 Założenia:
 
@@ -198,6 +199,34 @@ Najważniejsze elementy:
 Nazwa zawodnika powinna być bardziej czytelna niż numer.
 
 Nie jest potrzebny dodatkowy komunikat tekstowy informujący, który zawodnik został wybrany — wystarczy wyróżnienie jego karty.
+
+4.2. Drużyny i przynależność zawodników
+
+Zasady przygotowane 24.12.2026 na podstawie decyzji autora. Jeszcze niewdrożone.
+
+Drużyny:
+
+- użytkownik może prowadzić kilka własnych drużyn;
+- każdy mecz należy do jednej drużyny;
+- drużyna jednorazowa, np. na turniej, działa jak każda inna; można ją szybko złożyć z istniejących zawodników i dopisać nowych.
+
+Zawodnik w drużynie:
+
+- zawodnik to osoba, która może należeć do kilku drużyn, a w każdej ma osobny numer na koszulce;
+- przynależność do drużyny ma datę początku i opcjonalną datę końca; brak daty końca oznacza, że zawodnik nadal jest w drużynie;
+- zawodnik może odejść i wrócić, więc w jednej drużynie może mieć kilka takich okresów;
+- skład meczowy wybieramy z zawodników, którzy należeli do drużyny w dniu meczu.
+
+Usuwanie i archiwizacja:
+
+- odejście z drużyny zapisujemy datą końca, a nie usunięciem zawodnika; jego mecze, zdarzenia i statystyki zostają bez zmian;
+- drużyn i zawodników, którzy mają zapisane mecze, nie można trwale usunąć, bo zdarzenia i ustawienia wskazywałyby na nieistniejące osoby; można ich zarchiwizować, wtedy znikają z list wyboru;
+- trwale usunąć można tylko wpis dodany przez pomyłkę, z którym nie wiążą się żadne mecze.
+
+Statystyki i dostęp:
+
+- statystyki domyślnie dotyczą jednej drużyny; dla zawodnika będzie można połączyć je ze wszystkich jego drużyn;
+- role (Admin, Statystyk, Obserwator) nadajemy osobno w każdej drużynie.
 
 5. Interfejs rejestrowania zdarzeń
 
@@ -419,6 +448,7 @@ Dane powinny być przechowywane w uporządkowanej strukturze, umożliwiającej p
 
 Docelowo podstawowe informacje będą obejmowały:
 
+- drużynę, do której należy mecz (4.2);
 - identyfikator meczu;
 - datę;
 - przeciwnika;
@@ -431,7 +461,7 @@ Docelowo podstawowe informacje będą obejmowały:
 - numer rotacji;
 - informację o ulubionym zdarzeniu.
 
-Istotne jest zachowanie relacji pomiędzy meczem, setem, zawodnikami, akcjami i pojedynczymi zdarzeniami.
+Istotne jest zachowanie relacji pomiędzy drużyną, meczem, setem, zawodnikami, akcjami i pojedynczymi zdarzeniami.
 
 Aplikacja obsługuje obecnie jeden mecz z dowolną liczbą setów. Zarządzanie wieloma meczami powstanie później.
 
