@@ -47,6 +47,7 @@ export interface Rally {
   id: number; // ID pierwszego wpisu
   servingTeam: TeamSide | null;
   hasPoint: boolean;
+  scoreAfter: Score; // po ostatnim wpisie akcji, razem z korektami ręcznymi
   entries: TimelineEntry[];
 }
 
@@ -136,6 +137,7 @@ export function replaySet(set: Pick<MatchSet, 'id' | 'config' | 'timeline'>): Se
           id: entry.id,
           servingTeam: rallyServingTeam(entry, lastPoint, config?.firstServe ?? null),
           hasPoint: false,
+          scoreAfter: sumScores(automaticScore, corrections),
           entries: [],
         };
         rallies.push(rally);
@@ -191,7 +193,14 @@ export function replaySet(set: Pick<MatchSet, 'id' | 'config' | 'timeline'>): Se
       });
     } else {
       if (!rally) {
-        rally = { number: 0, id: entry.id, servingTeam: null, hasPoint: false, entries: [] };
+        rally = {
+          number: 0,
+          id: entry.id,
+          servingTeam: null,
+          hasPoint: false,
+          scoreAfter: sumScores(automaticScore, corrections),
+          entries: [],
+        };
         rallies.push(rally);
       }
 
@@ -234,6 +243,7 @@ export function replaySet(set: Pick<MatchSet, 'id' | 'config' | 'timeline'>): Se
     }
 
     rally.entries.push(entry);
+    rally.scoreAfter = sumScores(automaticScore, corrections);
   }
 
   return {

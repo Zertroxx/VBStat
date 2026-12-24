@@ -39,9 +39,15 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 - **Cel:** wykrywać rzeczywiste niespójności bez utrudniania szybkiej rejestracji.
 - **Zasady:** `KONCEPCJA.md`, punkt 3.3. Akcje bez punktu i luki w historii są dopuszczalne.
 - **Etapy** (każdy to osobny pull request, kolejny po akceptacji poprzedniego):
-  1. Podwójny punkt w akcji. **Status:** do sprawdzenia przez autora.
-  2. Historia: wynik na belce akcji i usuwanie całej akcji.
-  3. Kolejność zagrywki.
+  1. Podwójny punkt w akcji. **Status:** gotowe (24.12.2026).
+  2. Historia: wynik na belce akcji i usuwanie całej akcji. **Status:** do sprawdzenia przez autora.
+  3. Kolejność zagrywki. **Status:** do zrobienia.
+
+### Przewijanie filmu o 1 sekundę
+- **Status:** do zrobienia (PR 4, po walidacji zagrywki)
+- **Cel:** dokładniejsze ustawianie filmu.
+- **Zasady:** w panelu pod filmem przyciski −1 s i +1 s. Skróty: przecinek cofa o 1 sekundę, kropka przewija o 1 sekundę do przodu. Obowiązują te same wyjątki co przy pozostałych skrótach filmu (`KONCEPCJA.md`, punkt 6).
+- **Gotowe, gdy:** przyciski i skróty działają, a panel nadal mieści się w jednym wierszu na ekranie Full HD.
 
 ### Silnik seta: ustawienie, libero, punkty, cofanie
 - **Status:** gotowe (23.12.2026)

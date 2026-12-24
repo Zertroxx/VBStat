@@ -286,6 +286,13 @@ Pozwala to rozdzielić kolejne wymiany i uporządkować historię meczu.
 
 Grupowanie powinno być spójne z logiką siatkarską, a nie tylko z kolejnością kliknięć użytkownika.
 
+Zasady belki akcji zatwierdzone przez autora 24.12.2026:
+
+- wynik jest na belce akcji, a nie przy zdarzeniach; to wynik po całej akcji, razem z ręcznymi korektami, a gdy akcja go nie zmieniła, jest szary;
+- całą akcję można usunąć po potwierdzeniu, jednym krokiem cofania;
+- usuwane są tylko zdarzenia tej akcji; ręczne korekty zostają (9.4);
+- po usunięciu granice akcji są liczone od nowa, więc sąsiednie akcje mogą się połączyć; aplikacja uprzedza o tym w potwierdzeniu.
+
 9. Rotacje i konfiguracja rozpoczęcia seta
 
 System rotacji jest osobnym elementem logiki aplikacji. Gramy w systemie 5–1.

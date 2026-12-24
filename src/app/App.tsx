@@ -36,8 +36,10 @@ import {
   createMatch,
   finishSet,
   isEmptyMatch,
+  planRallyRemoval,
   playersInLineups,
   removeEntry,
+  removeRally,
   removeSet,
   reopenSet,
   toggleFavorite,
@@ -366,6 +368,37 @@ function App() {
     }
   }
 
+  // Usuwa wszystkie wydarzenia jednej akcji. Uprzedza o korektach, które
+  // zostaną, i o zmianie granic sąsiednich akcji.
+  function deleteRally(rallyId: number) {
+    const plan = planRallyRemoval(currentSet, rallyId);
+    if (!plan) {
+      return;
+    }
+
+    const count = plan.eventIds.length;
+    const question = [
+      `Czy na pewno usunąć akcję ${plan.rallyNumber} ${
+        count === 1 ? 'z 1 wydarzeniem' : `wraz ze wszystkimi ${count} wydarzeniami`
+      }?`,
+      ...(plan.correctionCount > 0
+        ? [`Ręczne korekty z tej akcji zostaną w historii: ${plan.correctionCount}.`]
+        : []),
+      ...(plan.merge
+        ? [
+            `Akcja ${plan.merge.next} połączy się z akcją ${plan.merge.previous}, bo nie zaczyna się od zagrywki ani przyjęcia. Jej wydarzenia zostaną.`,
+          ]
+        : []),
+    ].join('\n\n');
+
+    if (window.confirm(question)) {
+      changeSet((set) => removeRally(set, rallyId));
+      if (editingEventId !== null && plan.eventIds.includes(editingEventId)) {
+        resetForm();
+      }
+    }
+  }
+
   // Dodaje nagranie do bieżącego seta. Zwraca opis problemu albo null.
   function addYouTubeRecording(link: string, name: string): string | null {
     const videoId = parseYouTubeLink(link);
@@ -578,6 +611,7 @@ function App() {
               isLocked={isLocked}
               onEditEvent={editEvent}
               onDeleteEntry={deleteEntry}
+              onDeleteRally={deleteRally}
               onToggleFavorite={(eventId) =>
                 changeSet((set) => toggleFavorite(set, eventId))
               }
