@@ -18,7 +18,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 6. Supabase: logowanie, role, RLS.
 7. Analizy i statystyki. Dane w podziale na rotacje i ustawienia są już wyliczane (`src/domain/replay.ts`).
 8. Widok na telefonie, na późniejszym etapie.
-9. Układ strony: ciaśniejszy, żeby film i rejestracja mieściły się na ekranie Full HD bez przewijania. **Status:** do sprawdzenia przez autora. Dalsze prace nad wyglądem na późniejszym etapie, np. mały laptop.
+9. Układ strony: ciaśniejszy, żeby film i rejestracja mieściły się na ekranie Full HD bez przewijania. **Status:** gotowe (24.12.2026). Dalsze prace nad wyglądem na późniejszym etapie, np. mały laptop.
 
 ## Zadania
 
@@ -44,7 +44,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
   3. Kolejność zagrywki. **Status:** gotowe (24.12.2026).
 
 ### Przewijanie filmu o 1 sekundę
-- **Status:** do sprawdzenia przez autora
+- **Status:** gotowe (24.12.2026)
 - **Cel:** dokładniejsze ustawianie filmu.
 - **Zasady:** w panelu pod filmem przyciski −1 s i +1 s. Skróty: przecinek cofa o 1 sekundę, kropka przewija o 1 sekundę do przodu. Obowiązują te same wyjątki co przy pozostałych skrótach filmu (`KONCEPCJA.md`, punkt 6).
 - **Gotowe, gdy:** przyciski i skróty działają, a panel nadal mieści się w jednym wierszu na ekranie Full HD.
