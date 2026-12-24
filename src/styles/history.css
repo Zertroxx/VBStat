@@ -2,7 +2,13 @@
 
 /* Odstęp między odtwarzaczem a historią */
 .history {
-  margin-top: 22px;
+  margin-top: 12px;
+}
+
+/* Nagłówek "Historia akcji" */
+.history h2 {
+  margin: 0;
+  font-size: 18px;
 }
 
 /* Lista: nagłówek kolumn i kolejne akcje. Przewija się osobno, żeby film był blisko */

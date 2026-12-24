@@ -1,9 +1,26 @@
 /* Sekcje nad panelami: skład meczowy i sety */
 
+/* Skład i sety w jednym wierszu */
+.match-setup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+/* Sety zajmują resztę wiersza */
+.set-bar {
+  flex: 1 1 560px;
+}
+
+/* Sekcja z otwartym formularzem zajmuje cały wiersz */
+.setup-section.expanded {
+  flex-basis: 100%;
+}
+
 /* Ramka sekcji: jedna dla składu, druga dla setów */
 .setup-section {
-  margin-bottom: 22px;
-  padding: 18px 22px;
+  padding: 7px 14px;
   border: 1px solid #2d3a4d;
   border-radius: 12px;
   background: #1c2635;
@@ -20,12 +37,21 @@
 /* Nagłówek "Skład meczowy" */
 .setup-heading h2 {
   margin: 0;
+  font-size: 15px;
 }
 
-/* Liczba wybranych zawodników */
+/* Nagłówek składu i liczba zawodników obok siebie */
+.roster-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+/* Liczba wybranych zawodników i opis startu seta */
 .setup-heading p {
-  margin: 6px 0 0;
+  margin: 0;
   color: #9eacbf;
+  font-size: 13px;
 }
 
 /* --- Skład meczowy --- */
@@ -74,16 +100,25 @@
 /* --- Pasek setów --- */
 
 /* Przyciski setów po lewej i działania na secie po prawej */
+/* Ciaśniejsze przyciski nad panelami */
+.topbar .secondary-button,
+.setup-section .secondary-button {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
 .set-tabs,
 .set-actions {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 8px;
 }
 
 /* Przycisk z numerem seta jest szerszy niż zwykły przycisk wyboru */
 .set-tabs .choice-button {
-  padding: 7px 14px;
+  padding: 4px 14px;
+  min-height: 32px;
 }
 
 /* Ostrzeżenie: wynik rzeczywisty różni się od wyniku z historii */

@@ -67,7 +67,7 @@ function ActionPanel({
       {!lockedMessage && editedOpponentType === null && (
         <>
         <p className="section-description">
-          1. Wybierz zawodnika (drużynę tylko dla akcji „Inne”).
+          1. Zawodnik (drużyna tylko dla akcji „Inne”)
         </p>
 
         <PlayerGrid
@@ -80,7 +80,7 @@ function ActionPanel({
 
         <div className="action-section">
           <p className="section-description">
-            2. Wybierz rodzaj akcji.
+            2. Rodzaj akcji
           </p>
 
           <div className="choice-grid action-grid">
@@ -99,7 +99,7 @@ function ActionPanel({
         {currentAction && (
           <div className="result-section">
             <p className="section-description">
-              3. Wybierz rezultat: {currentAction.label.toLowerCase()}.
+              3. Rezultat: {currentAction.label.toLowerCase()}
             </p>
 
             <div className="choice-grid result-grid">
@@ -155,8 +155,8 @@ function ActionPanel({
             {isEditing
               ? 'Wybierz właściwy rodzaj zdarzenia.'
               : lastRallyHasPoint
-                ? 'Akcja bez szczegółów. Punkt ostatniej akcji jest już policzony, więc to będzie nowa akcja.'
-                : 'Koniec akcji bez szczegółów. Użyj tylko wtedy, gdy punkt nie wynika z zapisanego zdarzenia.'}
+                ? 'Bez szczegółów: nowa akcja, bo punkt poprzedniej jest już policzony.'
+                : 'Bez szczegółów: tylko gdy punkt nie wynika z zapisanego zdarzenia.'}
           </p>
           <div className="choice-grid">
             {OPPONENT_EVENTS.map((type) => (
@@ -181,12 +181,6 @@ function ActionPanel({
       {!lockedMessage && !isEditing && isVideoWaiting && (
         <p className="form-hint">
           Bez czasu nagrania. Włącz film, żeby zdarzenia dostawały timestamp.
-        </p>
-      )}
-
-      {!lockedMessage && (
-        <p className="form-hint">
-          Po zapisaniu wyboru formularz zostanie wyczyszczony.
         </p>
       )}
     </section>

@@ -84,7 +84,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Eksport meczu do pliku i import na innym komputerze (11.4). Import sprawdza plik, pyta o zgodę i zachowuje kopię zastąpionego meczu (jedną, klucz `vbstat:previous-match`). Uszkodzony plik lub brak miejsca na kopię niczego nie zmienia.
 
 ## Częściowo gotowe
-- Układ ekranu (5): panele i odtwarzacz są na miejscu, ale strona nie mieści się na ekranie bez przewijania.
+- Układ ekranu (5): film i cała rejestracja mieszczą się na ekranie Full HD (okno ok. 930 px, 8 zawodników). Na niższym ekranie lub przy większym składzie panel rejestracji przewija się osobno. Historia jest pod filmem.
 - Grupowanie (8): zależy od kolejności wpisywania, nie od czasu w nagraniu. Zdarzenie dopisane później trafia na koniec historii.
 - Nagłówek meczu: nazwa i data są wpisane na stałe.
 

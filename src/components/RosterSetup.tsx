@@ -18,12 +18,12 @@ function RosterSetup({
   const [showSetup, setShowSetup] = useState(false);
 
   return (
-    <section className="setup-section">
+    <section className={`setup-section ${showSetup ? 'expanded' : ''}`}>
       <div className="setup-heading">
-        <div>
+        <div className="roster-title">
           <h2>Skład meczowy</h2>
           <p>
-            Wybrani zawodnicy: {matchPlayersCount} z {roster.length}
+            {matchPlayersCount} z {roster.length} zawodników
           </p>
         </div>
 
@@ -31,7 +31,7 @@ function RosterSetup({
           className="secondary-button"
           onClick={() => setShowSetup(!showSetup)}
         >
-          {showSetup ? 'Zamknij konfigurację' : 'Konfiguruj Skład'}
+          {showSetup ? 'Zamknij konfigurację' : 'Konfiguruj skład'}
         </button>
       </div>
 

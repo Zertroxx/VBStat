@@ -4,7 +4,7 @@
 .app {
   width: 100%;
   min-height: 100vh;
-  padding: 20px;
+  padding: 10px 16px;
 }
 
 /* Górny pasek: nazwa aplikacji po lewej, dane meczu po prawej */
@@ -13,15 +13,15 @@
   justify-content: space-between;
   align-items: center;
   gap: 20px;
-  margin-bottom: 24px;
-  padding-bottom: 20px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
   border-bottom: 1px solid #303640;
 }
 
 /* Nazwa "VBStat" */
 .topbar h1 {
   margin: 0;
-  font-size: 30px;
+  font-size: 22px;
   letter-spacing: 1px;
 }
 
@@ -64,9 +64,8 @@
 /* Dane meczu: nazwa, data i numer seta */
 .match-info {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 5px;
+  align-items: baseline;
+  gap: 10px;
   color: #aab2bf;
   font-size: 13px;
 }
@@ -93,29 +92,41 @@
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1.9fr) minmax(340px, 1fr);
-  gap: 22px;
+  gap: 12px;
   align-items: start;
 }
 
 /* Tło i ramka obu paneli */
 .analysis-panel,
 .action-panel {
-  padding: 18px;
+  padding: 12px;
   border: 1px solid #303640;
   border-radius: 12px;
   background: #191e26;
 }
 
 /* Panel boczny: wynik, ustawienie i rejestracja akcji, jedno pod drugim */
+/* Zostaje na ekranie, gdy przewijamy historię. Na niskim ekranie przewija się sam */
 .action-panel {
+  position: sticky;
+  top: 8px;
   display: flex;
   flex-direction: column;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
 }
 
 /* Nagłówki w panelu bocznym */
 .action-panel h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: 16px;
+}
+
+/* Film nie jest wyższy niż okno, więc przyciski pod nim też się mieszczą */
+.video-embed,
+.video-placeholder {
+  max-width: max(400px, (100vh - 250px) * 16 / 9);
+  margin-inline: auto;
 }
 
 /* Puste miejsce na film (proporcje 16:9) */
@@ -159,7 +170,12 @@
 /* Wąskie okno (do 800 px): panele i górny pasek układają się w jednej kolumnie */
 @media (max-width: 800px) {
   .workspace {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .action-panel {
+    position: static;
+    max-height: none;
   }
 
   .topbar {

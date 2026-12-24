@@ -1,20 +1,15 @@
 /* Stan seta w panelu bocznym: wynik, rotacja, skład na boisku */
 
-/* Nagłówek "Aktualny wynik" */
-.set-status > h2 {
-  margin-bottom: 10px;
-}
-
-/* Wynik: dwa pola obok siebie */
+/* Wynik i rotacja: trzy pola obok siebie */
 .score-board {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
-/* Pole jednej drużyny: "My" albo "Przeciwnik" */
+/* Jedno pole: "My", "Przeciwnik" albo "Rotacja" */
 .score-team {
-  padding: 8px 4px;
+  padding: 5px 4px;
   border-radius: 8px;
   background: #202d3f;
   color: #9eacbf;
@@ -28,14 +23,14 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  margin-top: 5px;
+  margin-top: 2px;
 }
 
 /* Duża liczba punktów albo numer rotacji */
 .stepper strong {
   min-width: 34px;
   color: #ffffff;
-  font-size: 22px;
+  font-size: 20px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -51,25 +46,11 @@
   cursor: pointer;
 }
 
-/* Wiersz "Aktualne ustawienie" z rotacją po prawej */
-.lineup-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-top: 20px;
-}
-
-/* Opis pod nagłówkiem, np. "Na boisku: ostatnia akcja" */
-.lineup-heading p {
-  margin: 0;
-}
-
-/* Napis "Rotacja" i jej przyciski */
-.rotation-control {
+/* Opis nad boiskiem, np. "Na boisku: ostatnia akcja" */
+.court-label {
+  margin: 8px 0 0;
   color: #9eacbf;
   font-size: 12px;
-  text-align: center;
 }
 
 /* Boisko: 6 stref, przerywana linia u góry to siatka */
@@ -77,14 +58,14 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
-  margin-top: 10px;
+  margin-top: 4px;
   padding-top: 6px;
   border-top: 2px dashed #6b8db8;
 }
 
 /* Jedna strefa z nazwiskiem zawodnika */
 .court div {
-  padding: 5px;
+  padding: 4px;
   border-radius: 6px;
   background: #202d3f;
   color: #dce6f3;
@@ -92,14 +73,20 @@
   text-align: center;
 }
 
-/* Numer strefy nad nazwiskiem */
+/* Numer strefy przed nazwiskiem */
 .court small {
-  display: block;
   color: #8fa7c4;
+  margin-right: 5px;
 }
 
 /* Strefa, w której stoi libero (żółte tło) */
 .court .libero {
   background: #4b3d1c;
   color: #ffe4a3;
+}
+
+/* Niższy przycisk cofania */
+.set-status .cancel-button {
+  min-height: 30px;
+  font-size: 13px;
 }

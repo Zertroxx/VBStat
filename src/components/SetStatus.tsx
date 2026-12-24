@@ -19,7 +19,7 @@ interface SetStatusProps {
 const COURT_ORDER: Rotation[] = [4, 3, 2, 5, 6, 1];
 const TEAMS: TeamSide[] = ['us', 'opponent'];
 
-// Bieżący stan seta: wynik, ustawienie z rotacją i cofanie.
+// Bieżący stan seta: wynik i rotacja obok siebie, pod nimi ustawienie i cofanie.
 function SetStatus({
   replay,
   rotation,
@@ -38,7 +38,6 @@ function SetStatus({
 
   return (
     <div className="set-status">
-      <h2>Aktualny wynik</h2>
       <div className="score-board">
         {TEAMS.map((team) => (
           <div key={team} className="score-team">
@@ -62,28 +61,7 @@ function SetStatus({
             </div>
           </div>
         ))}
-      </div>
-
-      {hasCorrections && (
-        <p className="section-description">
-          Ze zdarzeń {automaticScore.us}:{automaticScore.opponent}, reszta to korekty ręczne.
-        </p>
-      )}
-
-      <div className="lineup-heading">
-        <div>
-          <h2>{isEditing ? 'Ustawienie zdarzenia' : 'Aktualne ustawienie'}</h2>
-          {court && (
-            <p className="section-description">
-              {isEditing
-                ? 'Na boisku: edytowane zdarzenie'
-                : replay.contexts.size > 0
-                  ? 'Na boisku: ostatnia akcja'
-                  : 'Na boisku: początek seta'}
-            </p>
-          )}
-        </div>
-        <div className="rotation-control">
+        <div className="score-team">
           <span>Rotacja</span>
           <div className="stepper">
             <button
@@ -106,6 +84,22 @@ function SetStatus({
           </div>
         </div>
       </div>
+
+      {hasCorrections && (
+        <p className="section-description">
+          Ze zdarzeń {automaticScore.us}:{automaticScore.opponent}, reszta to korekty ręczne.
+        </p>
+      )}
+
+      {court && (
+        <p className="court-label">
+          {isEditing
+            ? 'Na boisku: edytowane zdarzenie'
+            : replay.contexts.size > 0
+              ? 'Na boisku: ostatnia akcja'
+              : 'Na boisku: początek seta'}
+        </p>
+      )}
 
       {court && (
         <div className="court" aria-label="Zawodnicy na boisku">
