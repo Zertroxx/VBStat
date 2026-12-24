@@ -233,6 +233,12 @@ describe('zapis', () => {
     );
   });
 
+  it('brak systemu w wersji 9 nie kasuje konfiguracji ani cofania', () => {
+    const result = readMatch(textV8.replace('"formatVersion":8', '"formatVersion":9'));
+    expect(result).toMatchObject({ kind: 'match', skipped: 0 });
+    expect(result.kind === 'match' && serializeMatch(result.match)).toBe(textV9.trim());
+  });
+
   it('system seta przechodzi przez zapis, a nieznany jest zgłaszany', () => {
     const match = { ...matchOf([newSet(SIMPLIFIED)], [1, 2, 3, 4, 5, 6]), gameSystem: 'simplified_5_1' as const };
     const text = serializeMatch(match);

@@ -192,6 +192,15 @@ function withGameSystem(set: unknown): unknown {
     : changed;
 }
 
+// Brakujący system uzupełnia, a zapisanego nie zmienia, więc można wywołać ją zawsze.
+function withGameSystems(match: JsonObject): JsonObject {
+  return {
+    gameSystem: DEFAULT_GAME_SYSTEM,
+    ...match,
+    sets: Array.isArray(match.sets) ? match.sets.map(withGameSystem) : match.sets,
+  };
+}
+
 // Kroki aktualizacji starszych zapisów. Klucz to wersja, z której przechodzimy.
 const migrations: Record<number, (match: JsonObject) => JsonObject> = {
   // Wszystkie dotychczasowe zdarzenia trafiają do seta 1, od najstarszego.
@@ -269,11 +278,7 @@ const migrations: Record<number, (match: JsonObject) => JsonObject> = {
     rulesVersion: match.rulesVersion === 2 ? 3 : match.rulesVersion,
     sets: mapEntries(match.sets, withDefenseResult),
   }),
-  8: (match) => ({
-    ...match,
-    gameSystem: DEFAULT_GAME_SYSTEM,
-    sets: Array.isArray(match.sets) ? match.sets.map(withGameSystem) : match.sets,
-  }),
+  8: withGameSystems,
 };
 
 function isTeam(value: unknown): value is TeamSide {
@@ -487,6 +492,10 @@ export function readMatch(raw: string): ReadResult {
     }
     match = migrate(match);
   }
+
+  // Podmiana kodu w otwartej karcie mogła zapisać starszy mecz już jako wersję 9.
+  // Brak systemu znaczy wtedy to samo co w wersji 8 i nie jest uszkodzeniem.
+  match = withGameSystems(match);
 
   const { id, rulesVersion, team, date, opponent, gameSystem, players, sets, currentSetId } =
     match;

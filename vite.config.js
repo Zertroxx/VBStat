@@ -1,11 +1,25 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
+// Każda zmiana w src/ odświeża całą stronę. Domyślna podmiana kodu w działającej
+// karcie zostawia stary mecz w pamięci, a nowy kod zapisuje go w złym formacie
+// (np. po zmianie brancha). Dotyczy tylko `npm run dev`.
+const reloadWholePage = {
+  name: 'vbstat-reload-whole-page',
+  apply: 'serve',
+  handleHotUpdate({ file, server }) {
+    if (/\/src\/.*\.tsx?$/.test(file)) {
+      server.ws.send({ type: 'full-reload' })
+      return []
+    }
+  },
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   devtools: {
     // Remove this `apply` property to enable devtools for build as well
     apply: 'serve',
   },
-  plugins: [react()],
+  plugins: [react(), reloadWholePage],
 })
