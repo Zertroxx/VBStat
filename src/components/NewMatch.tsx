@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
+import { DEFAULT_GAME_SYSTEM } from '../data/gameSystems';
 import { playersOutside } from '../domain/matchRoster';
 import { createMatch } from '../domain/setOperations';
 import { teamPlayers } from '../domain/teams';
@@ -7,6 +8,7 @@ import type { Match, TeamData } from '../types';
 import { formatDate } from '../utils/eventDisplay';
 import type { Id } from '../utils/ids';
 import { DATE_LIMITS, formatPeriod } from '../utils/teamText';
+import GameSystemPicker from './GameSystemPicker';
 
 interface NewMatchProps {
   current: Match; // z niego pochodzi wstępnie zaznaczony skład
@@ -23,6 +25,7 @@ function NewMatch({ current, data, notice, question, onStart, onCancel, onMenu }
   const [chosenTeamId, setChosenTeamId] = useState<Id | null>(null);
   const [date, setDate] = useState('');
   const [opponent, setOpponent] = useState('');
+  const [gameSystem, setGameSystem] = useState(DEFAULT_GAME_SYSTEM);
   // Zmiany użytkownika względem wstępnego zaznaczenia: ID → czy w składzie.
   const [picks, setPicks] = useState<Record<Id, boolean>>({});
   const [showArchived, setShowArchived] = useState(false);
@@ -58,6 +61,7 @@ function NewMatch({ current, data, notice, question, onStart, onCancel, onMenu }
         ),
         date,
         opponent: opponent.trim() || null,
+        gameSystem,
       });
     }
   }
@@ -117,7 +121,14 @@ function NewMatch({ current, data, notice, question, onStart, onCancel, onMenu }
               onChange={(e) => setOpponent(e.target.value)}
             />
           </label>
-          <p className="team-hint">Datę i przeciwnika można później poprawić, a drużyny nie.</p>
+          <div className="team-field">
+            System gry
+            <GameSystemPicker value={gameSystem} onChange={setGameSystem} />
+          </div>
+          <p className="team-hint">
+            Datę, przeciwnika i system można później poprawić, a drużyny nie. W pojedynczym
+            secie można wybrać inny system.
+          </p>
         </section>
 
         <section className="team-panel team-form" aria-label="Skład na ten mecz">

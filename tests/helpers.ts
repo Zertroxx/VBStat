@@ -18,7 +18,14 @@ export const LINEUP: Lineup = { 1: P(1), 2: P(2), 3: P(3), 4: P(4), 5: P(5), 6: 
 export const LIBERO = P(7);
 
 export function config(changes: Partial<SetConfig> = {}): SetConfig {
-  return { startRotation: 1, firstServe: 'us', lineup: LINEUP, libero: null, ...changes };
+  return {
+    gameSystem: 'full_5_1',
+    startRotation: 1,
+    firstServe: 'us',
+    lineup: LINEUP,
+    libero: null,
+    ...changes,
+  };
 }
 
 export function newSet(changes: Partial<SetConfig> = {}): MatchSet {

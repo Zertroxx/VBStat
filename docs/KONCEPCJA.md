@@ -484,7 +484,7 @@ Przed rozpoczęciem rejestrowania zdarzeń użytkownik powinien określić:
 1. początkową rotację własnej drużyny — od P1 do P6;
 2. czy własna drużyna rozpoczyna set zagrywką, czy przyjęciem.
 
-Opcjonalnie podaje też ustawienie sześciu zawodników w strefach (9.6) i libero (9.7). Bez ustawienia rotacje i punkty działają tak samo, ale nie wiadomo, kto był na boisku.
+Na początku wybiera też system gry; podstawia się ten z danych meczu (9.9). Opcjonalnie podaje ustawienie sześciu zawodników w strefach (9.6) i libero (9.7, 9.9). Bez ustawienia rotacje i punkty działają tak samo, ale nie wiadomo, kto był na boisku.
 
 Konfigurację można zmienić później. Cała historia seta jest wtedy przeliczana.
 
@@ -568,7 +568,7 @@ Zapisujemy tylko to jedno ustawienie. Ustawienia w kolejnych rotacjach są wylic
 
 9.7. Libero
 
-Zasada zaakceptowana przez autora 23.12.2026. Libero nie należy do szóstki. W konfiguracji wskazujemy libero i dwóch zawodników, których zmienia (zwykle środkowych). Muszą stać naprzeciwko siebie: P1 i P4, P2 i P5 albo P3 i P6. Dzięki temu dokładnie jeden z nich jest zawsze w drugiej linii.
+Zasada zaakceptowana przez autora 23.12.2026. Dotyczy systemu "5-1 Pełny" (9.9). Libero nie należy do szóstki. W konfiguracji wskazujemy libero i dwóch zawodników, których zmienia (zwykle środkowych). Muszą stać naprzeciwko siebie: P1 i P4, P2 i P5 albo P3 i P6. Dzięki temu dokładnie jeden z nich jest zawsze w drugiej linii.
 
 Zmieniany zawodnik jest w| Kto jest na boisku
 P5 lub P6| Libero
@@ -587,6 +587,29 @@ To wyliczenie, a nie system zmian: w trakcie seta użytkownik niczego nie klika.
 Aplikacja porównuje wynik rzeczywisty z sumą dwóch pierwszych i pokazuje różnicę. Nie tworzy zdarzeń, żeby ją wyrównać. Zakończony set można otworzyć ponownie, poprawić i zakończyć z innym wynikiem. Do tego czasu jego historia jest zablokowana, także oznaczanie zdarzeń jako ulubione.
 
 Nowy set można dodać, gdy wszystkie poprzednie są zakończone. Usunąć można tylko ostatni set, jeśli nie ma w nim wpisów ani nagrań, a mecz ma więcej niż jeden set.
+
+9.9. System gry
+
+Zatwierdzone przez autora 25.12.2026. Aplikacja zna dwa systemy. W obu numer rotacji to strefa rozgrywającego, a rotacje, punkty i statystyki liczą się tak samo.
+
+System| Zasada
+5-1 Pełny| Dwóch środkowych w szóstce, libero spoza szóstki zmienia ich w drugiej linii i nie zagrywa (9.7)
+5-1 Uproszczony| Jeden środkowy i libero, obaj w szóstce i naprzeciwko siebie
+
+Zamiana w systemie uproszczonym: gdy środkowy miałby przejść z P2 na zagrywkę, a libero z P5 do P4, zamieniają się miejscami. Libero zagrywa z P1, a środkowy idzie do P4. Środkowy gra więc zawsze z przodu (P4, P3, P2), a libero zawsze z tyłu (P1, P6, P5) i zagrywa dwa razy w każdym pełnym obrocie. Zamianę liczy aplikacja, w trakcie seta niczego się nie klika.
+
+Wybór systemu:
+
+- wskazuje się go w meczu: przy zakładaniu albo w "Danych meczu"; domyślnie "5-1 Pełny";
+- konfiguracja seta podstawia system z meczu, a użytkownik może w tym secie wybrać inny;
+- system zapisuje się w danych seta, więc późniejsza zmiana w meczu nie rusza skonfigurowanych setów;
+- "Przepisz z poprzedniego seta" przenosi system razem z rotacją, ustawieniem i libero;
+- w systemie uproszczonym użytkownik wpisuje szóstkę i wskazuje libero; do wyboru są osoby z tylnej linii bez rozgrywającego i atakującego, a środkowy to osoba naprzeciwko;
+- zmiana systemu w secie przelicza strefy i ostrzeżenia; nie zmienia wyniku, historii, numerów rotacji ani przypisania zdarzeń do zawodników, a można ją cofnąć;
+- bez ustawienia w strefach system niczego nie zmienia;
+- mecze sprzed tej zmiany mają "5-1 Pełny".
+
+Inne systemy, np. 4-2, dodamy tylko na osobną decyzję.
 
 10. Dane i model przechowywania
 
@@ -619,11 +642,11 @@ Element| Co zawiera
 Drużyna| stałe ID, nazwa, oznaczenie archiwizacji
 Zawodnik| stałe ID, nazwa wyświetlana, oznaczenie archiwizacji
 Przynależność| zawodnik, drużyna, numer na koszulce, data początku, data końca
-Mecz| stałe ID, wersja reguł, nasza drużyna (ID i nazwa z chwili meczu), data, przeciwnik, skład meczowy, sety, ID bieżącego seta
+Mecz| stałe ID, wersja reguł, nasza drużyna (ID i nazwa z chwili meczu), data, przeciwnik, system gry, skład meczowy, sety, ID bieżącego seta
 Skład meczowy| ID zawodnika, jego nazwa i numer z chwili meczu, oznaczenie, czy jest w składzie
 Set| stałe ID, numer, nagrania, konfiguracja początkowa, status, wynik rzeczywisty, historia, kroki cofania
 Nagranie| stałe ID, nazwa, rodzaj (YouTube z ID filmu albo plik lokalny), oznaczenie usunięcia
-Konfiguracja seta| rotacja początkowa, kto zagrywa pierwszy, ustawienie (strefa → ID zawodnika), libero i para, którą zmienia
+Konfiguracja seta| system gry, rotacja początkowa, kto zagrywa pierwszy, ustawienie (strefa → ID zawodnika), libero i zawodnicy, z którymi się zmienia (dwóch w systemie pełnym, jeden środkowy w uproszczonym)
 Historia| jedna lista wpisów w kolejności zapisania
 
 ID meczu, setów, wpisów i zawodników są unikalne między meczami i komputerami (UUID). Nic nie mówią o kolejności: o niej decyduje miejsce na liście.

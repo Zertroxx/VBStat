@@ -33,6 +33,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `components/AddPlayers.tsx`: dodawanie zawodników do drużyny.
 - `components/RemovalBox.tsx`: potwierdzenie trwałego usunięcia.
 - `components/SetBar.tsx`: wybór seta, konfiguracja, zakończenie i ponowne otwarcie.
+- `components/GameSystemPicker.tsx`: wybór systemu gry w meczu i w secie.
 - `components/SetSetup.tsx`: formularz konfiguracji seta.
 - `components/FinishSetForm.tsx`: wynik rzeczywisty.
 - `components/SetStatus.tsx`: wynik, rotacja, skład na boisku, cofanie.
@@ -75,12 +76,13 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `utils/eventDisplay.ts`: zamiana ID na nazwy i sekund na zapis czasu.
 - `types.ts`: model danych meczu, seta i historii.
 - `data/startingTeam.ts`: drużyna początkowa; z niej pochodzą też nazwiska w meczach z wersji 1–4.
+- `data/gameSystems.ts`: systemy gry i ich ID.
 - `data/mockData.ts`: katalog akcji, wyników i rodzajów ataku z ich ID.
 - `data/legacyPlayerIds.ts`: stałe ID zawodników dla meczów z wersji 1–3. Tej tabeli nie wolno zmieniać.
 - `styles/index.css`: podstawy całej strony (czcionka, tło, marginesy).
 - `styles/App.css`: wczytuje style części ekranu z tego samego katalogu: `layout.css` (układ strony), `controls.css` (wspólne przyciski i opisy), `setup.css` (skład i sety), `status.css` (stan seta), `registration.css` (rejestracja akcji), `video.css` (odtwarzacz i nagrania), `history.css` (historia), `menu.css` (menu główne), `teams.css` (ekrany drużyn i danych meczu), `stats.css` (statystyki).
 
-Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz, aktualizacja starszego zapisu, drużyny, menu i cała aplikacja. `tests/fixtures/match-v3.json` to wzorcowy mecz zapisany wersją 3, a `match-v4.json` wersją 4. `match-v8.json` i `teams-v1.json` pilnują zgodności obecnego formatu. `tests/memoryStores.ts` to zapis w pamięci, na którym aplikacja działa bez przeglądarki. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
+Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz, aktualizacja starszego zapisu, drużyny, menu i cała aplikacja. `tests/fixtures/match-v3.json` to wzorcowy mecz zapisany wersją 3, a `match-v4.json` wersją 4. `match-v9.json` i `teams-v1.json` pilnują zgodności obecnego formatu, a `match-v8.json` aktualizacji z wersji 8. `tests/memoryStores.ts` to zapis w pamięci, na którym aplikacja działa bez przeglądarki. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
 
 ## Jak działa silnik seta
 1. Użytkownik wykonuje operację, np. usuwa zdarzenie. `setOperations.ts` zmienia historię i zapamiętuje, jak to cofnąć.
@@ -105,7 +107,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - "Błąd rotacji" w akcji "Inne": zawsze przypisany drużynie, "Drużyna" wybiera się sama (3.1).
 - Zapis w przeglądarce (localStorage): skład meczowy, sety i cofanie zostają po odświeżeniu, a otwarte karty przeglądarki się synchronizują (10).
 - Stałe ID meczu, setów, wpisów i zawodników oraz wersja reguł w meczu (10.1, 10.3).
-- Wersja formatu zapisu (obecnie 8), wersja reguł 3. Starsze zapisy są przenoszone automatycznie, a kopia sprzed zmiany zostaje w przeglądarce (np. klucz `vbstat:current-match:v6`). Zdarzenia z wersji 1 trafiają do seta 1, a aplikacja prosi o jego konfigurację. Uszkodzony zapis trafia do kopii, a zapis z nowszej wersji aplikacji nie jest nadpisywany; oba przypadki pokazują komunikat (10).
+- Wersja formatu zapisu (obecnie 9), wersja reguł 3. Starsze zapisy są przenoszone automatycznie, a kopia sprzed zmiany zostaje w przeglądarce (np. klucz `vbstat:current-match:v6`). Zdarzenia z wersji 1 trafiają do seta 1, a aplikacja prosi o jego konfigurację. Uszkodzony zapis trafia do kopii, a zapis z nowszej wersji aplikacji nie jest nadpisywany; oba przypadki pokazują komunikat (10).
 - Rejestracja zdarzenia: zawodnik lub "Drużyna", rodzaj, wynik. Katalog ma 7 rodzajów, a definicje wyników są w koncepcji. Wyniki Obrony: po ataku, asekuracja, freeball i błąd (3, 3.2.2).
 - Rodzaj ataku: "Atak po wystawie" lub "Atak sytuacyjny". Ustala go poprzednia wystawa, a użytkownik może wybrać go ręcznie i wrócić do automatycznego (3.2, 3.2.1).
 - Rozegranie: także "Błąd" (punkt przeciwnika) i "Wystawa sytuacyjna" (3.1.1).
@@ -116,7 +118,8 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Dodawanie zdarzenia do wcześniejszej akcji i wstawianie całej pominiętej akcji, z zapowiedzią skutków i jednym krokiem cofania (8.1).
 - Grupowanie w akcje: nową zaczyna "Zagrywka", "Przyjęcie" albo uproszczone zdarzenie po zdobytym punkcie; grupy można zwijać (8).
 - Sety: dodawanie, przełączanie, zakończenie z wynikiem rzeczywistym, ponowne otwarcie i usuwanie ostatniego pustego seta (9.8).
-- Przepisanie rotacji i ustawienia z poprzedniego seta w konfiguracji nowego (9.1).
+- Przepisanie systemu, rotacji i ustawienia z poprzedniego seta w konfiguracji nowego (9.1).
+- System gry „5-1 Pełny” lub „5-1 Uproszczony”: wybierany w meczu, z możliwością zmiany w secie (9.9).
 - Konfiguracja seta: rotacja początkowa, zagrywka lub przyjęcie, opcjonalnie ustawienie w strefach i libero (9.1, 9.6, 9.7).
 - Automatyczne rotacje, ręczna korekta "−" i "+", przeliczanie po każdej zmianie (9.3–9.5).
 - Punkty z tabeli, "Punkt przeciwnika" i "Błąd przeciwnika", korekty wyniku i porównanie z wynikiem rzeczywistym (3.3, 3.4, 9.8).
@@ -159,7 +162,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Szczegółowa ocena jakości wystawy, do czasu próby na jednym secie (3.2).
 - Zmiany zawodników w trakcie seta i historia ich obecności na boisku.
 - Pełny system zmian libero, np. drugi libero albo ręczne wejścia.
-- Role zawodników (rozgrywający, środkowy itd.). Aplikacja zna tylko libero i parę, którą zmienia w danym secie.
+- Role zawodników (rozgrywający, środkowy itd.). Aplikacja zna tylko system gry oraz libero i środkowych, z którymi się zmienia w danym secie.
 - Ekrany analityczne. Dane do nich są już wyliczane.
 
 ## Ograniczenia silnika seta
@@ -228,7 +231,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Korekta ręczna rotacji dotyczy ostatnio zapisanego lub właśnie edytowanego zdarzenia (9.4).
 - "Błąd rotacji" daje punkt przeciwnikowi (3.3).
 - Numer rotacji oznacza strefę rozgrywającego: P1 = rozgrywający w strefie 1 (9.6).
-- Libero jest zawsze w drugiej linii za jednego z dwóch środkowych, poza akcjami, w których ten środkowy zagrywa (9.7).
+- W systemie „5-1 Pełny” libero jest zawsze w drugiej linii za jednego z dwóch środkowych, poza akcjami, w których ten środkowy zagrywa (9.7).
 - Skład meczowy wybieramy raz na mecz, bez zmian zawodników w trakcie seta (4).
 - Wynik rzeczywisty seta jest oficjalny, a wyliczony ma charakter kontrolny (9.8).
 - Aplikacja ma być darmowa w użytkowaniu i utrzymaniu (1).

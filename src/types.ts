@@ -2,6 +2,7 @@
 // Zapisujemy tylko to, co wprowadził użytkownik. Rotacja, wynik i ustawienie na
 // boisku są zawsze wyliczane z tych danych w domain/replay.ts.
 import type { ActionId, AttackTypeId } from './data/mockData';
+import type { GameSystem } from './data/gameSystems';
 import type { Id } from './utils/ids';
 
 // Numer rotacji, a zarazem numer strefy boiska (P1–P6).
@@ -19,14 +20,16 @@ export interface Score {
 // Kto stoi w której strefie: numer strefy → ID zawodnika.
 export type Lineup = Record<Rotation, Id>;
 
-// Libero nie należy do szóstki. Zastępuje w drugiej linii jednego z dwóch
-// zawodników (zwykle środkowych), którzy stoją naprzeciwko siebie.
+// System pełny: libero spoza szóstki i dwóch zawodników (zwykle środkowych), których
+// zmienia w drugiej linii. Uproszczony: libero z szóstki i jeden środkowy, z którym
+// się zamienia. W obu ci zawodnicy stoją naprzeciwko siebie.
 export interface LiberoSetup {
   playerId: Id;
-  replaces: [Id, Id];
+  replaces: Id[];
 }
 
 export interface SetConfig {
+  gameSystem: GameSystem; // system tego seta, niezależny od późniejszych zmian w meczu
   startRotation: Rotation;
   firstServe: TeamSide; // 'us': zaczynamy zagrywką, 'opponent': przyjęciem
   lineup: Lineup | null; // null: ustawienia nie podano
@@ -174,6 +177,7 @@ export interface Match {
   team: { id: Id; name: string }; // nasza drużyna; nazwa z chwili meczu
   date: string | null; // "2026-12-24"; null: nieuzupełniona
   opponent: string | null;
+  gameSystem: GameSystem; // podpowiedź dla setów, które dopiero skonfigurujemy
   players: MatchPlayer[];
   sets: MatchSet[];
   currentSetId: Id;

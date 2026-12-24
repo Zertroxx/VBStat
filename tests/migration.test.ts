@@ -81,16 +81,19 @@ describe('aktualizacja z wersji 3', () => {
     expect(set.undo).toEqual([]);
   });
 
-  it('poza ID niczego nie zmienia', () => {
+  it('poza ID i systemem gry niczego nie zmienia', () => {
     const withoutIds = (value: unknown): unknown =>
       JSON.parse(
         JSON.stringify(value, (key, item) =>
-          ['id', 'eventId', 'playerId', 'lastServerId', 'lineup', 'libero'].includes(key)
+          ['id', 'eventId', 'playerId', 'lastServerId', 'lineup', 'libero', 'gameSystem'].includes(
+            key
+          )
             ? undefined
             : item
         )
       );
     expect(withoutIds(migrated().sets)).toEqual(withoutIds(fixture.saved.match.sets));
+    expect(migrated().sets.every(({ config }) => config?.gameSystem === 'full_5_1')).toBe(true);
   });
 
   it('nadaje unikalne ID i zachowuje powiązanie korekty ze zdarzeniem', () => {
