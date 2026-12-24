@@ -18,7 +18,7 @@ function describePoint({ event, point }: ScoringEvent, playerName: PlayerNames):
   if (event.kind === 'opponent') {
     return describeEvent(event, playerName).result;
   }
-  const { action, result } = describeEvent({ ...event, attackTypeId: null }, playerName);
+  const { action, result } = describeEvent(event, playerName);
   return `${action}: ${result} (${teamLabels[point].toLowerCase()})`;
 }
 

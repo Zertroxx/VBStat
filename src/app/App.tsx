@@ -10,7 +10,7 @@ import EventTimeEditor from '../components/EventTimeEditor';
 import SetStatus from '../components/SetStatus';
 import TopBar from '../components/TopBar';
 import VideoPanel from '../components/VideoPanel';
-import { actionTypes, defaultAttackType } from '../data/mockData';
+import { actionTypes } from '../data/mockData';
 import type { ActionId, ActionType, AttackTypeId } from '../data/mockData';
 import {
   addRecording,
@@ -39,6 +39,7 @@ import {
   finishSet,
   isEmptyMatch,
   planRallyRemoval,
+  previewAttackType,
   playersInLineups,
   removeEntry,
   removeRally,
@@ -107,7 +108,8 @@ function App() {
   const [selectedPlayer, setSelectedPlayer] = useState<SelectedPlayer>(null);
   const [selectedAction, setSelectedAction] = useState<ActionId | null>(null);
   const [selectedResult, setSelectedResult] = useState<string | null>(null);
-  const [attackType, setAttackType] = useState<AttackTypeId>(defaultAttackType);
+  // Rodzaj ataku wybrany ręcznie. null: ustala go poprzednia wystawa.
+  const [attackType, setAttackType] = useState<AttackTypeId | null>(null);
   const [editingEventId, setEditingEventId] = useState<Id | null>(null);
   // Nowy czas edytowanego zdarzenia, zapisywany dopiero z całą edycją.
   // undefined: bez zmiany, null: usunięcie czasu.
@@ -338,7 +340,7 @@ function App() {
     setSelectedPlayer(null);
     setSelectedAction(null);
     setSelectedResult(null);
-    setAttackType(defaultAttackType);
+    setAttackType(null);
     setTimeChange(undefined);
   }
 
@@ -351,7 +353,7 @@ function App() {
       setSelectedPlayer(event.playerId);
       setSelectedAction(event.actionId);
       setSelectedResult(event.resultId);
-      setAttackType(event.attackTypeId ?? defaultAttackType);
+      setAttackType(event.attackTypeId);
     }
   }
 
@@ -678,6 +680,9 @@ function App() {
               selectedAction={selectedAction}
               selectedResult={selectedResult}
               attackType={attackType}
+              automaticAttackType={
+                selectedAction === 'attack' ? previewAttackType(currentSet, editingEventId) : null
+              }
               isEditing={editingEventId !== null}
               onSelectPlayer={setSelectedPlayer}
               onChooseAction={chooseAction}

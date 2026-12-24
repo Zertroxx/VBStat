@@ -10,6 +10,8 @@ import type {
   TeamSide,
   TimelineEntry,
 } from '../types';
+import type { AttackTypeId } from '../data/mockData';
+import { automaticAttackType } from './attackType';
 import { applyLibero, lineupInRotation, lineupPlayers } from './lineup';
 import { rotationAfterServe } from './rotation';
 import { addPoints, pointFor, sumScores } from './scoring';
@@ -28,6 +30,7 @@ export interface EventContext {
   lineup: Lineup | null; // szóstka w strefach, bez libero
   court: Lineup | null; // faktycznie na boisku, z libero
   lastServerId: Id | null; // ostatni zagrywający, łącznie z tym zdarzeniem
+  attackType: AttackTypeId | null; // ręczny albo automatyczny; null: to nie atak
   point: TeamSide | null;
   scoreBefore: Score;
   scoreAfter: Score;
@@ -187,6 +190,10 @@ export function replaySet(set: Pick<MatchSet, 'id' | 'config' | 'timeline'>): Se
         servingTeam: rally.servingTeam,
         ...current,
         lastServerId,
+        attackType:
+          entry.kind === 'event' && entry.actionId === 'attack'
+            ? (entry.attackTypeId ?? automaticAttackType(rally.entries))
+            : null,
         point,
         scoreBefore,
         scoreAfter: sumScores(automaticScore, corrections),

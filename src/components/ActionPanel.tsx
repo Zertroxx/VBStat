@@ -20,12 +20,13 @@ interface ActionPanelProps {
   selectedPlayer: SelectedPlayer;
   selectedAction: ActionId | null;
   selectedResult: string | null;
-  attackType: AttackTypeId;
+  attackType: AttackTypeId | null; // wybrany ręcznie; null: automatyczny
+  automaticAttackType: AttackTypeId | null;
   isEditing: boolean;
   onSelectPlayer: (player: SelectedPlayer) => void;
   onChooseAction: (actionId: ActionId) => void;
   onSelectResult: (resultId: string) => void;
-  onSelectAttackType: (type: AttackTypeId) => void;
+  onSelectAttackType: (type: AttackTypeId | null) => void;
   onRegister: () => void;
   onCancelEdit: () => void;
 }
@@ -49,6 +50,7 @@ function ActionPanel({
   selectedAction,
   selectedResult,
   attackType,
+  automaticAttackType,
   isEditing,
   onSelectPlayer,
   onChooseAction,
@@ -122,13 +124,19 @@ function ActionPanel({
             {selectedAction === 'attack' && (
               <div className="attack-detail">
                 <p className="section-description">
-                  Rodzaj ataku
+                  Rodzaj ataku: {attackType ? 'ustalony' : 'automatyczny'}
+                  {attackType && (
+                    <button className="link-button" onClick={() => onSelectAttackType(null)}>
+                      Ustaw automatycznie
+                    </button>
+                  )}
                 </p>
                 <div className="choice-grid">
                   {attackTypes.map((type) => (
                     <button
                       key={type.id}
-                      className={`choice-button detail-button ${attackType === type.id ? 'selected' : ''}`}
+                      className={`choice-button detail-button ${(attackType ?? automaticAttackType) === type.id ? 'selected' : ''}`}
+                      aria-pressed={(attackType ?? automaticAttackType) === type.id}
                       onClick={() => onSelectAttackType(type.id)}
                     >
                       {type.label}

@@ -155,7 +155,7 @@ describe('wersja reguł', () => {
     JSON.stringify({ formatVersion: FORMAT_VERSION, match: { ...newMatch([1]), ...changes } });
 
   it('jest zapisana w meczu', () => {
-    expect(migrated().rulesVersion).toBe(1);
+    expect(migrated().rulesVersion).toBe(RULES_VERSION);
     expect(migrated(serializeMatch(newMatch([]))).rulesVersion).toBe(RULES_VERSION);
   });
 

@@ -1,4 +1,5 @@
 import { actionTypes, attackTypes } from '../data/mockData';
+import type { AttackTypeId } from '../data/mockData';
 import type { EventIssue } from '../domain/replay';
 import type { ServeHint } from '../domain/serveHints';
 import type { GameEvent, OpponentEventType, Score, TeamSide } from '../types';
@@ -64,7 +65,12 @@ export function formatTime(totalSeconds: number): string {
 }
 
 // Zamienia ID zapisane w zdarzeniu na teksty widoczne w historii.
-export function describeEvent(event: GameEvent, playerName: PlayerNames) {
+// Rodzaj ataku, ręczny lub automatyczny, daje przeliczony set (EventContext).
+export function describeEvent(
+  event: GameEvent,
+  playerName: PlayerNames,
+  attackTypeId: AttackTypeId | null = null
+) {
   if (event.kind === 'opponent') {
     return {
       player: teamLabels.opponent,
@@ -75,7 +81,7 @@ export function describeEvent(event: GameEvent, playerName: PlayerNames) {
 
   const action = actionTypes.find((item) => item.id === event.actionId);
   const result = action?.results.find((item) => item.id === event.resultId);
-  const attackType = attackTypes.find((item) => item.id === event.attackTypeId);
+  const attackType = attackTypes.find((item) => item.id === attackTypeId);
   const resultLabel = result?.label ?? 'Nieznany wynik';
 
   return {

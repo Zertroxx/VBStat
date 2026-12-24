@@ -17,6 +17,7 @@ import type {
   VolleyballEvent,
 } from '../types';
 import { findConfigProblem } from './lineup';
+import type { AttackTypeId } from '../data/mockData';
 import { replaySet } from './replay';
 import { RULES_VERSION } from './scoring';
 import { newId } from '../utils/ids';
@@ -141,6 +142,23 @@ function replaceEntry(
       entry.id === entryId && isGameEvent(entry) ? change(entry) : entry
     ),
   });
+}
+
+// Jaki rodzaj dostałby automatycznie atak dodany teraz na końcu historii albo
+// zapisany w miejscu edytowanego zdarzenia. Niczego nie zmienia.
+export function previewAttackType(set: MatchSet, eventId: Id | null): AttackTypeId | null {
+  const attack = {
+    playerId: 'team',
+    actionId: 'attack',
+    resultId: 'defended',
+    attackTypeId: null,
+  } as const;
+  const next =
+    eventId === null
+      ? addEvent(set, { kind: 'event', video: null, ...attack })
+      : updateEvent(set, eventId, attack);
+  const id = eventId ?? next.timeline.at(-1)?.id;
+  return (id && replaySet(next).contexts.get(id)?.attackType) || null;
 }
 
 // Edycja zmienia czas tylko wtedy, gdy podano `video`: moment w nagraniu albo
