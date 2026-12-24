@@ -16,6 +16,7 @@ interface EventHistoryProps {
 }
 
 // Historia seta: zdarzenia i korekty pogrupowane w akcje, które można zwijać.
+// Najnowsze są na górze. Odwracamy tylko wyświetlanie, a nie zapisaną historię.
 function EventHistory({
   replay,
   recordings,
@@ -31,12 +32,12 @@ function EventHistory({
 
   const { rallies, contexts, rotationChanges } = replay;
 
-  // Lista ma własne przewijanie, więc po dodaniu wpisu pokazujemy jej koniec.
+  // Lista ma własne przewijanie, więc po dodaniu wpisu wracamy na jej początek.
   const listRef = useRef<HTMLDivElement>(null);
   const lastEntryId = rallies.at(-1)?.entries.at(-1)?.id;
   useEffect(() => {
     if (listRef.current) {
-      listRef.current.scrollTop = listRef.current.scrollHeight;
+      listRef.current.scrollTop = 0;
     }
   }, [lastEntryId]);
 
@@ -57,7 +58,7 @@ function EventHistory({
             <span>Stan</span>
             <span></span>
           </div>
-          {rallies.map((rally) => (
+          {rallies.toReversed().map((rally) => (
             <div className="action-group" key={rally.id}>
               <button
                 className="action-group-header"
@@ -79,7 +80,7 @@ function EventHistory({
 
               {!collapsedActions[rally.id] && (
                 <div className="action-group-events">
-                  {rally.entries.map((entry) =>
+                  {rally.entries.toReversed().map((entry) =>
                     entry.kind === 'event' || entry.kind === 'opponent' ? (
                       <EventRow
                         key={entry.id}

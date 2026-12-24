@@ -16,6 +16,7 @@ interface RecordingListProps {
 
 // Nagrania seta: wybór aktywnego, dodawanie, zmiana nazwy i usuwanie.
 // Pod spodem zbiorcza lista meczu, jeśli nagrania są w kilku setach.
+// Sekcja jest zwinięta, chyba że set nie ma jeszcze żadnego nagrania.
 function RecordingList({
   recordings,
   matchRecordings,
@@ -26,6 +27,7 @@ function RecordingList({
   onRename,
   onRemove,
 }: RecordingListProps) {
+  const [isToggledOpen, setIsToggledOpen] = useState<boolean | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [link, setLink] = useState('');
   const [name, setName] = useState('');
@@ -33,6 +35,8 @@ function RecordingList({
   const [renamed, setRenamed] = useState<{ id: string; name: string } | null>(null);
 
   const setsWithRecordings = new Set(matchRecordings.map((item) => item.setId));
+  const isOpen = isToggledOpen ?? recordings.length === 0;
+  const active = recordings.find((recording) => recording.id === activeId);
   const showForm = isAdding || recordings.length === 0;
 
   function closeForm() {
@@ -63,15 +67,22 @@ function RecordingList({
   return (
     <div className="recordings">
       <div className="recordings-heading">
-        <h3>Nagrania seta</h3>
-        {!showForm && (
+        <button
+          className="recordings-toggle"
+          aria-expanded={isOpen}
+          onClick={() => setIsToggledOpen(!isOpen)}
+        >
+          <span aria-hidden="true">{isOpen ? '▾' : '▸'}</span> Nagrania seta ({recordings.length})
+          {active && <small>{active.name}</small>}
+        </button>
+        {isOpen && !showForm && (
           <button className="secondary-button" onClick={() => setIsAdding(true)}>
             Dodaj nagranie
           </button>
         )}
       </div>
 
-      {recordings.length > 0 && (
+      {isOpen && recordings.length > 0 && (
         <ul className="recording-list">
           {recordings.map((recording, index) => (
             <li key={recording.id}>
@@ -130,7 +141,7 @@ function RecordingList({
         </ul>
       )}
 
-      {showForm && (
+      {isOpen && showForm && (
         <form className="recording-form" onSubmit={submitNew}>
           <input
             aria-label="Link do nagrania z YouTube"
@@ -163,7 +174,7 @@ function RecordingList({
         </form>
       )}
 
-      {setsWithRecordings.size > 1 && (
+      {isOpen && setsWithRecordings.size > 1 && (
         <details className="match-recordings">
           <summary>Wszystkie nagrania meczu ({matchRecordings.length})</summary>
           <ul>

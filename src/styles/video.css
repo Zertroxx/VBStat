@@ -54,9 +54,30 @@
   gap: 12px;
 }
 
-.recordings-heading h3 {
-  margin: 0;
+/* Kliknięcie nagłówka zwija lub rozwija sekcję */
+.recordings-toggle {
+  min-width: 0;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: #edf0f5;
   font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.recordings-toggle:hover {
+  color: #8bb8ed;
+}
+
+/* Nazwa aktywnego nagrania, widoczna także po zwinięciu */
+.recordings-toggle small {
+  margin-left: 8px;
+  color: #9eacbf;
+  font-size: 13px;
+  font-weight: 400;
 }
 
 /* Nagrania obok siebie, w razie potrzeby w kilku wierszach */

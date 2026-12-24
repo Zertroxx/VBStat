@@ -79,7 +79,8 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Nagrania YouTube w secie (11.4): dodawanie linku, nazwa, usuwanie, przełączanie i zbiorcza lista meczu.
 - Odtwarzacz YouTube: odtwórz/pauza, 5 sekund w tył i w przód (11.4).
 - Timestampy (11.4): czas zapisuje się sam przy rejestracji, a kliknięcie go w historii pokazuje dany moment i zatrzymuje film. Działa też w zakończonym secie.
-- Historia przewija się osobno, żeby film był blisko (5).
+- Historia przewija się osobno, żeby film był blisko, a najnowsze wpisy są na górze (5).
+- Sekcja nagrań seta jest zwijana.
 - Eksport meczu do pliku i import na innym komputerze (11.4). Import sprawdza plik, pyta o zgodę i zachowuje kopię zastąpionego meczu (jedną, klucz `vbstat:previous-match`). Uszkodzony plik lub brak miejsca na kopię niczego nie zmienia.
 
 ## Częściowo gotowe
@@ -121,7 +122,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Zdarzenie dostaje czas dopiero po włączeniu filmu. Wcześniej zapisuje się bez timestampu, a panel o tym informuje.
 - Po kliknięciu w film klawiatura należy do YouTube. `Ctrl+Z` działa znów, gdy mysz opuści film.
 - Po odświeżeniu strony film zaczyna się od początku; do miejsca pracy wraca się kliknięciem ostatniego timestampu.
-- Do sprawdzenia na prawdziwym filmie: dokładność czasu i zachowanie podczas reklam.
+- Autor sprawdził odtwarzacz na prawdziwym filmie (24.12.2026, Opera GX). Zachowanie podczas reklam nie jest opisane.
 
 ## Ograniczenia pliku meczu
 - Plik zawiera ID zawodników, a ich lista jest w kodzie (`mockData.ts`). Oba komputery powinny mieć tę samą wersję aplikacji.

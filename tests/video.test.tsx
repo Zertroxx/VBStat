@@ -157,7 +157,16 @@ describe('nagrania i timestampy w aplikacji', () => {
     click('Zarejestruj akcję');
   }
 
+  // Sekcja nagrań jest zwinięta, gdy set ma już nagranie.
+  function openRecordings() {
+    const toggle = screen.getByRole('button', { name: /Nagrania seta/ });
+    if (toggle.getAttribute('aria-expanded') === 'false') {
+      fireEvent.click(toggle);
+    }
+  }
+
   function addRecording(link: string, name = '') {
+    openRecordings();
     if (!screen.queryByLabelText('Link do nagrania z YouTube')) {
       click('Dodaj nagranie');
     }
@@ -166,6 +175,7 @@ describe('nagrania i timestampy w aplikacji', () => {
     });
     fireEvent.change(screen.getByLabelText('Nazwa nagrania'), { target: { value: name } });
     click('Dodaj');
+    openRecordings();
   }
 
   function finish() {
@@ -245,10 +255,10 @@ describe('nagrania i timestampy w aplikacji', () => {
     player.time = 20;
     click('Punkt przeciwnika');
     player.time = 500;
-    fireEvent.click(screen.getAllByRole('button', { name: 'Edytuj zdarzenie' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Edytuj zdarzenie' }).toReversed()[0]);
     click(/Tomek K\./);
     click('Zapisz zmiany');
-    fireEvent.click(screen.getAllByRole('button', { name: 'Edytuj zdarzenie' })[1]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Edytuj zdarzenie' }).toReversed()[1]);
     click('Błąd przeciwnika');
     expect(marks()).toEqual([10, 20]);
     expect(events(saved().sets[0])[0]).toMatchObject({ playerId: 2 });
@@ -357,6 +367,7 @@ describe('nagrania i timestampy w aplikacji', () => {
     expect(screen.getByText('Wszystkie nagrania meczu (2)')).toBeTruthy();
 
     fireEvent.click(screen.getByText('Set pierwszy'));
+    openRecordings();
     expect(screen.getByRole('button', { name: '1. Set pierwszy' })).toBeTruthy();
     expect((await playerReady()).options.videoId).toBe('WH3BUlqTc-4');
   });
@@ -387,5 +398,37 @@ describe('nagrania i timestampy w aplikacji', () => {
     await playAt(41);
     register(/Marek S\./, 'Zagrywka', 'As');
     expect(marks()).toEqual([null, 41]);
+  });
+
+  it('sekcja nagrań zwija się po dodaniu pierwszego i pokazuje nazwę aktywnego', () => {
+    render(<App />);
+    const toggle = () => screen.getByRole('button', { name: /Nagrania seta/ });
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
+    fireEvent.change(screen.getByLabelText('Link do nagrania z YouTube'), {
+      target: { value: LINK_1 },
+    });
+    click('Dodaj');
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+    expect(toggle().textContent).toContain('Nagranie 1');
+    expect(screen.queryByRole('button', { name: 'Dodaj nagranie' })).toBeNull();
+    fireEvent.click(toggle());
+    expect(screen.getByRole('button', { name: 'Dodaj nagranie' })).toBeTruthy();
+  });
+
+  it('historia pokazuje najnowsze zdarzenia na górze, a zapis zostaje chronologiczny', () => {
+    const { container } = render(<App />);
+    configure();
+    register(/Marek S\./, 'Zagrywka', 'Udana');
+    click('Punkt przeciwnika');
+    register(/Tomek K\./, 'Przyjęcie', 'Błąd');
+    const texts = (selector: string) =>
+      [...container.querySelectorAll(selector)].map((item) => item.textContent);
+    expect(texts('.action-group-header strong')).toEqual(['Akcja 2', 'Akcja 1']);
+    expect(texts('.event-player')).toEqual(['Tomek K.', 'Przeciwnik', 'Marek S.']);
+    expect(events(saved().sets[0]).map((event) => event.kind)).toEqual([
+      'event',
+      'opponent',
+      'event',
+    ]);
   });
 });
