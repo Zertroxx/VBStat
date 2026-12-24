@@ -71,7 +71,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - "Błąd rotacji" w akcji "Inne": zawsze przypisany drużynie, "Drużyna" wybiera się sama (3.1).
 - Zapis w przeglądarce (localStorage): skład meczowy, sety i cofanie zostają po odświeżeniu, a otwarte karty przeglądarki się synchronizują (10).
 - Wersja formatu zapisu (obecnie 3). Starsze zapisy są przenoszone automatycznie, a kopia sprzed zmiany zostaje w przeglądarce (np. klucz `vbstat:current-match:v2`). Zdarzenia z wersji 1 trafiają do seta 1, a aplikacja prosi o jego konfigurację. Uszkodzony zapis trafia do kopii, a zapis z nowszej wersji aplikacji nie jest nadpisywany; oba przypadki pokazują komunikat (10).
-- Rejestracja zdarzenia: zawodnik lub "Drużyna", rodzaj, wynik. Katalog 7 rodzajów i ich wyników jest zgodny z koncepcją, gdzie są też definicje (3).
+- Rejestracja zdarzenia: zawodnik lub "Drużyna", rodzaj, wynik. Katalog ma 7 rodzajów, a definicje wyników są w koncepcji. Zmiany w Rozegraniu i Obronie z 24.12.2026 nie są jeszcze wdrożone (3).
 - Dla ataku wybór: "Atak po wystawie" lub "Atak sytuacyjny" (3.2).
 - Reset formularza po zapisaniu zdarzenia (6).
 - Anulowanie edycji przyciskiem "Anuluj", bez zmiany zapisanego zdarzenia (7).
