@@ -110,7 +110,8 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Skróty klawiszowe rejestracji zdarzeń (6).
 - "Błąd" i "Wystawa sytuacyjna" w Rozegraniu oraz automatyczny rodzaj ataku (3.1.1, 3.2.1).
 - Rodzaje obrony: po ataku, asekuracja, freeball (3.2.2).
-- Dodawanie zdarzenia do wcześniejszej akcji (8.1).
+- Nazwa ataku "Nieskończony" zamiast "Wybroniony" (3.1.1).
+- Dodawanie zdarzenia lub całej akcji we wcześniejsze miejsce (8.1).
 - Edycja pełnej listy zawodników; jest wpisana w `mockData.ts` (4).
 
 ### Dane (1, 10)
@@ -156,13 +157,10 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Nagłówki kolumn historii lekko przesunięte względem wierszy.
 
 ## Do ustalenia przez autora
-1. Wyniki i punkty dla asekuracji i freeballa (3.2.2): propozycja czeka na zatwierdzenie.
-2. Dodawanie całej pominiętej akcji między istniejące: czy ma wejść razem z dodawaniem zdarzenia (8.1).
-3. Nowy mecz przed Supabase: czy wystarczy jeden bieżący mecz, jak teraz, a lista meczów powstanie dopiero z bazą.
-4. Wygląd dodawania zdarzenia do wcześniejszej akcji (8.1).
-5. Przed Supabase: kto widzi statystyki zawodników oraz szczegóły edycji przez jedną osobę i wspólnych ulubionych (10.3).
-6. Skróty klawiszowe rejestracji zdarzeń (6).
-7. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.
+1. Wygląd dodawania zdarzenia i całej akcji oraz ewentualne przenoszenie akcji przeciąganiem (8.1).
+2. Przed Supabase: kto widzi statystyki zawodników oraz szczegóły edycji przez jedną osobę i wspólnych ulubionych (10.3).
+3. Skróty klawiszowe rejestracji zdarzeń (6).
+4. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.
 
 ## Ustalone zasady
 - Nagrania należą do seta, a zasady odtwarzacza i timestampów opisuje koncepcja (11.4).
@@ -172,11 +170,14 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Edycja lub usunięcie zdarzenia przelicza automatyczne rotacje kolejnych zdarzeń aż do najbliższej korekty ręcznej (9.5).
 - Korekta ręczna tworzy checkpoint z rotacją i ostatnim znanym zagrywającym; zmiany przed nim nie wpływają na rotacje za nim (9.5).
 - "Błąd rotacji" jest zawsze przypisany drużynie (3).
-- Wyniki i rodzaje ataku zostają bez zmian. Rozegranie dostaje "Błąd" (punkt przeciwnika) i "Wystawę sytuacyjną" (bez zmiany wyniku) (3.1.1).
+- Wyniki i rodzaje ataku zostają, zmienia się tylko nazwa "Wybroniony" na "Nieskończony": piłka pozostała w grze (3.1.1). Rozegranie dostaje "Błąd" (punkt przeciwnika) i "Wystawę sytuacyjną" (bez zmiany wyniku) (3.1.1).
 - Atak bezpośrednio po wystawie sytuacyjnej jest domyślnie sytuacyjny, a ręczny wybór ma pierwszeństwo (3.2.1).
 - Katalog bloku zostaje bez zmian. Aut po bloku to "Bez efektu" i "Punkt przeciwnika" (3.1.1).
-- Obrona ma trzy rodzaje, rozdzielone w danych i statystykach (3.2.2).
+- Obrona ma trzy rodzaje, rozdzielone w danych i statystykach. Asekuracja nie ma wyniku "Błąd": nieudaną zapisujemy jako "Atak: Zablokowany" (3.2.2).
 - Nowy mecz wymaga naszej drużyny i daty, a przeciwnik jest opcjonalny (10.3).
+- Do czasu Supabase jest jeden bieżący mecz, a nowy nigdy nie nadpisuje go bez ostrzeżenia i możliwości zapisu do pliku (10.3).
+- Późniejsze zmiany danych zawodnika nie zmieniają historycznych składów meczowych (10.3).
+- Zakończony set można ponownie otworzyć i edytować (9.8).
 - "Drużyna" służy tylko akcji "Inne", np. błędom całego zespołu; zasadę można ustawić osobno dla każdego wyniku (3.1).
 - Korekta ręczna rotacji dotyczy ostatnio zapisanego lub właśnie edytowanego zdarzenia (9.4).
 - "Błąd rotacji" daje punkt przeciwnikowi (3.3).

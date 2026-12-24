@@ -24,7 +24,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 ## Zadania
 
 ### Zmiany po audycie modelu danych
-- **Status:** plan do zatwierdzenia przez autora
+- **Status:** plan zatwierdzony kierunkowo przez autora (24.12.2026); etap 1 do zrobienia
 - **Cel:** przygotować dane na wiele meczów, drużyn i Supabase, bez przebudowy działającej aplikacji.
 - **Zasady:** `KONCEPCJA.md`, punkty 3.1.1, 3.2.1, 3.2.2, 4.2, 8.1 i 10.3.
 - **W każdym etapie:** osobny pull request z testami, następny dopiero po akceptacji poprzedniego. Dotychczasowy mecz otwiera się bez utraty danych, a zasady punktacji, rotacji, libero, akcji, nagrań, korekt i cofania się nie zmieniają.
@@ -33,9 +33,9 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 |---|---|---|
 | 1 | Stałe ID i wersja reguł | – |
 | 2 | Drużyna, zawodnicy i dane meczu w zapisie | 1 |
-| 3 | Rozegranie i automatyczny rodzaj ataku | 1 |
-| 4 | Rodzaje obrony | 3, zatwierdzone wyniki i punkty |
-| 5 | Dodawanie zdarzenia do wcześniejszej akcji | 3, zatwierdzony wygląd |
+| 3 | Rozegranie, nazwa "Nieskończony" i automatyczny rodzaj ataku | 1 |
+| 4 | Rodzaje obrony | 3 |
+| 5 | Dodawanie zdarzenia lub całej akcji we wcześniejsze miejsce | 3, zatwierdzony wygląd |
 | 6 | Ekran drużyn i zawodników | 2 |
 | 7 | Nowy mecz i dane meczu | 6 |
 | 8 | Przygotowanie do Supabase | 7, decyzje o dostępie |
@@ -54,15 +54,17 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 - **Gotowe, gdy:**
   - Nazwiska i numery nie pochodzą już z listy w kodzie.
   - Plik meczu pokazuje właściwe nazwiska także na komputerze, który ich nie zna.
-  - Zmiana numeru zawodnika w drużynie nie zmienia numeru w starym meczu.
+  - Zmiana nazwy, numeru lub drużyny zawodnika nie zmienia składu w starym meczu.
   - Dotychczasowy mecz bez daty działa normalnie, a nagłówek nie pokazuje zmyślonych danych.
 
-#### Etap 3. Rozegranie i automatyczny rodzaj ataku
-- **Zakres:** wyniki "Błąd" i "Wystawa sytuacyjna", automatyczny rodzaj ataku.
+#### Etap 3. Rozegranie, nazwa "Nieskończony" i automatyczny rodzaj ataku
+- **Zakres:** wyniki "Błąd" i "Wystawa sytuacyjna", automatyczny rodzaj ataku, zmiana nazwy "Wybroniony" na "Nieskończony".
 - **Gotowe, gdy:**
+  - Panel i historia, także w starych meczach, pokazują "Nieskończony". Punkty się nie zmieniają.
   - "Błąd" daje punkt przeciwnikowi, a "Wystawa sytuacyjna" nie zmienia wyniku.
   - Wystawa sytuacyjna, potem atak: atak jest sytuacyjny bez dodatkowego kliknięcia.
   - Zmiana wystawy na pozytywną zmienia ten atak na "po wystawie", chyba że rodzaj wybrano ręcznie.
+  - W danych da się odróżnić rodzaj automatyczny od ręcznego.
   - Usunięcie wystawy i cofnięcie usunięcia działają tak samo.
   - Atak w następnej akcji nie jest sytuacyjny.
   - Rodzaj starych ataków się nie zmienia.
@@ -72,16 +74,17 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 - **Gotowe, gdy:**
   - Zwykła obrona wymaga tylu kliknięć co dziś, a pozostałe rodzaje o jedno więcej.
   - Rodzaj widać w historii i można go zmienić w edycji.
-  - Punkty są zgodne z zatwierdzoną tabelą.
+  - Punkty są zgodne z tabelą w `KONCEPCJA.md` (3.2.2), a asekuracja nie ma wyniku "Błąd".
   - Stare obrony mają te same wyniki i punkty.
 
-#### Etap 5. Dodawanie zdarzenia do wcześniejszej akcji
-- **Zakres:** najpierw projekt wyglądu do akceptacji, potem kod.
+#### Etap 5. Dodawanie zdarzenia lub całej akcji we wcześniejsze miejsce
+- **Zakres:** najpierw projekt wyglądu do akceptacji, potem kod. Projekt oceni też przenoszenie akcji przez przeciąganie.
 - **Gotowe, gdy:**
   - Zdarzenie trafia dokładnie w wybrane miejsce, niezależnie od czasu w nagraniu.
-  - Wynik, rotacje, akcje i rodzaj ataku są przeliczone, a ręczne korekty zostają.
+  - Całą pominiętą akcję można wstawić między istniejące, a kolejność pozostałych zdarzeń się nie zmienia.
+  - Wynik, rotacje, akcje, ostrzeżenia i rodzaj ataku są przeliczone, a ręczne korekty zostają.
   - Aplikacja uprzedza, gdy zmienią się granice akcji lub pojawi się drugi punkt.
-  - Całość cofa jeden krok.
+  - Całość, także wstawioną akcję, cofa jedno `Ctrl+Z`.
   - Działa też w zakończonym secie po jego otwarciu.
 
 #### Etap 6. Ekran drużyn i zawodników
@@ -96,7 +99,9 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 - **Gotowe, gdy:**
   - Nie da się rozpocząć nowego meczu bez drużyny i daty, a bez przeciwnika się da.
   - Skład wybieramy z zawodników, którzy byli w drużynie w dniu meczu.
-  - Poprzedni mecz nie znika bez potwierdzenia i kopii.
+  - Przed zastąpieniem meczu aplikacja ostrzega i pozwala zapisać go do pliku.
+  - Poprzedni mecz da się ponownie wczytać z pliku.
+  - Aplikacja uprzedza też o zastąpieniu wcześniejszej kopii w przeglądarce.
 
 #### Etap 8. Przygotowanie do Supabase
 - **Zakres:** opis tabel, ról i zasad dostępu (RLS); oddzielenie zapisu od reszty aplikacji. Bez łączenia z bazą.
