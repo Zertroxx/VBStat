@@ -413,6 +413,10 @@
   line-height: 1.45;
 }
 
+.team-note .link-button {
+  margin: 0 0 0 6px;
+}
+
 .team-warning {
   border-color: #a8843f;
   background: #3d3220;

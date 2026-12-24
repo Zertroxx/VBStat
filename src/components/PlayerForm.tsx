@@ -218,14 +218,14 @@ function PlayerForm({
         <p className="team-hint">
           {player.isArchived
             ? 'Zawodnik jest w archiwum, więc nie widać go na listach wyboru.'
-            : 'Archiwizacja ukrywa zawodnika na listach wyboru we wszystkich drużynach. Można ją cofnąć.'}
+            : 'Ukrywa zawodnika na listach wyboru. Można to cofnąć. Odejście z jednej drużyny to data w polu „Do”.'}
         </p>
         <button
           type="button"
           className="secondary-button"
           onClick={() => onSetArchived(!player.isArchived)}
         >
-          {player.isArchived ? 'Przywróć z archiwum' : 'Archiwizuj'}
+          {player.isArchived ? 'Przywróć z archiwum' : 'Archiwizuj we wszystkich drużynach'}
         </button>
       </div>
 

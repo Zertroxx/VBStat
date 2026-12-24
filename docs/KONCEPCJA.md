@@ -276,7 +276,7 @@ Usuwanie i archiwizacja:
 
 - odejście z drużyny zapisujemy datą końca, a nie usunięciem zawodnika; jego mecze, zdarzenia i statystyki zostają bez zmian;
 - drużyn i zawodników, którzy mają zapisane mecze, nie można trwale usunąć, bo zdarzenia i ustawienia wskazywałyby na nieistniejące osoby; można ich zarchiwizować, wtedy znikają z list wyboru;
-- archiwizacja zawodnika działa we wszystkich drużynach i można ją cofnąć;
+- archiwizacja zawodnika działa we wszystkich drużynach i można ją cofnąć; gdy należy do kilku, aplikacja najpierw o tym uprzedza i przypomina, że odejście z jednej drużyny to data końca;
 - archiwizacja i zmiany na ekranie drużyn nie zmieniają zapisanych składów meczowych ani zdarzeń;
 - trwale usunąć można tylko wpis dodany przez pomyłkę, z którym nie wiążą się żadne mecze; osobę, która należy też do innej drużyny, usuwa się tylko z wybranej;
 - usunięcie drużyny usuwa jej okresy i numery, a zawodnicy zostają i można ich dodać do innej.

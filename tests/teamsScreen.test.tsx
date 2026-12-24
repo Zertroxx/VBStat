@@ -263,7 +263,9 @@ describe('ekran', () => {
     const match = loadMatch().match;
     click('Edytuj: Marek S.');
     const form = () => within(screen.getByRole('region', { name: 'Edycja: Marek S.' }));
-    fireEvent.click(form().getByRole('button', { name: 'Archiwizuj' }));
+    click('Archiwizuj we wszystkich drużynach');
+    // Tylko jedna drużyna, więc nie ma o co pytać.
+    expect(window.confirm).not.toHaveBeenCalled();
     expect(rowNames()).not.toContain('Marek S.');
     expect(member(saved(), P(1))).toMatchObject({ group: 'archived', shown: { number: 16 } });
     // Archiwum drużyny: znika z listy, ale da się ją pokazać i przywrócić.
@@ -275,6 +277,32 @@ describe('ekran', () => {
     fireEvent.click(form().getByRole('button', { name: 'Przywróć z archiwum' }));
     expect(saved()).toEqual(createStartingTeamData());
     expect(loadMatch().match).toEqual(match);
+  });
+
+  it('zawodnika z kilku drużyn archiwizuje po zgodzie, a „Cofnij” go przywraca', () => {
+    openTeams(twoTeams());
+    vi.mocked(window.confirm).mockReturnValue(false);
+    click('Edytuj: Tomek K.');
+    type(screen.getByLabelText('Numer'), '8');
+    click('Archiwizuj we wszystkich drużynach');
+    const question = vi.mocked(window.confirm).mock.calls[0][0];
+    expect(question).toContain('„Moja drużyna”, „Turniej”');
+    expect(question).toContain('polu „Do”');
+    // Odmowa niczego nie zmienia, także w otwartym formularzu.
+    expect(saved()).toEqual(twoTeams());
+    expect(screen.getByLabelText<HTMLInputElement>('Numer').value).toBe('8');
+
+    vi.mocked(window.confirm).mockReturnValue(true);
+    click('Archiwizuj we wszystkich drużynach');
+    expect([member(saved(), P(2))!.group, member(saved(), P(2), CUP)!.group]).toEqual([
+      'archived',
+      'archived',
+    ]);
+    expect(screen.getByText(/w każdej z jego drużyn/)).toBeTruthy();
+    click('Cofnij');
+    expect(saved()).toEqual(twoTeams());
+    expect(screen.queryByRole('button', { name: 'Cofnij' })).toBeNull();
+    expect(rowNames()).toContain('Tomek K.');
   });
 
   it('drużynę turniejową składa ze znanych i nowych osób', () => {

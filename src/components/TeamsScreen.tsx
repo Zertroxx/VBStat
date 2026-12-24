@@ -9,7 +9,7 @@ import {
   teamMembers,
 } from '../domain/teamEdits';
 import type { MemberGroup } from '../domain/teamEdits';
-import type { Match, TeamData } from '../types';
+import type { Match, Player, TeamData } from '../types';
 import { currentDay } from '../utils/dates';
 import { newId } from '../utils/ids';
 import type { Id } from '../utils/ids';
@@ -19,7 +19,7 @@ import PlayerForm from './PlayerForm';
 import RemovalBox from './RemovalBox';
 
 const GROUPS: { id: MemberGroup; label: string; empty: string }[] = [
-  { id: 'current', label: 'Obecni', empty: 'Ta drużyna nie ma jeszcze zawodników.' },
+  { id: 'current', label: 'Obecni', empty: 'Nikogo nie ma teraz w tej drużynie.' },
   { id: 'former', label: 'Byli', empty: 'Nikt nie odszedł z tej drużyny.' },
   { id: 'archived', label: 'Zarchiwizowani', empty: 'Archiwum jest puste.' },
 ];
@@ -55,6 +55,8 @@ function TeamsScreen({
   const [teamName, setTeamName] = useState('');
   const [isRemovingTeam, setIsRemovingTeam] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  // Zawodnik zarchiwizowany przed chwilą, do przycisku "Cofnij" w komunikacie.
+  const [justArchivedId, setJustArchivedId] = useState<Id | null>(null);
   const hasChanges = useRef(false); // niezapisane zmiany w otwartym formularzu
 
   const today = currentDay();
@@ -103,6 +105,7 @@ function TeamsScreen({
     setNaming(null);
     setIsRemovingTeam(false);
     setMessage(null);
+    setJustArchivedId(null);
   }
 
   function saveAndClose(next: TeamData, text: string) {
@@ -171,6 +174,36 @@ function TeamsScreen({
       next,
       nextGroup === group ? `Zapisano „${name}”.` : `Zapisano „${name}”. Jest teraz na liście „${label}”.`
     );
+  }
+
+  // Archiwum obejmuje wszystkie drużyny, więc przy kilku najpierw to wyjaśnia.
+  function archivePlayer({ id, name }: Player) {
+    const teamNames = data.teams
+      .filter((item) => data.memberships.some((m) => m.teamId === item.id && m.playerId === id))
+      .map((item) => `„${item.name}”`);
+    const question = [
+      `Zarchiwizować zawodnika „${name}” we wszystkich drużynach?`,
+      `Zniknie z list wyboru w drużynach: ${teamNames.join(', ')}. Zapisane mecze się nie zmienią.`,
+      'Jeśli odszedł tylko z jednej z nich, anuluj i wpisz tam datę w polu „Do”.',
+    ].join('\n\n');
+    if ((teamNames.length > 1 && !window.confirm(question)) || !leaveForm()) {
+      return;
+    }
+    onChange(changePlayer(data, id, { isArchived: true }));
+    setMessage(
+      `Zawodnik „${name}” jest w archiwum. Znajdziesz go na liście „Zarchiwizowani” ${
+        teamNames.length > 1 ? 'w każdej z jego drużyn' : 'w tej drużynie'
+      }.`
+    );
+    setJustArchivedId(id);
+  }
+
+  function restorePlayer(playerId: Id) {
+    if (leaveForm()) {
+      const name = data.players.find(({ id }) => id === playerId)?.name;
+      onChange(changePlayer(data, playerId, { isArchived: false }));
+      setMessage(`Przywrócono z archiwum: „${name}”.`);
+    }
   }
 
   function nameForm(label: string, button: string) {
@@ -301,7 +334,12 @@ function TeamsScreen({
 
               {message && (
                 <p className="team-note" role="status">
-                  {message}
+                  {message}{' '}
+                  {justArchivedId && (
+                    <button className="link-button" onClick={() => restorePlayer(justArchivedId)}>
+                      Cofnij
+                    </button>
+                  )}
                 </p>
               )}
               {isRemovingTeam && removalProblem === null && (
@@ -420,14 +458,9 @@ function TeamsScreen({
                 hasChanges.current = true;
               }}
               onSave={(next) => savePlayer(next, edited.player.id)}
-              onSetArchived={(isArchived) => {
-                if (!hasChanges.current || leaveForm()) {
-                  savePlayer(
-                    changePlayer(data, edited.player.id, { isArchived }),
-                    edited.player.id
-                  );
-                }
-              }}
+              onSetArchived={(isArchived) =>
+                isArchived ? archivePlayer(edited.player) : restorePlayer(edited.player.id)
+              }
               onRemove={(next) => saveAndClose(next, `Usunięto „${edited.player.name}”.`)}
               onCancel={leaveForm}
             />
