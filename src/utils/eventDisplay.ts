@@ -1,5 +1,6 @@
 import { actionTypes, attackTypes, roster } from '../data/mockData';
 import type { EventIssue } from '../domain/replay';
+import type { ServeHint } from '../domain/serveHints';
 import type { GameEvent, OpponentEventType, Score, TeamSide } from '../types';
 
 export const opponentEventLabels: Record<OpponentEventType, string> = {
@@ -32,6 +33,22 @@ export function playerName(playerId: number | 'team'): string {
   return playerId === 'team'
     ? 'Drużyna'
     : roster.find((item) => item.id === playerId)?.name ?? 'Nieznany zawodnik';
+}
+
+// Opis podpowiedzi o zagrywce, widoczny po najechaniu na znak na belce akcji.
+export function describeServeHint(hint: ServeHint): string {
+  switch (hint.kind) {
+    case 'wrong_team': {
+      const who = hint.expected === 'us' ? 'powinniśmy zagrywać my' : 'powinien zagrywać przeciwnik';
+      return hint.isSetStart
+        ? `Według konfiguracji na początku seta ${who}. Może brakować pierwszej akcji.`
+        : `Według poprzedniego punktu ${who}. Może brakować akcji.`;
+    }
+    case 'server_changed':
+      return `${hint.isFullTurn ? 'Minął pełny obrót' : 'Utrzymaliśmy zagrywkę'}, więc powinien zagrywać ${playerName(hint.expectedPlayerId)}, chyba że brakuje akcji albo była zmiana zawodnika.`;
+    case 'server_repeated':
+      return `Po odzyskaniu zagrywki znów zagrywa ${playerName(hint.playerId)}, a powinien kolejny zawodnik. Sprawdź zagrywającego i czy nie brakuje akcji.`;
+  }
 }
 
 // Zamienia sekundy na zapis 00:00, a od godziny wzwyż na 1:00:00.

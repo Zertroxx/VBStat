@@ -334,6 +334,14 @@ Ustalone zasady:
 
 O rotacji decyduje wyłącznie to, kto zagrywa. Wynik akcji i ustawienie zawodników nie zmieniają rotacji. Jeśli według ustawienia w strefie 1 stoi kto inny niż zagrywający, aplikacja tylko pokazuje ostrzeżenie.
 
+Podpowiedzi o kolejności zagrywki (zatwierdzone przez autora 24.12.2026) są wyłącznie informacyjne: nie zatrzymują filmu, nie blokują rejestracji i niczego nie poprawiają. Pojawiają się na belce akcji, gdy:
+
+- zagrywa drużyna, która nie zdobyła poprzedniego punktu, a w pierwszej akcji inna niż w konfiguracji seta;
+- utrzymaliśmy zagrywkę, a zagrywa inny zawodnik;
+- odzyskaliśmy zagrywkę, a zagrywa ten sam zawodnik co przed jej stratą (chyba że minął pełny obrót).
+
+Nie pojawiają się po akcji bez punktu, z kilkoma punktami ani po ręcznej korekcie wyniku lub rotacji. Po takiej luce, a także po akcji z niewłaściwą drużyną, zagrywających porównujemy dopiero od kolejnej zapisanej zagrywki. Poprawienie rotacji ręcznie przy samej zagrywce też usuwa podpowiedź o zawodniku.
+
 9.4. Korekta ręczna
 
 Automatyczne wykrywanie jest podstawowym sposobem pracy, ale użytkownik musi mieć możliwość ręcznej korekty.
