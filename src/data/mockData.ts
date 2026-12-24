@@ -83,8 +83,9 @@ export const actionTypes: ActionType[] = [
     label: 'Obrona',
     assignee: 'player',
     results: [
-      { id: 'defended', label: 'Obrona' },
-      { id: 'counterattack', label: 'Obrona do kontry' },
+      { id: 'after_attack', label: 'Obrona po ataku' },
+      { id: 'cover', label: 'Asekuracja' },
+      { id: 'freeball', label: 'Freeball' },
       { id: 'error', label: 'Błąd' },
     ],
   },

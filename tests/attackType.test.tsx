@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/app/App';
 import type { AttackTypeId } from '../src/data/mockData';
+import { RULES_VERSION } from '../src/domain/scoring';
 import {
   addEvent,
   correctRotation,
@@ -66,7 +67,7 @@ describe('automatyczny rodzaj ataku', () => {
   it('działa tylko na zdarzenie bezpośrednio po wystawie', () => {
     const twice = attack(attack(situational(), null, 'defended'));
     expect(types(twice)).toEqual(['situational', 'after_set']);
-    expect(types(attack(add(situational(), 3, 'defense', 'defended')))).toEqual(['after_set']);
+    expect(types(attack(add(situational(), 3, 'defense', 'after_attack')))).toEqual(['after_set']);
   });
 
   it('ręczne korekty wyniku i rotacji nie przerywają powiązania', () => {
@@ -135,7 +136,7 @@ describe('zapis', () => {
     old.formatVersion = 5;
     old.match.rulesVersion = 1;
     const result = readMatch(JSON.stringify(old));
-    expect(result).toMatchObject({ kind: 'match', skipped: 0, match: { rulesVersion: 2 } });
+    expect(result).toMatchObject({ kind: 'match', skipped: 0, match: { rulesVersion: RULES_VERSION } });
     const migrated = result.kind === 'match' ? result.match.sets[0] : set;
     expect(migrated).toEqual(set);
     expect(types(changeSetting(migrated, 0, 'situational'))).toEqual(['after_set', 'situational']);

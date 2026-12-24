@@ -24,7 +24,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 ## Zadania
 
 ### Zmiany po audycie modelu danych
-- **Status:** plan zatwierdzony przez autora (24.12.2026); etapy 1 i 2 gotowe, etap 3 do sprawdzenia przez autora
+- **Status:** plan zatwierdzony przez autora (24.12.2026); etapy 1–3 gotowe, etap 4 do sprawdzenia przez autora
 - **Cel:** przygotować dane na wiele meczów, drużyn i Supabase, bez przebudowy działającej aplikacji.
 - **Zasady:** `KONCEPCJA.md`, punkty 3.1.1, 3.2.1, 3.2.2, 4.2, 8.1 i 10.3.
 - **W każdym etapie:** osobny pull request z testami, następny dopiero po akceptacji poprzedniego. Dotychczasowy mecz otwiera się bez utraty danych, a zasady punktacji, rotacji, libero, akcji, nagrań, korekt i cofania się nie zmieniają.
@@ -34,7 +34,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 | 1 | Stałe ID i wersja reguł | – |
 | 2 | Drużyna, zawodnicy i dane meczu w zapisie | 1 |
 | 3 | Rozegranie, nazwa "Nieskończony" i automatyczny rodzaj ataku | 1 |
-| 4 | Rodzaje obrony | 3, potwierdzone zasady asekuracji |
+| 4 | Wyniki Obrony | 3 |
 | 5 | Dodawanie zdarzenia lub całej akcji we wcześniejsze miejsce | 3, zatwierdzony wygląd |
 | 6 | Ekran drużyn i zawodników | 2 |
 | 7 | Nowy mecz i dane meczu | 6 |
@@ -60,7 +60,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
   - Dotychczasowy mecz bez daty działa normalnie, a nagłówek nie pokazuje zmyślonych danych.
 
 #### Etap 3. Rozegranie, nazwa "Nieskończony" i automatyczny rodzaj ataku
-- **Status:** do sprawdzenia przez autora
+- **Status:** gotowe (24.12.2026)
 - **Zakres:** wyniki "Błąd" i "Wystawa sytuacyjna", automatyczny rodzaj ataku, zmiana nazwy "Wybroniony" na "Nieskończony".
 - **Gotowe, gdy:**
   - Panel i historia, także w starych meczach, pokazują "Nieskończony". ID wyniku i punkty się nie zmieniają.
@@ -72,13 +72,13 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
   - Atak w następnej akcji nie jest sytuacyjny.
   - Rodzaj starych ataków się nie zmienia.
 
-#### Etap 4. Rodzaje obrony
-- **Zakres:** obrona po ataku, asekuracja i freeball w panelu, historii i danych.
+#### Etap 4. Wyniki Obrony
+- **Status:** do sprawdzenia przez autora
+- **Zakres:** "Obrona po ataku", "Asekuracja" i "Freeball" zamiast "Obrony" i "Obrony do kontry". "Błąd" zostaje.
 - **Gotowe, gdy:**
-  - Zwykła obrona wymaga tylu kliknięć co dziś, a pozostałe rodzaje o jedno więcej.
-  - Rodzaj widać w historii i można go zmienić w edycji.
-  - Punkty są zgodne z tabelą w `KONCEPCJA.md` (3.2.2), a asekuracja nie ma wyniku "Błąd".
-  - Stare obrony mają te same wyniki i punkty.
+  - Każda obrona to jedno kliknięcie wyniku, bez dodatkowego rodzaju.
+  - Punkty są zgodne z tabelą w `KONCEPCJA.md` (3.2.2).
+  - W starych meczach "Obrona" i "Obrona do kontry" to "Obrona po ataku", a wynik seta się nie zmienia.
 
 #### Etap 5. Dodawanie zdarzenia lub całej akcji we wcześniejsze miejsce
 - **Zakres:** najpierw projekt wyglądu do akceptacji, potem kod. Bez przenoszenia akcji przeciąganiem: to osobny pomysł do osobnej akceptacji.

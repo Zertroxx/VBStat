@@ -41,7 +41,8 @@ export function upgradeBackupKey(version: number): string {
 // Wersja 4: stałe ID (UUID) meczu, setów, wpisów i zawodników oraz wersja reguł.
 // Wersja 5: drużyna, data, przeciwnik oraz skład z nazwami i numerami.
 // Wersja 6: nowe wyniki Rozegrania i automatyczny rodzaj ataku (attackTypeId: null).
-export const FORMAT_VERSION = 6;
+// Wersja 7: robocza, z osobnym rodzajem obrony. Wersja 8: nowe wyniki Obrony.
+export const FORMAT_VERSION = 8;
 
 export interface LoadResult {
   match: Match | null; // null: brak zapisu albo nie da się go odczytać
@@ -65,8 +66,27 @@ function withoutTime(entry: unknown): unknown {
   return { ...rest, video: null };
 }
 
-function mapEntries(entries: unknown): unknown {
-  return Array.isArray(entries) ? entries.map(withoutTime) : entries;
+// Zmienia wszystkie wpisy setów. Kroki cofania przechowują kopie zdarzeń, więc
+// zmieniamy je tak samo.
+function mapEntries(sets: unknown, change: (entry: unknown) => unknown): unknown {
+  const changeAll = (entries: unknown) =>
+    Array.isArray(entries) ? entries.map(change) : entries;
+  const changeStep = (step: unknown) =>
+    isObject(step) && isObject(step.timeline)
+      ? { ...step, timeline: { ...step.timeline, removed: changeAll(step.timeline.removed) } }
+      : step;
+
+  return Array.isArray(sets)
+    ? sets.map((set) =>
+        isObject(set)
+          ? {
+              ...set,
+              timeline: changeAll(set.timeline),
+              undo: Array.isArray(set.undo) ? set.undo.map(changeStep) : set.undo,
+            }
+          : set
+      )
+    : sets;
 }
 
 // Zamienia numer zawodnika ze starego zapisu na stałe ID. Numer spoza listy też
@@ -158,6 +178,19 @@ function setWithIds(set: JsonObject): JsonObject {
   };
 }
 
+// "Obrona" i "Obrona do kontry" oznaczały obronę po ataku przeciwnika. Rodzaj
+// podany w wersji 7 staje się wynikiem, chyba że obrona skończyła się błędem.
+function withDefenseResult(entry: unknown): unknown {
+  if (!isObject(entry) || entry.kind !== 'event') {
+    return entry;
+  }
+  const { defenseTypeId, ...event } = entry;
+  const isOldResult = event.resultId === 'defended' || event.resultId === 'counterattack';
+  return event.actionId === 'defense' && isOldResult
+    ? { ...event, resultId: defenseTypeId ?? 'after_attack' }
+    : event;
+}
+
 // Kroki aktualizacji starszych zapisów. Klucz to wersja, z której przechodzimy.
 const migrations: Record<number, (match: JsonObject) => JsonObject> = {
   // Wszystkie dotychczasowe zdarzenia trafiają do seta 1, od najstarszego.
@@ -181,33 +214,14 @@ const migrations: Record<number, (match: JsonObject) => JsonObject> = {
     ],
     currentSetId: 1,
   }),
-  // Kroki cofania przechowują kopie zdarzeń, więc zmieniamy je tak samo.
   2: (match) => ({
     ...match,
-    sets: Array.isArray(match.sets)
-      ? match.sets.map((set) =>
-          isObject(set)
-            ? {
-                ...set,
-                recordings: [],
-                timeline: mapEntries(set.timeline),
-                undo: Array.isArray(set.undo)
-                  ? set.undo.map((step) =>
-                      isObject(step) && isObject(step.timeline)
-                        ? {
-                            ...step,
-                            timeline: {
-                              ...step.timeline,
-                              removed: mapEntries(step.timeline.removed),
-                            },
-                          }
-                        : step
-                    )
-                  : set.undo,
-              }
-            : set
-        )
-      : match.sets,
+    sets: mapEntries(
+      Array.isArray(match.sets)
+        ? match.sets.map((set) => (isObject(set) ? { ...set, recordings: [] } : set))
+        : match.sets,
+      withoutTime
+    ),
   }),
   // Kolejność setów i wpisów się nie zmienia, zmieniają się tylko ID.
   3: (match) => {
@@ -246,6 +260,13 @@ const migrations: Record<number, (match: JsonObject) => JsonObject> = {
   5: (match) => ({
     ...match,
     rulesVersion: match.rulesVersion === 1 ? 2 : match.rulesVersion,
+  }),
+  // Wersji 7 używano tylko podczas testów. Zmiany są w następnym kroku.
+  6: (match) => match,
+  7: (match) => ({
+    ...match,
+    rulesVersion: match.rulesVersion === 2 ? 3 : match.rulesVersion,
+    sets: mapEntries(match.sets, withDefenseResult),
   }),
 };
 

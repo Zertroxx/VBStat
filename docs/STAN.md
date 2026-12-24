@@ -80,8 +80,8 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - "Błąd rotacji" w akcji "Inne": zawsze przypisany drużynie, "Drużyna" wybiera się sama (3.1).
 - Zapis w przeglądarce (localStorage): skład meczowy, sety i cofanie zostają po odświeżeniu, a otwarte karty przeglądarki się synchronizują (10).
 - Stałe ID meczu, setów, wpisów i zawodników oraz wersja reguł w meczu (10.1, 10.3).
-- Wersja formatu zapisu (obecnie 6), wersja reguł 2. Starsze zapisy są przenoszone automatycznie, a kopia sprzed zmiany zostaje w przeglądarce (np. klucz `vbstat:current-match:v5`). Zdarzenia z wersji 1 trafiają do seta 1, a aplikacja prosi o jego konfigurację. Uszkodzony zapis trafia do kopii, a zapis z nowszej wersji aplikacji nie jest nadpisywany; oba przypadki pokazują komunikat (10).
-- Rejestracja zdarzenia: zawodnik lub "Drużyna", rodzaj, wynik. Katalog ma 7 rodzajów, a definicje wyników są w koncepcji. Rodzaje obrony z 24.12.2026 nie są jeszcze wdrożone (3).
+- Wersja formatu zapisu (obecnie 8), wersja reguł 3. Starsze zapisy są przenoszone automatycznie, a kopia sprzed zmiany zostaje w przeglądarce (np. klucz `vbstat:current-match:v6`). Zdarzenia z wersji 1 trafiają do seta 1, a aplikacja prosi o jego konfigurację. Uszkodzony zapis trafia do kopii, a zapis z nowszej wersji aplikacji nie jest nadpisywany; oba przypadki pokazują komunikat (10).
+- Rejestracja zdarzenia: zawodnik lub "Drużyna", rodzaj, wynik. Katalog ma 7 rodzajów, a definicje wyników są w koncepcji. Wyniki Obrony: po ataku, asekuracja, freeball i błąd (3, 3.2.2).
 - Rodzaj ataku: "Atak po wystawie" lub "Atak sytuacyjny". Ustala go poprzednia wystawa, a użytkownik może wybrać go ręcznie i wrócić do automatycznego (3.2, 3.2.1).
 - Rozegranie: także "Błąd" (punkt przeciwnika) i "Wystawa sytuacyjna" (3.1.1).
 - Reset formularza po zapisaniu zdarzenia (6).
@@ -119,7 +119,6 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 ### Rejestrowanie
 - Lokalne pliki MP4 (11.4), odłożone na później.
 - Skróty klawiszowe rejestracji zdarzeń (6).
-- Rodzaje obrony: po ataku, asekuracja, freeball (3.2.2).
 - Dodawanie zdarzenia lub całej akcji we wcześniejsze miejsce (8.1).
 - Ekran drużyn i zawodników. Do tego czasu aplikacja zaczyna od drużyny z `startingTeam.ts` (4, 4.2).
 
@@ -166,11 +165,10 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Nagłówki kolumn historii lekko przesunięte względem wierszy.
 
 ## Do ustalenia przez autora
-1. Kiedy nieudana asekuracja to "Atak: Zablokowany", a kiedy punkt wynika z innego zdarzenia: propozycja w koncepcji (3.2.2) czeka na potwierdzenie przed etapem 4.
-2. Wygląd dodawania zdarzenia i całej akcji, przed etapem 5 (8.1). Przenoszenie akcji przeciąganiem to osobny pomysł poza tym etapem.
-3. Przed Supabase: kto widzi statystyki zawodników oraz szczegóły edycji przez jedną osobę i wspólnych ulubionych (10.3).
-4. Skróty klawiszowe rejestracji zdarzeń (6).
-5. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.
+1. Wygląd dodawania zdarzenia i całej akcji, przed etapem 5 (8.1). Przenoszenie akcji przeciąganiem to osobny pomysł poza tym etapem.
+2. Przed Supabase: kto widzi statystyki zawodników oraz szczegóły edycji przez jedną osobę i wspólnych ulubionych (10.3).
+3. Skróty klawiszowe rejestracji zdarzeń (6).
+4. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.
 
 ## Ustalone zasady
 - Nagrania należą do seta, a zasady odtwarzacza i timestampów opisuje koncepcja (11.4).
@@ -183,7 +181,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Wyniki i rodzaje ataku zostają, zmienia się tylko nazwa "Wybroniony" na "Nieskończony": piłka pozostała w grze (3.1.1). Rozegranie dostaje "Błąd" (punkt przeciwnika) i "Wystawę sytuacyjną" (bez zmiany wyniku) (3.1.1).
 - Atak bezpośrednio po wystawie sytuacyjnej jest domyślnie sytuacyjny, a ręczny wybór ma pierwszeństwo (3.2.1).
 - Katalog bloku zostaje bez zmian. Aut po bloku to "Bez efektu" i "Punkt przeciwnika" (3.1.1).
-- Obrona ma trzy rodzaje, rozdzielone w danych i statystykach. Asekuracja nie ma wyniku "Błąd": nieudaną zapisujemy jako "Atak: Zablokowany" (3.2.2).
+- Wyniki Obrony to "Obrona po ataku", "Asekuracja", "Freeball" i "Błąd". Nieudaną asekurację zapisujemy jako "Atak: Zablokowany", a udaną tylko po ataku "Nieskończonym", gdy piłka została po naszej stronie (3.2.2).
 - Nowy mecz wymaga naszej drużyny i daty, a przeciwnik jest opcjonalny (10.3).
 - Do czasu Supabase jest jeden bieżący mecz, a nowy nigdy nie nadpisuje go bez ostrzeżenia i możliwości zapisu do pliku (10.3).
 - Późniejsze zmiany danych zawodnika nie zmieniają historycznych składów meczowych (10.3).

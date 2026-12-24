@@ -121,7 +121,7 @@ describe('kontrola 5 sekund', () => {
 
   it('porównuje z poprzednim zdarzeniem punktowym, a nie z dowolnym', () => {
     // Między punktami jest zdarzenie bez punktu, bliżej na filmie.
-    const later = detailed(lost(at(10)), 'defense', 'defended', at(30));
+    const later = detailed(lost(at(10)), 'defense', 'after_attack', at(30));
     expect(kinds(simple(later, at(31)))).toEqual([]);
     expect(kinds(simple(later, at(13)))).toEqual(['possible 2']);
     // Punkt bez czasu nie jest pomijany na rzecz wcześniejszego.
@@ -218,7 +218,7 @@ describe('ostrzeżenia w aplikacji', () => {
     expect(bar()).toBeNull();
 
     edit(1);
-    click('Obrona do kontry');
+    click('Obrona po ataku');
     click('Zapisz zmiany');
     expect(header(1)).not.toContain('punkty');
   });
