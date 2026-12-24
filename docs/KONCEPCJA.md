@@ -480,9 +480,15 @@ Timestampy:
 - edycja zdarzenia nie zmienia jego timestampu; zmiana wymaga osobnej, świadomej operacji;
 - kliknięcie timestampu przenosi dokładnie do zapisanego momentu i zatrzymuje film;
 - timestampy działają w setach aktywnych i zakończonych;
-- po usunięciu nagrania jego dane i powiązania ze zdarzeniami zostają; nagranie jest oznaczone jako usunięte, a timestampy są widoczne, ale nieaktywne.
+- po usunięciu nagrania jego dane i powiązania ze zdarzeniami zostają; nagranie jest oznaczone jako usunięte, a timestampy są widoczne, ale nieaktywne; ponowne dodanie tego samego linku w secie je przywraca.
 
 Odtwarzacz nie zmienia zasad edycji: zakończony set nadal można ponownie otworzyć i poprawić (9.8).
+
+Przenoszenie meczu między komputerami:
+
+- cały mecz można wyeksportować do pliku i wczytać na innym komputerze; plik zawiera skład, sety, historię, timestampy i linki, ale nie filmy ani ścieżki;
+- wczytanie pliku zastępuje bieżący mecz, więc aplikacja pyta o zgodę i zachowuje kopię zastąpionego meczu, do której można wrócić;
+- docelowo tę rolę przejmie Supabase, a plik zostanie kopią zapasową.
 
 11.5. Rozbudowa aplikacji
 

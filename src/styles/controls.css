@@ -122,6 +122,7 @@
 }
 
 /* Wygaszone przyciski, których nie można teraz użyć */
+.secondary-button:disabled,
 .cancel-button:disabled,
 .stepper button:disabled,
 .event-actions button:disabled {

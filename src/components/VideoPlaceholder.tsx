@@ -1,10 +1,10 @@
-// Miejsce na odtwarzacz YouTube, który powstanie w osobnym zadaniu.
+// Puste miejsce na film, gdy set nie ma nagrania.
 function VideoPlaceholder() {
   return (
     <div className="video-placeholder">
       <div className="play-icon">▶</div>
-      <h2>Odtwarzacz YouTube</h2>
-      <p>W tym miejscu pojawi się nagranie meczu</p>
+      <h2>Brak nagrania w tym secie</h2>
+      <p>Dodaj link z YouTube poniżej albo rejestruj zdarzenia bez filmu.</p>
     </div>
   );
 }

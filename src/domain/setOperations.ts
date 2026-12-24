@@ -278,6 +278,17 @@ export function createMatch(activePlayers: number[]): Match {
   return { activePlayers, sets: [createSet(1, 1)], currentSetId: 1 };
 }
 
+// Czy w meczu nic jeszcze nie zapisano, więc nie ma czego stracić.
+export function isEmptyMatch(match: Match): boolean {
+  return match.sets.every(
+    (set) =>
+      set.config === null &&
+      set.timeline.length === 0 &&
+      set.undo.length === 0 &&
+      set.recordings.length === 0
+  );
+}
+
 export function updateSet(
   match: Match,
   setId: number,

@@ -1,13 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ActionPanel from '../components/ActionPanel';
 import EventHistory from '../components/EventHistory';
+import MatchFileButtons from '../components/MatchFileButtons';
+import RecordingList from '../components/RecordingList';
 import RosterSetup from '../components/RosterSetup';
 import SetBar from '../components/SetBar';
 import SetStatus from '../components/SetStatus';
 import TopBar from '../components/TopBar';
-import VideoPlaceholder from '../components/VideoPlaceholder';
+import VideoPanel from '../components/VideoPanel';
 import { actionTypes, defaultAttackType, roster } from '../data/mockData';
 import type { ActionId, ActionType, AttackTypeId } from '../data/mockData';
+import {
+  addRecording,
+  createRecording,
+  isRecordingUsed,
+  matchRecordings,
+  removeRecording,
+  renameRecording,
+  restoreRecording,
+} from '../domain/recordings';
 import { replaySet } from '../domain/replay';
 import { nextRotation, previousRotation } from '../domain/rotation';
 import {
@@ -20,6 +31,7 @@ import {
   correctScore,
   createMatch,
   finishSet,
+  isEmptyMatch,
   playersInLineups,
   removeEntry,
   removeSet,
@@ -30,16 +42,27 @@ import {
   updateOpponentEvent,
   updateSet,
 } from '../domain/setOperations';
-import { loadMatch, parseMatch, saveMatch, STORAGE_KEY } from '../storage/matchStorage';
+import { describeMatch, exportMatch, readMatchFile } from '../storage/matchFile';
+import {
+  loadMatch,
+  loadPreviousMatch,
+  parseMatch,
+  saveMatch,
+  savePreviousMatch,
+  STORAGE_KEY,
+} from '../storage/matchStorage';
 import type {
   GameEvent,
   Match,
   MatchSet,
   OpponentEventType,
+  Recording,
   Rotation,
   SelectedPlayer,
 } from '../types';
 import { getAssignee } from '../utils/assignment';
+import { useVideo } from '../video/useVideo';
+import { parseYouTubeLink } from '../video/youtubeLink';
 import '../styles/App.css';
 
 // Główny komponent: przechowuje wspólny stan i przekazuje go do paneli.
@@ -49,6 +72,10 @@ function App() {
   const [canSave, setCanSave] = useState(loaded.canSave);
   const [storageNotice, setStorageNotice] = useState(loaded.notice);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [hasPrevious, setHasPrevious] = useState(() => loadPreviousMatch() !== null);
+  const [fileNotice, setFileNotice] = useState<{ text: string; failed: boolean } | null>(null);
+  // Zmienia się po wczytaniu innego meczu, żeby formularze zaczęły od nowa.
+  const [matchKey, setMatchKey] = useState(0);
 
   const [match, setMatch] = useState<Match>(
     () =>
@@ -64,6 +91,8 @@ function App() {
   const currentSet =
     match.sets.find((set) => set.id === match.currentSetId) ?? match.sets[0];
 
+  const video = useVideo(match.sets, currentSet);
+
   // Rotacja, wynik i ustawienie są wyliczane z historii przy każdej zmianie.
   const replay = replaySet(currentSet);
 
@@ -74,7 +103,9 @@ function App() {
     editingEventId === null ? undefined : replay.contexts.get(editingEventId);
 
   // Zapisuje mecz po każdej zmianie.
+  const latestMatch = useRef(match);
   useEffect(() => {
+    latestMatch.current = match;
     if (canSave) {
       // Wynik zapisu znamy dopiero po próbie, dlatego stan ustawiamy tutaj.
       // oxlint-disable-next-line react/set-state-in-effect
@@ -122,6 +153,79 @@ function App() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [currentSetId]);
+
+  // Zastępuje bieżący mecz innym. Najpierw odkłada jego kopię, a jeśli to się
+  // nie uda, niczego nie zmienia.
+  function replaceMatch(next: Match, message: string) {
+    const current = latestMatch.current;
+    const isWorthKeeping = !isEmptyMatch(current);
+    if (isWorthKeeping) {
+      if (!savePreviousMatch(current)) {
+        setFileNotice({
+          text: 'Nie udało się zachować kopii obecnego meczu, więc nic nie zmieniono. Najpierw wyeksportuj go do pliku.',
+          failed: true,
+        });
+        return;
+      }
+      setHasPrevious(true);
+    }
+
+    setMatch(next);
+    video.reset(next.sets);
+    resetForm();
+    setMatchKey((key) => key + 1);
+    setFileNotice({
+      text: isWorthKeeping
+        ? `${message} Do tego sprzed zmiany wrócisz przyciskiem „Przywróć poprzedni mecz”.`
+        : message,
+      failed: false,
+    });
+  }
+
+  async function importMatch(file: File) {
+    const result = await readMatchFile(file);
+    if ('problem' in result) {
+      setFileNotice({ text: result.problem, failed: true });
+      return;
+    }
+
+    const current = latestMatch.current;
+    const question = [
+      `Wczytać mecz z pliku „${file.name}”?`,
+      `W pliku: ${describeMatch(result.match)}${result.exportedAt ? `. Zapisano: ${result.exportedAt}` : ''}.`,
+      ...(result.skipped > 0
+        ? [`Uwaga: część pliku jest uszkodzona. Pominięte elementy: ${result.skipped}.`]
+        : []),
+      ...(isEmptyMatch(current)
+        ? []
+        : [
+            `Zastąpi on obecny mecz: ${describeMatch(current)}. Kopia obecnego meczu zostanie w tej przeglądarce${
+              hasPrevious ? ' w miejsce wcześniejszej kopii' : ''
+            }.`,
+          ]),
+    ].join('\n\n');
+
+    if (window.confirm(question)) {
+      replaceMatch(result.match, 'Wczytano mecz z pliku.');
+    }
+  }
+
+  // Zamienia miejscami bieżący mecz i kopię, więc można wrócić także z powrotem.
+  function restorePrevious() {
+    const previous = loadPreviousMatch();
+    if (!previous) {
+      setHasPrevious(false);
+      setFileNotice({ text: 'Nie udało się odczytać kopii poprzedniego meczu.', failed: true });
+      return;
+    }
+    if (
+      window.confirm(
+        `Przywrócić poprzedni mecz: ${describeMatch(previous)}?\n\nObecny mecz: ${describeMatch(latestMatch.current)}. Zostanie zachowany jako kopia.`
+      )
+    ) {
+      replaceMatch(previous, 'Przywrócono poprzedni mecz.');
+    }
+  }
 
   // Wykonuje operację na bieżącym secie.
   function changeSet(change: (set: MatchSet) => MatchSet) {
@@ -249,18 +353,59 @@ function App() {
     }
   }
 
+  // Dodaje nagranie do bieżącego seta. Zwraca opis problemu albo null.
+  function addYouTubeRecording(link: string, name: string): string | null {
+    const videoId = parseYouTubeLink(link);
+    if (!videoId) {
+      return 'To nie wygląda na link do filmu z YouTube.';
+    }
+
+    const existing = currentSet.recordings.find(
+      ({ source }) => source.kind === 'youtube' && source.videoId === videoId
+    );
+    if (existing && !existing.isRemoved) {
+      return `To nagranie już jest w tym secie: „${existing.name}”.`;
+    }
+
+    // Dodanie kolejnego nagrania nie przerywa filmu, który jest teraz aktywny.
+    if (video.activeRecording) {
+      video.choose(video.activeRecording.id);
+    }
+    const newName = name.trim() || `Nagranie ${currentSet.recordings.length + 1}`;
+    const recording = createRecording(newName, { kind: 'youtube', videoId });
+    changeSet((set) =>
+      existing
+        ? renameRecording(restoreRecording(set, existing.id), existing.id, name)
+        : addRecording(set, recording)
+    );
+    return null;
+  }
+
+  function deleteRecording(recording: Recording) {
+    const note = isRecordingUsed(currentSet, recording.id)
+      ? ' Czasy zdarzeń zostaną w historii, ale nie będzie można ich odtworzyć.'
+      : '';
+    if (window.confirm(`Czy na pewno chcesz usunąć nagranie „${recording.name}”?${note}`)) {
+      changeSet((set) => removeRecording(set, recording.id));
+    }
+  }
+
   // Zapisuje punkt lub błąd przeciwnika albo poprawia edytowany wpis.
   function registerOpponentEvent(type: OpponentEventType) {
+    const mark = video.currentMark(); // czas z chwili kliknięcia
+
     changeSet((set) =>
       editingEventId !== null
         ? updateOpponentEvent(set, editingEventId, type)
-        : addEvent(set, { kind: 'opponent', video: null, type })
+        : addEvent(set, { kind: 'opponent', video: mark, type })
     );
     resetForm();
   }
 
   // Zapisuje nowe zdarzenie albo zmiany w edytowanym, a potem czyści formularz.
   function registerEvent() {
+    const mark = video.currentMark(); // czas z chwili kliknięcia
+
     if (selectedPlayer === null || !currentAction || !selectedResult) {
       return;
     }
@@ -283,7 +428,7 @@ function App() {
         ? updateEvent(set, editingEventId, eventData)
         : addEvent(set, {
             kind: 'event',
-            video: null, // do czasu integracji z odtwarzaczem
+            video: mark,
             ...eventData,
           })
     );
@@ -293,9 +438,29 @@ function App() {
 
   return (
     <div className="app">
-      <TopBar setNumber={currentSet.number} />
+      <TopBar setNumber={currentSet.number}>
+        <MatchFileButtons
+          canReplace={canSave}
+          hasPrevious={hasPrevious}
+          onExport={() => exportMatch(match)}
+          onImport={importMatch}
+          onRestore={restorePrevious}
+        />
+      </TopBar>
 
-      <main>
+      {fileNotice && (
+        <p
+          className={`file-notice ${fileNotice.failed ? 'failed' : ''}`}
+          role={fileNotice.failed ? 'alert' : 'status'}
+        >
+          {fileNotice.text}
+          <button className="link-button" onClick={() => setFileNotice(null)}>
+            Zamknij
+          </button>
+        </p>
+      )}
+
+      <main key={matchKey}>
         {(storageNotice || saveFailed) && (
           <p className="storage-notice" role="alert">
             {saveFailed
@@ -338,10 +503,30 @@ function App() {
 
         <div className="workspace">
           <section className="analysis-panel">
-            <VideoPlaceholder />
+            <VideoPanel video={video} />
+
+            <RecordingList
+              key={currentSet.id}
+              recordings={currentSet.recordings}
+              matchRecordings={matchRecordings(match)}
+              activeId={video.activeRecording?.id ?? null}
+              onChoose={video.choose}
+              onChooseInMatch={(setId, recordingId) => {
+                video.choose(recordingId, setId);
+                if (setId !== currentSet.id) {
+                  selectSet(setId);
+                }
+              }}
+              onAdd={addYouTubeRecording}
+              onRename={(recordingId, name) =>
+                changeSet((set) => renameRecording(set, recordingId, name))
+              }
+              onRemove={deleteRecording}
+            />
 
             <EventHistory
               replay={replay}
+              recordings={currentSet.recordings}
               editingEventId={editingEventId}
               isLocked={isLocked}
               onEditEvent={editEvent}
@@ -349,6 +534,7 @@ function App() {
               onToggleFavorite={(eventId) =>
                 changeSet((set) => toggleFavorite(set, eventId))
               }
+              onShowMoment={video.showMoment}
             />
           </section>
 
@@ -381,6 +567,7 @@ function App() {
               editedEvent?.kind === 'opponent' ? editedEvent.type : null
             }
             lastRallyHasPoint={replay.rallies.at(-1)?.hasPoint ?? false}
+            isVideoWaiting={video.activeRecording !== null && !video.state.hasTime}
             onOpponentEvent={registerOpponentEvent}
             currentAction={currentAction}
             assignee={assignee}

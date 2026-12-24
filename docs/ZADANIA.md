@@ -18,6 +18,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 6. Supabase: logowanie, role, RLS.
 7. Analizy i statystyki. Dane w podziale na rotacje i ustawienia są już wyliczane (`src/domain/replay.ts`).
 8. Widok na telefonie, na późniejszym etapie.
+9. Układ strony na laptopie, na późniejszym etapie (kwestia wyglądu, bez pośpiechu). Pierwszy pomysł: zmniejszyć lub zwijać sekcje składu i seta po konfiguracji, żeby film i rejestracja były wyżej.
 
 ## Zadania
 
@@ -27,8 +28,8 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 - **Zasady:** `KONCEPCJA.md`, punkt 11.4. Każdy etap to osobny pull request z testami.
 - **Etapy:**
   1. Model danych: nagrania w secie, moment w nagraniu, wersja 3 zapisu. **Status:** gotowe (23.12.2026).
-  2. YouTube: dodawanie, nazywanie i przełączanie nagrań, automatyczny czas, klikana historia, play/pauza, ±5 sekund.
-  3. Eksport i import meczu do pliku.
+  2. YouTube: dodawanie, nazywanie i przełączanie nagrań, automatyczny czas, klikana historia, play/pauza, ±5 sekund. **Status:** do sprawdzenia przez autora.
+  3. Eksport i import meczu do pliku. **Status:** do sprawdzenia przez autora, na tej samej gałęzi co etap 2.
   4. Lokalne MP4: wybór pliku, odtwarzanie, ponowne wskazanie.
   5. Pełne sterowanie: pasek postępu, prędkości, „Cofnij 5 sekund i zatrzymaj”, świadoma zmiana timestampu, skróty klawiszowe.
 - **Gotowe, gdy:** każdy etap da się sprawdzić w aplikacji, a brak nagrania niczego nie blokuje.

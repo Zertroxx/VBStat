@@ -142,12 +142,12 @@ describe('aplikacja', () => {
     register(/Marek S\./, 'Zagrywka', 'As');
     register(/Tomek K\./, 'Zagrywka', 'Udana');
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Edytuj zdarzenie' })[1]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Edytuj zdarzenie' }).toReversed()[1]);
     click(/Marek S\./);
     click('Zapisz zmiany');
     expect(text('rotation')).toBe('P1');
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Usuń zdarzenie' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Usuń zdarzenie' }).toReversed()[0]);
     expect(score()).toBe('0:0');
   });
 
@@ -156,7 +156,7 @@ describe('aplikacja', () => {
     configure();
     register(/Marek S\./, 'Zagrywka', 'Udana');
     register(/Tomek K\./, 'Zagrywka', 'Udana');
-    fireEvent.click(screen.getAllByRole('button', { name: 'Edytuj zdarzenie' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Edytuj zdarzenie' }).toReversed()[0]);
     expect(text('rotation')).toBe('P1');
     click('Następna rotacja');
     expect(text('rotation')).toBe('P6');

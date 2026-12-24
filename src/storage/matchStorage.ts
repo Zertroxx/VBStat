@@ -2,6 +2,7 @@
 import { isRotation, ROTATIONS } from '../domain/rotation';
 import { findConfigProblem } from '../domain/lineup';
 import { createSet, isValidScore } from '../domain/setOperations';
+import { isYouTubeVideoId } from '../video/youtubeLink';
 import type {
   Match,
   MatchSet,
@@ -16,6 +17,7 @@ import type {
 
 export const STORAGE_KEY = 'vbstat:current-match';
 export const BACKUP_KEY = 'vbstat:current-match:backup';
+export const PREVIOUS_KEY = 'vbstat:previous-match';
 
 // Kopia zapisu sprzed aktualizacji formatu, osobna dla każdej starej wersji.
 export function upgradeBackupKey(version: number): string {
@@ -119,7 +121,7 @@ function isRecording(value: unknown): value is Recording {
     typeof value.isRemoved === 'boolean' &&
     isObject(value.source) &&
     (value.source.kind === 'local' ||
-      (value.source.kind === 'youtube' && typeof value.source.videoId === 'string'))
+      (value.source.kind === 'youtube' && isYouTubeVideoId(value.source.videoId)))
   );
 }
 
@@ -274,25 +276,82 @@ function recover(raw: string, match: Match | null, problem: string): LoadResult 
   }
 }
 
+// Wynik odczytu zapisu: mecz, zapis z nowszej wersji aplikacji albo coś, czego
+// nie da się odczytać.
+export type ReadResult =
+  | { kind: 'match'; match: Match; skipped: number; version: number }
+  | { kind: 'newer' }
+  | { kind: 'unreadable' };
+
 // Zamienia zapisany tekst na dane meczu i w razie potrzeby aktualizuje format.
-export function parseMatch(raw: string): LoadResult {
-  const unreadable = 'Nie udało się odczytać zapisanego meczu.';
+// Niczego nie zapisuje, więc służy też do odczytu pliku.
+export function readMatch(raw: string): ReadResult {
   let saved: unknown;
 
   try {
     saved = JSON.parse(raw);
   } catch {
-    return recover(raw, null, unreadable);
+    return { kind: 'unreadable' };
   }
 
   if (!isObject(saved) || !Number.isInteger(saved.formatVersion) || !isObject(saved.match)) {
-    return recover(raw, null, unreadable);
+    return { kind: 'unreadable' };
   }
 
-  let version = saved.formatVersion as number;
+  const savedVersion = saved.formatVersion as number;
   let match = saved.match;
 
-  if (version > FORMAT_VERSION) {
+  if (savedVersion > FORMAT_VERSION) {
+    return { kind: 'newer' };
+  }
+
+  for (let version = savedVersion; version < FORMAT_VERSION; version += 1) {
+    const migrate = migrations[version];
+    if (!migrate) {
+      return { kind: 'unreadable' };
+    }
+    match = migrate(match);
+  }
+
+  const { activePlayers, sets, currentSetId } = match;
+  if (!Array.isArray(activePlayers) || !Array.isArray(sets)) {
+    return { kind: 'unreadable' };
+  }
+
+  const results = sets.map(readSet);
+  const readable = results.filter((result) => result !== null);
+  if (readable.length === 0) {
+    return { kind: 'unreadable' };
+  }
+
+  const validSets = readable.map((result) => result.set);
+  return {
+    kind: 'match',
+    version: savedVersion,
+    match: {
+      activePlayers: activePlayers.filter((id): id is number => typeof id === 'number'),
+      sets: validSets,
+      currentSetId: validSets.some((set) => set.id === currentSetId)
+        ? (currentSetId as number)
+        : validSets[validSets.length - 1].id,
+    },
+    skipped:
+      results.length -
+      readable.length +
+      readable.reduce((sum, result) => sum + result.skipped, 0),
+  };
+}
+
+// Odczytuje zapis z przeglądarki i pilnuje, żeby nie stracić danych, których
+// nie udało się odczytać.
+export function parseMatch(raw: string): LoadResult {
+  const result = readMatch(raw);
+
+  if (result.kind === 'unreadable') {
+    return recover(raw, null, 'Nie udało się odczytać zapisanego meczu.');
+  }
+
+  if (result.kind === 'newer') {
     return {
       match: null,
       canSave: false,
@@ -301,52 +360,19 @@ export function parseMatch(raw: string): LoadResult {
     };
   }
 
-  if (version < FORMAT_VERSION) {
+  if (result.version < FORMAT_VERSION) {
     try {
-      localStorage.setItem(upgradeBackupKey(version), raw);
+      localStorage.setItem(upgradeBackupKey(result.version), raw);
     } catch {
       // Brak miejsca na kopię nie może zablokować dostępu do meczu.
     }
   }
 
-  while (version < FORMAT_VERSION) {
-    const migrate = migrations[version];
-    if (!migrate) {
-      return recover(raw, null, unreadable);
-    }
-    match = migrate(match);
-    version += 1;
+  if (result.skipped > 0) {
+    return recover(raw, result.match, `Pominięto uszkodzone elementy zapisu: ${result.skipped}.`);
   }
 
-  const { activePlayers, sets, currentSetId } = match;
-  if (!Array.isArray(activePlayers) || !Array.isArray(sets)) {
-    return recover(raw, null, unreadable);
-  }
-
-  const results = sets.map(readSet);
-  const readable = results.filter((result) => result !== null);
-  if (readable.length === 0) {
-    return recover(raw, null, unreadable);
-  }
-
-  const validSets = readable.map((result) => result.set);
-  const validMatch: Match = {
-    activePlayers: activePlayers.filter((id): id is number => typeof id === 'number'),
-    sets: validSets,
-    currentSetId: validSets.some((set) => set.id === currentSetId)
-      ? (currentSetId as number)
-      : validSets[validSets.length - 1].id,
-  };
-  const skipped =
-    results.length -
-    readable.length +
-    readable.reduce((sum, result) => sum + result.skipped, 0);
-
-  if (skipped > 0) {
-    return recover(raw, validMatch, `Pominięto uszkodzone elementy zapisu: ${skipped}.`);
-  }
-
-  return { match: validMatch, canSave: true, notice: null };
+  return { match: result.match, canSave: true, notice: null };
 }
 
 export function loadMatch(): LoadResult {
@@ -364,15 +390,36 @@ export function loadMatch(): LoadResult {
   }
 }
 
-// Zwraca false, gdy zapis się nie udał, np. z braku miejsca.
-export function saveMatch(match: Match): boolean {
+// Zapisany mecz z numerem wersji formatu. Tak samo wygląda w pliku.
+export function serializeMatch(match: Match, details: { exportedAt?: string } = {}): string {
+  return JSON.stringify({ formatVersion: FORMAT_VERSION, ...details, match });
+}
+
+function store(key: string, match: Match): boolean {
   try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ formatVersion: FORMAT_VERSION, match })
-    );
+    localStorage.setItem(key, serializeMatch(match));
     return true;
   } catch {
     return false;
+  }
+}
+
+// Zwraca false, gdy zapis się nie udał, np. z braku miejsca.
+export function saveMatch(match: Match): boolean {
+  return store(STORAGE_KEY, match);
+}
+
+// Mecz zastąpiony przez wczytany plik. Przechowujemy jeden, ostatni.
+export function savePreviousMatch(match: Match): boolean {
+  return store(PREVIOUS_KEY, match);
+}
+
+export function loadPreviousMatch(): Match | null {
+  try {
+    const raw = localStorage.getItem(PREVIOUS_KEY);
+    const result = raw === null ? null : readMatch(raw);
+    return result?.kind === 'match' ? result.match : null;
+  } catch {
+    return null;
   }
 }
