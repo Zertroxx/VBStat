@@ -401,9 +401,11 @@ describe('ekran', () => {
     click('Menu');
     click(/Rejestrowanie meczu/);
     const match = { ...played(), id: newId(), team: { id: newId(), name: 'Nieznana' } };
+    click('Dane meczu');
     fireEvent.change(screen.getByLabelText('Plik z meczem'), {
       target: { files: [new File([serializeMatch(match)], 'mecz.json')] },
     });
+    fireEvent.click(await screen.findByRole('button', { name: 'Wczytaj mecz' }));
     await screen.findByText(/Wczytano mecz/);
     await waitFor(() => expect(loadMatch().match).toEqual(match));
     expect(saved()).toEqual(data);

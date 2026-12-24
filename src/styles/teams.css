@@ -437,3 +437,108 @@
   background: #3b2226;
   color: #ffd6d6;
 }
+
+/* --- Dane meczu i nowy mecz --- */
+
+.topbar .topbar-end {
+  margin-left: auto;
+}
+
+.details-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+  width: min(1180px, 100%);
+  margin: 0 auto;
+}
+
+/* Bez tego display z klasy pokazałby element z atrybutem hidden */
+.details-layout[hidden] {
+  display: none;
+}
+
+.details-layout.new-match {
+  grid-template-columns: 400px minmax(0, 1fr);
+}
+
+@media (max-width: 900px) {
+  .details-layout,
+  .details-layout.new-match {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.details-layout .team-field {
+  gap: 6px;
+  margin: 0;
+}
+
+.fixed-value {
+  color: #edf0f5;
+  font-size: 17px;
+}
+
+.details-layout .checkbox-grid {
+  margin: 0;
+}
+
+.details-layout .link-button {
+  align-self: flex-start;
+  margin: 0;
+}
+
+.team-note p {
+  margin: 4px 0 0;
+}
+
+.team-warning ul {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+}
+
+.team-option > div {
+  flex: 1;
+}
+
+.team-option h3 {
+  margin: 0 0 3px;
+}
+
+/* Pytanie przed zastąpieniem meczu */
+.replace-match {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(760px, 100%);
+  margin: 30px auto 0;
+  border-color: #a8843f;
+}
+
+.replace-match > p {
+  margin: 0;
+}
+
+.replace-match > p > .team-hint {
+  display: block;
+  margin-top: 4px;
+}
+
+.replace-match > .team-buttons .primary-button {
+  flex: 1;
+  min-height: 42px;
+  font-size: 14px;
+}
+
+.fate {
+  margin: 5px 0 0;
+  font-size: 13px;
+}
+
+.fate.kept {
+  color: #a9d0ff;
+}
+
+.fate.lost {
+  color: #ffd58a;
+}

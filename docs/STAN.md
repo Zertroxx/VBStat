@@ -20,6 +20,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `domain/timeline.ts`: podstawowe działania na liście wpisów.
 - `domain/attackType.ts`: automatyczny rodzaj ataku.
 - `domain/teams.ts`: zawodnicy drużyny w dniu meczu i skład meczowy.
+- `domain/matchRoster.ts`: skład a przynależność w dniu meczu, blokady i ostrzeżenia.
 - `domain/teamEdits.ts`: zmiany drużyn, zawodników i okresów, powtórzone numery.
 - `domain/setOperations.ts`: wszystkie operacje na secie i cofanie.
 - `domain/recordings.ts`: nagrania seta, zbiorcza lista meczu i moment w nagraniu.
@@ -34,7 +35,9 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `components/SetStatus.tsx`: wynik, rotacja, skład na boisku, cofanie.
 - `components/CorrectionRow.tsx`: wiersz historii z korektą ręczną.
 - `components/TopBar.tsx`: nagłówek z danymi meczu.
-- `components/MatchFileButtons.tsx`: eksport, import i powrót do poprzedniego meczu.
+- `components/MatchDetails.tsx`: dane meczu, pliki i kopia poprzedniego meczu.
+- `components/NewMatch.tsx`: formularz nowego meczu.
+- `components/ReplaceMatch.tsx`: pytanie przed zastąpieniem meczu.
 - `components/RosterSetup.tsx`: skład meczowy.
 - `components/VideoPanel.tsx`: film aktywnego nagrania, sterowanie i komunikaty o błędach.
 - `components/VideoControls.tsx`: niski panel pod filmem (przyciski i prędkość).
@@ -69,7 +72,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `data/mockData.ts`: katalog akcji, wyników i rodzajów ataku z ich ID.
 - `data/legacyPlayerIds.ts`: stałe ID zawodników dla meczów z wersji 1–3. Tej tabeli nie wolno zmieniać.
 - `styles/index.css`: podstawy całej strony (czcionka, tło, marginesy).
-- `styles/App.css`: wczytuje style części ekranu z tego samego katalogu: `layout.css` (układ strony), `controls.css` (wspólne przyciski i opisy), `setup.css` (skład i sety), `status.css` (stan seta), `registration.css` (rejestracja akcji), `video.css` (odtwarzacz i nagrania), `history.css` (historia), `menu.css` (menu główne), `teams.css` (ekran drużyn).
+- `styles/App.css`: wczytuje style części ekranu z tego samego katalogu: `layout.css` (układ strony), `controls.css` (wspólne przyciski i opisy), `setup.css` (skład i sety), `status.css` (stan seta), `registration.css` (rejestracja akcji), `video.css` (odtwarzacz i nagrania), `history.css` (historia), `menu.css` (menu główne), `teams.css` (ekrany drużyn i danych meczu).
 
 Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz, aktualizacja starszego zapisu, drużyny, menu i cała aplikacja. `tests/fixtures/match-v3.json` to wzorcowy mecz zapisany wersją 3, a `match-v4.json` wersją 4. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
 
@@ -85,6 +88,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 
 ## Zaimplementowane
 - Menu główne z modułami; „Wstecz” w przeglądarce, odświeżanie bez utraty miejsca, film zatrzymany po wyjściu z meczu (4.3).
+- Nowy mecz z drużyną, datą i składem z dnia meczu oraz ekran „Dane meczu” z pytaniem przed zastąpieniem meczu (4.4).
 - Ekran drużyn i zawodników: kilka drużyn, numery i okresy osobno w każdej, archiwizacja, usuwanie pomyłek, ostrzeżenie o powtórzonym numerze i pytanie o tę samą osobę (4.2).
 - Skład meczowy: wybór aktywnych zawodników drużyny; w pierwszym meczu zaznaczonych jest 8 (4).
 - Zapis drużyn, zawodników i przynależności osobno od meczu, a w meczu: drużyna, data, przeciwnik oraz skład z nazwami i numerami z chwili meczu (4.2, 10.1). Plik meczu pokazuje właściwe nazwiska na każdym komputerze.
@@ -128,17 +132,15 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 ## Częściowo gotowe
 - Układ ekranu (5): film i cała rejestracja mieszczą się na ekranie Full HD (okno ok. 930 px, 8 zawodników). Na niższym ekranie lub przy większym składzie panel rejestracji przewija się osobno. Historia jest pod filmem.
 - Grupowanie (8): zależy od kolejności wpisywania, nie od czasu w nagraniu. Zwykła rejestracja dopisuje na końcu historii, a wcześniejsze miejsce wybiera się osobno (8.1).
-- Nagłówek meczu: pokazuje drużynę, przeciwnika i datę z zapisu, ale nie można ich jeszcze wpisać (etap 7). Bez daty pokazuje „Data nieuzupełniona”.
 
 ## Niezaimplementowane
 ### Rejestrowanie
 - Lokalne pliki MP4 (11.4), odłożone na później.
 - Skróty klawiszowe rejestracji zdarzeń (6).
-- Wybór drużyny i daty dla nowego meczu (etap 7). Bieżący mecz zachowuje swoją drużynę, nazwy i numery, także po zmianach na ekranie drużyn (4.2).
 
 ### Dane (1, 10)
 - Automatyczny zapis poza przeglądarką: do czasu Supabase dane są na jednym komputerze i znikną po wyczyszczeniu danych przeglądarki, chyba że mecz wyeksportowano do pliku.
-- Rozpoczęcie nowego meczu: zapisany jest jeden bieżący mecz i nie da się go wyczyścić jednym przyciskiem. Usuwać można pojedyncze zdarzenia i całe akcje.
+- Więcej niż dwa mecze naraz: przeglądarka pamięta bieżący i jedną kopię poprzedniego, pozostałe trzeba zapisać do pliku.
 - Supabase, logowanie i role: Admin, Statystyk, Obserwator.
 
 ### Późniejsze etapy (11)
@@ -172,10 +174,10 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 ## Ograniczenia ekranu drużyn
 - Lista drużyn jest tylko w przeglądarce: nie ma jej w pliku meczu i zniknie po wyczyszczeniu danych przeglądarki.
 - Zmian na tym ekranie nie cofa „Ctrl+Z”. Archiwizację można odwrócić, a trwałe usunięcie wymaga potwierdzenia.
-- Mecz bez daty pokazuje do wyboru wszystkich zawodników drużyny, także byłych, bo nie wiadomo, kiedy się odbył. Datę będzie można wpisać w etapie 7.
+- Mecz bez daty pokazuje do wyboru wszystkich zawodników drużyny, także byłych, bo nie wiadomo, kiedy się odbył. Datę można wpisać na ekranie „Dane meczu”.
 
 ## Ograniczenia pliku meczu
-- Plik zawiera drużynę i zawodników tego meczu, ale nie całą listę drużyn. Zawodników drużyny nieznanej na danym komputerze nie da się tam dodać do składu.
+- Plik zawiera drużynę i zawodników tego meczu, ale nie całą listę drużyn. Zawodników drużyny nieznanej na danym komputerze nie da się tam dodać do składu. Uzupełnianie listy drużyn z pliku odłożono do przenoszenia meczów do bazy (4.4).
 - Ten sam plik z wersji 1–3 wczytany na dwóch komputerach dostanie na każdym inne ID meczu. ID zawodników będą takie same. Plik z wersji 4 zachowuje wszystkie ID.
 - Import nie łączy zmian z dwóch komputerów i nie ostrzega, że plik jest starszy niż bieżący mecz. Potwierdzenie pokazuje datę zapisu pliku.
 
@@ -205,6 +207,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Do czasu Supabase jest jeden bieżący mecz, a nowy nigdy nie nadpisuje go bez ostrzeżenia i możliwości zapisu do pliku (10.3).
 - Późniejsze zmiany danych zawodnika nie zmieniają historycznych składów meczowych (10.3).
 - Data początku przynależności jest opcjonalna, okresy jednej osoby w drużynie się nie nakładają, a zmiana numeru to nowy okres (4.2).
+- Drużyny nie można zmienić po rozpoczęciu meczu, a zawodnika ze zdarzeniami lub w ustawieniu seta nie można odznaczyć w składzie (4.4).
 - Do czasu Supabase trwałe usuwanie jest zablokowane tylko dla danych z bieżącego meczu, a poza nim poprzedza je ostrzeżenie (4.2).
 - Zakończony set można ponownie otworzyć i edytować (9.8).
 - "Drużyna" służy tylko akcji "Inne", np. błędom całego zespołu; zasadę można ustawić osobno dla każdego wyniku (3.1).

@@ -12,7 +12,7 @@ import { matchOf, newSet, renderMatch, serve } from './helpers';
 
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 const heading = () => screen.queryByRole('heading', { name: 'Co chcesz zrobić?' });
-const isMatchOpen = () => screen.queryByRole('button', { name: 'Eksportuj mecz' }) !== null;
+const isMatchOpen = () => screen.queryByRole('button', { name: 'Dane meczu' }) !== null;
 const eventCount = () => loadMatch().match!.sets[0].timeline.length;
 
 beforeEach(() => {
