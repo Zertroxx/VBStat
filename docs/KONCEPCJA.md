@@ -250,6 +250,7 @@ Skróty filmu (ustalone 24.12.2026):
 
 - spacja: odtwarzanie lub pauza;
 - strzałka w lewo i w prawo: 5 sekund w tył i w przód;
+- przecinek i kropka: 1 sekunda w tył i w przód;
 - nie działają podczas pisania ani w listach wyboru.
 
 Skróty rejestracji zdarzeń zostaną ustalone później.

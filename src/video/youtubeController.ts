@@ -10,6 +10,8 @@ const BUFFERING = 3;
 
 // Tyle czasu YouTube może po skoku podawać jeszcze poprzednią pozycję.
 const SEEK_SETTLE_MS = 1000;
+// Dopuszczalna niedokładność skoku w sekundach.
+const SEEK_TOLERANCE = 0.3;
 
 const LOAD_ERROR =
   'Nie udało się wczytać odtwarzacza YouTube. Sprawdź internet i blokadę reklam.';
@@ -170,11 +172,18 @@ export function createYouTubeController(
         return null;
       }
       const reported = player.getCurrentTime();
-      const isSettling =
-        lastSeek !== null &&
-        Date.now() - lastSeek.at < SEEK_SETTLE_MS &&
-        Math.abs(reported - lastSeek.seconds) > 1;
-      return isSettling && lastSeek ? lastSeek.seconds : reported;
+      const elapsed = lastSeek ? Date.now() - lastSeek.at : Infinity;
+      if (!lastSeek || elapsed >= SEEK_SETTLE_MS) {
+        return reported;
+      }
+      // Tuż po skoku film może być tylko przy jego celu albo tyle dalej, ile
+      // zdążył zagrać. Inna wartość to jeszcze stara pozycja. Bez tego szybkie
+      // kroki po 1 sekundzie liczyłyby się od tego samego miejsca.
+      const played = state.isPlaying ? (elapsed / 1000) * state.rate : 0;
+      const isAtTarget =
+        reported >= lastSeek.seconds - SEEK_TOLERANCE &&
+        reported <= lastSeek.seconds + played + SEEK_TOLERANCE;
+      return isAtTarget ? reported : lastSeek.seconds;
     },
     getDuration() {
       return player?.getDuration() || null;
