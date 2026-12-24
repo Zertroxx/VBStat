@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import type { Video } from '../video/useVideo';
+import { useVideoShortcuts } from '../video/useVideoShortcuts';
+import VideoControls, { SEEK_STEP } from './VideoControls';
 import VideoPlaceholder from './VideoPlaceholder';
 import YouTubePlayer from './YouTubePlayer';
-
-const SEEK_STEP = 5;
 
 // Klawiatura po kliknięciu w film należy do YouTube. Oddajemy ją aplikacji, gdy
 // mysz opuszcza film, żeby działał np. Ctrl+Z.
@@ -28,6 +28,20 @@ function VideoPanel({ video }: { video: Video }) {
     });
   }
 
+  function togglePlay() {
+    if (state.isReady && state.error === null) {
+      video.control((controller) =>
+        state.isPlaying ? controller.pause() : controller.play()
+      );
+    }
+  }
+
+  useVideoShortcuts(activeRecording !== null, {
+    togglePlay,
+    back: () => seekBy(-SEEK_STEP),
+    forward: () => seekBy(SEEK_STEP),
+  });
+
   return (
     <>
       <div ref={video.frameRef} onMouseLeave={releaseKeyboard}>
@@ -46,35 +60,23 @@ function VideoPanel({ video }: { video: Video }) {
       </div>
 
       {activeRecording && (
-        <div className="video-controls">
-          <button
-            className="secondary-button"
-            disabled={!state.hasTime}
-            onClick={() => seekBy(-SEEK_STEP)}
-            aria-label="Cofnij o 5 sekund"
-          >
-            −5 s
-          </button>
-          <button
-            className="secondary-button video-play-button"
-            disabled={!state.isReady || state.error !== null}
-            onClick={() =>
-              video.control((controller) =>
-                state.isPlaying ? controller.pause() : controller.play()
-              )
-            }
-          >
-            {state.isPlaying ? 'Pauza' : 'Odtwórz'}
-          </button>
-          <button
-            className="secondary-button"
-            disabled={!state.hasTime}
-            onClick={() => seekBy(SEEK_STEP)}
-            aria-label="Przewiń o 5 sekund do przodu"
-          >
-            +5 s
-          </button>
-        </div>
+        <VideoControls
+          key={activeRecording.id}
+          state={state}
+          getPosition={video.getPosition}
+          onTogglePlay={togglePlay}
+          onSeekBy={seekBy}
+          onSeek={(seconds) => video.control((controller) => controller.seek(seconds))}
+          onBackAndPause={() =>
+            video.control((controller) => {
+              const time = controller.getTime();
+              if (time !== null) {
+                controller.showAt(Math.max(time - SEEK_STEP, 0));
+              }
+            })
+          }
+          onChangeRate={(rate) => video.control((controller) => controller.setRate(rate))}
+        />
       )}
 
       {activeRecording && state.error && (

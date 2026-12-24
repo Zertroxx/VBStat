@@ -6,6 +6,8 @@ export interface YouTubePlayer {
   seekTo(seconds: number, allowSeekAhead: boolean): void;
   getCurrentTime(): number;
   getDuration(): number;
+  getPlaybackRate(): number;
+  setPlaybackRate(rate: number): void;
   mute(): void;
   unMute(): void;
   isMuted(): boolean;
@@ -20,6 +22,7 @@ interface PlayerOptions {
   events: {
     onReady: () => void;
     onStateChange: (event: { data: number }) => void;
+    onPlaybackRateChange: (event: { data: number }) => void;
     onError: (event: { data: number }) => void;
     onAutoplayBlocked: () => void;
   };

@@ -30,8 +30,8 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
   1. Model danych: nagrania w secie, moment w nagraniu, wersja 3 zapisu. **Status:** gotowe (23.12.2026).
   2. YouTube: dodawanie, nazywanie i przełączanie nagrań, automatyczny czas, klikana historia, play/pauza, ±5 sekund. **Status:** gotowe (24.12.2026).
   3. Eksport i import meczu do pliku. **Status:** gotowe (24.12.2026).
-  4. Lokalne MP4: wybór pliku, odtwarzanie, ponowne wskazanie.
-  5. Pełne sterowanie: pasek postępu, prędkości, „Cofnij 5 sekund i zatrzymaj”, świadoma zmiana timestampu, skróty klawiszowe.
+  4. Lokalne MP4: wybór pliku, odtwarzanie, ponowne wskazanie. **Status:** odłożone na później (24.12.2026).
+  5. Pełne sterowanie YouTube: pasek postępu, prędkości, „Cofnij 5 s i zatrzymaj”, świadoma zmiana timestampu, skróty klawiszowe, nagranie z poprzedniego seta. **Status:** do sprawdzenia przez autora.
 - **Gotowe, gdy:** każdy etap da się sprawdzić w aplikacji, a brak nagrania niczego nie blokuje.
 
 ### Walidacja zakończenia akcji

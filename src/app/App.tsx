@@ -5,6 +5,7 @@ import MatchFileButtons from '../components/MatchFileButtons';
 import RecordingList from '../components/RecordingList';
 import RosterSetup from '../components/RosterSetup';
 import SetBar from '../components/SetBar';
+import EventTimeEditor from '../components/EventTimeEditor';
 import SetStatus from '../components/SetStatus';
 import TopBar from '../components/TopBar';
 import VideoPanel from '../components/VideoPanel';
@@ -18,6 +19,7 @@ import {
   removeRecording,
   renameRecording,
   restoreRecording,
+  reusableRecordings,
 } from '../domain/recordings';
 import { replaySet } from '../domain/replay';
 import { nextRotation, previousRotation } from '../domain/rotation';
@@ -59,8 +61,10 @@ import type {
   Recording,
   Rotation,
   SelectedPlayer,
+  VideoMark,
 } from '../types';
 import { getAssignee } from '../utils/assignment';
+import { isTyping } from '../utils/keyboard';
 import { useVideo } from '../video/useVideo';
 import { parseYouTubeLink } from '../video/youtubeLink';
 import '../styles/App.css';
@@ -86,6 +90,9 @@ function App() {
   const [selectedResult, setSelectedResult] = useState<string | null>(null);
   const [attackType, setAttackType] = useState<AttackTypeId>(defaultAttackType);
   const [editingEventId, setEditingEventId] = useState<number | null>(null);
+  // Nowy czas edytowanego zdarzenia, zapisywany dopiero z całą edycją.
+  // undefined: bez zmiany, null: usunięcie czasu.
+  const [timeChange, setTimeChange] = useState<VideoMark | null | undefined>(undefined);
 
   const { activePlayers } = match;
   const currentSet =
@@ -142,7 +149,7 @@ function App() {
     function handleKeyDown(e: KeyboardEvent) {
       const isUndo =
         (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z';
-      if (!isUndo || (e.target instanceof HTMLElement && e.target.closest('input, textarea'))) {
+      if (!isUndo || isTyping(e.target)) {
         return;
       }
       e.preventDefault();
@@ -318,6 +325,7 @@ function App() {
     setSelectedAction(null);
     setSelectedResult(null);
     setAttackType(defaultAttackType);
+    setTimeChange(undefined);
   }
 
   // Wczytuje zapisane zdarzenie do panelu, żeby można było je poprawić.
@@ -359,6 +367,11 @@ function App() {
     if (!videoId) {
       return 'To nie wygląda na link do filmu z YouTube.';
     }
+    return addYouTubeVideo(videoId, name);
+  }
+
+  // Nagranie zawsze dostaje własne ID, więc sety z tym samym filmem są niezależne.
+  function addYouTubeVideo(videoId: string, name: string): string | null {
 
     const existing = currentSet.recordings.find(
       ({ source }) => source.kind === 'youtube' && source.videoId === videoId
@@ -387,6 +400,10 @@ function App() {
       : '';
     if (window.confirm(`Czy na pewno chcesz usunąć nagranie „${recording.name}”?${note}`)) {
       changeSet((set) => removeRecording(set, recording.id));
+      // Niezapisany jeszcze czas z tego nagrania nie miałby na co wskazywać.
+      if (timeChange?.recordingId === recording.id) {
+        setTimeChange(undefined);
+      }
     }
   }
 
@@ -396,7 +413,7 @@ function App() {
 
     changeSet((set) =>
       editingEventId !== null
-        ? updateOpponentEvent(set, editingEventId, type)
+        ? updateOpponentEvent(set, editingEventId, type, timeChange)
         : addEvent(set, { kind: 'opponent', video: mark, type })
     );
     resetForm();
@@ -425,7 +442,7 @@ function App() {
 
     changeSet((set) =>
       editingEventId !== null
-        ? updateEvent(set, editingEventId, eventData)
+        ? updateEvent(set, editingEventId, eventData, timeChange)
         : addEvent(set, {
             kind: 'event',
             video: mark,
@@ -520,6 +537,12 @@ function App() {
                 }
               }}
               onAdd={addYouTubeRecording}
+              reusable={reusableRecordings(match, currentSet.id)}
+              onReuse={({ source, name }) => {
+                if (source.kind === 'youtube') {
+                  addYouTubeVideo(source.videoId, name);
+                }
+              }}
               onRename={(recordingId, name) =>
                 changeSet((set) => renameRecording(set, recordingId, name))
               }
@@ -568,6 +591,19 @@ function App() {
             editedOpponentType={
               editedEvent?.kind === 'opponent' ? editedEvent.type : null
             }
+            timeEditor={
+              editedEvent && 'video' in editedEvent ? (
+                <EventTimeEditor
+                  saved={editedEvent.video}
+                  change={timeChange}
+                  canSet={video.state.hasTime}
+                  onSet={() => setTimeChange(video.currentMark() ?? undefined)}
+                  onRemove={() => setTimeChange(null)}
+                  onReset={() => setTimeChange(undefined)}
+                />
+              ) : null
+            }
+            hasTimeChange={timeChange !== undefined}
             lastRallyHasPoint={replay.rallies.at(-1)?.hasPoint ?? false}
             isVideoWaiting={video.activeRecording !== null && !video.state.hasTime}
             onOpponentEvent={registerOpponentEvent}

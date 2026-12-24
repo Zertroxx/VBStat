@@ -238,7 +238,13 @@ Założenia:
 
 Cofanie działa osobno w każdym secie i obejmuje każdą operację: zdarzenia, edycję, usuwanie, wyróżnienie, korekty ręczne, konfigurację, zakończenie i ponowne otwarcie. Pamiętanych jest ostatnich 100 operacji, także po ponownym uruchomieniu aplikacji.
 
-Szczegółowa mapa skrótów klawiszowych zostanie ustalona później.
+Skróty filmu (ustalone 24.12.2026):
+
+- spacja: odtwarzanie lub pauza;
+- strzałka w lewo i w prawo: 5 sekund w tył i w przód;
+- nie działają podczas pisania ani w listach wyboru.
+
+Skróty rejestracji zdarzeń zostaną ustalone później.
 
 7. Historia zdarzeń i poprawianie błędów
 
@@ -470,7 +476,8 @@ Nagrania:
 - plik MP4 nie jest nigdzie wysyłany, a jego ścieżki nie zapisujemy;
 - użytkownik sam wskazuje plik MP4, a aplikacja nie sprawdza, czy to ten sam film co poprzednio;
 - w trakcie jednej sesji przełączanie wskazanych plików nie wymaga ponownego wyboru; po odświeżeniu lub ponownym uruchomieniu plik trzeba wskazać jeszcze raz;
-- działanie nie zależy od rodzaju przeglądarki.
+- działanie nie zależy od rodzaju przeglądarki;
+- nowy set może użyć nagrania z wcześniejszego seta bez wklejania linku; dostaje wtedy własne nagranie, niezależne od tamtego.
 
 Timestampy:
 
@@ -478,6 +485,7 @@ Timestampy:
 - czas przechowujemy z dokładnością do 0,1 sekundy, a w historii pokazujemy w czytelnej formie;
 - bez nagrania zdarzenie zapisuje się normalnie, a w historii zamiast czasu jest "–";
 - edycja zdarzenia nie zmienia jego timestampu; zmiana wymaga osobnej, świadomej operacji;
+- w formularzu edycji można ustawić czas z filmu albo go usunąć; zmiana zapisuje się razem z edycją i można ją cofnąć;
 - kliknięcie timestampu przenosi dokładnie do zapisanego momentu i zatrzymuje film;
 - timestampy działają w setach aktywnych i zakończonych;
 - po usunięciu nagrania jego dane i powiązania ze zdarzeniami zostają; nagranie jest oznaczone jako usunięte, a timestampy są widoczne, ale nieaktywne; ponowne dodanie tego samego linku w secie je przywraca.

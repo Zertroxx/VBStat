@@ -1,4 +1,4 @@
-# VBStat: stan projektu (23.12.2026)
+# VBStat: stan projektu (24.12.2026)
 
 Dokument porównuje kod z koncepcją (`docs/KONCEPCJA.md`). Numery w nawiasach to jej punkty.
 
@@ -21,7 +21,9 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `components/TopBar.tsx`: nagłówek z danymi meczu.
 - `components/MatchFileButtons.tsx`: eksport, import i powrót do poprzedniego meczu.
 - `components/RosterSetup.tsx`: skład meczowy.
-- `components/VideoPanel.tsx`: film aktywnego nagrania i przyciski pod nim.
+- `components/VideoPanel.tsx`: film aktywnego nagrania, sterowanie i komunikaty o błędach.
+- `components/VideoControls.tsx`: niski panel pod filmem (przyciski i prędkość).
+- `components/VideoProgress.tsx`: pasek postępu.
 - `components/YouTubePlayer.tsx`: osadzony film YouTube.
 - `components/VideoPlaceholder.tsx`: puste miejsce, gdy set nie ma nagrania.
 - `components/RecordingList.tsx`: nagrania seta i zbiorcza lista meczu.
@@ -29,13 +31,16 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `components/EventRow.tsx`: jeden wiersz historii z przyciskami.
 - `components/EventTime.tsx`: czas zdarzenia, który po kliknięciu pokazuje moment w nagraniu.
 - `components/ActionPanel.tsx`: panel rejestracji i edycji zdarzenia.
+- `components/EventTimeEditor.tsx`: zmiana czasu w formularzu edycji.
 - `components/PlayerGrid.tsx`: karty zawodników i "Drużyna".
 - `storage/matchStorage.ts`: zapis i odczyt meczu w przeglądarce, wersja formatu i jej aktualizacje.
 - `storage/matchFile.ts`: mecz w pliku, czyli eksport i sprawdzanie wczytywanego pliku.
 - `video/useVideo.ts`: aktywne nagranie, czas dla nowego zdarzenia i skok do momentu.
+- `video/useVideoShortcuts.ts`: skróty klawiszowe filmu.
 - `video/videoController.ts`: wspólny sposób sterowania filmem, niezależny od źródła nagrania.
 - `video/youtubeController.ts`, `video/youtubeApi.ts`, `video/youtubeLink.ts`: obsługa YouTube.
 - `utils/assignment.ts`: ustala, czy zdarzenie przypisujemy zawodnikowi, czy drużynie.
+- `utils/keyboard.ts`: sprawdza, czy użytkownik pisze w polu tekstowym.
 - `utils/eventDisplay.ts`: zamiana ID na nazwy i sekund na zapis czasu.
 - `types.ts`: model danych meczu, seta i historii.
 - `data/mockData.ts`: lista zawodników, katalog akcji, wyników i rodzajów ataku z ich ID.
@@ -77,7 +82,10 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Ostrzeżenie w historii, gdy według ustawienia zawodnika nie było na boisku albo zagrywa ktoś spoza P1 (9.3, 9.7).
 - Cofanie przyciskiem i `Ctrl+Z`, osobno w każdym secie, do 100 operacji (6).
 - Nagrania YouTube w secie (11.4): dodawanie linku, nazwa, usuwanie, przełączanie i zbiorcza lista meczu.
-- Odtwarzacz YouTube: odtwórz/pauza, 5 sekund w tył i w przód (11.4).
+- Odtwarzacz YouTube (11.4): odtwórz/pauza, 5 sekund w tył i w przód, „Cofnij 5 s i zatrzymaj”, pasek postępu, prędkości 0,5×, 0,75× i 1×. Panel ma jeden niski wiersz.
+- Skróty filmu: spacja, strzałka w lewo i w prawo (6).
+- Zmiana lub usunięcie czasu w formularzu edycji zdarzenia, zapisywane razem z edycją i cofane jednym krokiem (11.4).
+- Użycie nagrania z najbliższego wcześniejszego seta bez wklejania linku. Nowy set dostaje własne nagranie (11.4).
 - Timestampy (11.4): czas zapisuje się sam przy rejestracji, a kliknięcie go w historii pokazuje dany moment i zatrzymuje film. Działa też w zakończonym secie.
 - Historia przewija się osobno, żeby film był blisko, a najnowsze wpisy są na górze (5).
 - Sekcja nagrań seta jest zwijana.
@@ -90,8 +98,8 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 
 ## Niezaimplementowane
 ### Rejestrowanie
-- Lokalne pliki MP4, własny pasek postępu, prędkości, „Cofnij 5 sekund i zatrzymaj” oraz świadoma zmiana timestampu (11.4).
-- Skróty klawiszowe poza `Ctrl+Z` (6).
+- Lokalne pliki MP4 (11.4), odłożone na później.
+- Skróty klawiszowe rejestracji zdarzeń (6).
 - Walidacja zakończenia akcji, np. dwa punkty w jednej akcji (3.3).
 - Jakość wystawy przy ataku (3.2).
 - Edycja pełnej listy zawodników; jest wpisana w `mockData.ts` (4).
@@ -120,7 +128,9 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 
 ## Ograniczenia odtwarzacza
 - Zdarzenie dostaje czas dopiero po włączeniu filmu. Wcześniej zapisuje się bez timestampu, a panel o tym informuje.
-- Po kliknięciu w film klawiatura należy do YouTube. `Ctrl+Z` działa znów, gdy mysz opuści film.
+- Po kliknięciu w film klawiatura należy do YouTube. Skróty VBStat działają znów, gdy mysz opuści film.
+- Prędkość można wybrać po wczytaniu filmu, a przewijać dopiero po jego włączeniu.
+- Po kliknięciu przycisku myszą spacja steruje filmem. Przycisk wybrany klawiszem Tab spacja nadal naciska.
 - Po odświeżeniu strony film zaczyna się od początku; do miejsca pracy wraca się kliknięciem ostatniego timestampu.
 - Autor sprawdził odtwarzacz na prawdziwym filmie (24.12.2026, Opera GX). Zachowanie podczas reklam nie jest opisane.
 
@@ -134,7 +144,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 
 ## Do ustalenia przez autora
 1. Jakość wystawy przy ataku (3.2): z jaką dokładnością ją oceniać. Na razie nie rozwijamy, zostają dwa obecne rodzaje ataku.
-2. Mapa skrótów klawiszowych (6).
+2. Skróty klawiszowe rejestracji zdarzeń (6).
 3. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.
 
 ## Ustalone zasady

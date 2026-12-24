@@ -16,17 +16,82 @@
   border: 0;
 }
 
-/* Przyciski pod filmem: −5 s, odtwórz/pauza, +5 s */
+/* Sterowanie pod filmem w jednym niskim wierszu: przyciski, pasek, prędkość */
 .video-controls {
   display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 6px;
 }
 
-/* Stała szerokość: napis się zmienia, a przyciski nie skaczą */
-.video-play-button {
-  min-width: 104px;
+.video-buttons {
+  display: flex;
+  gap: 3px;
+}
+
+.video-buttons button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-width: 32px;
+  height: 26px;
+  padding: 0 7px;
+  border: 1px solid #35465c;
+  border-radius: 6px;
+  background: #202d3f;
+  color: #dce6f3;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.video-buttons button:hover:not(:disabled) {
+  background: #2b3c53;
+  border-color: #6b8db8;
+}
+
+.video-buttons button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Wybrana prędkość */
+.video-buttons button.selected {
+  border-color: #58a6ff;
+  background: #23466a;
+  color: #ffffff;
+}
+
+/* Pasek postępu zajmuje resztę wiersza */
+.video-progress {
+  flex: 1 1 200px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.video-progress input {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  margin: 0;
+  accent-color: #58a6ff;
+  cursor: pointer;
+}
+
+.video-progress input:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.video-progress span {
+  color: #9eacbf;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* Problem z filmem lub linkiem */
@@ -131,6 +196,19 @@
   color: #e8edf5;
   font: inherit;
   font-size: 14px;
+}
+
+/* Nagrania z wcześniejszego seta: osobny wiersz nad polem na link */
+.recording-reuse {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.recording-reuse button {
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 /* Rozwijana lista nagrań ze wszystkich setów */

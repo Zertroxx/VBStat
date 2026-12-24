@@ -48,6 +48,13 @@ export function useVideo(sets: MatchSet[], currentSet: MatchSet) {
         : null;
     },
 
+    // Pozycja filmu dla paska postępu. null: film jeszcze nie ruszył.
+    getPosition(): { time: number; duration: number } | null {
+      const time = attached.current?.controller.getTime() ?? null;
+      const duration = attached.current?.controller.getDuration() ?? null;
+      return time !== null && duration !== null ? { time, duration } : null;
+    },
+
     // Pokazuje zapisany moment, w razie potrzeby zmieniając nagranie.
     showMoment({ recordingId, seconds }: VideoMark) {
       positions.current.set(recordingId, seconds);
@@ -66,9 +73,10 @@ export function useVideo(sets: MatchSet[], currentSet: MatchSet) {
     },
 
     // Wywoływane przez odtwarzacz, gdy pojawia się na ekranie. Film wraca tam,
-    // gdzie był przed zmianą nagrania.
+    // gdzie był przed zmianą nagrania, i zachowuje wybraną prędkość.
     attach(recordingId: string, controller: VideoController) {
       attached.current = { recordingId, controller };
+      controller.setRate(state.rate);
       const position = positions.current.get(recordingId);
       if (position !== undefined) {
         controller.showAt(position);
@@ -81,7 +89,7 @@ export function useVideo(sets: MatchSet[], currentSet: MatchSet) {
         positions.current.set(recordingId, time);
       }
       attached.current = null;
-      setState(initialVideoState);
+      setState(({ rate }) => ({ ...initialVideoState, rate }));
     },
 
     setState,

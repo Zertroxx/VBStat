@@ -78,6 +78,26 @@ export function matchRecordings(match: Match): MatchRecording[] {
   );
 }
 
+// Nagrania z najbliższego wcześniejszego seta, który jakieś ma, bez tych, które
+// są już w bieżącym. Służą do dodania tego samego filmu bez wklejania linku.
+export function reusableRecordings(match: Match, setId: number): MatchRecording[] {
+  const index = match.sets.findIndex((set) => set.id === setId);
+  const available = (set: MatchSet) =>
+    set.recordings.flatMap((recording) =>
+      !recording.isRemoved && recording.source.kind === 'youtube'
+        ? [{ recording, videoId: recording.source.videoId }]
+        : []
+    );
+  const source = match.sets.slice(0, Math.max(index, 0)).findLast((set) => available(set).length > 0);
+  if (!source) {
+    return [];
+  }
+  const present = new Set(available(match.sets[index]).map(({ videoId }) => videoId));
+  return available(source)
+    .filter(({ videoId }) => !present.has(videoId))
+    .map(({ recording }) => ({ setId: source.id, setNumber: source.number, recording }));
+}
+
 // Moment w nagraniu zaokrąglony do 0,1 s. null: czas jest nieznany.
 export function createVideoMark(recordingId: string, seconds: number | null): VideoMark | null {
   if (seconds === null || !Number.isFinite(seconds) || seconds < 0) {
