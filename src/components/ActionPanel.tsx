@@ -23,12 +23,23 @@ interface ActionPanelProps {
   attackType: AttackTypeId | null; // wybrany ręcznie; null: automatyczny
   automaticAttackType: AttackTypeId | null;
   isEditing: boolean;
+  insertion: PanelInsertion | null; // dodawanie we wcześniejsze miejsce
   onSelectPlayer: (player: SelectedPlayer) => void;
   onChooseAction: (actionId: ActionId) => void;
   onSelectResult: (resultId: string) => void;
   onSelectAttackType: (type: AttackTypeId | null) => void;
   onRegister: () => void;
   onCancelEdit: () => void;
+}
+
+export interface PanelInsertion {
+  banner: ReactNode; // dokąd trafi zdarzenie
+  heading: string;
+  preview: ReactNode; // co się zmieni po zapisaniu
+  registerLabel: string;
+  problem: string | null; // dlaczego nie można dodać wybranego zdarzenia
+  opponentProblem: string | null; // to samo dla zdarzeń bez szczegółów
+  commit: { label: string; run: () => void } | null; // zapisanie całej akcji
 }
 
 const OPPONENT_EVENTS: OpponentEventType[] = ['opponent_point', 'opponent_error'];
@@ -52,6 +63,7 @@ function ActionPanel({
   attackType,
   automaticAttackType,
   isEditing,
+  insertion,
   onSelectPlayer,
   onChooseAction,
   onSelectResult,
@@ -63,8 +75,10 @@ function ActionPanel({
     <section className="action-panel">
       {status}
 
+      {insertion?.banner}
+
       <div className="panel-heading registration-heading">
-        <h2>{isEditing ? 'Edycja zdarzenia' : 'Rejestracja akcji'}</h2>
+        <h2>{insertion?.heading ?? (isEditing ? 'Edycja zdarzenia' : 'Rejestracja akcji')}</h2>
         {timeEditor}
         <span>{matchPlayers.length} zawodników</span>
       </div>
@@ -148,16 +162,20 @@ function ActionPanel({
           </div>
         )}
 
+        {insertion?.problem && <p className="insertion-problem">{insertion.problem}</p>}
+        {insertion?.preview}
+
         <button
           className="register-button"
           disabled={
             selectedPlayer === null ||
             !selectedAction ||
-            !selectedResult
+            !selectedResult ||
+            Boolean(insertion?.problem)
           }
           onClick={onRegister}
         >
-          {isEditing ? 'Zapisz zmiany' : 'Zarejestruj akcję'}
+          {insertion?.registerLabel ?? (isEditing ? 'Zapisz zmiany' : 'Zarejestruj akcję')}
         </button>
         </>
       )}
@@ -167,6 +185,8 @@ function ActionPanel({
           <p className="section-description">
             {isEditing
               ? 'Wybierz właściwy rodzaj zdarzenia.'
+              : insertion
+                ? (insertion.opponentProblem ?? 'Bez szczegółów')
               : lastRallyHasPoint
                 ? 'Bez szczegółów: nowa akcja, bo punkt poprzedniej jest już policzony.'
                 : 'Bez szczegółów: tylko gdy punkt nie wynika z zapisanego zdarzenia.'}
@@ -176,6 +196,7 @@ function ActionPanel({
               <button
                 key={type}
                 className={`choice-button ${editedOpponentType === type ? 'selected' : ''}`}
+                disabled={Boolean(insertion?.opponentProblem)}
                 onClick={() => onOpponentEvent(type)}
               >
                 {opponentEventLabels[type]}
@@ -191,6 +212,12 @@ function ActionPanel({
             </button>
           )}
         </div>
+      )}
+
+      {insertion?.commit && (
+        <button className="register-button" onClick={insertion.commit.run}>
+          {insertion.commit.label}
+        </button>
       )}
 
       {isEditing && (

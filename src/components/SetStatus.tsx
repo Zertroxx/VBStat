@@ -10,9 +10,10 @@ interface SetStatusProps {
   rotation: Rotation | null; // aktualna albo rotacja edytowanego zdarzenia
   court: Lineup | null;
   liberoId: Id | null;
-  isEditing: boolean;
+  placeLabel: string | null; // np. "edytowane zdarzenie"; null: bieżący stan seta
   isLocked: boolean; // set zakończony albo bez konfiguracji
   undoLabel: string | null; // null: nie ma czego cofnąć
+  isUndoHidden: boolean; // podczas dodawania we wcześniejsze miejsce
   onCorrectScore: (team: TeamSide, delta: 1 | -1) => void;
   onPreviousRotation: () => void;
   onNextRotation: () => void;
@@ -28,9 +29,10 @@ function SetStatus({
   rotation,
   court,
   liberoId,
-  isEditing,
+  placeLabel,
   isLocked,
   undoLabel,
+  isUndoHidden,
   onCorrectScore,
   onPreviousRotation,
   onNextRotation,
@@ -97,8 +99,8 @@ function SetStatus({
 
       {court && (
         <p className="court-label">
-          {isEditing
-            ? 'Na boisku: edytowane zdarzenie'
+          {placeLabel
+            ? `Na boisku: ${placeLabel}`
             : replay.contexts.size > 0
               ? 'Na boisku: ostatnia akcja'
               : 'Na boisku: początek seta'}
@@ -116,14 +118,16 @@ function SetStatus({
         </div>
       )}
 
-      <button
-        className="cancel-button"
-        disabled={undoLabel === null}
-        title="Ctrl+Z"
-        onClick={onUndo}
-      >
-        {undoLabel ? `Cofnij: ${undoLabel}` : 'Nie ma czego cofnąć'}
-      </button>
+      {!isUndoHidden && (
+        <button
+          className="cancel-button"
+          disabled={undoLabel === null}
+          title="Ctrl+Z"
+          onClick={onUndo}
+        >
+          {undoLabel ? `Cofnij: ${undoLabel}` : 'Nie ma czego cofnąć'}
+        </button>
+      )}
     </div>
   );
 }

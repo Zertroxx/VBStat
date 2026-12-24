@@ -24,7 +24,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 ## Zadania
 
 ### Zmiany po audycie modelu danych
-- **Status:** plan zatwierdzony przez autora (24.12.2026); etapy 1–3 gotowe, etap 4 do sprawdzenia przez autora
+- **Status:** plan zatwierdzony przez autora (24.12.2026); etapy 1–4 gotowe, etap 5 do sprawdzenia przez autora
 - **Cel:** przygotować dane na wiele meczów, drużyn i Supabase, bez przebudowy działającej aplikacji.
 - **Zasady:** `KONCEPCJA.md`, punkty 3.1.1, 3.2.1, 3.2.2, 4.2, 8.1 i 10.3.
 - **W każdym etapie:** osobny pull request z testami, następny dopiero po akceptacji poprzedniego. Dotychczasowy mecz otwiera się bez utraty danych, a zasady punktacji, rotacji, libero, akcji, nagrań, korekt i cofania się nie zmieniają.
@@ -73,7 +73,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
   - Rodzaj starych ataków się nie zmienia.
 
 #### Etap 4. Wyniki Obrony
-- **Status:** do sprawdzenia przez autora
+- **Status:** gotowe (24.12.2026)
 - **Zakres:** "Obrona po ataku", "Asekuracja" i "Freeball" zamiast "Obrony" i "Obrony do kontry". "Błąd" zostaje.
 - **Gotowe, gdy:**
   - Każda obrona to jedno kliknięcie wyniku, bez dodatkowego rodzaju.
@@ -81,6 +81,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
   - W starych meczach "Obrona" i "Obrona do kontry" to "Obrona po ataku", a wynik seta się nie zmienia.
 
 #### Etap 5. Dodawanie zdarzenia lub całej akcji we wcześniejsze miejsce
+- **Status:** do sprawdzenia przez autora
 - **Zakres:** najpierw projekt wyglądu do akceptacji, potem kod. Bez przenoszenia akcji przeciąganiem: to osobny pomysł do osobnej akceptacji.
 - **Gotowe, gdy:**
   - Zdarzenie trafia dokładnie w wybrane miejsce, niezależnie od czasu w nagraniu.

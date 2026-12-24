@@ -373,7 +373,7 @@ Zasady belki akcji zatwierdzone przez autora 24.12.2026:
 
 8.1. Dodawanie zdarzenia lub całej akcji we wcześniejsze miejsce
 
-Zasady zatwierdzone przez autora 24.12.2026. Jeszcze niewdrożone, a wygląd wymaga osobnej akceptacji przed kodowaniem.
+Zasady i wygląd zatwierdzone przez autora 24.12.2026.
 
 - brakujące zdarzenie można dodać w wybranym miejscu wcześniejszej akcji;
 - o kolejności decyduje miejsce wskazane przez użytkownika; aplikacja nie sortuje zdarzeń według czasu w nagraniu;
@@ -390,7 +390,18 @@ W ten sam sposób można wstawić całą pominiętą akcję między istniejące:
 - wynik, rotacje i ostrzeżenia są liczone od nowa;
 - całą wstawioną akcję cofa jedno "Ctrl+Z", niezależnie od liczby jej zdarzeń.
 
-Pomysł poza zakresem etapu 5, wymaga osobnej akceptacji autora: przenoszenie całej akcji w inne miejsce kolejności przez przeciągnięcie jej lewym przyciskiem myszy. Do rozstrzygnięcia jest wtedy, czy ręczne korekty z tej akcji przenoszą się razem z nią.
+Sposób działania:
+
+- przycisk "＋" na belce akcji pokazuje w niej miejsca do wyboru; domyślnie zaznaczone jest miejsce tuż przed punktem, a bez punktu koniec akcji;
+- przed zagrywką i przyjęciem na początku akcji miejsca nie ma, bo to one ją zaczynają;
+- panel pokazuje wynik, rotację i skład z wybranego miejsca oraz to, co się zmieni po zapisaniu;
+- po dodaniu zdarzenia do akcji panel wraca do zwykłej rejestracji;
+- "Wstaw akcję" między akcjami otwiera szkic: zdarzenia zbiera się w panelu, a w historii zapisuje je dopiero ostatni przycisk;
+- wstawiana akcja musi zaczynać się od zagrywki, przyjęcia albo, gdy w poprzedniej akcji padł punkt, od "Punktu" lub "Błędu przeciwnika"; inaczej połączyłaby się z poprzednią;
+- "Ctrl+Z" w trakcie szkicu usuwa jego ostatnie zdarzenie;
+- przed porzuceniem szkicu aplikacja pyta o zgodę; po odświeżeniu strony szkic przepada.
+
+Pomysł na później, wymaga osobnej akceptacji autora: przenoszenie całej akcji w inne miejsce kolejności przez przeciągnięcie jej lewym przyciskiem myszy. Do rozstrzygnięcia jest wtedy, czy ręczne korekty z tej akcji przenoszą się razem z nią.
 
 9. Rotacje i konfiguracja rozpoczęcia seta
 

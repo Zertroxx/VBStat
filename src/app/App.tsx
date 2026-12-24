@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import ActionPanel from '../components/ActionPanel';
+import type { PanelInsertion } from '../components/ActionPanel';
 import EventHistory from '../components/EventHistory';
+import type { Insertion } from '../components/EventHistory';
+import { InsertionBanner, InsertionPreview } from '../components/InsertionPlace';
 import MatchFileButtons from '../components/MatchFileButtons';
 import PointWarningBar from '../components/PointWarningBar';
 import RecordingList from '../components/RecordingList';
@@ -22,6 +25,7 @@ import {
   restoreRecording,
   reusableRecordings,
 } from '../domain/recordings';
+import { canStartRally, defaultPlace, planInsertion, setAtPlace } from '../domain/insertion';
 import { endsWithDoublePoint, findPointWarnings } from '../domain/pointWarnings';
 import { replaySet } from '../domain/replay';
 import { findServeHints } from '../domain/serveHints';
@@ -37,6 +41,7 @@ import {
   correctScore,
   createMatch,
   finishSet,
+  insertEvents,
   isEmptyMatch,
   planRallyRemoval,
   previewAttackType,
@@ -74,6 +79,8 @@ import type {
   VideoMark,
 } from '../types';
 import { getAssignee } from '../utils/assignment';
+import { newId } from '../utils/ids';
+import { describeInsertion } from '../utils/insertionText';
 import { isTyping } from '../utils/keyboard';
 import { playerNames, PlayerNamesContext } from '../utils/playerNames';
 import { useVideo } from '../video/useVideo';
@@ -115,6 +122,9 @@ function App() {
   // undefined: bez zmiany, null: usunięcie czasu.
   const [timeChange, setTimeChange] = useState<VideoMark | null | undefined>(undefined);
 
+  // Dodawanie we wcześniejsze miejsce. null: zwykła rejestracja lub edycja.
+  const [insertion, setInsertion] = useState<Insertion | null>(null);
+
   const currentSet =
     match.sets.find((set) => set.id === match.currentSetId) ?? match.sets[0];
 
@@ -130,6 +140,12 @@ function App() {
   const editedEvent = currentSet.timeline.find((entry) => entry.id === editingEventId);
   const editedContext =
     editingEventId === null ? undefined : replay.contexts.get(editingEventId);
+
+  const draft = insertion?.kind === 'rally' ? insertion.draft : [];
+  // Set do wybranego miejsca, razem ze szkicem: stąd panel bierze wynik, rotację
+  // i ustawienie.
+  const placeSet = insertion ? setAtPlace(currentSet, insertion.place, draft) : currentSet;
+  const placeReplay = insertion ? replaySet(placeSet) : replay;
 
   // Zapisuje mecz po każdej zmianie.
   const latestMatch = useRef(match);
@@ -166,7 +182,9 @@ function App() {
 
   // Ctrl+Z (na Macu Cmd+Z) cofa ostatnią operację w bieżącym secie.
   // W polach tekstowych zostaje zwykłe cofanie pisania.
+  // W trakcie szkicu nowej akcji usuwa ostatnie zdarzenie ze szkicu.
   const currentSetId = currentSet.id;
+  const hasDraft = draft.length > 0;
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       const isUndo =
@@ -175,13 +193,17 @@ function App() {
         return;
       }
       e.preventDefault();
+      if (hasDraft) {
+        removeLastFromDraft();
+        return;
+      }
       setMatch((current) => updateSet(current, currentSetId, undoLast));
       resetForm();
     }
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentSetId]);
+  }, [currentSetId, hasDraft]);
 
   // Zastępuje bieżący mecz innym. Najpierw odkłada jego kopię, a jeśli to się
   // nie uda, niczego nie zmienia.
@@ -212,6 +234,9 @@ function App() {
   }
 
   async function importMatch(file: File) {
+    if (!confirmLeavingDraft()) {
+      return;
+    }
     const result = await readMatchFile(file);
     if ('problem' in result) {
       setFileNotice({ text: result.problem, failed: true });
@@ -241,6 +266,9 @@ function App() {
 
   // Zamienia miejscami bieżący mecz i kopię, więc można wrócić także z powrotem.
   function restorePrevious() {
+    if (!confirmLeavingDraft()) {
+      return;
+    }
     const previous = loadPreviousMatch();
     if (!previous) {
       setHasPrevious(false);
@@ -267,8 +295,63 @@ function App() {
   }
 
   function selectSet(setId: Id) {
+    if (!confirmLeavingDraft()) {
+      return;
+    }
     setMatch((current) => ({ ...current, currentSetId: setId }));
     resetForm();
+  }
+
+  // --- Dodawanie we wcześniejsze miejsce ---
+
+  // Szkic nie jest nigdzie zapisany, więc przed porzuceniem go pytamy o zgodę.
+  function confirmLeavingDraft(): boolean {
+    return (
+      !hasDraft ||
+      window.confirm(`Porzucić szkic nowej akcji? Zdarzenia w szkicu: ${draft.length}.`)
+    );
+  }
+
+  function removeLastFromDraft() {
+    setInsertion((current) =>
+      current?.kind === 'rally' ? { ...current, draft: current.draft.slice(0, -1) } : current
+    );
+  }
+
+  function startInsertion(next: Insertion) {
+    resetForm();
+    setInsertion(next);
+  }
+
+  function cancelInsertion() {
+    if (confirmLeavingDraft()) {
+      resetForm();
+    }
+  }
+
+  // Dodaje zdarzenie w wybrane miejsce albo do szkicu nowej akcji.
+  function registerAtPlace(target: Insertion, event: Parameters<typeof addEvent>[1]) {
+    const entry: GameEvent = { ...event, id: newId(), isFavorite: false };
+    if (target.kind === 'rally') {
+      if (target.draft.length === 0 && !canStartRally(currentSet, target.place, entry)) {
+        return;
+      }
+      resetForm();
+      setInsertion({ ...target, draft: [...target.draft, entry] });
+    } else {
+      changeSet((set) =>
+        insertEvents(set, target.place, [entry], 'dodanie zdarzenia do akcji')
+      );
+      resetForm();
+    }
+  }
+
+  function insertDraft() {
+    if (insertion?.kind === 'rally') {
+      const { place } = insertion;
+      changeSet((set) => insertEvents(set, place, draft, 'wstawienie akcji'));
+      resetForm();
+    }
   }
 
   // Korekta dotyczy edytowanego zdarzenia, a bez edycji ostatnio zapisanego.
@@ -342,6 +425,7 @@ function App() {
     setSelectedResult(null);
     setAttackType(null);
     setTimeChange(undefined);
+    setInsertion(null);
   }
 
   // Wczytuje zapisane zdarzenie do panelu, żeby można było je poprawić.
@@ -372,7 +456,7 @@ function App() {
 
     changeSet((set) => removeEntry(set, entryId));
 
-    if (editingEventId === entryId) {
+    if (editingEventId === entryId || insertion) {
       resetForm();
     }
   }
@@ -402,7 +486,7 @@ function App() {
 
     if (window.confirm(question)) {
       changeSet((set) => removeRally(set, rallyId));
-      if (editingEventId !== null && plan.eventIds.includes(editingEventId)) {
+      if (insertion || (editingEventId !== null && plan.eventIds.includes(editingEventId))) {
         resetForm();
       }
     }
@@ -451,6 +535,16 @@ function App() {
       if (timeChange?.recordingId === recording.id) {
         setTimeChange(undefined);
       }
+      setInsertion((current) =>
+        current?.kind === 'rally'
+          ? {
+              ...current,
+              draft: current.draft.map((event) =>
+                event.video?.recordingId === recording.id ? { ...event, video: null } : event
+              ),
+            }
+          : current
+      );
     }
   }
 
@@ -471,10 +565,97 @@ function App() {
 
     if (editingEventId !== null) {
       changeSet((set) => updateOpponentEvent(set, editingEventId, type, timeChange));
+    } else if (insertion) {
+      // Zapisuje jedno kliknięcie, więc o skutkach uprzedza okno z pytaniem.
+      const event = { kind: 'opponent', video: mark, type } as const;
+      const note = noteFor({ ...event, id: newId(), isFavorite: false });
+      if (!note?.isWarning || window.confirm([note.title, ...note.lines].join('\n\n'))) {
+        registerAtPlace(insertion, event);
+      }
+      return;
     } else {
       registerNew({ kind: 'opponent', video: mark, type });
     }
     resetForm();
+  }
+
+  const targetRally =
+    insertion?.kind === 'event'
+      ? replay.rallies.find(({ id }) => id === insertion.rallyId)
+      : undefined;
+
+  // Skutki dodania zdarzenia do wybranej akcji.
+  function noteFor(event: GameEvent) {
+    const plan =
+      insertion && targetRally
+        ? planInsertion(currentSet, insertion.place, [event], targetRally.id)
+        : null;
+    return plan && targetRally ? describeInsertion(plan, targetRally.number) : null;
+  }
+
+  function describeInsertionPanel(target: Insertion): PanelInsertion {
+    if (target.kind === 'event') {
+      const number = targetRally?.number ?? 0;
+      const note =
+        currentAction && selectedPlayer !== null && selectedResult
+          ? noteFor({
+              kind: 'event',
+              id: newId(),
+              isFavorite: false,
+              video: null,
+              playerId: selectedPlayer,
+              actionId: currentAction.id,
+              resultId: selectedResult,
+              attackTypeId: null,
+            })
+          : null;
+      return {
+        banner: (
+          <InsertionBanner
+            title={`Dodajesz do akcji ${number}`}
+            description="Miejsce wybierzesz w historii. Czas z filmu nie zmienia kolejności."
+            onCancel={cancelInsertion}
+          />
+        ),
+        heading: 'Nowe zdarzenie',
+        preview: note && <InsertionPreview note={note} />,
+        registerLabel: note?.isWarning ? 'Dodaj mimo to' : `Dodaj do akcji ${number}`,
+        problem: null,
+        opponentProblem: null,
+        commit: null,
+      };
+    }
+
+    const plan = planInsertion(currentSet, target.place, draft, null);
+    const canStart = (event: Parameters<typeof canStartRally>[2]) =>
+      hasDraft || canStartRally(currentSet, target.place, event);
+    return {
+      banner: (
+        <InsertionBanner
+          title="Nowa akcja"
+          description={
+            hasDraft
+              ? `Zdarzenia w szkicu: ${draft.length}. Nic nie jest jeszcze zapisane.`
+              : 'Zacznij od zagrywki, przyjęcia albo punktu bez szczegółów.'
+          }
+          onUndo={hasDraft ? removeLastFromDraft : undefined}
+          onCancel={cancelInsertion}
+        />
+      ),
+      heading: hasDraft ? 'Kolejne zdarzenie' : 'Pierwsze zdarzenie',
+      preview: plan && <InsertionPreview note={describeInsertion(plan, null)} />,
+      registerLabel: 'Dodaj do szkicu',
+      problem:
+        currentAction && !canStart({ kind: 'event', actionId: currentAction.id })
+          ? 'Nowa akcja musi zaczynać się od zagrywki lub przyjęcia. Inaczej połączy się z poprzednią.'
+          : null,
+      opponentProblem: canStart({ kind: 'opponent' })
+        ? null
+        : 'Bez szczegółów: najpierw zagrywka lub przyjęcie, bo w poprzedniej akcji nie padł punkt.',
+      commit: plan
+        ? { label: `Wstaw akcję (zdarzenia: ${draft.length})`, run: insertDraft }
+        : null,
+    };
   }
 
   // Zapisuje nowe zdarzenie albo zmiany w edytowanym, a potem czyści formularz.
@@ -500,6 +681,9 @@ function App() {
 
     if (editingEventId !== null) {
       changeSet((set) => updateEvent(set, editingEventId, eventData, timeChange));
+    } else if (insertion) {
+      registerAtPlace(insertion, { kind: 'event', video: mark, ...eventData });
+      return;
     } else {
       registerNew({ kind: 'event', video: mark, ...eventData });
     }
@@ -544,7 +728,15 @@ function App() {
           <div className="match-setup">
             <RosterSetup
               choices={choices}
-              lockedPlayers={playersInLineups(match)}
+              lockedPlayers={
+                new Set([
+                  ...playersInLineups(match),
+                  // Zawodnik ze szkicu musi zostać w składzie do zapisania akcji.
+                  ...draft.flatMap((event) =>
+                    event.kind === 'event' && event.playerId !== 'team' ? [event.playerId] : []
+                  ),
+                ])
+              }
               onTogglePlayer={changeRoster}
             />
 
@@ -568,6 +760,9 @@ function App() {
               }}
               onConfigure={(config) => changeSet((set) => configureSet(set, config))}
               onFinish={(score) => {
+                if (!confirmLeavingDraft()) {
+                  return;
+                }
                 changeSet((set) => finishSet(set, score));
                 resetForm();
               }}
@@ -582,7 +777,7 @@ function App() {
               <PointWarningBar
                 warnings={pointAlerts.alerts}
                 editingEventId={editingEventId}
-                isLocked={isLocked}
+                isLocked={isLocked || hasDraft}
                 onEdit={editEvent}
                 onClose={pointAlerts.close}
               />
@@ -618,7 +813,17 @@ function App() {
                 serveHints={findServeHints(replay, currentSet.config?.firstServe ?? null)}
                 recordings={currentSet.recordings}
                 editingEventId={editingEventId}
-                isLocked={isLocked}
+                insertion={insertion}
+                draftReplay={hasDraft ? placeReplay : null}
+                isLocked={isLocked || hasDraft}
+                onInsertEvent={(rallyId) => {
+                  const index = replay.rallies.findIndex(({ id }) => id === rallyId);
+                  startInsertion({ kind: 'event', rallyId, place: defaultPlace(replay, index) });
+                }}
+                onChoosePlace={(place) =>
+                  setInsertion((current) => (current ? { ...current, place } : null))
+                }
+                onInsertRally={(place) => startInsertion({ kind: 'rally', place, draft: [] })}
                 onEditEvent={editEvent}
                 onDeleteEntry={deleteEntry}
                 onDeleteRally={deleteRally}
@@ -632,13 +837,18 @@ function App() {
             <ActionPanel
               status={
                 <SetStatus
-                  replay={replay}
-                  rotation={editedContext?.rotation ?? replay.rotation}
-                  court={editedContext?.court ?? replay.court}
+                  replay={placeReplay}
+                  rotation={editedContext?.rotation ?? placeReplay.rotation}
+                  court={editedContext?.court ?? placeReplay.court}
                   liberoId={currentSet.config?.libero?.playerId ?? null}
-                  isEditing={editingEventId !== null}
-                  isLocked={isLocked}
+                  placeLabel={
+                    editingEventId !== null
+                      ? 'edytowane zdarzenie'
+                      : insertion && (hasDraft ? 'szkic nowej akcji' : 'wybrane miejsce')
+                  }
+                  isLocked={isLocked || insertion !== null}
                   undoLabel={currentSet.undo.at(-1)?.label ?? null}
+                  isUndoHidden={insertion !== null}
                   onCorrectScore={(team, delta) =>
                     changeSet((set) => correctScore(set, team, delta))
                   }
@@ -670,7 +880,7 @@ function App() {
                 ) : null
               }
               hasTimeChange={timeChange !== undefined}
-              lastRallyHasPoint={replay.rallies.at(-1)?.hasPoint ?? false}
+              lastRallyHasPoint={placeReplay.rallies.at(-1)?.hasPoint ?? false}
               isVideoWaiting={video.activeRecording !== null && !video.state.hasTime}
               onOpponentEvent={registerOpponentEvent}
               currentAction={currentAction}
@@ -681,9 +891,10 @@ function App() {
               selectedResult={selectedResult}
               attackType={attackType}
               automaticAttackType={
-                selectedAction === 'attack' ? previewAttackType(currentSet, editingEventId) : null
+                selectedAction === 'attack' ? previewAttackType(placeSet, editingEventId) : null
               }
               isEditing={editingEventId !== null}
+              insertion={insertion && describeInsertionPanel(insertion)}
               onSelectPlayer={setSelectedPlayer}
               onChooseAction={chooseAction}
               onSelectResult={chooseResult}
