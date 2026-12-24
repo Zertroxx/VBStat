@@ -78,7 +78,8 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Historia: edycja, usuwanie z potwierdzeniem, oznaczanie jako ulubione (7).
 - Wynik po akcji na jej belce i usuwanie całej akcji z potwierdzeniem i cofaniem (8).
 - Grupowanie w akcje: nową zaczyna "Zagrywka", "Przyjęcie" albo uproszczone zdarzenie po zdobytym punkcie; grupy można zwijać (8).
-- Sety: dodawanie, przełączanie, zakończenie z wynikiem rzeczywistym, ponowne otwarcie (9.8).
+- Sety: dodawanie, przełączanie, zakończenie z wynikiem rzeczywistym, ponowne otwarcie i usuwanie ostatniego pustego seta (9.8).
+- Przepisanie rotacji i ustawienia z poprzedniego seta w konfiguracji nowego (9.1).
 - Konfiguracja seta: rotacja początkowa, zagrywka lub przyjęcie, opcjonalnie ustawienie w strefach i libero (9.1, 9.6, 9.7).
 - Automatyczne rotacje, ręczna korekta "−" i "+", przeliczanie po każdej zmianie (9.3–9.5).
 - Punkty z tabeli, "Punkt przeciwnika" i "Błąd przeciwnika", korekty wyniku i porównanie z wynikiem rzeczywistym (3.3, 3.4, 9.8).
@@ -112,7 +113,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 
 ### Dane (1, 10)
 - Automatyczny zapis poza przeglądarką: do czasu Supabase dane są na jednym komputerze i znikną po wyczyszczeniu danych przeglądarki, chyba że mecz wyeksportowano do pliku.
-- Rozpoczęcie nowego meczu: zapisany jest jeden bieżący mecz, a zdarzenia usuwa się pojedynczo.
+- Rozpoczęcie nowego meczu: zapisany jest jeden bieżący mecz i nie da się go wyczyścić jednym przyciskiem. Usuwać można pojedyncze zdarzenia i całe akcje.
 - Supabase, logowanie i role: Admin, Statystyk, Obserwator.
 
 ### Późniejsze etapy (11)
@@ -175,3 +176,4 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Koncepcja: autor + ChatGPT. Kod: Claude. Decyzje: autor.
 - Zmiana ustaleń z koncepcji wymaga najpierw przedstawienia problemu i możliwych rozwiązań autorowi (12).
 - Claude nie wysyła zmian na GitHuba bez zgody autora.
+- Każda zmiana powstaje na osobnej gałęzi z `main` i wraca do `main` pull requestem, po testach i zgodzie autora, przez „Create a merge commit”. Osobna gałąź deweloperska powstanie, gdy aplikacja będzie działać produkcyjnie.

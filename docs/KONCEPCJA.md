@@ -244,7 +244,7 @@ Założenia:
 - docelowo mają być dostępne skróty klawiszowe, np. wybór pierwszego zawodnika klawiszem "1";
 - użytkownik powinien móc szybko cofnąć ostatnie błędne zdarzenie za pomocą "Ctrl+Z".
 
-Cofanie działa osobno w każdym secie i obejmuje każdą operację: zdarzenia, edycję, usuwanie, wyróżnienie, korekty ręczne, konfigurację, zakończenie i ponowne otwarcie. Pamiętanych jest ostatnich 100 operacji, także po ponownym uruchomieniu aplikacji.
+Cofanie działa osobno w każdym secie i obejmuje każdą operację: zdarzenia, edycję, usuwanie, wyróżnienie, korekty ręczne, konfigurację, zakończenie i ponowne otwarcie. Pamiętanych jest ostatnich 100 operacji, także po ponownym uruchomieniu aplikacji. Cofanie nie obejmuje nagrań, składu meczowego ani dodawania i usuwania setów.
 
 Skróty filmu (ustalone 24.12.2026):
 
@@ -339,7 +339,8 @@ Podpowiedzi o kolejności zagrywki (zatwierdzone przez autora 24.12.2026) są wy
 
 - zagrywa drużyna, która nie zdobyła poprzedniego punktu, a w pierwszej akcji inna niż w konfiguracji seta;
 - utrzymaliśmy zagrywkę, a zagrywa inny zawodnik;
-- odzyskaliśmy zagrywkę, a zagrywa ten sam zawodnik co przed jej stratą (chyba że minął pełny obrót).
+- odzyskaliśmy zagrywkę, a zagrywa ten sam zawodnik co przed jej stratą (chyba że minął pełny obrót);
+- minął pełny obrót, a zagrywa inny zawodnik niż poprzednio.
 
 Nie pojawiają się po akcji bez punktu, z kilkoma punktami ani po ręcznej korekcie wyniku lub rotacji. Po takiej luce, a także po akcji z niewłaściwą drużyną, zagrywających porównujemy dopiero od kolejnej zapisanej zagrywki. Poprawienie rotacji ręcznie przy samej zagrywce też usuwa podpowiedź o zawodniku.
 
@@ -408,7 +409,9 @@ To wyliczenie, a nie system zmian: w trakcie seta użytkownik niczego nie klika.
 - Korekty ręczne: +1 lub −1 dla wybranej drużyny. Każda jest osobnym wpisem, a edycja i usuwanie zdarzeń ich nie zmienia.
 - Wynik rzeczywisty: wpisywany obowiązkowo przy zakończeniu seta. To oficjalny wynik seta.
 
-Aplikacja porównuje wynik rzeczywisty z sumą dwóch pierwszych i pokazuje różnicę. Nie tworzy zdarzeń, żeby ją wyrównać. Zakończony set można otworzyć ponownie, poprawić i zakończyć z innym wynikiem.
+Aplikacja porównuje wynik rzeczywisty z sumą dwóch pierwszych i pokazuje różnicę. Nie tworzy zdarzeń, żeby ją wyrównać. Zakończony set można otworzyć ponownie, poprawić i zakończyć z innym wynikiem. Do tego czasu jego historia jest zablokowana, także oznaczanie zdarzeń jako ulubione.
+
+Nowy set można dodać, gdy wszystkie poprzednie są zakończone. Usunąć można tylko ostatni set, jeśli nie ma w nim wpisów ani nagrań, a mecz ma więcej niż jeden set.
 
 10. Dane i model przechowywania
 
@@ -462,7 +465,7 @@ Przyszłe zmiany zawodników można dodać jako kolejny rodzaj wpisu w historii,
 
 11. Przyszłe kierunki rozwoju
 
-Poniższe funkcje są pomysłami na kolejne etapy projektu, a nie wymaganiami do natychmiastowej implementacji.
+Poniższe funkcje są pomysłami na kolejne etapy projektu, a nie wymaganiami do natychmiastowej implementacji. Wyjątkiem jest obsługa nagrań (11.4): YouTube, timestampy oraz eksport i import meczu są już wdrożone, a lokalne pliki MP4 odłożono na później.
 
 11.1. Moduł analityczny
 
@@ -486,7 +489,7 @@ Sety, ich konfiguracja i wyniki są już wdrożone (9).
 - możliwość przechowywania danych w Google Drive lub innym rozwiązaniu chmurowym;
 - eksport danych do Google Sheets;
 - automatyczne przygotowywanie zestawień dla drużyny;
-- możliwość przenoszenia aplikacji i danych na inny komputer.
+- możliwość przenoszenia aplikacji i danych na inny komputer (dane meczu można już przenieść w pliku, 11.4).
 
 11.4. Obsługa nagrań
 
@@ -513,7 +516,8 @@ Timestampy:
 - kliknięcie timestampu przenosi dokładnie do zapisanego momentu i zatrzymuje film;
 - rejestracja nie zatrzymuje filmu; jedyny wyjątek to drugi punkt w tej samej akcji (3.3);
 - timestampy działają w setach aktywnych i zakończonych;
-- po usunięciu nagrania jego dane i powiązania ze zdarzeniami zostają; nagranie jest oznaczone jako usunięte, a timestampy są widoczne, ale nieaktywne; ponowne dodanie tego samego linku w secie je przywraca.
+- nagranie, na które nie wskazuje żadne zdarzenie, po usunięciu znika całkowicie;
+- po usunięciu nagrania używanego w zdarzeniach jego dane i powiązania zostają; nagranie jest oznaczone jako usunięte, a timestampy są widoczne, ale nieaktywne; ponowne dodanie tego samego linku w secie je przywraca.
 
 Odtwarzacz nie zmienia zasad edycji: zakończony set nadal można ponownie otworzyć i poprawić (9.8).
 
