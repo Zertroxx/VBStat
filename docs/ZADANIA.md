@@ -35,16 +35,16 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 - **Gotowe, gdy:** każdy etap da się sprawdzić w aplikacji, a brak nagrania niczego nie blokuje.
 
 ### Walidacja zakończenia akcji
-- **Status:** w toku
+- **Status:** gotowe (24.12.2026)
 - **Cel:** wykrywać rzeczywiste niespójności bez utrudniania szybkiej rejestracji.
 - **Zasady:** `KONCEPCJA.md`, punkt 3.3. Akcje bez punktu i luki w historii są dopuszczalne.
 - **Etapy** (każdy to osobny pull request, kolejny po akceptacji poprzedniego):
   1. Podwójny punkt w akcji. **Status:** gotowe (24.12.2026).
   2. Historia: wynik na belce akcji i usuwanie całej akcji. **Status:** gotowe (24.12.2026).
-  3. Kolejność zagrywki. **Status:** do sprawdzenia przez autora.
+  3. Kolejność zagrywki. **Status:** gotowe (24.12.2026).
 
 ### Przewijanie filmu o 1 sekundę
-- **Status:** do zrobienia (PR 4, po walidacji zagrywki)
+- **Status:** do sprawdzenia przez autora
 - **Cel:** dokładniejsze ustawianie filmu.
 - **Zasady:** w panelu pod filmem przyciski −1 s i +1 s. Skróty: przecinek cofa o 1 sekundę, kropka przewija o 1 sekundę do przodu. Obowiązują te same wyjątki co przy pozostałych skrótach filmu (`KONCEPCJA.md`, punkt 6).
 - **Gotowe, gdy:** przyciski i skróty działają, a panel nadal mieści się w jednym wierszu na ekranie Full HD.

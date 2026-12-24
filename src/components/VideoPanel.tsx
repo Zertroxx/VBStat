@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Video } from '../video/useVideo';
 import { useVideoShortcuts } from '../video/useVideoShortcuts';
-import VideoControls, { SEEK_STEP } from './VideoControls';
+import VideoControls, { FINE_STEP, SEEK_STEP } from './VideoControls';
 import VideoPlaceholder from './VideoPlaceholder';
 import YouTubePlayer from './YouTubePlayer';
 
@@ -37,9 +37,11 @@ function VideoPanel({ video }: { video: Video }) {
   }
 
   useVideoShortcuts(activeRecording !== null, {
-    togglePlay,
-    back: () => seekBy(-SEEK_STEP),
-    forward: () => seekBy(SEEK_STEP),
+    ' ': togglePlay,
+    ArrowLeft: () => seekBy(-SEEK_STEP),
+    ArrowRight: () => seekBy(SEEK_STEP),
+    ',': () => seekBy(-FINE_STEP),
+    '.': () => seekBy(FINE_STEP),
   });
 
   return (

@@ -89,8 +89,8 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Podpowiedzi „Sprawdź zagrywkę” na belce akcji, gdy zagrywa niewłaściwa drużyna lub zawodnik (9.3).
 - Cofanie przyciskiem i `Ctrl+Z`, osobno w każdym secie, do 100 operacji (6).
 - Nagrania YouTube w secie (11.4): dodawanie linku, nazwa, usuwanie, przełączanie i zbiorcza lista meczu.
-- Odtwarzacz YouTube (11.4): odtwórz/pauza, 5 sekund w tył i w przód, „Cofnij 5 s i zatrzymaj”, pasek postępu, prędkości 0,25×, 0,5×, 0,75×, 1× i 2×. Panel ma jeden niski wiersz.
-- Skróty filmu: spacja, strzałka w lewo i w prawo (6).
+- Odtwarzacz YouTube (11.4): odtwórz/pauza, 5 sekund i 1 sekunda w tył i w przód, „Cofnij 5 s i zatrzymaj”, pasek postępu, prędkości 0,25×, 0,5×, 0,75×, 1× i 2×. Panel ma jeden niski wiersz.
+- Skróty filmu: spacja, strzałka w lewo i w prawo (5 s), przecinek i kropka (1 s) (6).
 - Zmiana lub usunięcie czasu w formularzu edycji zdarzenia, zapisywane razem z edycją i cofane jednym krokiem (11.4).
 - Użycie nagrania z najbliższego wcześniejszego seta bez wklejania linku. Nowy set dostaje własne nagranie (11.4).
 - Timestampy (11.4): czas zapisuje się sam przy rejestracji, a kliknięcie go w historii pokazuje dany moment i zatrzymuje film. Działa też w zakończonym secie.

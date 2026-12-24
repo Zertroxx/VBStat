@@ -3,6 +3,7 @@ import VideoProgress from './VideoProgress';
 import type { VideoPosition } from './VideoProgress';
 
 export const SEEK_STEP = 5;
+export const FINE_STEP = 1;
 
 // YouTube nie zwalnia filmu bardziej niż do 0,25×: mniejszą wartość zaokrągla.
 const RATES = [
@@ -63,12 +64,28 @@ function VideoControls({
           −5 s
         </button>
         <button
+          disabled={!state.hasTime}
+          onClick={() => onSeekBy(-FINE_STEP)}
+          title="Cofnij o 1 sekundę (przecinek)"
+          aria-label="Cofnij o 1 sekundę"
+        >
+          −1 s
+        </button>
+        <button
           disabled={!isUsable}
           onClick={onTogglePlay}
           title={state.isPlaying ? 'Pauza (spacja)' : 'Odtwórz (spacja)'}
           aria-label={state.isPlaying ? 'Pauza' : 'Odtwórz'}
         >
           {state.isPlaying ? <PauseIcon /> : <PlayIcon />}
+        </button>
+        <button
+          disabled={!state.hasTime}
+          onClick={() => onSeekBy(FINE_STEP)}
+          title="Przewiń o 1 sekundę do przodu (kropka)"
+          aria-label="Przewiń o 1 sekundę do przodu"
+        >
+          +1 s
         </button>
         <button
           disabled={!state.hasTime}

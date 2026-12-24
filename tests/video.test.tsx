@@ -119,6 +119,34 @@ describe('sterowanie filmem', () => {
     expect(seek.mock.calls.slice(2).map(([seconds]) => seconds)).toEqual([0, 6000]);
   });
 
+  it('szybkie kroki po 1 s sumują się, choć YouTube podaje jeszcze starą pozycję', async () => {
+    const { controller, player, ready } = await createController();
+    ready();
+    controller.play();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    player.time = 100;
+    const seek = vi.spyOn(player, 'seekTo').mockImplementation(() => {});
+    const step = (seconds: number) => controller.seek(controller.getTime()! + seconds);
+    step(-1);
+    step(-1);
+    step(-1);
+    expect(seek.mock.calls.map(([seconds]) => seconds)).toEqual([99, 98, 97]);
+
+    // Film dotarł do celu i gra dalej: liczy się jego prawdziwy czas.
+    clock.mockReturnValue(1_000_400);
+    player.time = 97.4;
+    expect(controller.getTime()).toBe(97.4);
+    step(1);
+    step(1);
+    expect(seek.mock.calls.slice(3).map(([seconds]) => seconds)).toEqual([98.4, 99.4]);
+
+    // Po chwili zawsze obowiązuje czas podany przez YouTube.
+    clock.mockReturnValue(1_002_000);
+    player.time = 60;
+    expect(controller.getTime()).toBe(60);
+    clock.mockRestore();
+  });
+
   it('opisuje błąd filmu i nie podaje wtedy czasu', async () => {
     const { controller, player, ready, states } = await createController();
     ready();

@@ -114,6 +114,16 @@ describe('panel sterowania', () => {
     expect([player.time, player.playerState]).toEqual([100, 1]);
   });
 
+  it('−1 s i +1 s przewijają, nie zmieniając odtwarzania ani pauzy', async () => {
+    const player = await start(100);
+    click('Cofnij o 1 sekundę');
+    expect([player.time, player.playerState]).toEqual([99, 1]);
+    click('Pauza');
+    click('Przewiń o 1 sekundę do przodu');
+    click('Przewiń o 1 sekundę do przodu');
+    expect([player.time, player.playerState]).toEqual([101, 2]);
+  });
+
   it('pasek pokazuje czas, a przeciąganie przewija raz, po puszczeniu', async () => {
     const player = await start(66);
     refresh();
@@ -130,6 +140,8 @@ describe('panel sterowania', () => {
     fireEvent.pointerUp(window);
     expect(seek).toHaveBeenCalledOnce();
     expect(player.time).toBe(300);
+    // Film gra dalej jeszcze sekundę.
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 1000);
     player.time = 301;
     refresh();
     expect(slider().value).toBe('301');
@@ -178,6 +190,23 @@ describe('skróty klawiszowe', () => {
     expect(player.time).toBe(105);
   });
 
+  it('przecinek cofa o 1 s, a kropka przewija o 1 s', async () => {
+    const player = await start(100);
+    expect(press(',')).toBe(false);
+    expect(player.time).toBe(99);
+    expect(press('.')).toBe(false);
+    press('.');
+    expect([player.time, player.playerState]).toEqual([101, 1]);
+    press('.', document.body, { repeat: true });
+    press(',', document.body, { ctrlKey: true });
+    press('<', document.body, { shiftKey: true });
+    expect(player.time).toBe(101);
+    player.time = 0.4;
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 5000);
+    press(',');
+    expect(player.time).toBe(0);
+  });
+
   it('nie działają z Shift, Ctrl i Alt ani wielokrotnie po przytrzymaniu', async () => {
     const player = await start(100);
     for (const modifier of ['shiftKey', 'ctrlKey', 'altKey', 'metaKey']) {
@@ -198,7 +227,7 @@ describe('skróty klawiszowe', () => {
       screen.getByLabelText('Zawodnik w strefie P1'),
     ];
     for (const field of fields) {
-      for (const key of [' ', 'ArrowLeft', 'ArrowRight']) {
+      for (const key of [' ', 'ArrowLeft', 'ArrowRight', ',', '.']) {
         expect(press(key, field)).toBe(true);
       }
     }
@@ -243,8 +272,9 @@ describe('skróty klawiszowe', () => {
     click('As');
     press(' ');
     press('ArrowLeft');
+    press(',');
     click('Zarejestruj akcję');
-    expect(marks()).toEqual([95]);
+    expect(marks()).toEqual([94]);
   });
 });
 

@@ -1,28 +1,18 @@
 import { useEffect, useEffectEvent } from 'react';
 import { isTyping } from '../utils/keyboard';
 
-interface VideoShortcuts {
-  togglePlay: () => void;
-  back: () => void;
-  forward: () => void;
-}
+// Klawisz (KeyboardEvent.key) → co ma zrobić.
+export type VideoShortcuts = Record<string, () => void>;
 
-// Skróty filmu: spacja oraz strzałki w lewo i w prawo, bez Ctrl, Shift i Alt.
+// Skróty filmu, bez Ctrl, Shift i Alt. Listę klawiszy podaje VideoPanel.
 // Nie działają w polach tekstowych i listach wyboru.
 //
 // Po kliknięciu myszą przycisk zostaje aktywny i spacja nacisnęłaby go jeszcze
 // raz. Dlatego spacja steruje wtedy filmem, a przycisk naciska tylko u osoby,
 // która przeszła do niego klawiszem Tab.
 export function useVideoShortcuts(isEnabled: boolean, shortcuts: VideoShortcuts) {
-  const run = useEffectEvent((key: string) => {
-    if (key === ' ') {
-      shortcuts.togglePlay();
-    } else if (key === 'ArrowLeft') {
-      shortcuts.back();
-    } else {
-      shortcuts.forward();
-    }
-  });
+  const isShortcut = useEffectEvent((key: string) => Object.hasOwn(shortcuts, key));
+  const run = useEffectEvent((key: string) => shortcuts[key]());
 
   useEffect(() => {
     if (!isEnabled) {
@@ -39,11 +29,10 @@ export function useVideoShortcuts(isEnabled: boolean, shortcuts: VideoShortcuts)
       if (e.key === 'Tab') {
         usesTab = true;
       }
-      const isShortcut = [' ', 'ArrowLeft', 'ArrowRight'].includes(e.key);
       const hasModifier = e.ctrlKey || e.metaKey || e.altKey || e.shiftKey;
       const element = e.target instanceof HTMLElement ? e.target : null;
       if (
-        !isShortcut ||
+        !isShortcut(e.key) ||
         hasModifier ||
         e.defaultPrevented ||
         isTyping(element) ||
