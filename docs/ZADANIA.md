@@ -15,7 +15,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 3. Zapis lokalny w przeglądarce: zdarzenia, skład meczowy i wersja formatu; "Błąd rotacji" i przypisywanie zawodnika lub drużyny na poziomie wyniku. **Status:** gotowe (23.12.2026).
 4. Odtwarzacz wideo: YouTube, lokalne MP4 i timestampy. Etapy są niżej.
 5. Poprawki historii, w tym przesunięte nagłówki kolumn. Porządki w CSS bez zmian w wyglądzie: **gotowe** (23.12.2026).
-6. Supabase: logowanie, drużyny, role w każdej drużynie, RLS. Przygotowanie to etap 8 zmian po audycie.
+6. Supabase: logowanie, role, drużyny i mecze w bazie. Zasady są w `BAZA.md`, przygotowanie to etap 8 zmian po audycie.
 7. Analizy i statystyki. Dane w podziale na rotacje i ustawienia są już wyliczane (`src/domain/replay.ts`).
 8. Widok na telefonie, na późniejszym etapie.
 9. Układ strony: ciaśniejszy, żeby film i rejestracja mieściły się na ekranie Full HD bez przewijania. **Status:** gotowe (24.12.2026). Dalsze prace nad wyglądem na późniejszym etapie, np. mały laptop.
@@ -24,7 +24,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 ## Zadania
 
 ### Zmiany po audycie modelu danych
-- **Status:** plan zatwierdzony przez autora (24.12.2026); etapy 1–6 gotowe, etap 7 do sprawdzenia przez autora
+- **Status:** plan zatwierdzony przez autora (24.12.2026); etapy 1–7 gotowe, etap 8 w toku
 - **Cel:** przygotować dane na wiele meczów, drużyn i Supabase, bez przebudowy działającej aplikacji.
 - **Zasady:** `KONCEPCJA.md`, punkty 3.1.1, 3.2.1, 3.2.2, 4.2, 8.1 i 10.3.
 - **W każdym etapie:** osobny pull request z testami, następny dopiero po akceptacji poprzedniego. Dotychczasowy mecz otwiera się bez utraty danych, a zasady punktacji, rotacji, libero, akcji, nagrań, korekt i cofania się nie zmieniają.
@@ -38,7 +38,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 | 5 | Dodawanie zdarzenia lub całej akcji we wcześniejsze miejsce | 3, zatwierdzony wygląd |
 | 6 | Menu główne, ekran drużyn i zawodników | 2 |
 | 7 | Nowy mecz i dane meczu | 6 |
-| 8 | Przygotowanie do Supabase | 7, decyzje o dostępie |
+| 8 | Przygotowanie do Supabase: zasady i oddzielenie zapisu | 7 |
 
 #### Etap 1. Stałe ID i wersja reguł
 - **Status:** gotowe (24.12.2026)
@@ -103,7 +103,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
   - Nowe uruchomienie otwiera menu, odświeżenie zostawia na ekranie, a wyjście z meczu zatrzymuje film.
 
 #### Etap 7. Nowy mecz i dane meczu
-- **Status:** do sprawdzenia przez autora
+- **Status:** gotowe (24.12.2026)
 - **Zakres:** rozpoczęcie nowego meczu, uzupełnienie danych obecnego.
 - **Gotowe, gdy:**
   - Nie da się rozpocząć nowego meczu bez drużyny i daty, a bez przeciwnika się da.
@@ -118,10 +118,41 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
   - Aplikacja uprzedza też o zastąpieniu wcześniejszej kopii w przeglądarce.
 
 #### Etap 8. Przygotowanie do Supabase
-- **Zakres:** opis tabel, ról i zasad dostępu (RLS); oddzielenie zapisu od reszty aplikacji. Bez łączenia z bazą.
-- **Gotowe, gdy:** autor zatwierdzi opis, aplikacja działa jak wcześniej, a rozwiązanie mieści się w darmowym planie.
+Bez łączenia z bazą i bez nowych funkcji. Dwa osobne pull requesty.
 
-Potem, jako osobne zadania: logowanie i role, mecze w bazie, przeniesienie meczów z przeglądarki i plików, a po nich statystyki. Przy przenoszeniu ustalimy też uzupełnianie listy drużyn i zawodników na podstawie ID, osoby o tej samej nazwie i różnych ID oraz porównywanie wersji tego samego meczu.
+**8A. Dokumentacja**
+- **Status:** do sprawdzenia przez autora
+- **Zakres:** `BAZA.md` z zatwierdzonymi zasadami i zakres części 8B.
+
+**8B. Oddzielenie zapisu od reszty aplikacji**
+- **Status:** do zrobienia, po akceptacji zakresu
+- **Cel:** ekrany i logika meczu nie wiedzą, gdzie są dane, więc bazę da się dołączyć bez ich przebudowy.
+- **Zakres:**
+  1. Jeden opis tego, czego aplikacja potrzebuje od zapisu: odczyt i zapis meczu, zastąpienie meczu z kopią, kopia poprzedniego, drużyny oraz informacja o zmianie w innej karcie.
+  2. Obecny zapis w przeglądarce jako pierwsza realizacja tego opisu.
+  3. Podział `matchStorage.ts`: osobno format meczu z aktualizacją starszych wersji (wspólny dla przeglądarki, pliku i później bazy), osobno zapis w przeglądarce.
+  4. Wczytywanie, zapisywanie i zmiany z innych kart przeniesione z `App.tsx` do osobnego pliku, tak jak już jest z drużynami.
+  5. Drugi, testowy zapis w pamięci, który potwierdza, że aplikacja nie zależy od przeglądarki.
+- **Bez zmian:** wygląd, działanie, nazwy kluczy w przeglądarce, wersje formatu, pliki meczów, zasady punktacji, rotacji i cofania.
+- **Poza zakresem:** biblioteka i klucze Supabase, logowanie, tabele, numer zmiany, wysyłanie w tle, kopia wszystkich danych, udostępnianie.
+- **Gotowe, gdy:**
+  - Z pamięci przeglądarki korzysta tylko katalog `storage` oraz znacznik karty w `useScreen.ts`.
+  - Wszystkie dotychczasowe testy przechodzą bez zmiany oczekiwanych wyników.
+  - Mecz, kopia poprzedniego i drużyny zapisane w wersji z `main` otwierają się identycznie, a zapis po otwarciu jest taki sam.
+  - Dwie otwarte karty nadal się synchronizują, a zapis z nowszej wersji i brak miejsca działają jak dotąd.
+  - Aplikacja działa na zapisie testowym w pamięci.
+
+Aplikacja zawsze zapisuje najpierw lokalnie, a wysyłanie do bazy będzie działać za tym zapisem. Dzięki temu rejestrowanie nigdy nie czeka na internet.
+
+#### Dalsze etapy
+Każdy jako osobne zadanie, po akceptacji poprzedniego. Zasady: `BAZA.md`.
+
+| Etap | Zakres |
+|---|---|
+| 9 | Logowanie, role, tabele drużyn i testy uprawnień w bazie |
+| 10 | Mecze w bazie, lista meczów, konflikty wersji, przeniesienie danych, kopia zapasowa z odtworzeniem |
+| 11 | Udostępnianie i widok obserwatora |
+| 12 | Statystyki i analizy |
 
 ### Odtwarzacz wideo i timestampy
 - **Status:** gotowe (24.12.2026), oprócz lokalnych MP4 odłożonych na później

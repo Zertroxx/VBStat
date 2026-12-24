@@ -141,7 +141,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 ### Dane (1, 10)
 - Automatyczny zapis poza przeglądarką: do czasu Supabase dane są na jednym komputerze i znikną po wyczyszczeniu danych przeglądarki, chyba że mecz wyeksportowano do pliku.
 - Więcej niż dwa mecze naraz: przeglądarka pamięta bieżący i jedną kopię poprzedniego, pozostałe trzeba zapisać do pliku.
-- Supabase, logowanie i role: Admin, Statystyk, Obserwator.
+- Supabase, logowanie i role. Zasady są zatwierdzone w `BAZA.md`, kodu jeszcze nie ma.
 
 ### Późniejsze etapy (11)
 - Zarządzanie wieloma meczami.
@@ -187,7 +187,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 
 ## Do ustalenia przez autora
 1. Przenoszenie akcji przeciąganiem: osobny pomysł, do osobnej decyzji (8.1).
-2. Przed Supabase: kto widzi statystyki zawodników oraz szczegóły edycji przez jedną osobę i wspólnych ulubionych (10.3).
+2. Przed etapem 9: konta zawodników czy wspólne konto drużyny (`BAZA.md`, punkt 8).
 3. Skróty klawiszowe rejestracji zdarzeń (6).
 4. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.
 
@@ -208,6 +208,8 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Późniejsze zmiany danych zawodnika nie zmieniają historycznych składów meczowych (10.3).
 - Data początku przynależności jest opcjonalna, okresy jednej osoby w drużynie się nie nakładają, a zmiana numeru to nowy okres (4.2).
 - Drużyny nie można zmienić po rozpoczęciu meczu, a zawodnika ze zdarzeniami lub w ustawieniu seta nie można odznaczyć w składzie (4.4).
+- Mecz trafi do bazy w całości jako dokument, a historia cofania zostanie lokalnie. Konfliktów wersji aplikacja nie rozstrzyga sama (`BAZA.md`).
+- Admin ma rolę globalną, pozostałe role są drużynowe, a bez zatwierdzonego konta nie ma dostępu (`BAZA.md`).
 - Do czasu Supabase trwałe usuwanie jest zablokowane tylko dla danych z bieżącego meczu, a poza nim poprzedza je ostrzeżenie (4.2).
 - Zakończony set można ponownie otworzyć i edytować (9.8).
 - "Drużyna" służy tylko akcji "Inne", np. błędom całego zespołu; zasadę można ustawić osobno dla każdego wyniku (3.1).

@@ -288,7 +288,9 @@ Import meczu rozpoznaje drużyny i zawodników po ID: nie tworzy duplikatów i n
 Statystyki i dostęp:
 
 - statystyki domyślnie dotyczą jednej drużyny; dla zawodnika będzie można połączyć je ze wszystkich jego drużyn;
-- role (Admin, Statystyk, Obserwator) nadajemy osobno w każdej drużynie.
+- Admin ma rolę globalną, a role Statystyka i Obserwatora nadajemy osobno w każdej drużynie;
+- zawodnik widzi udostępnione mecze i statystyki drużyny z okresu, w którym do niej należał; do dostępu potrzebna jest data początku okresu, choć w składzie może być pusta;
+- szczegóły dostępu, zapisu i przenoszenia danych opisuje "docs/BAZA.md".
 
 4.3. Menu główne
 
@@ -662,7 +664,7 @@ Zasady:
 - przy nowym meczu nasza drużyna i data są obowiązkowe, a przeciwnik opcjonalny;
 - mecz zapisany przed tą zmianą może nie mieć daty; aplikacja prosi o jej uzupełnienie, ale nie blokuje pracy;
 - nazwa i numer zawodnika są zapisane w składzie meczowym, więc późniejsza zmiana jego danych lub przynależności nie zmienia starych meczów; statystyki z wielu meczów łączy stałe ID zawodnika;
-- kolejność wpisów jest jawna: w pliku to kolejność na liście, a w bazie osobna kolumna; nigdy nie wynika z ID ani z czasu w nagraniu;
+- kolejność wpisów jest jawna: w pliku i w bazie to kolejność na liście w dokumencie meczu; nigdy nie wynika z ID ani z czasu w nagraniu;
 - wersja formatu opisuje kształt danych, a wersja reguł katalog i punktację, według których liczymy mecz;
 - każdy nowy wynik lub rodzaj zdarzenia podnosi wersję formatu, żeby starsza aplikacja odmówiła odczytu, zamiast pokazać zły wynik;
 - ID w katalogu nigdy nie zmieniają znaczenia; nowe znaczenie dostaje nowe ID;
@@ -673,7 +675,7 @@ Zasady:
 
 Migracja dotychczasowego meczu: kopia oryginału zostaje w przeglądarce, a wynik, rotacje, akcje, korekty, nagrania i cofanie muszą być takie same jak przed zmianą. Czternastu zawodników z listy w kodzie dostaje te same stałe ID na każdym komputerze.
 
-Kierunki przyjęte dla Supabase, szczegóły przed wdrożeniem: jedna osoba edytuje mecz, a pozostali mają podgląd; ulubione zdarzenia są wspólne. Zakres widoczności statystyk zawodników autor ustali z drużynami.
+Zasady dla Supabase autor zatwierdził 24.12.2026. Są w "docs/BAZA.md": role, dostęp, tabele, konflikty wersji, przeniesienie danych i kopia zapasowa. Jedna osoba edytuje mecz, pozostali mają podgląd, a ulubione zdarzenia są wspólne.
 
 11. Przyszłe kierunki rozwoju
 
