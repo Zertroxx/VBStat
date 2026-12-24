@@ -1,0 +1,281 @@
+import { useState } from 'react';
+import { actionTypes, attackTypes } from '../data/mockData';
+import type { ActionId, AttackTypeId } from '../data/mockData';
+import { computeStats, countAction } from '../domain/matchStats';
+import type { StatLine } from '../domain/matchStats';
+import { replaySet } from '../domain/replay';
+import { scoringRules, sumScores } from '../domain/scoring';
+import type { Match, MatchSet, Score } from '../types';
+import { formatDate, formatScore } from '../utils/eventDisplay';
+import type { Id } from '../utils/ids';
+
+interface StatsScreenProps {
+  match: Match;
+  isVisible: boolean;
+  onMenu: () => void;
+}
+
+// Kolumna tabeli zawodników.
+interface Column {
+  id: string;
+  label: string;
+  tone?: 'won' | 'lost'; // punkt nasz lub przeciwnika
+  value: (line: StatLine) => number;
+}
+
+const SUMMARY: Column[] = [
+  { id: 'won', label: 'Zdobyte', tone: 'won', value: ({ points }) => points.us },
+  { id: 'lost', label: 'Stracone', tone: 'lost', value: ({ points }) => points.opponent },
+  ...actionTypes.map(({ id, label }) => ({
+    id,
+    label,
+    value: (line: StatLine) => countAction(line, id),
+  })),
+];
+
+// Skrócone, bo stoją w tabeli ataku.
+const ATTACK_TYPE_LABELS: Record<AttackTypeId, string> = {
+  after_set: 'Po wystawie',
+  situational: 'Sytuacyjny',
+};
+
+// Kolumny jednego elementu powstają z katalogu, więc nowy wynik pojawi się sam.
+function actionColumns(actionId: ActionId): Column[] {
+  const action = actionTypes.find(({ id }) => id === actionId)!;
+  return [
+    { id: 'all', label: 'Razem', value: (line) => countAction(line, actionId) },
+    ...action.results.map(({ id, label }): Column => {
+      const point = scoringRules[actionId][id];
+      return {
+        id,
+        label,
+        tone: point === null ? undefined : point === 'us' ? 'won' : 'lost',
+        value: (line) => line.results[actionId][id],
+      };
+    }),
+    ...(actionId === 'attack'
+      ? attackTypes.map(
+          ({ id }): Column => ({
+            id,
+            label: ATTACK_TYPE_LABELS[id],
+            value: (line) => line.attackTypes[id],
+          })
+        )
+      : []),
+  ];
+}
+
+function Cell({ value, tone }: { value: number; tone?: Column['tone'] }) {
+  return <td className={value === 0 ? 'none' : tone}>{value === 0 ? '–' : value}</td>;
+}
+
+// Wynik seta: rzeczywisty, a w trwającym policzony z historii.
+function setScore(set: MatchSet): Score {
+  return (set.status === 'finished' && set.officialScore) || replaySet(set).score;
+}
+
+function correctionText(count: number): string {
+  return count === 0 ? '' : ` ${count > 0 ? '+' : '−'} ${Math.abs(count)} korekty ręczne`;
+}
+
+// Podgląd statystyk bieżącego meczu. Tylko pokazuje, niczego nie zmienia.
+function StatsScreen({ match, isVisible, onMenu }: StatsScreenProps) {
+  const [chosenSetId, setChosenSetId] = useState<Id | null>(null); // null: cały mecz
+  const [actionId, setActionId] = useState<ActionId | null>(null); // null: podsumowanie
+
+  // Ukryty ekran pamięta wybór, ale nie liczy.
+  if (!isVisible) {
+    return null;
+  }
+
+  const chosenSet = match.sets.find(({ id }) => id === chosenSetId);
+  const sets = chosenSet ? [chosenSet] : match.sets;
+  const stats = computeStats(sets);
+  const action = actionTypes.find(({ id }) => id === actionId);
+  const columns = action ? actionColumns(action.id) : SUMMARY;
+  const scope = chosenSet ? `set ${chosenSet.number}` : 'cały mecz';
+
+  const rows = [...stats.lines]
+    .filter(([, line]) => !action || countAction(line, action.id) > 0)
+    .map(([id, line]) => {
+      const player = match.players.find((item) => item.id === id);
+      return {
+        id,
+        line,
+        number: player?.number ?? null,
+        name: id === 'team' ? 'Drużyna' : (player?.name ?? 'Nieznany zawodnik'),
+      };
+    })
+    // Zdarzenia przypisane drużynie są zawsze na końcu.
+    .toSorted(
+      (a, b) =>
+        Number(a.id === 'team') - Number(b.id === 'team') ||
+        (a.number ?? 100) - (b.number ?? 100) ||
+        a.name.localeCompare(b.name, 'pl')
+    );
+
+  const { us: ownPoints, opponent: ownErrors } = stats.total.points;
+  const shownScore = sets.map(setScore).reduce(sumScores);
+  const rotations = stats.rotations.filter(
+    ({ rotation, points }) => rotation !== null || points.us + points.opponent > 0
+  );
+  const rotationTotal = rotations.map(({ points }) => points).reduce(sumScores);
+  const { team, opponent, date } = match;
+
+  return (
+    <div className="app teams-screen stats-screen">
+      <header className="topbar">
+        <button className="secondary-button" onClick={onMenu}>
+          Menu
+        </button>
+        <strong className="app-name">VBStat</strong>
+        <h1>Statystyki meczu</h1>
+        <div className="match-info">
+          <strong>{opponent ? `${team.name} – ${opponent}` : team.name}</strong>
+          <span>{date ? formatDate(date) : 'Data nieuzupełniona'}</span>
+        </div>
+      </header>
+
+      <nav className="stats-filters">
+        <div role="group" aria-label="Zakres">
+          <button
+            className={`choice-button ${chosenSet ? '' : 'selected'}`}
+            aria-pressed={!chosenSet}
+            onClick={() => setChosenSetId(null)}
+          >
+            Cały mecz
+          </button>
+          {match.sets.map((set) => (
+            <button
+              key={set.id}
+              className={`choice-button ${set === chosenSet ? 'selected' : ''}`}
+              aria-pressed={set === chosenSet}
+              onClick={() => setChosenSetId(set.id)}
+            >
+              Set {set.number} · {formatScore(setScore(set))}
+            </button>
+          ))}
+        </div>
+        <div role="group" aria-label="Element">
+          {[{ id: null, label: 'Podsumowanie' }, ...actionTypes].map(({ id, label }) => (
+            <button
+              key={label}
+              className={`choice-button ${id === actionId ? 'selected' : ''}`}
+              aria-pressed={id === actionId}
+              onClick={() => setActionId(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </nav>
+
+      <main className={`stats-layout ${action ? '' : 'summary'}`}>
+        <section className="team-panel" aria-label="Zawodnicy">
+          <h2>
+            {action ? action.label : 'Zawodnicy'}, {scope}
+          </h2>
+          <p className="team-hint">
+            {action
+              ? 'Ile razy zapisano każdy wynik. Bez osób, które nie mają takiego zdarzenia.'
+              : 'Punkty oraz liczba zapisanych zdarzeń w każdym elemencie.'}
+          </p>
+          {rows.length === 0 ? (
+            <p className="team-note">Nie ma jeszcze takich zdarzeń.</p>
+          ) : (
+            <div className="stats-scroll">
+              <table className="stats-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Zawodnik</th>
+                    {columns.map(({ id, label }) => (
+                      <th scope="col" key={id}>
+                        {label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map(({ id, line, number, name }) => (
+                    <tr key={id}>
+                      <th scope="row">
+                        <span className="stats-number">{number}</span>
+                        {name}
+                      </th>
+                      {columns.map((column) => (
+                        <Cell key={column.id} value={column.value(line)} tone={column.tone} />
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row">Razem</th>
+                    {columns.map((column) => (
+                      <Cell key={column.id} value={column.value(stats.total)} tone={column.tone} />
+                    ))}
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          )}
+        </section>
+
+        {!action && (
+          <div className="stats-side">
+            <section className="team-panel" aria-label="Punkty w rotacjach">
+              <h2>Punkty w rotacjach</h2>
+              <table className="stats-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Rotacja</th>
+                    <th scope="col">Zdobyte</th>
+                    <th scope="col">Stracone</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rotations.map(({ rotation, points }) => (
+                    <tr key={rotation}>
+                      <th scope="row">{rotation === null ? 'Nieznana' : `P${rotation}`}</th>
+                      <Cell value={points.us} tone="won" />
+                      <Cell value={points.opponent} tone="lost" />
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row">Razem</th>
+                    <Cell value={rotationTotal.us} tone="won" />
+                    <Cell value={rotationTotal.opponent} tone="lost" />
+                  </tr>
+                </tfoot>
+              </table>
+            </section>
+
+            <section className="team-panel stats-sources" aria-label="Skąd się wziął wynik">
+              <h2>Skąd się wziął wynik</h2>
+              <p>
+                <strong className="won">{stats.score.us} zdobyte</strong> = {ownPoints} nasze akcje
+                + {stats.opponent.us} błędy przeciwnika
+                {correctionText(stats.corrections.us)}
+              </p>
+              <p>
+                <strong className="lost">{stats.score.opponent} stracone</strong> = {ownErrors}{' '}
+                nasze błędy i bloki + {stats.opponent.opponent} punkty przeciwnika
+                {correctionText(stats.corrections.opponent)}
+              </p>
+              {formatScore(shownScore) !== formatScore(stats.score) && (
+                <p className="team-hint">
+                  Według wpisanych wyników setów: {formatScore(shownScore)}. Różnica oznacza, że
+                  w historii czegoś brakuje albo coś zapisano podwójnie.
+                </p>
+              )}
+            </section>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+
+export default StatsScreen;

@@ -125,7 +125,7 @@ Bez łączenia z bazą. Każda część to osobny pull request.
 - **Zakres:** `BAZA.md` z zatwierdzonymi zasadami i zakres części 8B.
 
 **8B. Oddzielenie zapisu od reszty aplikacji**
-- **Status:** do sprawdzenia przez autora
+- **Status:** gotowe (24.12.2026)
 - **Cel:** ekrany i logika meczu nie wiedzą, gdzie są dane, więc bazę da się dołączyć bez ich przebudowy.
 - **Zakres:**
   1. Jeden opis tego, czego aplikacja potrzebuje od zapisu: odczyt i zapis meczu, zastąpienie meczu z kopią, kopia poprzedniego, drużyny oraz informacja o zmianie w innej karcie.
@@ -146,13 +146,15 @@ Bez łączenia z bazą. Każda część to osobny pull request.
 Aplikacja zawsze zapisuje najpierw lokalnie, a wysyłanie do bazy będzie działać za tym zapisem. Dzięki temu rejestrowanie nigdy nie czeka na internet.
 
 **8C. Podstawowy podgląd statystyk bieżącego meczu**
-- **Status:** propozycja, czeka na decyzję autora
+- **Status:** do sprawdzenia przez autora (projekt zaakceptowany 24.12.2026)
 - **Cel:** wcześnie sprawdzić, czy zapisane zdarzenia wystarczą do potrzebnych wyników.
 - **Zakres:**
-  1. Osobny ekran z jedną tabelą: zawodnik, a w kolumnach liczby wykonań i wyników każdego elementu.
+  1. Osobny moduł w menu, „Statystyki meczu”: podsumowanie i osobna tabela każdego elementu.
   2. Wiersz całej drużyny i wybór: cały mecz albo jeden set.
   3. Druga, mała tabela: punkty zdobyte i stracone w każdej rotacji.
-  4. Najpierw same liczby. Procenty i skuteczność dopiero po wspólnym ustaleniu wzorów.
+  4. Skąd się wziął wynik: nasze akcje i błędy, przeciwnik oraz korekty ręczne.
+  5. Najpierw same liczby. Procenty i skuteczność dopiero po wspólnym ustaleniu wzorów.
+- **Zasady:** `KONCEPCJA.md`, punkt 11.1.
 - **Poza zakresem:** baza, wiele meczów, wykresy, porównania, filtry, eksport.
 - **Gotowe, gdy:** liczby zgadzają się z ręcznym policzeniem jednego seta, a autor wie, czego w danych brakuje.
 

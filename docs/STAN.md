@@ -24,8 +24,10 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `domain/matchRoster.ts`: skład a przynależność w dniu meczu, blokady i ostrzeżenia.
 - `domain/teamEdits.ts`: zmiany drużyn, zawodników i okresów, powtórzone numery.
 - `domain/setOperations.ts`: wszystkie operacje na secie i cofanie.
+- `domain/matchStats.ts`: liczby do statystyk z wybranych setów.
 - `domain/recordings.ts`: nagrania seta, zbiorcza lista meczu i moment w nagraniu.
 - `components/MainMenu.tsx`: menu główne.
+- `components/StatsScreen.tsx`: statystyki bieżącego meczu.
 - `components/TeamsScreen.tsx`: ekran drużyn: lista drużyn i zawodników.
 - `components/PlayerForm.tsx`: edycja zawodnika i jego okresów.
 - `components/AddPlayers.tsx`: dodawanie zawodników do drużyny.
@@ -76,7 +78,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `data/mockData.ts`: katalog akcji, wyników i rodzajów ataku z ich ID.
 - `data/legacyPlayerIds.ts`: stałe ID zawodników dla meczów z wersji 1–3. Tej tabeli nie wolno zmieniać.
 - `styles/index.css`: podstawy całej strony (czcionka, tło, marginesy).
-- `styles/App.css`: wczytuje style części ekranu z tego samego katalogu: `layout.css` (układ strony), `controls.css` (wspólne przyciski i opisy), `setup.css` (skład i sety), `status.css` (stan seta), `registration.css` (rejestracja akcji), `video.css` (odtwarzacz i nagrania), `history.css` (historia), `menu.css` (menu główne), `teams.css` (ekrany drużyn i danych meczu).
+- `styles/App.css`: wczytuje style części ekranu z tego samego katalogu: `layout.css` (układ strony), `controls.css` (wspólne przyciski i opisy), `setup.css` (skład i sety), `status.css` (stan seta), `registration.css` (rejestracja akcji), `video.css` (odtwarzacz i nagrania), `history.css` (historia), `menu.css` (menu główne), `teams.css` (ekrany drużyn i danych meczu), `stats.css` (statystyki).
 
 Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz, aktualizacja starszego zapisu, drużyny, menu i cała aplikacja. `tests/fixtures/match-v3.json` to wzorcowy mecz zapisany wersją 3, a `match-v4.json` wersją 4. `match-v8.json` i `teams-v1.json` pilnują zgodności obecnego formatu. `tests/memoryStores.ts` to zapis w pamięci, na którym aplikacja działa bez przeglądarki. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
 
@@ -88,10 +90,11 @@ Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, p
 Korekta rotacji jest punktem kontrolnym: od niej liczenie zaczyna się od zapisanej rotacji i zagrywającego. Dlatego zmiany przed nią nie wpływają na rotacje za nią. Punkty i korekty wyniku sumują się przez cały set.
 
 ## Obecny etap
-Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używane na laptopie. Analizy, zarządzanie meczami i widok mobilny są planowane na później.
+Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używane na laptopie. Do tego podstawowe statystyki bieżącego meczu. Analizy, zarządzanie meczami i widok mobilny są planowane na później.
 
 ## Zaimplementowane
 - Menu główne z modułami; „Wstecz” w przeglądarce, odświeżanie bez utraty miejsca, film zatrzymany po wyjściu z meczu (4.3).
+- Statystyki bieżącego meczu lub jednego seta: podsumowanie, tabela każdego elementu, punkty w rotacjach i pochodzenie wyniku. Same liczby, bez procentów (11.1).
 - Nowy mecz z drużyną, datą i składem z dnia meczu oraz ekran „Dane meczu” z pytaniem przed zastąpieniem meczu (4.4).
 - Ekran drużyn i zawodników: kilka drużyn, numery i okresy osobno w każdej, archiwizacja, usuwanie pomyłek, ostrzeżenie o powtórzonym numerze i pytanie o tę samą osobę (4.2).
 - Skład meczowy: wybór aktywnych zawodników drużyny; w pierwszym meczu zaznaczonych jest 8 (4).
@@ -149,7 +152,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 
 ### Późniejsze etapy (11)
 - Zarządzanie wieloma meczami.
-- Statystyki i analizy, filtrowanie ulubionych.
+- Statystyki wielu meczów, wskaźniki procentowe i analizy, filtrowanie ulubionych.
 - Eksport do Google Sheets, widok danych na telefonie.
 
 ### Świadomie odłożone
@@ -185,13 +188,18 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Ten sam plik z wersji 1–3 wczytany na dwóch komputerach dostanie na każdym inne ID meczu. ID zawodników będą takie same. Plik z wersji 4 zachowuje wszystkie ID.
 - Import nie łączy zmian z dwóch komputerów i nie ostrzega, że plik jest starszy niż bieżący mecz. Potwierdzenie pokazuje datę zapisu pliku.
 
+## Ograniczenia statystyk
+- Tabele pokazują tylko osoby z zapisanym zdarzeniem. Aplikacja nie wie, kto wszedł na zmianę, więc nie liczy rozegranych setów ani czasu gry.
+- Punkty z seta bez konfiguracji nie mają rotacji i trafiają do wiersza „Nieznana”.
+- Zagrywka ma tylko trzy wyniki, więc nie widać, jak bardzo utrudniła przyjęcie.
+
 ## Znane problemy
 - Na telefonie strona jest za szeroka (historia).
 - Nagłówki kolumn historii lekko przesunięte względem wierszy.
 
 ## Do ustalenia przez autora
 1. Przenoszenie akcji przeciąganiem: osobny pomysł, do osobnej decyzji (8.1).
-2. Zakres etapu 8C: podstawowy podgląd statystyk bieżącego meczu (`ZADANIA.md`).
+2. Czego brakuje w statystykach bieżącego meczu i jakie wzory (procenty, skuteczność) przyjąć (11.1).
 3. Skróty klawiszowe rejestracji zdarzeń (6).
 4. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.
 

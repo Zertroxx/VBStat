@@ -296,7 +296,7 @@ Statystyki i dostęp:
 
 Zatwierdzone przez autora 24.12.2026. Każdy moduł ma własny ekran, żeby opcje nie tłoczyły się w jednym miejscu.
 
-- menu pokazuje po jednym kafelku na działający moduł; obecnie "Rejestrowanie meczu" i "Drużyny i zawodnicy", a później "Przegląd meczów" oraz "Statystyki i analizy";
+- menu pokazuje po jednym kafelku na działający moduł; obecnie "Rejestrowanie meczu", "Drużyny i zawodnicy" oraz "Statystyki meczu", a później "Przegląd meczów" oraz "Statystyki i analizy";
 - modułów, których jeszcze nie ma, menu nie pokazuje;
 - z każdego ekranu wraca się przyciskiem "Menu"; na ekranie meczu nie ma stałego paska modułów, bo miejsce zajmują film i panel;
 - nowe uruchomienie aplikacji otwiera menu, a odświeżenie strony zostawia użytkownika na tym samym ekranie;
@@ -682,6 +682,17 @@ Zasady dla Supabase autor zatwierdził 24.12.2026. Są w "docs/BAZA.md": role, d
 Poniższe funkcje są pomysłami na kolejne etapy projektu, a nie wymaganiami do natychmiastowej implementacji. Wyjątkiem jest obsługa nagrań (11.4): YouTube, timestampy oraz eksport i import meczu są już wdrożone, a lokalne pliki MP4 odłożono na później.
 
 11.1. Moduł analityczny
+
+Statystyki bieżącego meczu (zatwierdzone przez autora 24.12.2026):
+
+- osobny moduł w menu; pokazuje cały mecz albo jeden set i niczego w meczu nie zmienia;
+- podsumowanie i po jednej tabeli na element, zamiast jednej bardzo szerokiej;
+- "Punkty zdobyte" i "Punkty stracone" to zdarzenia, które według tabeli punktów (3.3) dają punkt nam albo przeciwnikowi; stracone to błędy we wszystkich elementach i zablokowany atak;
+- w tabeli są tylko osoby z zapisanym zdarzeniem w wybranym zakresie; zdarzenia przypisane drużynie mają osobny wiersz "Drużyna";
+- korekty ręczne wyniku nie trafiają do zawodników ani rotacji; są pokazane osobno;
+- na razie same liczby; procenty i skuteczność dopiero po wspólnym ustaleniu wzorów.
+
+Dalszy rozwój:
 
 - statystyki indywidualne zawodników;
 - statystyki całej drużyny;
