@@ -108,10 +108,13 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 ### Rejestrowanie
 - Lokalne pliki MP4 (11.4), odłożone na później.
 - Skróty klawiszowe rejestracji zdarzeń (6).
-- Jakość wystawy przy ataku (3.2).
+- "Błąd" i "Wystawa sytuacyjna" w Rozegraniu oraz automatyczny rodzaj ataku (3.1.1, 3.2.1).
+- Rodzaje obrony: po ataku, asekuracja, freeball (3.2.2).
+- Dodawanie zdarzenia do wcześniejszej akcji (8.1).
 - Edycja pełnej listy zawodników; jest wpisana w `mockData.ts` (4).
 
 ### Dane (1, 10)
+- Stałe ID, drużyny, zawodnicy i dane meczu w zapisie, wersja reguł (4.2, 10.3).
 - Automatyczny zapis poza przeglądarką: do czasu Supabase dane są na jednym komputerze i znikną po wyczyszczeniu danych przeglądarki, chyba że mecz wyeksportowano do pliku.
 - Rozpoczęcie nowego meczu: zapisany jest jeden bieżący mecz i nie da się go wyczyścić jednym przyciskiem. Usuwać można pojedyncze zdarzenia i całe akcje.
 - Supabase, logowanie i role: Admin, Statystyk, Obserwator.
@@ -122,6 +125,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Eksport do Google Sheets, widok danych na telefonie.
 
 ### Świadomie odłożone
+- Szczegółowa ocena jakości wystawy, do czasu próby na jednym secie (3.2).
 - Zmiany zawodników w trakcie seta i historia ich obecności na boisku.
 - Pełny system zmian libero, np. drugi libero albo ręczne wejścia.
 - Role zawodników (rozgrywający, środkowy itd.). Aplikacja zna tylko libero i parę, którą zmienia w danym secie.
@@ -152,9 +156,13 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - Nagłówki kolumn historii lekko przesunięte względem wierszy.
 
 ## Do ustalenia przez autora
-1. Jakość wystawy przy ataku (3.2): z jaką dokładnością ją oceniać. Na razie nie rozwijamy, zostają dwa obecne rodzaje ataku.
-2. Skróty klawiszowe rejestracji zdarzeń (6).
-3. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.
+1. Wyniki i punkty dla asekuracji i freeballa (3.2.2): propozycja czeka na zatwierdzenie.
+2. Dodawanie całej pominiętej akcji między istniejące: czy ma wejść razem z dodawaniem zdarzenia (8.1).
+3. Nowy mecz przed Supabase: czy wystarczy jeden bieżący mecz, jak teraz, a lista meczów powstanie dopiero z bazą.
+4. Wygląd dodawania zdarzenia do wcześniejszej akcji (8.1).
+5. Przed Supabase: kto widzi statystyki zawodników oraz szczegóły edycji przez jedną osobę i wspólnych ulubionych (10.3).
+6. Skróty klawiszowe rejestracji zdarzeń (6).
+7. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.
 
 ## Ustalone zasady
 - Nagrania należą do seta, a zasady odtwarzacza i timestampów opisuje koncepcja (11.4).
@@ -163,7 +171,12 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - "Atak sytuacyjny" zostaje jako rodzaj ataku obok "Atak po wystawie" (3.2).
 - Edycja lub usunięcie zdarzenia przelicza automatyczne rotacje kolejnych zdarzeń aż do najbliższej korekty ręcznej (9.5).
 - Korekta ręczna tworzy checkpoint z rotacją i ostatnim znanym zagrywającym; zmiany przed nim nie wpływają na rotacje za nim (9.5).
-- Obecne wyniki i rodzaje ataku zostają bez zmian, dochodzi tylko "Błąd rotacji", zawsze przypisany drużynie (3).
+- "Błąd rotacji" jest zawsze przypisany drużynie (3).
+- Wyniki i rodzaje ataku zostają bez zmian. Rozegranie dostaje "Błąd" (punkt przeciwnika) i "Wystawę sytuacyjną" (bez zmiany wyniku) (3.1.1).
+- Atak bezpośrednio po wystawie sytuacyjnej jest domyślnie sytuacyjny, a ręczny wybór ma pierwszeństwo (3.2.1).
+- Katalog bloku zostaje bez zmian. Aut po bloku to "Bez efektu" i "Punkt przeciwnika" (3.1.1).
+- Obrona ma trzy rodzaje, rozdzielone w danych i statystykach (3.2.2).
+- Nowy mecz wymaga naszej drużyny i daty, a przeciwnik jest opcjonalny (10.3).
 - "Drużyna" służy tylko akcji "Inne", np. błędom całego zespołu; zasadę można ustawić osobno dla każdego wyniku (3.1).
 - Korekta ręczna rotacji dotyczy ostatnio zapisanego lub właśnie edytowanego zdarzenia (9.4).
 - "Błąd rotacji" daje punkt przeciwnikowi (3.3).

@@ -15,28 +15,94 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 3. Zapis lokalny w przeglądarce: zdarzenia, skład meczowy i wersja formatu; "Błąd rotacji" i przypisywanie zawodnika lub drużyny na poziomie wyniku. **Status:** gotowe (23.12.2026).
 4. Odtwarzacz wideo: YouTube, lokalne MP4 i timestampy. Etapy są niżej.
 5. Poprawki historii, w tym przesunięte nagłówki kolumn. Porządki w CSS bez zmian w wyglądzie: **gotowe** (23.12.2026).
-6. Supabase: logowanie, drużyny, role w każdej drużynie, RLS. Szczegóły niżej.
+6. Supabase: logowanie, drużyny, role w każdej drużynie, RLS. Przygotowanie to etap 8 zmian po audycie.
 7. Analizy i statystyki. Dane w podziale na rotacje i ustawienia są już wyliczane (`src/domain/replay.ts`).
 8. Widok na telefonie, na późniejszym etapie.
 9. Układ strony: ciaśniejszy, żeby film i rejestracja mieściły się na ekranie Full HD bez przewijania. **Status:** gotowe (24.12.2026). Dalsze prace nad wyglądem na późniejszym etapie, np. mały laptop.
-10. Drużyny i zawodnicy. Szczegóły niżej. Etapy obejmują też Supabase (6). Analizy (7) po nich.
+10. Zmiany po audycie modelu danych, w tym drużyny i zawodnicy. Szczegóły niżej. Po nich Supabase (6) i analizy (7).
 
 ## Zadania
 
-### Drużyny i zawodnicy
-- **Status:** do zrobienia
-- **Cel:** kilka drużyn z własnymi zawodnikami, zamiast listy wpisanej w kodzie.
-- **Zasady:** `KONCEPCJA.md`, punkt 4.2.
-- **Etapy** (każdy po akceptacji poprzedniego):
-  1. Model danych bez kodu: drużyna, zawodnik, przynależność w przedziale czasu, mecz, użytkownik i rola. **Status:** do zrobienia.
-  2. Aplikacja, jeszcze bez Supabase: dodawanie i edycja drużyn oraz zawodników, numery, daty przynależności, archiwizacja. Lista zawodników trafia też do pliku meczu. **Status:** do zrobienia.
-  3. Supabase: logowanie, drużyny, role w każdej drużynie, RLS. **Status:** do zrobienia.
-  4. Mecze w bazie: lista meczów, nowy mecz przypisany do drużyny, przeniesienie meczu zapisanego w przeglądarce. **Status:** do zrobienia.
+### Zmiany po audycie modelu danych
+- **Status:** plan do zatwierdzenia przez autora
+- **Cel:** przygotować dane na wiele meczów, drużyn i Supabase, bez przebudowy działającej aplikacji.
+- **Zasady:** `KONCEPCJA.md`, punkty 3.1.1, 3.2.1, 3.2.2, 4.2, 8.1 i 10.3.
+- **W każdym etapie:** osobny pull request z testami, następny dopiero po akceptacji poprzedniego. Dotychczasowy mecz otwiera się bez utraty danych, a zasady punktacji, rotacji, libero, akcji, nagrań, korekt i cofania się nie zmieniają.
+
+| Etap | Zakres | Zależy od |
+|---|---|---|
+| 1 | Stałe ID i wersja reguł | – |
+| 2 | Drużyna, zawodnicy i dane meczu w zapisie | 1 |
+| 3 | Rozegranie i automatyczny rodzaj ataku | 1 |
+| 4 | Rodzaje obrony | 3, zatwierdzone wyniki i punkty |
+| 5 | Dodawanie zdarzenia do wcześniejszej akcji | 3, zatwierdzony wygląd |
+| 6 | Ekran drużyn i zawodników | 2 |
+| 7 | Nowy mecz i dane meczu | 6 |
+| 8 | Przygotowanie do Supabase | 7, decyzje o dostępie |
+
+#### Etap 1. Stałe ID i wersja reguł
+- **Zakres:** ID meczu, setów, wpisów i zawodników unikalne między meczami; wersja reguł w meczu; nowa wersja formatu. Wygląd bez zmian.
+- **Gotowe, gdy:**
+  - Mecz z wersji 1, 2 i 3 ma po otwarciu ten sam wynik, rotacje, akcje, korekty i nagrania.
+  - Cofanie sprzed aktualizacji nadal działa.
+  - Kopia sprzed zmiany zostaje w przeglądarce.
+  - Ten sam zawodnik ma to samo ID na dwóch komputerach.
+  - Starszy plik się wczytuje, a plik z nowszej wersji jest odrzucany z komunikatem.
+
+#### Etap 2. Drużyna, zawodnicy i dane meczu w zapisie
+- **Zakres:** drużyny, zawodnicy, przynależność i skład meczowy z numerami jako dane; data i przeciwnik meczu. Bez ekranu edycji.
+- **Gotowe, gdy:**
+  - Nazwiska i numery nie pochodzą już z listy w kodzie.
+  - Plik meczu pokazuje właściwe nazwiska także na komputerze, który ich nie zna.
+  - Zmiana numeru zawodnika w drużynie nie zmienia numeru w starym meczu.
+  - Dotychczasowy mecz bez daty działa normalnie, a nagłówek nie pokazuje zmyślonych danych.
+
+#### Etap 3. Rozegranie i automatyczny rodzaj ataku
+- **Zakres:** wyniki "Błąd" i "Wystawa sytuacyjna", automatyczny rodzaj ataku.
+- **Gotowe, gdy:**
+  - "Błąd" daje punkt przeciwnikowi, a "Wystawa sytuacyjna" nie zmienia wyniku.
+  - Wystawa sytuacyjna, potem atak: atak jest sytuacyjny bez dodatkowego kliknięcia.
+  - Zmiana wystawy na pozytywną zmienia ten atak na "po wystawie", chyba że rodzaj wybrano ręcznie.
+  - Usunięcie wystawy i cofnięcie usunięcia działają tak samo.
+  - Atak w następnej akcji nie jest sytuacyjny.
+  - Rodzaj starych ataków się nie zmienia.
+
+#### Etap 4. Rodzaje obrony
+- **Zakres:** obrona po ataku, asekuracja i freeball w panelu, historii i danych.
+- **Gotowe, gdy:**
+  - Zwykła obrona wymaga tylu kliknięć co dziś, a pozostałe rodzaje o jedno więcej.
+  - Rodzaj widać w historii i można go zmienić w edycji.
+  - Punkty są zgodne z zatwierdzoną tabelą.
+  - Stare obrony mają te same wyniki i punkty.
+
+#### Etap 5. Dodawanie zdarzenia do wcześniejszej akcji
+- **Zakres:** najpierw projekt wyglądu do akceptacji, potem kod.
+- **Gotowe, gdy:**
+  - Zdarzenie trafia dokładnie w wybrane miejsce, niezależnie od czasu w nagraniu.
+  - Wynik, rotacje, akcje i rodzaj ataku są przeliczone, a ręczne korekty zostają.
+  - Aplikacja uprzedza, gdy zmienią się granice akcji lub pojawi się drugi punkt.
+  - Całość cofa jeden krok.
+  - Działa też w zakończonym secie po jego otwarciu.
+
+#### Etap 6. Ekran drużyn i zawodników
+- **Zakres:** dodawanie i edycja drużyn oraz zawodników, numery, okresy przynależności, archiwizacja.
 - **Gotowe, gdy:**
   - Ta sama osoba może być w dwóch drużynach z różnymi numerami.
   - Zawodnik z datą końca nie pojawia się w składzie późniejszych meczów, a w starszych jego zdarzenia i nazwisko zostają.
   - Zawodnika z zapisanym meczem nie da się trwale usunąć.
-  - Dotychczasowy mecz otwiera się bez utraty danych.
+
+#### Etap 7. Nowy mecz i dane meczu
+- **Zakres:** rozpoczęcie nowego meczu, uzupełnienie danych obecnego.
+- **Gotowe, gdy:**
+  - Nie da się rozpocząć nowego meczu bez drużyny i daty, a bez przeciwnika się da.
+  - Skład wybieramy z zawodników, którzy byli w drużynie w dniu meczu.
+  - Poprzedni mecz nie znika bez potwierdzenia i kopii.
+
+#### Etap 8. Przygotowanie do Supabase
+- **Zakres:** opis tabel, ról i zasad dostępu (RLS); oddzielenie zapisu od reszty aplikacji. Bez łączenia z bazą.
+- **Gotowe, gdy:** autor zatwierdzi opis, aplikacja działa jak wcześniej, a rozwiązanie mieści się w darmowym planie.
+
+Potem, jako osobne zadania: logowanie i role, mecze w bazie, przeniesienie meczu z przeglądarki, a po nich statystyki.
 
 ### Odtwarzacz wideo i timestampy
 - **Status:** gotowe (24.12.2026), oprócz lokalnych MP4 odłożonych na później
