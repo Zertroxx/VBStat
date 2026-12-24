@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { MockInstance } from 'vitest';
 import { addRecording, createRecording, createVideoMark } from '../src/domain/recordings';
 import { addEvent, finishSet } from '../src/domain/setOperations';
 import { matchFileName, readMatchFile } from '../src/storage/matchFile';
@@ -22,12 +21,10 @@ import { installFakeYouTube, playerReady } from './fakeYouTube';
 import { newId } from '../src/utils/ids';
 import { renderMatch, matchOf, newSet, serve } from './helpers';
 
-let confirm: MockInstance<typeof window.confirm>;
-
 beforeEach(() => {
   localStorage.clear();
   installFakeYouTube();
-  confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+  vi.spyOn(window, 'confirm').mockReturnValue(true);
   Element.prototype.scrollIntoView = vi.fn();
 });
 afterEach(() => {
@@ -52,8 +49,22 @@ const otherMatch = () => matchOf([serve(newSet(), 2)], [1, 2]);
 
 const fileOf = (text: string, name = 'mecz.json') => new File([text], name);
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
-const choose = (file: File) =>
+// Pliki i kopia meczu są na ekranie „Dane meczu”.
+function openDetails() {
+  if (!screen.queryByRole('button', { name: 'Wróć do rejestrowania' })) {
+    click('Dane meczu');
+  }
+}
+function choose(file: File) {
+  openDetails();
   fireEvent.change(screen.getByLabelText('Plik z meczem'), { target: { files: [file] } });
+}
+function restore() {
+  openDetails();
+  click('Przywróć poprzedni mecz');
+  click('Przywróć mecz');
+}
+const question = () => screen.findByRole('region', { name: 'Wczytać mecz z pliku?' });
 const current = () => loadMatch().match;
 
 describe('plik meczu', () => {
@@ -146,6 +157,7 @@ describe('eksport i import w aplikacji', () => {
     }) as typeof URL.createObjectURL;
     const download = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     const { unmount } = renderMatch();
+    click('Dane meczu');
     click('Eksportuj mecz');
     expect(download).toHaveBeenCalledOnce();
     const text = await exported!.text();
@@ -155,9 +167,9 @@ describe('eksport i import w aplikacji', () => {
     localStorage.clear();
     renderMatch();
     choose(fileOf(text));
+    expect((await question()).textContent).toContain('sety: 1, zdarzenia: 2');
+    click('Wczytaj mecz');
     await screen.findByText('Wczytano mecz z pliku.');
-    expect(confirm.mock.calls[0][0]).toContain('sety: 1, zdarzenia: 2');
-    expect(confirm.mock.calls[0][0]).not.toContain('Zastąpi');
     // Zapis następuje chwilę po pokazaniu komunikatu.
     await waitFor(() => expect(current()).toEqual(match));
     expect(localStorage.getItem(PREVIOUS_KEY)).toBeNull();
@@ -175,18 +187,20 @@ describe('eksport i import w aplikacji', () => {
     const imported = playedMatch();
     saveMatch(before);
     renderMatch();
+    click('Dane meczu');
     expect(screen.queryByRole('button', { name: 'Przywróć poprzedni mecz' })).toBeNull();
 
     choose(fileOf(serializeMatch(imported)));
+    expect((await question()).textContent).toMatch(/Bieżący mecz.*zdarzenia: 1.*Zostanie jako poprzedni mecz/);
+    click('Wczytaj mecz');
     await screen.findByText(/Wczytano mecz z pliku/);
-    expect(confirm.mock.calls[0][0]).toContain('Zastąpi on obecny mecz: sety: 1, zdarzenia: 1');
     await waitFor(() => expect(current()).toEqual(imported));
     expect(loadPreviousMatch()).toEqual(before);
 
-    click('Przywróć poprzedni mecz');
+    restore();
     expect(current()).toEqual(before);
     expect(loadPreviousMatch()).toEqual(imported);
-    click('Przywróć poprzedni mecz');
+    restore();
     expect(current()).toEqual(imported);
   });
 
@@ -194,7 +208,7 @@ describe('eksport i import w aplikacji', () => {
     const previous = playedMatch();
     savePreviousMatch(previous);
     renderMatch();
-    click('Przywróć poprzedni mecz');
+    restore();
     expect(current()).toEqual(previous);
   });
 
@@ -202,12 +216,12 @@ describe('eksport i import w aplikacji', () => {
     const before = otherMatch();
     saveMatch(before);
     renderMatch();
-    confirm.mockReturnValue(false);
     choose(fileOf(serializeMatch(playedMatch())));
-    await waitFor(() => expect(confirm).toHaveBeenCalledOnce());
+    await question();
+    click('Anuluj');
+    expect(screen.queryByRole('region', { name: 'Wczytać mecz z pliku?' })).toBeNull();
     choose(fileOf('to nie mecz', 'notatki.json'));
     expect((await screen.findByRole('alert')).textContent).toContain('notatki.json');
-    expect(confirm).toHaveBeenCalledOnce();
     expect(current()).toEqual(before);
     expect(loadPreviousMatch()).toBeNull();
     click('Zamknij');
@@ -219,8 +233,7 @@ describe('eksport i import w aplikacji', () => {
     broken.match.sets[0].timeline.push({ kind: 'score', id: newId(), team: 'us', delta: 7 });
     renderMatch();
     choose(fileOf(JSON.stringify(broken)));
-    await screen.findByText(/Wczytano mecz/);
-    expect(confirm.mock.calls[0][0]).toContain('Pominięte elementy: 1');
+    expect((await question()).textContent).toContain('Pominięte elementy: 1');
   });
 
   it('bez miejsca na kopię nie zastępuje meczu', async () => {
@@ -235,6 +248,8 @@ describe('eksport i import w aplikacji', () => {
       setItem.call(this, key, value);
     });
     choose(fileOf(serializeMatch(playedMatch())));
+    await question();
+    click('Wczytaj mecz');
     expect((await screen.findByRole('alert')).textContent).toContain('nic nie zmieniono');
     expect(current()).toEqual(before);
   });
@@ -245,6 +260,7 @@ describe('eksport i import w aplikacji', () => {
       JSON.stringify({ formatVersion: FORMAT_VERSION + 1, match: {} })
     );
     renderMatch();
+    click('Dane meczu');
     const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name });
     expect(button('Importuj mecz').disabled).toBe(true);
     expect(button('Eksportuj mecz').disabled).toBe(false);
@@ -257,6 +273,8 @@ describe('eksport i import w aplikacji', () => {
     click('Zakończ set');
     expect(screen.getByRole('button', { name: 'Zapisz wynik i zakończ' })).toBeTruthy();
     choose(fileOf(serializeMatch(otherMatch())));
+    await question();
+    click('Wczytaj mecz');
     await screen.findByText(/Wczytano mecz/);
     expect(screen.queryByRole('button', { name: 'Zapisz wynik i zakończ' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Zarejestruj akcję' })).toBeTruthy();

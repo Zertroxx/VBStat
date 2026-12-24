@@ -283,7 +283,7 @@ Usuwanie i archiwizacja:
 
 Zasady tymczasowe do czasu Supabase: aplikacja zna tylko bieżący mecz i kopię poprzedniego. Trwałe usunięcie jest zablokowane, gdy zawodnik lub drużyna występuje w bieżącym meczu. W pozostałych przypadkach aplikacja ostrzega, że nie widzi meczów zapisanych w plikach, i proponuje archiwizację. Po wdrożeniu Supabase wrócimy do kontroli wszystkich powiązań w bazie.
 
-Import meczu rozpoznaje drużyny i zawodników po ID: nie tworzy duplikatów i nie nadpisuje aktualnych danych starszymi. Obecnie import w ogóle nie zmienia listy drużyn; szczegóły ustalimy w etapie 7.
+Import meczu rozpoznaje drużyny i zawodników po ID: nie tworzy duplikatów i nie nadpisuje aktualnych danych starszymi. Do czasu Supabase import w ogóle nie zmienia listy drużyn (4.4).
 
 Statystyki i dostęp:
 
@@ -301,6 +301,44 @@ Zatwierdzone przez autora 24.12.2026. Każdy moduł ma własny ekran, żeby opcj
 - "Wstecz" i "Dalej" w przeglądarce przechodzą między ekranami;
 - wyjście z ekranu meczu zatrzymuje film, a po powrocie film stoi w tym samym miejscu; szkic akcji i niezapisane formularze też zostają;
 - skróty klawiszowe meczu, w tym "Ctrl+Z", działają tylko na ekranie meczu.
+
+4.4. Nowy mecz i dane meczu
+
+Zatwierdzone przez autora 24.12.2026.
+
+Dane meczu:
+
+- ekran "Dane meczu" zbiera datę, przeciwnika, nowy mecz, eksport, import i kopię poprzedniego meczu; na ekranie rejestrowania zostaje jeden przycisk;
+- datę i przeciwnika można zawsze poprawić, a drużyny po rozpoczęciu meczu nie;
+- mecz bez daty działa bez ograniczeń; aplikacja prosi o datę, ale żadnej nie wpisuje sama;
+- gdy w dniu meczu ktoś ze składu był poza drużyną albo miał inny numer, aplikacja ostrzega, ale nie blokuje; skład, nazwy, numery i zdarzenia się nie zmieniają.
+
+Nowy mecz:
+
+- drużyna i data są obowiązkowe, przeciwnik opcjonalny;
+- do wyboru są zawodnicy, którzy byli w drużynie w dniu meczu, z numerami z tego dnia; pozostali są wymienieni razem z okresami;
+- jeśli gra ta sama drużyna co w bieżącym meczu, wstępnie zaznaczony jest jego skład, ale tylko osoby dostępne w nowym dniu; numerów nie kopiujemy ze starego składu;
+- skład może być pusty i można go uzupełnić później.
+
+Skład meczowy:
+
+- nie można odznaczyć zawodnika, który ma zdarzenia lub jest w ustawieniu seta;
+- zarchiwizowany zawodnik nie jest widoczny od razu; przycisk "Pokaż zarchiwizowanych" pokazuje osoby z archiwum, które były w drużynie w dniu meczu, żeby dało się zarejestrować dawny mecz; wybrana osoba zostaje w archiwum;
+- drużynę z archiwum trzeba najpierw przywrócić.
+
+Zastępowanie meczu (nowy mecz, import, powrót do poprzedniego):
+
+- przed zmianą aplikacja pokazuje, co stanie się z bieżącym meczem i z kopią poprzedniego, i pozwala zapisać oba do pliku;
+- bieżący mecz zostaje jako kopia, a starsza kopia znika; meczu, w którym nic nie zapisano, nie odkładamy, żeby nie wyparł kopii z danymi;
+- anulowanie niczego nie zmienia, a gdy zabraknie miejsca, zostają oba dotychczasowe zapisy.
+
+Import do czasu Supabase:
+
+- wczytany mecz zachowuje wszystkie dane, skład i stałe ID;
+- nie zmienia listy drużyn i nie jest przypisywany do innej drużyny na podstawie nazwy;
+- mecz drużyny spoza listy działa w całości, ale do składu nie można dodać nowych osób, o czym aplikacja informuje.
+
+Dodawanie drużyn i zawodników z pliku, osoby o tej samej nazwie i różnych ID oraz porównywanie wersji tego samego meczu odkładamy do przenoszenia meczów do bazy.
 
 5. Interfejs rejestrowania zdarzeń
 

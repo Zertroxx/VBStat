@@ -1,6 +1,7 @@
 // Mecz w pliku: przenoszenie między komputerami i kopia zapasowa.
 // Plik zawiera skład, sety, historię i linki do nagrań, ale nie filmy.
 import type { Match } from '../types';
+import { formatDate } from '../utils/eventDisplay';
 import { readMatch, serializeMatch } from './matchStorage';
 
 // Zapis meczu jest mały. Większy plik to pomyłka, np. film, a jego wczytanie
@@ -10,19 +11,19 @@ const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const twoDigits = (value: number) => String(value).padStart(2, '0');
 
 // Np. "vbstat-mecz-2026-12-24-1805.json". Czas odróżnia kolejne kopie.
-export function matchFileName(date: Date): string {
+export function matchFileName(date: Date, name = 'mecz'): string {
   const day = [date.getFullYear(), twoDigits(date.getMonth() + 1), twoDigits(date.getDate())];
-  return `vbstat-mecz-${day.join('-')}-${twoDigits(date.getHours())}${twoDigits(date.getMinutes())}.json`;
+  return `vbstat-${name}-${day.join('-')}-${twoDigits(date.getHours())}${twoDigits(date.getMinutes())}.json`;
 }
 
 // Zapisuje mecz na dysku tak jak każdy pobrany plik.
-export function exportMatch(match: Match) {
+export function exportMatch(match: Match, name?: string) {
   const now = new Date();
   const text = serializeMatch(match, { exportedAt: now.toISOString() });
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = matchFileName(now);
+  link.download = matchFileName(now, name);
   link.click();
   // Przeglądarka musi zdążyć rozpocząć pobieranie.
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
@@ -69,6 +70,11 @@ export async function readMatchFile(file: File): Promise<MatchFileResult> {
         exportedAt: readExportDate(text),
       };
   }
+}
+
+// Np. "Moja drużyna – AZS, 24.12.2026".
+export function matchTitle({ team, opponent, date }: Pick<Match, 'team' | 'opponent' | 'date'>): string {
+  return `${opponent ? `${team.name} – ${opponent}` : team.name}, ${date ? formatDate(date) : 'bez daty'}`;
 }
 
 // Krótki opis do potwierdzenia, np. "sety: 3, zdarzenia: 214".

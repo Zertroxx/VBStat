@@ -212,9 +212,11 @@ describe('aplikacja', () => {
       ],
     };
     renderMatch();
+    click('Dane meczu');
     fireEvent.change(screen.getByLabelText('Plik z meczem'), {
       target: { files: [new File([serializeMatch(match)], 'mecz.json')] },
     });
+    fireEvent.click(await screen.findByRole('button', { name: 'Wczytaj mecz' }));
     await screen.findByText(/Wczytano mecz/);
     expect(header()).toBe('Turniejowa – Rywal24.12.2026 · Set 1');
     expect(screen.getByRole('button', { name: /Anna K\./ })).toBeTruthy();
@@ -223,12 +225,17 @@ describe('aplikacja', () => {
     await waitFor(() => expect(loadMatch().match).toEqual(match));
   });
 
-  it('zawodnik usunięty ze składu zostaje w historii', () => {
+  it('zawodnika ze zdarzeniami lub w ustawieniu nie da się odznaczyć, innego tak', () => {
     saveMatch(matchOf([serve(newSet({ lineup: null }), 1)], [1, 2]));
     renderMatch();
     click('Konfiguruj skład');
-    fireEvent.click(screen.getByRole('checkbox', { name: /Marek S\./ }));
-    expect(screen.queryByRole('button', { name: /Marek S\./ })).toBeNull();
+    const box = (name: RegExp) => screen.getByRole<HTMLInputElement>('checkbox', { name });
+    expect([box(/Marek S\./).disabled, box(/Tomek K\./).disabled]).toEqual([true, false]);
+    fireEvent.click(box(/Marek S\./));
+    expect(box(/Marek S\./).checked).toBe(true);
+    expect(screen.getByText(/Nie można odznaczyć tych/)).toBeTruthy();
+    fireEvent.click(box(/Tomek K\./));
+    expect(screen.queryByRole('button', { name: /Tomek K\./ })).toBeNull();
     expect(document.querySelector('.event-player')!.textContent).toContain('Marek S.');
     expect(screen.getByText('1 z 14 zawodników')).toBeTruthy();
     const list = within(document.querySelector<HTMLElement>('.checkbox-grid')!);

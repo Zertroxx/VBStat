@@ -2,9 +2,15 @@
 // działa "Wstecz" w przeglądarce, a odświeżenie zostawia użytkownika na miejscu.
 import { useEffect, useState } from 'react';
 
-export type Screen = 'menu' | 'match' | 'teams';
+export type Screen = 'menu' | 'match' | 'details' | 'newMatch' | 'teams';
 
-const HASHES: Record<Screen, string> = { menu: '', match: '#mecz', teams: '#druzyny' };
+const HASHES: Record<Screen, string> = {
+  menu: '',
+  match: '#mecz',
+  details: '#dane-meczu',
+  newMatch: '#nowy-mecz',
+  teams: '#druzyny',
+};
 
 // Znacznik w pamięci karty przeglądarki: jest po odświeżeniu, a w nowo otwartej
 // karcie go nie ma.

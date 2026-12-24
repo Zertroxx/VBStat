@@ -12,7 +12,8 @@ function includesDay(from: string | null, to: string | null, day: string): boole
 export function teamPlayers(
   data: TeamData,
   teamId: Id,
-  day: string | null
+  day: string | null,
+  fromArchive = false // true: tylko zarchiwizowani zawodnicy
 ): Omit<MatchPlayer, 'isActive'>[] {
   return data.players.flatMap(({ id, name, isArchived }) => {
     const membership = data.memberships
@@ -24,7 +25,7 @@ export function teamPlayers(
       )
       .toSorted((a, b) => (a.from ?? '').localeCompare(b.from ?? ''))
       .at(-1);
-    return membership && !isArchived ? [{ id, name, number: membership.number }] : [];
+    return membership && isArchived === fromArchive ? [{ id, name, number: membership.number }] : [];
   });
 }
 

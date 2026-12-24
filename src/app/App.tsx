@@ -5,9 +5,12 @@ import EventHistory from '../components/EventHistory';
 import type { Insertion } from '../components/EventHistory';
 import { InsertionBanner, InsertionPreview } from '../components/InsertionPlace';
 import MainMenu from '../components/MainMenu';
-import MatchFileButtons from '../components/MatchFileButtons';
+import MatchDetails from '../components/MatchDetails';
+import NewMatch from '../components/NewMatch';
 import PointWarningBar from '../components/PointWarningBar';
 import RecordingList from '../components/RecordingList';
+import ReplaceMatch from '../components/ReplaceMatch';
+import type { PendingMatch } from '../components/ReplaceMatch';
 import RosterSetup from '../components/RosterSetup';
 import SetBar from '../components/SetBar';
 import EventTimeEditor from '../components/EventTimeEditor';
@@ -28,6 +31,7 @@ import {
   reusableRecordings,
 } from '../domain/recordings';
 import { canStartRally, defaultPlace, planInsertion, setAtPlace } from '../domain/insertion';
+import { archivedChoices, isTeamKnown, playersInUse } from '../domain/matchRoster';
 import { endsWithDoublePoint, findPointWarnings } from '../domain/pointWarnings';
 import { replaySet } from '../domain/replay';
 import { findServeHints } from '../domain/serveHints';
@@ -47,7 +51,6 @@ import {
   isEmptyMatch,
   planRallyRemoval,
   previewAttackType,
-  playersInLineups,
   removeEntry,
   removeRally,
   removeSet,
@@ -58,13 +61,13 @@ import {
   updateOpponentEvent,
   updateSet,
 } from '../domain/setOperations';
-import { describeMatch, exportMatch, readMatchFile } from '../storage/matchFile';
+import { exportMatch, readMatchFile } from '../storage/matchFile';
 import {
   loadMatch,
   loadPreviousMatch,
   parseMatch,
+  replaceStoredMatch,
   saveMatch,
-  savePreviousMatch,
   STORAGE_KEY,
 } from '../storage/matchStorage';
 import type {
@@ -107,10 +110,13 @@ function App() {
   const [canSave, setCanSave] = useState(loaded.canSave);
   const [storageNotice, setStorageNotice] = useState(loaded.notice);
   const [saveFailed, setSaveFailed] = useState(false);
-  const [hasPrevious, setHasPrevious] = useState(() => loadPreviousMatch() !== null);
+  // Mecz, który zastąpi bieżący, jeśli użytkownik się zgodzi.
+  const [pending, setPending] = useState<PendingMatch | null>(null);
   const [fileNotice, setFileNotice] = useState<{ text: string; failed: boolean } | null>(null);
   // Zmienia się po wczytaniu innego meczu, żeby formularze zaczęły od nowa.
   const [matchKey, setMatchKey] = useState(0);
+  // Zmienia się po anulowaniu nowego meczu, żeby formularz był znów pusty.
+  const [newMatchKey, setNewMatchKey] = useState(0);
 
   const screens = useScreen();
   const isMatchVisible = screens.screen === 'match';
@@ -225,82 +231,78 @@ function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [currentSetId, hasDraft, isMatchVisible]);
 
-  // Zastępuje bieżący mecz innym. Najpierw odkłada jego kopię, a jeśli to się
-  // nie uda, niczego nie zmienia.
-  function replaceMatch(next: Match, message: string) {
+  // Zastępuje bieżący mecz innym, już po zgodzie użytkownika. Najpierw odkłada
+  // jego kopię, a jeśli to się nie uda, niczego nie zmienia.
+  function replaceMatch({ kind, match: next }: Pick<PendingMatch, 'kind' | 'match'>) {
     const current = latestMatch.current;
-    const isWorthKeeping = !isEmptyMatch(current);
-    if (isWorthKeeping) {
-      if (!savePreviousMatch(current)) {
-        setFileNotice({
-          text: 'Nie udało się zachować kopii obecnego meczu, więc nic nie zmieniono. Najpierw wyeksportuj go do pliku.',
-          failed: true,
-        });
-        return;
-      }
-      setHasPrevious(true);
+    const isKept = !isEmptyMatch(current);
+    setPending(null);
+    if (!replaceStoredMatch(isKept ? current : null, next)) {
+      setFileNotice({
+        text: 'Zabrakło miejsca na zapis, więc nic nie zmieniono. Najpierw wyeksportuj bieżący mecz do pliku.',
+        failed: true,
+      });
+      return;
     }
 
     setMatch(next);
     video.reset(next.sets);
     resetForm();
     setMatchKey((key) => key + 1);
+    const message = {
+      new: 'Rozpoczęto nowy mecz.',
+      import: 'Wczytano mecz z pliku.',
+      restore: 'Przywrócono poprzedni mecz.',
+    }[kind];
     setFileNotice({
-      text: isWorthKeeping
-        ? `${message} Do tego sprzed zmiany wrócisz przyciskiem „Przywróć poprzedni mecz”.`
+      text: isKept
+        ? `${message} Do tego sprzed zmiany wrócisz na ekranie „Dane meczu”.`
         : message,
       failed: false,
     });
+    screens.open('match');
+  }
+
+  // Pyta o zgodę, chyba że bieżący mecz jest całkiem pusty.
+  function startMatch(next: Match) {
+    const { date, opponent } = latestMatch.current;
+    if (isEmptyMatch(latestMatch.current) && date === null && opponent === null) {
+      replaceMatch({ kind: 'new', match: next });
+    } else {
+      setPending({ kind: 'new', match: next, notes: [] });
+    }
   }
 
   async function importMatch(file: File) {
-    if (!confirmLeavingDraft()) {
-      return;
-    }
+    setFileNotice(null);
     const result = await readMatchFile(file);
     if ('problem' in result) {
       setFileNotice({ text: result.problem, failed: true });
       return;
     }
-
-    const current = latestMatch.current;
-    const question = [
-      `Wczytać mecz z pliku „${file.name}”?`,
-      `W pliku: ${describeMatch(result.match)}${result.exportedAt ? `. Zapisano: ${result.exportedAt}` : ''}.`,
-      ...(result.skipped > 0
-        ? [`Uwaga: część pliku jest uszkodzona. Pominięte elementy: ${result.skipped}.`]
-        : []),
-      ...(isEmptyMatch(current)
-        ? []
-        : [
-            `Zastąpi on obecny mecz: ${describeMatch(current)}. Kopia obecnego meczu zostanie w tej przeglądarce${
-              hasPrevious ? ' w miejsce wcześniejszej kopii' : ''
-            }.`,
-          ]),
-    ].join('\n\n');
-
-    if (window.confirm(question)) {
-      replaceMatch(result.match, 'Wczytano mecz z pliku.');
-    }
+    setPending({
+      kind: 'import',
+      match: result.match,
+      notes: [
+        `Plik „${file.name}”${result.exportedAt ? `, zapisany: ${result.exportedAt}` : ''}.`,
+        ...(result.skipped > 0
+          ? [`Uwaga: część pliku jest uszkodzona. Pominięte elementy: ${result.skipped}.`]
+          : []),
+        ...(isTeamKnown(result.match, teamData)
+          ? []
+          : [
+              `Drużyny „${result.match.team.name}” nie ma na liście w tej przeglądarce. Wszystkie dane i zdarzenia z pliku będą dostępne, ale do składu nie będzie można dodać nowych osób.`,
+            ]),
+      ],
+    });
   }
 
-  // Zamienia miejscami bieżący mecz i kopię, więc można wrócić także z powrotem.
   function restorePrevious() {
-    if (!confirmLeavingDraft()) {
-      return;
-    }
     const previous = loadPreviousMatch();
-    if (!previous) {
-      setHasPrevious(false);
+    if (previous) {
+      setPending({ kind: 'restore', match: previous, notes: [] });
+    } else {
       setFileNotice({ text: 'Nie udało się odczytać kopii poprzedniego meczu.', failed: true });
-      return;
-    }
-    if (
-      window.confirm(
-        `Przywrócić poprzedni mecz: ${describeMatch(previous)}?\n\nObecny mecz: ${describeMatch(latestMatch.current)}. Zostanie zachowany jako kopia.`
-      )
-    ) {
-      replaceMatch(previous, 'Przywrócono poprzedni mecz.');
     }
   }
 
@@ -381,6 +383,9 @@ function App() {
 
   // Dodaje zawodnika do składu meczowego lub go z niego usuwa.
   function changeRoster(player: MatchPlayer) {
+    if (player.isActive && playersInUse(match).has(player.id)) {
+      return;
+    }
     setMatch((current) => togglePlayer(current, player));
 
     if (selectedPlayer === player.id) {
@@ -711,6 +716,18 @@ function App() {
     resetForm();
   }
 
+  const noticeBar = fileNotice && (
+    <p
+      className={`file-notice ${fileNotice.failed ? 'failed' : ''}`}
+      role={fileNotice.failed ? 'alert' : 'status'}
+    >
+      {fileNotice.text}
+      <button className="link-button" onClick={() => setFileNotice(null)}>
+        Zamknij
+      </button>
+    </p>
+  );
+
   const matchScreen = (
     <PlayerNamesContext value={playerNames(match.players)}>
       <div className="app">
@@ -718,27 +735,10 @@ function App() {
           match={match}
           setNumber={currentSet.number}
           onMenu={() => screens.open('menu')}
-        >
-          <MatchFileButtons
-            canReplace={canSave}
-            hasPrevious={hasPrevious}
-            onExport={() => exportMatch(match)}
-            onImport={importMatch}
-            onRestore={restorePrevious}
-          />
-        </TopBar>
+          onDetails={() => screens.open('details')}
+        />
 
-        {fileNotice && (
-          <p
-            className={`file-notice ${fileNotice.failed ? 'failed' : ''}`}
-            role={fileNotice.failed ? 'alert' : 'status'}
-          >
-            {fileNotice.text}
-            <button className="link-button" onClick={() => setFileNotice(null)}>
-              Zamknij
-            </button>
-          </p>
-        )}
+        {isMatchVisible && noticeBar}
 
         <main key={matchKey}>
           {(storageNotice || saveFailed) && (
@@ -752,9 +752,11 @@ function App() {
           <div className="match-setup">
             <RosterSetup
               choices={choices}
+              archivedChoices={archivedChoices(match, teamData)}
+              isTeamKnown={isTeamKnown(match, teamData)}
               lockedPlayers={
                 new Set([
-                  ...playersInLineups(match),
+                  ...playersInUse(match),
                   // Zawodnik ze szkicu musi zostać w składzie do zapisania akcji.
                   ...draft.flatMap((event) =>
                     event.kind === 'event' && event.playerId !== 'team' ? [event.playerId] : []
@@ -932,6 +934,21 @@ function App() {
     </PlayerNamesContext>
   );
 
+  // Kopię czytamy tylko wtedy, gdy ją widać.
+  const previousMatch =
+    screens.screen === 'details' || screens.screen === 'newMatch' ? loadPreviousMatch() : null;
+  const question = pending && (
+    <ReplaceMatch
+      pending={pending}
+      current={match}
+      previous={previousMatch}
+      draftCount={draft.length}
+      onExport={exportMatch}
+      onConfirm={() => replaceMatch(pending)}
+      onCancel={() => setPending(null)}
+    />
+  );
+
   // Raz otwarty ekran zostaje w tle, tylko niewidoczny. Dzięki temu film, szkic
   // akcji i niezapisane formularze są po powrocie takie same.
   return (
@@ -946,6 +963,43 @@ function App() {
         />
       )}
       {screens.wasOpened('match') && <div hidden={!isMatchVisible}>{matchScreen}</div>}
+      {screens.wasOpened('details') && (
+        <div hidden={screens.screen !== 'details'}>
+          <MatchDetails
+            key={`${matchKey}:${match.id}`}
+            match={match}
+            data={teamData}
+            previous={previousMatch}
+            canReplace={canSave}
+            notice={screens.screen === 'details' && noticeBar}
+            question={pending?.kind !== 'new' && question}
+            onSave={(changes) => setMatch((current) => ({ ...current, ...changes }))}
+            onNewMatch={() => screens.open('newMatch')}
+            onExport={() => exportMatch(match)}
+            onImport={importMatch}
+            onRestore={restorePrevious}
+            onBack={() => screens.open('match')}
+            onMenu={() => screens.open('menu')}
+          />
+        </div>
+      )}
+      {screens.wasOpened('newMatch') && (
+        <div hidden={screens.screen !== 'newMatch'}>
+          <NewMatch
+            key={`${matchKey}:${newMatchKey}`}
+            current={match}
+            data={teamData}
+            notice={screens.screen === 'newMatch' && noticeBar}
+            question={pending?.kind === 'new' && question}
+            onStart={startMatch}
+            onCancel={() => {
+              setNewMatchKey(newMatchKey + 1);
+              screens.open('details');
+            }}
+            onMenu={() => screens.open('menu')}
+          />
+        </div>
+      )}
       {screens.wasOpened('teams') && (
         <div hidden={screens.screen !== 'teams'}>
           <TeamsScreen

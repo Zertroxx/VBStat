@@ -606,9 +606,30 @@ export function saveMatch(match: Match): boolean {
   return store(STORAGE_KEY, match);
 }
 
-// Mecz zastąpiony przez wczytany plik. Przechowujemy jeden, ostatni.
+// Mecz zastąpiony przez nowy lub wczytany. Przechowujemy jeden, ostatni.
 export function savePreviousMatch(match: Match): boolean {
   return store(PREVIOUS_KEY, match);
+}
+
+// Zapisuje nowy bieżący mecz, a poprzedni odkłada jako kopię. Gdy zabraknie
+// miejsca, przywraca oba zapisy, więc nie znika ani mecz, ani starsza kopia.
+export function replaceStoredMatch(current: Match | null, next: Match): boolean {
+  try {
+    const keys = [PREVIOUS_KEY, STORAGE_KEY];
+    const before = keys.map((key) => localStorage.getItem(key));
+    if ((current === null || savePreviousMatch(current)) && saveMatch(next)) {
+      return true;
+    }
+    keys.forEach((key) => localStorage.removeItem(key));
+    keys.forEach((key, index) => {
+      if (before[index] !== null) {
+        localStorage.setItem(key, before[index]);
+      }
+    });
+  } catch {
+    // Przeglądarka blokuje zapis.
+  }
+  return false;
 }
 
 export function loadPreviousMatch(): Match | null {

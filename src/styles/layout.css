@@ -26,14 +26,6 @@
   letter-spacing: 1px;
 }
 
-/* Eksport i import meczu */
-.match-file {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-left: auto;
-}
-
 /* Komunikat po wczytaniu pliku */
 .file-notice {
   display: flex;
@@ -67,6 +59,7 @@
   display: flex;
   align-items: baseline;
   gap: 10px;
+  margin-left: auto;
   color: #aab2bf;
   font-size: 13px;
 }

@@ -24,7 +24,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 ## Zadania
 
 ### Zmiany po audycie modelu danych
-- **Status:** plan zatwierdzony przez autora (24.12.2026); etapy 1–5 gotowe, etap 6 do sprawdzenia przez autora
+- **Status:** plan zatwierdzony przez autora (24.12.2026); etapy 1–6 gotowe, etap 7 do sprawdzenia przez autora
 - **Cel:** przygotować dane na wiele meczów, drużyn i Supabase, bez przebudowy działającej aplikacji.
 - **Zasady:** `KONCEPCJA.md`, punkty 3.1.1, 3.2.1, 3.2.2, 4.2, 8.1 i 10.3.
 - **W każdym etapie:** osobny pull request z testami, następny dopiero po akceptacji poprzedniego. Dotychczasowy mecz otwiera się bez utraty danych, a zasady punktacji, rotacji, libero, akcji, nagrań, korekt i cofania się nie zmieniają.
@@ -92,7 +92,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
   - Działa też w zakończonym secie po jego otwarciu.
 
 #### Etap 6. Ekran drużyn i zawodników
-- **Status:** do sprawdzenia przez autora
+- **Status:** gotowe (24.12.2026)
 - **Zakres:** menu główne (4.3); dodawanie i edycja drużyn oraz zawodników, numery, okresy przynależności, archiwizacja (4.2).
 - **Gotowe, gdy:**
   - Ta sama osoba może być w dwóch drużynach z różnymi numerami.
@@ -103,20 +103,25 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
   - Nowe uruchomienie otwiera menu, odświeżenie zostawia na ekranie, a wyjście z meczu zatrzymuje film.
 
 #### Etap 7. Nowy mecz i dane meczu
+- **Status:** do sprawdzenia przez autora
 - **Zakres:** rozpoczęcie nowego meczu, uzupełnienie danych obecnego.
 - **Gotowe, gdy:**
   - Nie da się rozpocząć nowego meczu bez drużyny i daty, a bez przeciwnika się da.
   - Skład wybieramy z zawodników, którzy byli w drużynie w dniu meczu.
   - Przed zastąpieniem meczu aplikacja ostrzega i pozwala zapisać go do pliku.
   - Poprzedni mecz da się ponownie wczytać z pliku.
-  - Import rozpoznaje drużyny i zawodników po ID, bez duplikatów i nadpisywania nowszych danych starszymi (szczegóły do ustalenia przed etapem).
+  - Zawodnika ze zdarzeniami lub w ustawieniu seta nie da się odznaczyć w składzie.
+  - Zmiana daty ostrzega o niezgodnościach, ale nie zmienia składu ani zdarzeń.
+  - Zarchiwizowanego zawodnika można dodać do meczu z czasu, gdy był w drużynie.
+  - Przejście między ekranami nie gubi szkicu akcji, ustawienia seta ani miejsca w filmie.
+  - Import zachowuje cały mecz i jego ID oraz nie zmienia listy drużyn.
   - Aplikacja uprzedza też o zastąpieniu wcześniejszej kopii w przeglądarce.
 
 #### Etap 8. Przygotowanie do Supabase
 - **Zakres:** opis tabel, ról i zasad dostępu (RLS); oddzielenie zapisu od reszty aplikacji. Bez łączenia z bazą.
 - **Gotowe, gdy:** autor zatwierdzi opis, aplikacja działa jak wcześniej, a rozwiązanie mieści się w darmowym planie.
 
-Potem, jako osobne zadania: logowanie i role, mecze w bazie, przeniesienie meczu z przeglądarki, a po nich statystyki.
+Potem, jako osobne zadania: logowanie i role, mecze w bazie, przeniesienie meczów z przeglądarki i plików, a po nich statystyki. Przy przenoszeniu ustalimy też uzupełnianie listy drużyn i zawodników na podstawie ID, osoby o tej samej nazwie i różnych ID oraz porównywanie wersji tego samego meczu.
 
 ### Odtwarzacz wideo i timestampy
 - **Status:** gotowe (24.12.2026), oprócz lokalnych MP4 odłożonych na później
