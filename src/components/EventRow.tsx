@@ -31,7 +31,7 @@ function EventRow({
   onShowMoment,
 }: EventRowProps) {
   const playerName = useContext(PlayerNamesContext);
-  const display = describeEvent(event, playerName);
+  const display = describeEvent(event, playerName, context?.attackType);
 
   return (
     <div
@@ -62,7 +62,18 @@ function EventRow({
 
       <span className="event-action">{display.action}</span>
 
-      <span className="event-result">{display.result}</span>
+      <span
+        className="event-result"
+        title={
+          context?.attackType
+            ? event.kind === 'event' && event.attackTypeId
+              ? 'Rodzaj ataku ustalony: nie zmienia się po zmianie wystawy'
+              : 'Rodzaj ataku automatyczny: zależy od poprzedniej wystawy'
+            : undefined
+        }
+      >
+        {display.result}
+      </span>
 
       <div className="event-actions">
         <button

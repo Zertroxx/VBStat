@@ -239,7 +239,7 @@ describe('ostrzeżenia w aplikacji', () => {
 
   it('edycja ostrzega bez zatrzymywania filmu, a jej cofnięcie usuwa ostrzeżenie', async () => {
     const player = await start();
-    register(/Marek S\./, 'Atak', 'Wybroniony');
+    register(/Marek S\./, 'Atak', 'Nieskończony');
     register(/Tomek K\./, 'Obrona', 'Błąd');
     edit(0);
     click('Punkt');

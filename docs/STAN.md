@@ -14,6 +14,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `domain/replay.ts`: odtwarza set z historii; jedyne źródło rotacji, wyniku, akcji i ustawienia.
 - `domain/pointWarnings.ts`: ostrzeżenia o podwójnym punkcie, wyliczane z odtworzonego seta.
 - `domain/serveHints.ts`: podpowiedzi o kolejności zagrywki, wyliczane z odtworzonego seta.
+- `domain/attackType.ts`: automatyczny rodzaj ataku.
 - `domain/teams.ts`: zawodnicy drużyny w dniu meczu i skład meczowy.
 - `domain/setOperations.ts`: wszystkie operacje na secie i cofanie.
 - `domain/recordings.ts`: nagrania seta, zbiorcza lista meczu i moment w nagraniu.
@@ -79,9 +80,10 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 - "Błąd rotacji" w akcji "Inne": zawsze przypisany drużynie, "Drużyna" wybiera się sama (3.1).
 - Zapis w przeglądarce (localStorage): skład meczowy, sety i cofanie zostają po odświeżeniu, a otwarte karty przeglądarki się synchronizują (10).
 - Stałe ID meczu, setów, wpisów i zawodników oraz wersja reguł w meczu (10.1, 10.3).
-- Wersja formatu zapisu (obecnie 5). Starsze zapisy są przenoszone automatycznie, a kopia sprzed zmiany zostaje w przeglądarce (np. klucz `vbstat:current-match:v4`). Zdarzenia z wersji 1 trafiają do seta 1, a aplikacja prosi o jego konfigurację. Uszkodzony zapis trafia do kopii, a zapis z nowszej wersji aplikacji nie jest nadpisywany; oba przypadki pokazują komunikat (10).
-- Rejestracja zdarzenia: zawodnik lub "Drużyna", rodzaj, wynik. Katalog ma 7 rodzajów, a definicje wyników są w koncepcji. Zmiany w Rozegraniu i Obronie z 24.12.2026 nie są jeszcze wdrożone (3).
-- Dla ataku wybór: "Atak po wystawie" lub "Atak sytuacyjny" (3.2).
+- Wersja formatu zapisu (obecnie 6), wersja reguł 2. Starsze zapisy są przenoszone automatycznie, a kopia sprzed zmiany zostaje w przeglądarce (np. klucz `vbstat:current-match:v5`). Zdarzenia z wersji 1 trafiają do seta 1, a aplikacja prosi o jego konfigurację. Uszkodzony zapis trafia do kopii, a zapis z nowszej wersji aplikacji nie jest nadpisywany; oba przypadki pokazują komunikat (10).
+- Rejestracja zdarzenia: zawodnik lub "Drużyna", rodzaj, wynik. Katalog ma 7 rodzajów, a definicje wyników są w koncepcji. Rodzaje obrony z 24.12.2026 nie są jeszcze wdrożone (3).
+- Rodzaj ataku: "Atak po wystawie" lub "Atak sytuacyjny". Ustala go poprzednia wystawa, a użytkownik może wybrać go ręcznie i wrócić do automatycznego (3.2, 3.2.1).
+- Rozegranie: także "Błąd" (punkt przeciwnika) i "Wystawa sytuacyjna" (3.1.1).
 - Reset formularza po zapisaniu zdarzenia (6).
 - Anulowanie edycji przyciskiem "Anuluj", bez zmiany zapisanego zdarzenia (7).
 - Historia: edycja, usuwanie z potwierdzeniem, oznaczanie jako ulubione (7).
@@ -117,9 +119,7 @@ Moduł rejestrowania zdarzeń z nagrania, używany na laptopie. Analizy, zarząd
 ### Rejestrowanie
 - Lokalne pliki MP4 (11.4), odłożone na później.
 - Skróty klawiszowe rejestracji zdarzeń (6).
-- "Błąd" i "Wystawa sytuacyjna" w Rozegraniu oraz automatyczny rodzaj ataku (3.1.1, 3.2.1).
 - Rodzaje obrony: po ataku, asekuracja, freeball (3.2.2).
-- Nazwa ataku "Nieskończony" zamiast "Wybroniony" (3.1.1).
 - Dodawanie zdarzenia lub całej akcji we wcześniejsze miejsce (8.1).
 - Ekran drużyn i zawodników. Do tego czasu aplikacja zaczyna od drużyny z `startingTeam.ts` (4, 4.2).
 

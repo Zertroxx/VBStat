@@ -24,7 +24,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 ## Zadania
 
 ### Zmiany po audycie modelu danych
-- **Status:** plan zatwierdzony przez autora (24.12.2026); etap 1 gotowy, etap 2 do sprawdzenia przez autora
+- **Status:** plan zatwierdzony przez autora (24.12.2026); etapy 1 i 2 gotowe, etap 3 do sprawdzenia przez autora
 - **Cel:** przygotować dane na wiele meczów, drużyn i Supabase, bez przebudowy działającej aplikacji.
 - **Zasady:** `KONCEPCJA.md`, punkty 3.1.1, 3.2.1, 3.2.2, 4.2, 8.1 i 10.3.
 - **W każdym etapie:** osobny pull request z testami, następny dopiero po akceptacji poprzedniego. Dotychczasowy mecz otwiera się bez utraty danych, a zasady punktacji, rotacji, libero, akcji, nagrań, korekt i cofania się nie zmieniają.
@@ -51,7 +51,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
   - Starszy plik się wczytuje, a plik z nowszej wersji jest odrzucany z komunikatem.
 
 #### Etap 2. Drużyna, zawodnicy i dane meczu w zapisie
-- **Status:** do sprawdzenia przez autora
+- **Status:** gotowe (24.12.2026)
 - **Zakres:** drużyny, zawodnicy, przynależność i skład meczowy z numerami jako dane; data i przeciwnik meczu. Bez ekranu edycji.
 - **Gotowe, gdy:**
   - Nazwiska i numery nie pochodzą już z listy w kodzie.
@@ -60,6 +60,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
   - Dotychczasowy mecz bez daty działa normalnie, a nagłówek nie pokazuje zmyślonych danych.
 
 #### Etap 3. Rozegranie, nazwa "Nieskończony" i automatyczny rodzaj ataku
+- **Status:** do sprawdzenia przez autora
 - **Zakres:** wyniki "Błąd" i "Wystawa sytuacyjna", automatyczny rodzaj ataku, zmiana nazwy "Wybroniony" na "Nieskończony".
 - **Gotowe, gdy:**
   - Panel i historia, także w starych meczach, pokazują "Nieskończony". ID wyniku i punkty się nie zmieniają.

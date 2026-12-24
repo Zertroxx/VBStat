@@ -54,6 +54,8 @@ const TABLE: [ActionId, string, Score][] = [
   ['defense', 'counterattack', NONE],
   ['setting', 'positive', NONE],
   ['setting', 'negative', NONE],
+  ['setting', 'error', OPPONENT],
+  ['setting', 'situational', NONE],
 ];
 
 describe('tabela punktów', () => {

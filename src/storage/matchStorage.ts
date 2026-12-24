@@ -40,7 +40,8 @@ export function upgradeBackupKey(version: number): string {
 // Wersja 3: nagrania w setach i moment w nagraniu zamiast samego czasu.
 // Wersja 4: stałe ID (UUID) meczu, setów, wpisów i zawodników oraz wersja reguł.
 // Wersja 5: drużyna, data, przeciwnik oraz skład z nazwami i numerami.
-export const FORMAT_VERSION = 5;
+// Wersja 6: nowe wyniki Rozegrania i automatyczny rodzaj ataku (attackTypeId: null).
+export const FORMAT_VERSION = 6;
 
 export interface LoadResult {
   match: Match | null; // null: brak zapisu albo nie da się go odczytać
@@ -239,6 +240,12 @@ const migrations: Record<number, (match: JsonObject) => JsonObject> = {
           .map((player) => ({ ...player, isActive: activePlayers.includes(player.id) }))
           .filter(({ id, isActive }) => isActive || isPlayerUsed(match.sets, id))
       : activePlayers,
+  }),
+  // Dotychczasowe wyniki punktują tak samo, więc mecz przechodzi na reguły 2.
+  // Rodzaje ataków zostają zapisane: nie wiemy, które były świadomym wyborem.
+  5: (match) => ({
+    ...match,
+    rulesVersion: match.rulesVersion === 1 ? 2 : match.rulesVersion,
   }),
 };
 

@@ -56,7 +56,7 @@ Obrona| Obrona, Obrona do kontry, Błąd
 Rozegranie| Pozytywne, Negatywne, Błąd, Wystawa sytuacyjna
 Inne| Błąd siatki, Przekroczenie linii, Przebicie w aut, Błąd rotacji, Inne
 
-Wyniki Rozegrania "Błąd" i "Wystawa sytuacyjna" oraz rodzaje obrony (3.2.2) autor zatwierdził 24.12.2026 po audycie modelu danych. Jeszcze niewdrożone, podobnie jak nazwa ataku "Nieskończony", który w aplikacji nazywa się dotąd "Wybroniony".
+Wyniki Rozegrania "Błąd" i "Wystawa sytuacyjna", nazwę ataku "Nieskończony" (wcześniej "Wybroniony") oraz rodzaje obrony (3.2.2) autor zatwierdził 24.12.2026 po audycie modelu danych. Rodzaje obrony są jeszcze niewdrożone.
 
 Katalog stanowi podstawę rejestrowania zdarzeń. W przyszłości może być rozwijany, ale nowe kategorie powinny wynikać z rzeczywistych potrzeb analitycznych.
 
@@ -146,7 +146,7 @@ Szczegółowa, wielostopniowa ocena jakości wystawy jest odłożona do czasu pr
 
 3.2.1. Automatyczny rodzaj ataku
 
-Zasady zatwierdzone przez autora 24.12.2026. Jeszcze niewdrożone.
+Zasady zatwierdzone przez autora 24.12.2026.
 
 - atak bezpośrednio po wystawie sytuacyjnej, w tej samej akcji, dostaje domyślnie rodzaj "Atak sytuacyjny"; każdy inny atak dostaje "Atak po wystawie";
 - "bezpośrednio" oznacza poprzednie zdarzenie w akcji; ręczne korekty wyniku i rotacji pomijamy;
@@ -155,6 +155,8 @@ Zasady zatwierdzone przez autora 24.12.2026. Jeszcze niewdrożone.
 - automatyczny rodzaj zmienia się sam po dodaniu, edycji lub usunięciu wystawy.
 
 W danych zapisujemy tylko wybór ręczny. Rodzaj automatyczny jest wyliczany, tak jak rotacja (10.2). Dzięki temu nowe automatyczne przypisania zawsze da się odróżnić od ręcznych. Ataki zapisane przed tą zmianą zachowują swój rodzaj i nie zmieniają się automatycznie; nie zgadujemy, czy był świadomym wyborem.
+
+Panel pokazuje, czy rodzaj jest automatyczny, czy ustalony. Kliknięcie rodzaju ustala go na stałe, a "Ustaw automatycznie" przywraca zależność od wystawy, także w starym ataku podczas edycji. W historii tę samą informację widać po najechaniu na wynik ataku.
 
 3.2.2. Rodzaje obrony
 
@@ -194,7 +196,7 @@ Wynik seta jest liczony z zapisanych zdarzeń. Tabela jest wiążąca:
 
 Punkt| Zdarzenia
 Dla nas| Atak: Punkt; Zagrywka: As; Blok: Punkt
-Dla przeciwnika| Atak: Zablokowany, Błąd; Zagrywka: Błąd; Przyjęcie: Błąd; Obrona: Błąd; Rozegranie: Błąd (3.1.1, jeszcze niewdrożone); Inne: wszystkie wyniki, w tym Błąd rotacji
+Dla przeciwnika| Atak: Zablokowany, Błąd; Zagrywka: Błąd; Przyjęcie: Błąd; Obrona: Błąd; Rozegranie: Błąd (3.1.1); Inne: wszystkie wyniki, w tym Błąd rotacji
 Bez zmiany| Wszystkie pozostałe wyniki
 
 "Błędu rotacji" nie było w pierwotnej tabeli. Autor zdecydował 23.12.2026, że daje punkt przeciwnikowi, tak jak pozostałe błędy z kategorii "Inne".

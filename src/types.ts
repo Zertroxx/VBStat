@@ -63,7 +63,9 @@ export interface VolleyballEvent {
   playerId: Id | 'team';
   actionId: ActionId;
   resultId: string;
-  attackTypeId: AttackTypeId | null; // tylko dla ataku
+  // Rodzaj ataku wybrany ręcznie. null: rodzaj automatyczny, wyliczany
+  // w domain/replay.ts, albo zdarzenie, które nie jest atakiem.
+  attackTypeId: AttackTypeId | null;
   isFavorite: boolean;
 }
 

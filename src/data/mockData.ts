@@ -42,7 +42,7 @@ export const actionTypes: ActionType[] = [
     assignee: 'player',
     results: [
       { id: 'point', label: 'Punkt' },
-      { id: 'defended', label: 'Wybroniony' },
+      { id: 'defended', label: 'Nieskończony' },
       { id: 'blocked', label: 'Zablokowany' },
       { id: 'error', label: 'Błąd' },
     ],
@@ -95,6 +95,8 @@ export const actionTypes: ActionType[] = [
     results: [
       { id: 'positive', label: 'Pozytywne' },
       { id: 'negative', label: 'Negatywne' },
+      { id: 'error', label: 'Błąd' },
+      { id: 'situational', label: 'Wystawa sytuacyjna' },
     ],
   },
   {
@@ -115,5 +117,3 @@ export const attackTypes: AttackType[] = [
   { id: 'after_set', label: 'Atak po wystawie' },
   { id: 'situational', label: 'Atak sytuacyjny' },
 ];
-
-export const defaultAttackType: AttackTypeId = 'after_set';
