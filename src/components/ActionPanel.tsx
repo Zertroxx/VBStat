@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { actionTypes, attackTypes, defenseTypes, isDefenseResultAllowed } from '../data/mockData';
-import type { ActionId, ActionType, Assignee, AttackTypeId, DefenseTypeId } from '../data/mockData';
+import { actionTypes, attackTypes } from '../data/mockData';
+import type { ActionId, ActionType, Assignee, AttackTypeId } from '../data/mockData';
 import type { MatchPlayer, OpponentEventType, SelectedPlayer } from '../types';
 import { opponentEventLabels } from '../utils/eventDisplay';
 import PlayerGrid from './PlayerGrid';
@@ -22,13 +22,11 @@ interface ActionPanelProps {
   selectedResult: string | null;
   attackType: AttackTypeId | null; // wybrany ręcznie; null: automatyczny
   automaticAttackType: AttackTypeId | null;
-  defenseType: DefenseTypeId | null; // null: obrona ze starszego zapisu
   isEditing: boolean;
   onSelectPlayer: (player: SelectedPlayer) => void;
   onChooseAction: (actionId: ActionId) => void;
   onSelectResult: (resultId: string) => void;
   onSelectAttackType: (type: AttackTypeId | null) => void;
-  onSelectDefenseType: (type: DefenseTypeId) => void;
   onRegister: () => void;
   onCancelEdit: () => void;
 }
@@ -53,13 +51,11 @@ function ActionPanel({
   selectedResult,
   attackType,
   automaticAttackType,
-  defenseType,
   isEditing,
   onSelectPlayer,
   onChooseAction,
   onSelectResult,
   onSelectAttackType,
-  onSelectDefenseType,
   onRegister,
   onCancelEdit,
 }: ActionPanelProps) {
@@ -114,23 +110,15 @@ function ActionPanel({
             </p>
 
             <div className="choice-grid result-grid">
-              {currentAction.results.map((result) => {
-                const isAllowed =
-                  currentAction.id !== 'defense' || isDefenseResultAllowed(defenseType, result.id);
-                return (
-                  <button
-                    key={result.id}
-                    className={`choice-button result-button ${selectedResult === result.id ? 'selected' : ''}`}
-                    disabled={!isAllowed}
-                    title={
-                      isAllowed ? undefined : 'Nieudaną asekurację zapisz jako „Atak: Zablokowany”'
-                    }
-                    onClick={() => onSelectResult(result.id)}
-                  >
-                    {result.label}
-                  </button>
-                );
-              })}
+              {currentAction.results.map((result) => (
+                <button
+                  key={result.id}
+                  className={`choice-button result-button ${selectedResult === result.id ? 'selected' : ''}`}
+                  onClick={() => onSelectResult(result.id)}
+                >
+                  {result.label}
+                </button>
+              ))}
             </div>
 
             {selectedAction === 'attack' && (
@@ -150,26 +138,6 @@ function ActionPanel({
                       className={`choice-button detail-button ${(attackType ?? automaticAttackType) === type.id ? 'selected' : ''}`}
                       aria-pressed={(attackType ?? automaticAttackType) === type.id}
                       onClick={() => onSelectAttackType(type.id)}
-                    >
-                      {type.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {selectedAction === 'defense' && (
-              <div className="attack-detail">
-                <p className="section-description">
-                  Rodzaj obrony{defenseType === null && ': nie podano (starszy zapis)'}
-                </p>
-                <div className="choice-grid">
-                  {defenseTypes.map((type) => (
-                    <button
-                      key={type.id}
-                      className={`choice-button detail-button ${defenseType === type.id ? 'selected' : ''}`}
-                      aria-pressed={defenseType === type.id}
-                      onClick={() => onSelectDefenseType(type.id)}
                     >
                       {type.label}
                     </button>

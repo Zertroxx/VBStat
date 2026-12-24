@@ -33,7 +33,6 @@ const attack = (set: MatchSet, attackTypeId: AttackTypeId | null = null, resultI
     actionId: 'attack',
     resultId,
     attackTypeId,
-    defenseTypeId: null,
   });
 const setBall = (set: MatchSet, resultId: string) => add(set, 1, 'setting', resultId);
 const changeSetting = (set: MatchSet, index: number, resultId: string) =>
@@ -42,7 +41,6 @@ const changeSetting = (set: MatchSet, index: number, resultId: string) =>
     actionId: 'setting',
     resultId,
     attackTypeId: null,
-    defenseTypeId: null,
   });
 // Rodzaje wszystkich ataków w secie.
 const types = (set: MatchSet) =>
@@ -69,7 +67,7 @@ describe('automatyczny rodzaj ataku', () => {
   it('działa tylko na zdarzenie bezpośrednio po wystawie', () => {
     const twice = attack(attack(situational(), null, 'defended'));
     expect(types(twice)).toEqual(['situational', 'after_set']);
-    expect(types(attack(add(situational(), 3, 'defense', 'defended')))).toEqual(['after_set']);
+    expect(types(attack(add(situational(), 3, 'defense', 'after_attack')))).toEqual(['after_set']);
   });
 
   it('ręczne korekty wyniku i rotacji nie przerywają powiązania', () => {

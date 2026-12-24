@@ -1,7 +1,7 @@
 // Wspólne typy używane w kilku plikach aplikacji.
 // Zapisujemy tylko to, co wprowadził użytkownik. Rotacja, wynik i ustawienie na
 // boisku są zawsze wyliczane z tych danych w domain/replay.ts.
-import type { ActionId, AttackTypeId, DefenseTypeId } from './data/mockData';
+import type { ActionId, AttackTypeId } from './data/mockData';
 import type { Id } from './utils/ids';
 
 // Numer rotacji, a zarazem numer strefy boiska (P1–P6).
@@ -66,9 +66,6 @@ export interface VolleyballEvent {
   // Rodzaj ataku wybrany ręcznie. null: rodzaj automatyczny, wyliczany
   // w domain/replay.ts, albo zdarzenie, które nie jest atakiem.
   attackTypeId: AttackTypeId | null;
-  // Rodzaj obrony. null: to nie obrona albo obrona ze starszego zapisu, w której
-  // rodzaju nie podano.
-  defenseTypeId: DefenseTypeId | null;
   isFavorite: boolean;
 }
 

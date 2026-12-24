@@ -21,7 +21,6 @@ function changeServer(set: MatchSet, index: number, player: number) {
     actionId: 'serve',
     resultId: 'in_play',
     attackTypeId: null,
-    defenseTypeId: null,
   });
 }
 

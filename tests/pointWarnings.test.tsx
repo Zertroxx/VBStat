@@ -72,7 +72,7 @@ describe('dwa punkty w jednej akcji', () => {
   it('pojawia się i znika po edycji, usunięciu i cofnięciu', () => {
     const plain = add(add(serve(newSet(), 1), 2, 'attack', 'defended'), 5, 'defense', 'error');
     const attack = events(plain)[1];
-    const data = { playerId: P(2), actionId: 'attack', attackTypeId: 'after_set', defenseTypeId: null } as const;
+    const data = { playerId: P(2), actionId: 'attack', attackTypeId: 'after_set' } as const;
     const edited = updateEvent(plain, attack.id, { ...data, resultId: 'point' });
     expect(kinds(edited)).toEqual(['double 1']);
     expect(kinds(updateEvent(edited, attack.id, { ...data, resultId: 'defended' }))).toEqual([]);
@@ -93,7 +93,7 @@ describe('kontrola 5 sekund', () => {
   const simple = (set: MatchSet, video: VideoMark | null, type: OpponentEventType = 'opponent_point') =>
     addEvent(set, { kind: 'opponent', video, type });
   const detailed = (set: MatchSet, actionId: ActionId, resultId: string, video: VideoMark | null) =>
-    addEvent(set, { kind: 'event', video, playerId: P(5), actionId, resultId, attackTypeId: null, defenseTypeId: null });
+    addEvent(set, { kind: 'event', video, playerId: P(5), actionId, resultId, attackTypeId: null });
   const lost = (video: VideoMark | null) => detailed(newSet(), 'reception', 'error', video);
 
   it.each([
@@ -121,7 +121,7 @@ describe('kontrola 5 sekund', () => {
 
   it('porównuje z poprzednim zdarzeniem punktowym, a nie z dowolnym', () => {
     // Między punktami jest zdarzenie bez punktu, bliżej na filmie.
-    const later = detailed(lost(at(10)), 'defense', 'defended', at(30));
+    const later = detailed(lost(at(10)), 'defense', 'after_attack', at(30));
     expect(kinds(simple(later, at(31)))).toEqual([]);
     expect(kinds(simple(later, at(13)))).toEqual(['possible 2']);
     // Punkt bez czasu nie jest pomijany na rzecz wcześniejszego.
@@ -218,7 +218,7 @@ describe('ostrzeżenia w aplikacji', () => {
     expect(bar()).toBeNull();
 
     edit(1);
-    click('Obrona do kontry');
+    click('Obrona po ataku');
     click('Zapisz zmiany');
     expect(header(1)).not.toContain('punkty');
   });

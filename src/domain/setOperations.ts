@@ -152,7 +152,6 @@ export function previewAttackType(set: MatchSet, eventId: Id | null): AttackType
     actionId: 'attack',
     resultId: 'defended',
     attackTypeId: null,
-    defenseTypeId: null,
   } as const;
   const next =
     eventId === null
@@ -167,10 +166,7 @@ export function previewAttackType(set: MatchSet, eventId: Id | null): AttackType
 export function updateEvent(
   set: MatchSet,
   eventId: Id,
-  changes: Pick<
-    VolleyballEvent,
-    'playerId' | 'actionId' | 'resultId' | 'attackTypeId' | 'defenseTypeId'
-  >,
+  changes: Pick<VolleyballEvent, 'playerId' | 'actionId' | 'resultId' | 'attackTypeId'>,
   video?: VideoMark | null
 ): MatchSet {
   return replaceEntry(set, eventId, 'edycja zdarzenia', (event) =>

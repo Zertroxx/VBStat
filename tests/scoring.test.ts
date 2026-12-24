@@ -50,8 +50,9 @@ const TABLE: [ActionId, string, Score][] = [
   ['reception', 'negative', NONE],
   ['block', 'touch', NONE],
   ['block', 'no_effect', NONE],
-  ['defense', 'defended', NONE],
-  ['defense', 'counterattack', NONE],
+  ['defense', 'after_attack', NONE],
+  ['defense', 'cover', NONE],
+  ['defense', 'freeball', NONE],
   ['setting', 'positive', NONE],
   ['setting', 'negative', NONE],
   ['setting', 'error', OPPONENT],
@@ -170,7 +171,6 @@ describe('korekty wyniku', () => {
       actionId: 'serve',
       resultId: 'error',
       attackTypeId: null,
-      defenseTypeId: null,
     });
     expect(replaySet(edited).automaticScore).toEqual(OPPONENT);
     expect(replaySet(edited).corrections).toEqual(US);

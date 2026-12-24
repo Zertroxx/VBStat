@@ -33,7 +33,6 @@ export function add(
     actionId,
     resultId,
     attackTypeId: actionId === 'attack' ? 'after_set' : null,
-    defenseTypeId: actionId === 'defense' ? 'after_attack' : null,
   });
 }
 

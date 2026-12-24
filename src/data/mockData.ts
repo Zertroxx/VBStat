@@ -83,8 +83,9 @@ export const actionTypes: ActionType[] = [
     label: 'Obrona',
     assignee: 'player',
     results: [
-      { id: 'defended', label: 'Obrona' },
-      { id: 'counterattack', label: 'Obrona do kontry' },
+      { id: 'after_attack', label: 'Obrona po ataku' },
+      { id: 'cover', label: 'Asekuracja' },
+      { id: 'freeball', label: 'Freeball' },
       { id: 'error', label: 'Błąd' },
     ],
   },
@@ -117,24 +118,3 @@ export const attackTypes: AttackType[] = [
   { id: 'after_set', label: 'Atak po wystawie' },
   { id: 'situational', label: 'Atak sytuacyjny' },
 ];
-
-export type DefenseTypeId = 'after_attack' | 'cover' | 'freeball';
-
-export interface DefenseType {
-  id: DefenseTypeId;
-  label: string;
-}
-
-export const defenseTypes: DefenseType[] = [
-  { id: 'after_attack', label: 'Obrona po ataku' },
-  { id: 'cover', label: 'Asekuracja' },
-  { id: 'freeball', label: 'Freeball' },
-];
-
-export const defaultDefenseType: DefenseTypeId = 'after_attack';
-
-// Asekuracja nie ma wyniku "Błąd": nieudaną zapisujemy jako "Atak: Zablokowany",
-// który już daje punkt przeciwnikowi (KONCEPCJA, punkt 3.2.2).
-export function isDefenseResultAllowed(type: DefenseTypeId | null, resultId: string): boolean {
-  return type !== 'cover' || resultId !== 'error';
-}

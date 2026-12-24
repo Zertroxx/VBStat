@@ -83,13 +83,11 @@ describe('aktualizacja z wersji 3', () => {
     expect(set.undo).toEqual([]);
   });
 
-  it('poza ID i pustym rodzajem obrony niczego nie zmienia', () => {
+  it('poza ID niczego nie zmienia', () => {
     const withoutIds = (value: unknown): unknown =>
       JSON.parse(
         JSON.stringify(value, (key, item) =>
-          ['id', 'eventId', 'playerId', 'lastServerId', 'lineup', 'libero', 'defenseTypeId'].includes(
-            key
-          )
+          ['id', 'eventId', 'playerId', 'lastServerId', 'lineup', 'libero'].includes(key)
             ? undefined
             : item
         )

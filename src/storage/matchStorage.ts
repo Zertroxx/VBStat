@@ -41,8 +41,8 @@ export function upgradeBackupKey(version: number): string {
 // Wersja 4: stałe ID (UUID) meczu, setów, wpisów i zawodników oraz wersja reguł.
 // Wersja 5: drużyna, data, przeciwnik oraz skład z nazwami i numerami.
 // Wersja 6: nowe wyniki Rozegrania i automatyczny rodzaj ataku (attackTypeId: null).
-// Wersja 7: rodzaj obrony.
-export const FORMAT_VERSION = 7;
+// Wersja 7: robocza, z osobnym rodzajem obrony. Wersja 8: nowe wyniki Obrony.
+export const FORMAT_VERSION = 8;
 
 export interface LoadResult {
   match: Match | null; // null: brak zapisu albo nie da się go odczytać
@@ -178,6 +178,19 @@ function setWithIds(set: JsonObject): JsonObject {
   };
 }
 
+// "Obrona" i "Obrona do kontry" oznaczały obronę po ataku przeciwnika. Rodzaj
+// podany w wersji 7 staje się wynikiem, chyba że obrona skończyła się błędem.
+function withDefenseResult(entry: unknown): unknown {
+  if (!isObject(entry) || entry.kind !== 'event') {
+    return entry;
+  }
+  const { defenseTypeId, ...event } = entry;
+  const isOldResult = event.resultId === 'defended' || event.resultId === 'counterattack';
+  return event.actionId === 'defense' && isOldResult
+    ? { ...event, resultId: defenseTypeId ?? 'after_attack' }
+    : event;
+}
+
 // Kroki aktualizacji starszych zapisów. Klucz to wersja, z której przechodzimy.
 const migrations: Record<number, (match: JsonObject) => JsonObject> = {
   // Wszystkie dotychczasowe zdarzenia trafiają do seta 1, od najstarszego.
@@ -248,13 +261,12 @@ const migrations: Record<number, (match: JsonObject) => JsonObject> = {
     ...match,
     rulesVersion: match.rulesVersion === 1 ? 2 : match.rulesVersion,
   }),
-  // Rodzaju dotychczasowych obron nie znamy i nie zgadujemy.
-  6: (match) => ({
+  // Wersji 7 używano tylko podczas testów. Zmiany są w następnym kroku.
+  6: (match) => match,
+  7: (match) => ({
     ...match,
     rulesVersion: match.rulesVersion === 2 ? 3 : match.rulesVersion,
-    sets: mapEntries(match.sets, (entry) =>
-      isObject(entry) && entry.kind === 'event' ? { ...entry, defenseTypeId: null } : entry
-    ),
+    sets: mapEntries(match.sets, withDefenseResult),
   }),
 };
 
@@ -317,7 +329,6 @@ function isEntry(value: unknown): value is TimelineEntry {
         typeof value.actionId === 'string' &&
         typeof value.resultId === 'string' &&
         (typeof value.attackTypeId === 'string' || value.attackTypeId === null) &&
-        (typeof value.defenseTypeId === 'string' || value.defenseTypeId === null) &&
         typeof value.isFavorite === 'boolean'
       );
     case 'opponent':

@@ -171,7 +171,6 @@ describe('historia', () => {
       actionId: 'serve',
       resultId: 'in_play',
       attackTypeId: null,
-      defenseTypeId: null,
     });
     expect(hints(fixed)).toEqual([]);
     expect(hints(removeEntry(set, last.id))).toEqual([]);
