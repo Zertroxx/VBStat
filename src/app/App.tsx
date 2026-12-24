@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import ActionPanel from '../components/ActionPanel';
 import EventHistory from '../components/EventHistory';
 import MatchFileButtons from '../components/MatchFileButtons';
+import PointWarningBar from '../components/PointWarningBar';
 import RecordingList from '../components/RecordingList';
 import RosterSetup from '../components/RosterSetup';
 import SetBar from '../components/SetBar';
@@ -21,6 +22,7 @@ import {
   restoreRecording,
   reusableRecordings,
 } from '../domain/recordings';
+import { endsWithDoublePoint, findPointWarnings } from '../domain/pointWarnings';
 import { replaySet } from '../domain/replay';
 import { nextRotation, previousRotation } from '../domain/rotation';
 import {
@@ -67,6 +69,7 @@ import { getAssignee } from '../utils/assignment';
 import { isTyping } from '../utils/keyboard';
 import { useVideo } from '../video/useVideo';
 import { parseYouTubeLink } from '../video/youtubeLink';
+import { usePointAlerts } from './usePointAlerts';
 import '../styles/App.css';
 
 // Główny komponent: przechowuje wspólny stan i przekazuje go do paneli.
@@ -102,6 +105,8 @@ function App() {
 
   // Rotacja, wynik i ustawienie są wyliczane z historii przy każdej zmianie.
   const replay = replaySet(currentSet);
+  const pointWarnings = findPointWarnings(replay);
+  const pointAlerts = usePointAlerts(pointWarnings, `${matchKey}:${currentSet.id}`);
 
   const isFinished = currentSet.status === 'finished';
   const isLocked = isFinished || currentSet.config === null;
@@ -407,15 +412,26 @@ function App() {
     }
   }
 
+  // Dodaje zdarzenie. Drugi punkt w tej samej akcji zatrzymuje film: to jedyny
+  // wyjątek od zasady, że rejestracja go nie zatrzymuje.
+  function registerNew(event: Parameters<typeof addEvent>[1]) {
+    changeSet((set) => addEvent(set, event));
+
+    const next = addEvent(currentSet, event);
+    if (next !== currentSet && endsWithDoublePoint(replaySet(next)) && video.state.hasTime) {
+      video.control((controller) => controller.pause());
+    }
+  }
+
   // Zapisuje punkt lub błąd przeciwnika albo poprawia edytowany wpis.
   function registerOpponentEvent(type: OpponentEventType) {
     const mark = video.currentMark(); // czas z chwili kliknięcia
 
-    changeSet((set) =>
-      editingEventId !== null
-        ? updateOpponentEvent(set, editingEventId, type, timeChange)
-        : addEvent(set, { kind: 'opponent', video: mark, type })
-    );
+    if (editingEventId !== null) {
+      changeSet((set) => updateOpponentEvent(set, editingEventId, type, timeChange));
+    } else {
+      registerNew({ kind: 'opponent', video: mark, type });
+    }
     resetForm();
   }
 
@@ -440,15 +456,11 @@ function App() {
       attackTypeId: currentAction.id === 'attack' ? attackType : null,
     };
 
-    changeSet((set) =>
-      editingEventId !== null
-        ? updateEvent(set, editingEventId, eventData, timeChange)
-        : addEvent(set, {
-            kind: 'event',
-            video: mark,
-            ...eventData,
-          })
-    );
+    if (editingEventId !== null) {
+      changeSet((set) => updateEvent(set, editingEventId, eventData, timeChange));
+    } else {
+      registerNew({ kind: 'event', video: mark, ...eventData });
+    }
 
     resetForm();
   }
@@ -499,6 +511,7 @@ function App() {
             sets={match.sets}
             currentSet={currentSet}
             replay={replay}
+            pointWarnings={pointWarnings}
             players={matchPlayers}
             canAddSet={canAddSet(match)}
             canRemoveSet={canRemoveSet(match, currentSet.id)}
@@ -523,6 +536,14 @@ function App() {
         <div className="workspace">
           <section className="analysis-panel">
             <VideoPanel video={video} />
+
+            <PointWarningBar
+              warnings={pointAlerts.alerts}
+              editingEventId={editingEventId}
+              isLocked={isLocked}
+              onEdit={editEvent}
+              onClose={pointAlerts.close}
+            />
 
             <RecordingList
               key={currentSet.id}
@@ -551,6 +572,7 @@ function App() {
 
             <EventHistory
               replay={replay}
+              pointWarnings={pointWarnings}
               recordings={currentSet.recordings}
               editingEventId={editingEventId}
               isLocked={isLocked}

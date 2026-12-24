@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
+import type { PointWarning } from '../domain/pointWarnings';
 import type { SetReplay } from '../domain/replay';
 import type { GameEvent, Recording, VideoMark } from '../types';
+import { formatPoints } from '../utils/eventDisplay';
 import CorrectionRow from './CorrectionRow';
 import EventRow from './EventRow';
 
 interface EventHistoryProps {
   replay: SetReplay;
+  pointWarnings: PointWarning[];
   recordings: Recording[];
   editingEventId: number | null;
   isLocked: boolean; // set zakończony albo bez konfiguracji
@@ -19,6 +22,7 @@ interface EventHistoryProps {
 // Najnowsze są na górze. Odwracamy tylko wyświetlanie, a nie zapisaną historię.
 function EventHistory({
   replay,
+  pointWarnings,
   recordings,
   editingEventId,
   isLocked,
@@ -72,7 +76,17 @@ function EventHistory({
                 <strong>
                   {rally.number === 0 ? 'Przed pierwszą akcją' : `Akcja ${rally.number}`}
                 </strong>
-                <span>
+                {pointWarnings
+                  .filter((warning) => warning.rallyId === rally.id)
+                  .map((warning) => (
+                    <span key={warning.key} className="rally-warning">
+                      ⚠{' '}
+                      {warning.kind === 'double'
+                        ? formatPoints(warning.events.length)
+                        : 'Możliwy podwójny punkt'}
+                    </span>
+                  ))}
+                <span className="rally-count">
                   Liczba wpisów: {rally.entries.length}
                   {collapsedActions[rally.id] ? '  + ' : '  − '}
                 </span>

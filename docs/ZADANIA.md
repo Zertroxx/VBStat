@@ -35,9 +35,13 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 - **Gotowe, gdy:** każdy etap da się sprawdzić w aplikacji, a brak nagrania niczego nie blokuje.
 
 ### Walidacja zakończenia akcji
-- **Status:** do zrobienia
-- **Cel:** jedna akcja daje dokładnie jeden punkt, a historia nie ma luk.
-- **Zasady:** do ustalenia. Pomysły: ostrzegać o dwóch zdarzeniach punktowych w jednej akcji, o akcji bez punktu oraz o zagrywce drużyny, która nie zdobyła poprzedniego punktu.
+- **Status:** w toku
+- **Cel:** wykrywać rzeczywiste niespójności bez utrudniania szybkiej rejestracji.
+- **Zasady:** `KONCEPCJA.md`, punkt 3.3. Akcje bez punktu i luki w historii są dopuszczalne.
+- **Etapy** (każdy to osobny pull request, kolejny po akceptacji poprzedniego):
+  1. Podwójny punkt w akcji. **Status:** do sprawdzenia przez autora.
+  2. Historia: wynik na belce akcji i usuwanie całej akcji.
+  3. Kolejność zagrywki.
 
 ### Silnik seta: ustawienie, libero, punkty, cofanie
 - **Status:** gotowe (23.12.2026)
