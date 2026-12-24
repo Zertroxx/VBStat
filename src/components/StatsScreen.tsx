@@ -20,17 +20,32 @@ interface Column {
   id: string;
   label: string;
   tone?: 'won' | 'lost'; // punkt nasz lub przeciwnika
+  isDifference?: boolean; // liczba ze znakiem, a zero też coś znaczy
   value: (line: StatLine) => number;
 }
 
 const SUMMARY: Column[] = [
   { id: 'won', label: 'Zdobyte', tone: 'won', value: ({ points }) => points.us },
   { id: 'lost', label: 'Stracone', tone: 'lost', value: ({ points }) => points.opponent },
-  ...actionTypes.map(({ id, label }) => ({
-    id,
-    label,
-    value: (line: StatLine) => countAction(line, id),
-  })),
+  {
+    id: 'ratio',
+    label: 'Ratio',
+    isDifference: true,
+    value: ({ points }) => points.us - points.opponent,
+  },
+  ...actionTypes.flatMap(({ id, label }): Column[] => [
+    { id, label, value: (line) => countAction(line, id) },
+    ...(id === 'attack'
+      ? [
+          {
+            id: 'attack_points',
+            label: 'Ataki punktowe',
+            tone: 'won' as const,
+            value: (line: StatLine) => line.results.attack.point,
+          },
+        ]
+      : []),
+  ]),
 ];
 
 // Skrócone, bo stoją w tabeli ataku.
@@ -65,7 +80,18 @@ function actionColumns(actionId: ActionId): Column[] {
   ];
 }
 
-function Cell({ value, tone }: { value: number; tone?: Column['tone'] }) {
+type CellProps = { value: number } & Pick<Column, 'tone' | 'isDifference'>;
+
+function Cell({ value, tone, isDifference }: CellProps) {
+  if (isDifference) {
+    const sign = value > 0 ? '+' : value < 0 ? '−' : '';
+    return (
+      <td className={value > 0 ? 'won' : value < 0 ? 'lost' : undefined}>
+        {sign}
+        {Math.abs(value)}
+      </td>
+    );
+  }
   return <td className={value === 0 ? 'none' : tone}>{value === 0 ? '–' : value}</td>;
 }
 
@@ -203,7 +229,7 @@ function StatsScreen({ match, isVisible, onMenu }: StatsScreenProps) {
                         {name}
                       </th>
                       {columns.map((column) => (
-                        <Cell key={column.id} value={column.value(line)} tone={column.tone} />
+                        <Cell key={column.id} {...column} value={column.value(line)} />
                       ))}
                     </tr>
                   ))}
@@ -212,7 +238,7 @@ function StatsScreen({ match, isVisible, onMenu }: StatsScreenProps) {
                   <tr>
                     <th scope="row">Razem</th>
                     {columns.map((column) => (
-                      <Cell key={column.id} value={column.value(stats.total)} tone={column.tone} />
+                      <Cell key={column.id} {...column} value={column.value(stats.total)} />
                     ))}
                   </tr>
                 </tfoot>

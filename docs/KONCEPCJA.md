@@ -688,6 +688,7 @@ Statystyki bieżącego meczu (zatwierdzone przez autora 24.12.2026):
 - osobny moduł w menu; pokazuje cały mecz albo jeden set i niczego w meczu nie zmienia;
 - podsumowanie i po jednej tabeli na element, zamiast jednej bardzo szerokiej;
 - "Punkty zdobyte" i "Punkty stracone" to zdarzenia, które według tabeli punktów (3.3) dają punkt nam albo przeciwnikowi; stracone to błędy we wszystkich elementach i zablokowany atak;
+- "Ratio" w podsumowaniu to różnica: punkty zdobyte minus stracone; obok liczby ataków jest liczba ataków punktowych;
 - w tabeli są tylko osoby z zapisanym zdarzeniem w wybranym zakresie; zdarzenia przypisane drużynie mają osobny wiersz "Drużyna";
 - korekty ręczne wyniku nie trafiają do zawodników ani rotacji; są pokazane osobno;
 - na razie same liczby; procenty i skuteczność dopiero po wspólnym ustaleniu wzorów.
