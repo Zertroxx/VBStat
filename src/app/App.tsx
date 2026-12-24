@@ -15,6 +15,7 @@ import RosterSetup from '../components/RosterSetup';
 import SetBar from '../components/SetBar';
 import EventTimeEditor from '../components/EventTimeEditor';
 import SetStatus from '../components/SetStatus';
+import StatsScreen from '../components/StatsScreen';
 import TeamsScreen from '../components/TeamsScreen';
 import TopBar from '../components/TopBar';
 import VideoPanel from '../components/VideoPanel';
@@ -923,6 +924,7 @@ function App({ stores = browserStores }: { stores?: Stores }) {
           teamCount={teamData.teams.filter(({ isArchived }) => !isArchived).length}
           onOpenMatch={() => screens.open('match')}
           onOpenTeams={() => screens.open('teams')}
+          onOpenStats={() => screens.open('stats')}
         />
       )}
       {screens.wasOpened('match') && <div hidden={!isMatchVisible}>{matchScreen}</div>}
@@ -962,6 +964,14 @@ function App({ stores = browserStores }: { stores?: Stores }) {
             onMenu={() => screens.open('menu')}
           />
         </div>
+      )}
+      {screens.wasOpened('stats') && (
+        <StatsScreen
+          key={matchKey}
+          match={match}
+          isVisible={screens.screen === 'stats'}
+          onMenu={() => screens.open('menu')}
+        />
       )}
       {screens.wasOpened('teams') && (
         <div hidden={screens.screen !== 'teams'}>

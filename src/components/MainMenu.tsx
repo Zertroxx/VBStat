@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { describeMatch } from '../storage/matchFile';
 import type { Match } from '../types';
 import { countTeams } from '../utils/teamText';
 
@@ -8,6 +9,7 @@ interface MainMenuProps {
   teamCount: number;
   onOpenMatch: () => void;
   onOpenTeams: () => void;
+  onOpenStats: () => void;
 }
 
 interface TileProps {
@@ -33,7 +35,14 @@ function Tile({ title, description, status, isMain = false, icon, onOpen }: Tile
 }
 
 // Menu główne: jeden kafelek na każdy działający moduł.
-function MainMenu({ match, setNumber, teamCount, onOpenMatch, onOpenTeams }: MainMenuProps) {
+function MainMenu({
+  match,
+  setNumber,
+  teamCount,
+  onOpenMatch,
+  onOpenTeams,
+  onOpenStats,
+}: MainMenuProps) {
   const { team, opponent } = match;
 
   return (
@@ -63,6 +72,13 @@ function MainMenu({ match, setNumber, teamCount, onOpenMatch, onOpenTeams }: Mai
             status={countTeams(teamCount)}
             icon={<path d="M11 5 4 9l2 6 3-1v13h14V14l3 1 2-6-7-4c-1 3-9 3-10 0z" />}
             onOpen={onOpenTeams}
+          />
+          <Tile
+            title="Statystyki meczu"
+            description="Punkty i zagrania zawodników oraz rotacje."
+            status={`Bieżący mecz: ${describeMatch(match)}`}
+            icon={<path d="M5 27h22M8 27V17M14 27V9M20 27v-7M26 27V13" />}
+            onOpen={onOpenStats}
           />
         </div>
       </main>
