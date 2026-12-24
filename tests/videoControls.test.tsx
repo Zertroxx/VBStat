@@ -139,6 +139,10 @@ describe('panel sterowania', () => {
     const player = await start(10);
     const isPressed = (name: string) => button(name).getAttribute('aria-pressed');
     expect(isPressed('1×')).toBe('true');
+    click('0,25×');
+    expect([player.rate, isPressed('0,25×')]).toEqual([0.25, 'true']);
+    click('2×');
+    expect([player.rate, isPressed('2×')]).toEqual([2, 'true']);
     click('0,75×');
     expect(player.rate).toBe(0.75);
     expect(isPressed('0,75×')).toBe('true');

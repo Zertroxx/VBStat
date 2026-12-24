@@ -4,10 +4,13 @@ import type { VideoPosition } from './VideoProgress';
 
 export const SEEK_STEP = 5;
 
+// YouTube nie zwalnia filmu bardziej niż do 0,25×: mniejszą wartość zaokrągla.
 const RATES = [
+  { value: 0.25, label: '0,25×' },
   { value: 0.5, label: '0,5×' },
   { value: 0.75, label: '0,75×' },
   { value: 1, label: '1×' },
+  { value: 2, label: '2×' },
 ];
 
 interface VideoControlsProps {
