@@ -4,13 +4,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { replaySet } from '../src/domain/replay';
 import { RULES_VERSION } from '../src/domain/scoring';
 import { removeEntry, undoLast } from '../src/domain/setOperations';
-import {
-  loadMatch,
-  saveMatch,
-  serializeMatch,
-  STORAGE_KEY,
-  upgradeBackupKey,
-} from '../src/storage/matchStorage';
+import { serializeMatch } from '../src/storage/matchFormat';
+import { loadMatch, saveMatch, STORAGE_KEY, upgradeBackupKey } from '../src/storage/matchStorage';
 import type { MatchSet } from '../src/types';
 import { installFakeYouTube } from './fakeYouTube';
 import { renderMatch, add, events, matchOf, newSet, receive, scoreOf } from './helpers';

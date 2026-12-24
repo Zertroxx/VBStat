@@ -4,15 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addRecording, createRecording, createVideoMark } from '../src/domain/recordings';
 import { addEvent, finishSet } from '../src/domain/setOperations';
 import { matchFileName, readMatchFile } from '../src/storage/matchFile';
+import { FORMAT_VERSION, serializeMatch } from '../src/storage/matchFormat';
 import {
   BACKUP_KEY,
-  FORMAT_VERSION,
   loadMatch,
   loadPreviousMatch,
   PREVIOUS_KEY,
   saveMatch,
   savePreviousMatch,
-  serializeMatch,
   STORAGE_KEY,
   upgradeBackupKey,
 } from '../src/storage/matchStorage';

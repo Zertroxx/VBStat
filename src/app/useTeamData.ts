@@ -1,25 +1,12 @@
 // Drużyny i zawodnicy: odczyt, zapis po każdej zmianie i zmiany z innych kart.
 import { useEffect, useState } from 'react';
-import { loadTeamData, parseTeamData, saveTeamData, TEAMS_KEY } from '../storage/teamStorage';
+import type { TeamStore } from '../storage/stores';
 import type { TeamData } from '../types';
 
-export function useTeamData() {
-  const [loaded, setLoaded] = useState(loadTeamData);
+export function useTeamData(store: TeamStore) {
+  const [loaded, setLoaded] = useState(() => store.load());
 
-  useEffect(() => {
-    function handleStorage(change: StorageEvent) {
-      const update =
-        change.key === TEAMS_KEY && change.newValue !== null
-          ? parseTeamData(change.newValue)
-          : null;
-      if (update) {
-        setLoaded(update);
-      }
-    }
-
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
-  }, []);
+  useEffect(() => store.subscribe(setLoaded), [store]);
 
   return {
     ...loaded,
@@ -28,7 +15,7 @@ export function useTeamData() {
       if (!loaded.canSave) {
         return;
       }
-      const isSaved = saveTeamData(data);
+      const isSaved = store.save(data);
       setLoaded({
         data,
         canSave: true,

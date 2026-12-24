@@ -11,6 +11,7 @@ import {
 } from '../src/domain/matchRoster';
 import { addRecording, createRecording } from '../src/domain/recordings';
 import { addMembers, setPeriods } from '../src/domain/teamEdits';
+import { serializeMatch } from '../src/storage/matchFormat';
 import {
   loadMatch,
   loadPreviousMatch,
@@ -18,7 +19,6 @@ import {
   replaceStoredMatch,
   saveMatch,
   savePreviousMatch,
-  serializeMatch,
   STORAGE_KEY,
 } from '../src/storage/matchStorage';
 import { saveTeamData, TEAMS_KEY } from '../src/storage/teamStorage';

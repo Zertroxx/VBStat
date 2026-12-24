@@ -118,14 +118,14 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
   - Aplikacja uprzedza też o zastąpieniu wcześniejszej kopii w przeglądarce.
 
 #### Etap 8. Przygotowanie do Supabase
-Bez łączenia z bazą i bez nowych funkcji. Dwa osobne pull requesty.
+Bez łączenia z bazą. Każda część to osobny pull request.
 
 **8A. Dokumentacja**
-- **Status:** do sprawdzenia przez autora
+- **Status:** gotowe (24.12.2026)
 - **Zakres:** `BAZA.md` z zatwierdzonymi zasadami i zakres części 8B.
 
 **8B. Oddzielenie zapisu od reszty aplikacji**
-- **Status:** do zrobienia, po akceptacji zakresu
+- **Status:** do sprawdzenia przez autora
 - **Cel:** ekrany i logika meczu nie wiedzą, gdzie są dane, więc bazę da się dołączyć bez ich przebudowy.
 - **Zakres:**
   1. Jeden opis tego, czego aplikacja potrzebuje od zapisu: odczyt i zapis meczu, zastąpienie meczu z kopią, kopia poprzedniego, drużyny oraz informacja o zmianie w innej karcie.
@@ -141,18 +141,30 @@ Bez łączenia z bazą i bez nowych funkcji. Dwa osobne pull requesty.
   - Mecz, kopia poprzedniego i drużyny zapisane w wersji z `main` otwierają się identycznie, a zapis po otwarciu jest taki sam.
   - Dwie otwarte karty nadal się synchronizują, a zapis z nowszej wersji i brak miejsca działają jak dotąd.
   - Aplikacja działa na zapisie testowym w pamięci.
+  - Eksport i ponowny import dają identyczny mecz, razem z historią i ustawieniami setów.
 
 Aplikacja zawsze zapisuje najpierw lokalnie, a wysyłanie do bazy będzie działać za tym zapisem. Dzięki temu rejestrowanie nigdy nie czeka na internet.
 
+**8C. Podstawowy podgląd statystyk bieżącego meczu**
+- **Status:** propozycja, czeka na decyzję autora
+- **Cel:** wcześnie sprawdzić, czy zapisane zdarzenia wystarczą do potrzebnych wyników.
+- **Zakres:**
+  1. Osobny ekran z jedną tabelą: zawodnik, a w kolumnach liczby wykonań i wyników każdego elementu.
+  2. Wiersz całej drużyny i wybór: cały mecz albo jeden set.
+  3. Druga, mała tabela: punkty zdobyte i stracone w każdej rotacji.
+  4. Najpierw same liczby. Procenty i skuteczność dopiero po wspólnym ustaleniu wzorów.
+- **Poza zakresem:** baza, wiele meczów, wykresy, porównania, filtry, eksport.
+- **Gotowe, gdy:** liczby zgadzają się z ręcznym policzeniem jednego seta, a autor wie, czego w danych brakuje.
+
 #### Dalsze etapy
-Każdy jako osobne zadanie, po akceptacji poprzedniego. Zasady: `BAZA.md`.
+Plan zaakceptowany przez autora 24.12.2026. Nie jest zgodą na implementację: każdy etap wymaga osobnego polecenia. Zasady: `BAZA.md`.
 
 | Etap | Zakres |
 |---|---|
-| 9 | Logowanie, role, tabele drużyn i testy uprawnień w bazie |
-| 10 | Mecze w bazie, lista meczów, konflikty wersji, przeniesienie danych, kopia zapasowa z odtworzeniem |
-| 11 | Udostępnianie i widok obserwatora |
-| 12 | Statystyki i analizy |
+| 9 | Logowanie kontem Google, zatwierdzanie kont, pierwszy admin, role, tabele drużyn i testy uprawnień w bazie |
+| 10 | Mecze w bazie z kontrolą wersji od pierwszego zapisu, lista meczów, kopia zapasowa z odtworzeniem, a dopiero po niej przeniesienie danych |
+| 11 | Udostępnianie i widok obserwatora. Publikacja techniczna może być wcześniej, gdy logowanie i zabezpieczenia są gotowe. Zaproszenia dopiero po testach dostępu |
+| 12 | Statystyki i analizy. Najpierw wspólnie ustalone definicje i wzory |
 
 ### Odtwarzacz wideo i timestampy
 - **Status:** gotowe (24.12.2026), oprócz lokalnych MP4 odłożonych na później

@@ -8,6 +8,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 ## Struktura kodu (`src/`)
 - `app/App.tsx`: stan meczu i formularza, zapis, ekran meczu i wybór ekranu. Zmienia dane tylko przez `domain/setOperations.ts`.
 - `app/useScreen.ts`: który ekran jest otwarty, adres i „Wstecz” w przeglądarce.
+- `app/useStoredMatch.ts`: bieżący mecz z zapisem i zmianami z innych kart.
 - `app/useTeamData.ts`: drużyny i zawodnicy z zapisem i zmianami z innych kart.
 - `app/usePointAlerts.ts`: które ostrzeżenia pokazać w pasku pod filmem.
 - `domain/rotation.ts`: kolejność rotacji i zmiana po zagrywce.
@@ -52,7 +53,10 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `components/ActionPanel.tsx`: panel rejestracji i edycji zdarzenia.
 - `components/EventTimeEditor.tsx`: zmiana czasu w formularzu edycji.
 - `components/PlayerGrid.tsx`: karty zawodników i "Drużyna".
-- `storage/matchStorage.ts`: zapis i odczyt meczu w przeglądarce, wersja formatu i jej aktualizacje.
+- `storage/stores.ts`: opis tego, czego aplikacja potrzebuje od zapisu. Ekrany nie wiedzą, gdzie są dane.
+- `storage/browserStores.ts`: zapis w przeglądarce, używany przez aplikację.
+- `storage/matchFormat.ts`: format meczu, jego sprawdzanie i aktualizacje; wspólny dla przeglądarki i pliku.
+- `storage/matchStorage.ts`: mecz i kopia poprzedniego w przeglądarce.
 - `storage/teamStorage.ts`: zapis drużyn, zawodników i przynależności w przeglądarce.
 - `storage/matchFile.ts`: mecz w pliku, czyli eksport i sprawdzanie wczytywanego pliku.
 - `video/useVideo.ts`: aktywne nagranie, czas dla nowego zdarzenia i skok do momentu.
@@ -74,7 +78,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `styles/index.css`: podstawy całej strony (czcionka, tło, marginesy).
 - `styles/App.css`: wczytuje style części ekranu z tego samego katalogu: `layout.css` (układ strony), `controls.css` (wspólne przyciski i opisy), `setup.css` (skład i sety), `status.css` (stan seta), `registration.css` (rejestracja akcji), `video.css` (odtwarzacz i nagrania), `history.css` (historia), `menu.css` (menu główne), `teams.css` (ekrany drużyn i danych meczu).
 
-Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz, aktualizacja starszego zapisu, drużyny, menu i cała aplikacja. `tests/fixtures/match-v3.json` to wzorcowy mecz zapisany wersją 3, a `match-v4.json` wersją 4. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
+Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz, aktualizacja starszego zapisu, drużyny, menu i cała aplikacja. `tests/fixtures/match-v3.json` to wzorcowy mecz zapisany wersją 3, a `match-v4.json` wersją 4. `match-v8.json` i `teams-v1.json` pilnują zgodności obecnego formatu. `tests/memoryStores.ts` to zapis w pamięci, na którym aplikacja działa bez przeglądarki. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
 
 ## Jak działa silnik seta
 1. Użytkownik wykonuje operację, np. usuwa zdarzenie. `setOperations.ts` zmienia historię i zapamiętuje, jak to cofnąć.
@@ -187,7 +191,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 
 ## Do ustalenia przez autora
 1. Przenoszenie akcji przeciąganiem: osobny pomysł, do osobnej decyzji (8.1).
-2. Przed etapem 9: konta zawodników czy wspólne konto drużyny (`BAZA.md`, punkt 8).
+2. Zakres etapu 8C: podstawowy podgląd statystyk bieżącego meczu (`ZADANIA.md`).
 3. Skróty klawiszowe rejestracji zdarzeń (6).
 4. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.
 

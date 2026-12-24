@@ -4,7 +4,7 @@ Zasady zatwierdzone przez autora 24.12.2026 jako podstawa pracy z Supabase. **Ap
 
 ## 1. Role i dostęp
 
-Admin ma rolę globalną, w całej aplikacji. Statystyk i Obserwator mają role drużynowe, nadawane przez admina osobno w każdej drużynie.
+Admin ma rolę globalną, w całej aplikacji. Statystyk i Obserwator mają role drużynowe, nadawane przez admina osobno w każdej drużynie. Jedna osoba może mieć różne role w różnych drużynach.
 
 | Co można zrobić | Admin | Statystyk | Obserwator | Bez konta |
 |---|---|---|---|---|
@@ -20,7 +20,9 @@ Admin ma rolę globalną, w całej aplikacji. Statystyk i Obserwator mają role 
 Nazwa i archiwizacja zawodnika są wspólne dla wszystkich drużyn. Dlatego osobę, która należy też do drużyny spoza dostępu statystyka, zmienia tylko admin.
 
 ### Logowanie
-- Logowanie kontem Google. Samo zalogowanie nie daje żadnych uprawnień: konto musi zatwierdzić admin.
+- Każda osoba ma własne konto Google. Wspólnych kont drużyny nie zakładamy.
+- Samo zalogowanie nie daje żadnych uprawnień: konto musi zatwierdzić admin.
+- **Pierwszy admin** jest ustawiany raz, ręcznie, przez autora w panelu Supabase, dla wskazanego konta. Aplikacja nie ma takiej funkcji, a pierwsza zalogowana osoba nie zostaje adminem automatycznie. Kolejnych adminów nadaje admin, a ostatniego nie da się usunąć.
 - Na start nic nie jest dostępne bez konta.
 - Klucz publiczny bazy jest widoczny w aplikacji. Danych chronią reguły w bazie (RLS), a nie ukrycie strony lub przycisków.
 
@@ -61,13 +63,14 @@ Obserwator widzi cały mecz drużyny, także statystyki pozostałych zawodników
 - **Najpierw lokalnie.** Każda zmiana trafia od razu do przeglądarki, a dopiero potem do bazy. Aplikacja pokazuje, czy coś czeka na wysłanie.
 - **Brak internetu** nie przerywa rejestrowania. Zmiany zostają w przeglądarce i są wysyłane po powrocie połączenia.
 - **Jedna osoba edytuje mecz**, pozostali mają podgląd. Przejęcie edycji wymaga świadomego potwierdzenia. Osoba, której odebrano edycję, zachowuje niewysłane zmiany u siebie.
+- **Od pierwszego dnia.** Kontrola wersji i ochrona przed nadpisaniem działają od uruchomienia zapisu do bazy, a nie są dodawane później.
 - **Numer zmiany.** Zapis podaje wersję, na której powstał. Gdy w bazie jest już nowsza, baza go odrzuca.
 - **Konflikt.** Aplikacja niczego nie scala ani nie nadpisuje sama. Zachowuje lokalną wersję jako osobną kopię, pokazuje obie (data zapisu, sety, zdarzenia) i pozwala zostawić wersję z bazy, świadomie zapisać lokalną albo pobrać ją do pliku.
 - **Cofanie** zostaje na komputerze osoby, która wprowadzała dane. Działa tylko wtedy, gdy zapamiętana historia pasuje do aktualnej wersji meczu. W przeciwnym razie aplikacja ją czyści i o tym informuje. Cofnięcie jest zwykłą nową zmianą, więc też nie nadpisze nowszych danych.
 
 ## 4. Przeniesienie obecnych danych
 
-Źródła: drużyny z przeglądarki, bieżący mecz, kopia poprzedniego i pliki. Przed wysłaniem aplikacja pokazuje listę i prosi o zgodę. Dane w przeglądarce zostają.
+Źródła: drużyny z przeglądarki, bieżący mecz, kopia poprzedniego i pliki. Przed przeniesieniem prawdziwych danych musi istnieć ich sprawdzona kopia w pliku. Przed wysłaniem aplikacja pokazuje listę i prosi o zgodę. Dane w przeglądarce zostają.
 
 | Sytuacja | Co robi aplikacja |
 |---|---|
@@ -95,6 +98,7 @@ Testy sprawdzają bezpośrednio bazę, z pominięciem interfejsu. Przypadki dozw
 - bez logowania i po zalogowaniu kontem, którego admin nie zatwierdził: brak danych;
 - statystyk: brak dostępu do innych drużyn, usuwania, nadawania ról i zmiany nazwy osoby, która należy też do innej drużyny;
 - obserwator: mecz nieudostępniony, cofnięte udostępnienie, brak daty meczu, brak „Od”, dzień przed okresem, pierwszy i ostatni dzień, dzień po okresie;
+- osoba z różnymi rolami w dwóch drużynach: uprawnienia z jednej nie działają w drugiej;
 - nikt poza adminem nie zmienia swojej roli ani połączenia z zawodnikiem;
 - zapis ze starym numerem zmiany jest odrzucany.
 
@@ -105,7 +109,3 @@ Testy sprawdzają bezpośrednio bazę, z pominięciem interfejsu. Przypadki dozw
 - W bazie nie ma filmów ani historii cofania. Mecz z 720 zdarzeniami zajmuje bez niej ok. 0,15 MB.
 - Projekt z małym ruchem przez 7 dni może zostać wstrzymany. Wznawia go admin w panelu Supabase, a rejestrowanie działa w tym czasie lokalnie.
 - Limity trzeba sprawdzić ponownie przed etapem 9, bo mogą się zmienić.
-
-## 8. Do decyzji: wspólne konto drużyny
-
-Autor zapytał o jedno konto dla całej drużyny zamiast kont zawodników. Tabele na to pozwalają: takie konto miałoby zwykły dostęp ręczny do drużyny. Nie zadziała na nim zasada „zawodnik widzi mecze ze swojego okresu”, bo nie wiadomo, kto z niego korzysta. Decyzja jest potrzebna przed etapem 9.

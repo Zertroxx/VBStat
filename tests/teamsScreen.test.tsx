@@ -16,7 +16,8 @@ import {
 } from '../src/domain/teamEdits';
 import type { Period } from '../src/domain/teamEdits';
 import { rosterChoices, teamPlayers } from '../src/domain/teams';
-import { loadMatch, saveMatch, savePreviousMatch, serializeMatch } from '../src/storage/matchStorage';
+import { serializeMatch } from '../src/storage/matchFormat';
+import { loadMatch, saveMatch, savePreviousMatch } from '../src/storage/matchStorage';
 import { loadTeamData, saveTeamData, TEAMS_FORMAT_VERSION, TEAMS_KEY } from '../src/storage/teamStorage';
 import type { TeamData } from '../src/types';
 import { nextDay } from '../src/utils/dates';

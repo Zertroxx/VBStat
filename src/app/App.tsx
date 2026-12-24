@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import ActionPanel from '../components/ActionPanel';
 import type { PanelInsertion } from '../components/ActionPanel';
 import EventHistory from '../components/EventHistory';
@@ -62,14 +62,8 @@ import {
   updateSet,
 } from '../domain/setOperations';
 import { exportMatch, readMatchFile } from '../storage/matchFile';
-import {
-  loadMatch,
-  loadPreviousMatch,
-  parseMatch,
-  replaceStoredMatch,
-  saveMatch,
-  STORAGE_KEY,
-} from '../storage/matchStorage';
+import { browserStores } from '../storage/browserStores';
+import type { Stores } from '../storage/stores';
 import type {
   GameEvent,
   Match,
@@ -91,6 +85,7 @@ import { useVideo } from '../video/useVideo';
 import { parseYouTubeLink } from '../video/youtubeLink';
 import { usePointAlerts } from './usePointAlerts';
 import { useScreen } from './useScreen';
+import { useStoredMatch } from './useStoredMatch';
 import { useTeamData } from './useTeamData';
 import type { Id } from '../utils/ids';
 import '../styles/App.css';
@@ -104,12 +99,7 @@ function createFirstMatch(data: TeamData): Match {
 }
 
 // Główny komponent: przechowuje wspólny stan i przekazuje go do paneli.
-function App() {
-  // Zapis z przeglądarki, odczytany raz przy starcie aplikacji.
-  const [loaded] = useState(loadMatch);
-  const [canSave, setCanSave] = useState(loaded.canSave);
-  const [storageNotice, setStorageNotice] = useState(loaded.notice);
-  const [saveFailed, setSaveFailed] = useState(false);
+function App({ stores = browserStores }: { stores?: Stores }) {
   // Mecz, który zastąpi bieżący, jeśli użytkownik się zgodzi.
   const [pending, setPending] = useState<PendingMatch | null>(null);
   const [fileNotice, setFileNotice] = useState<{ text: string; failed: boolean } | null>(null);
@@ -121,9 +111,14 @@ function App() {
   const screens = useScreen();
   const isMatchVisible = screens.screen === 'match';
 
-  const teams = useTeamData();
+  const teams = useTeamData(stores.teams);
   const teamData = teams.data;
-  const [match, setMatch] = useState<Match>(() => loaded.match ?? createFirstMatch(teamData));
+  const storedMatch = useStoredMatch(
+    stores.matches,
+    () => createFirstMatch(teamData),
+    resetForm
+  );
+  const { match, setMatch, latestMatch } = storedMatch;
   const [selectedPlayer, setSelectedPlayer] = useState<SelectedPlayer>(null);
   const [selectedAction, setSelectedAction] = useState<ActionId | null>(null);
   const [selectedResult, setSelectedResult] = useState<string | null>(null);
@@ -169,39 +164,6 @@ function App() {
   const placeSet = insertion ? setAtPlace(currentSet, insertion.place, draft) : currentSet;
   const placeReplay = insertion ? replaySet(placeSet) : replay;
 
-  // Zapisuje mecz po każdej zmianie.
-  const latestMatch = useRef(match);
-  useEffect(() => {
-    latestMatch.current = match;
-    if (canSave) {
-      // Wynik zapisu znamy dopiero po próbie, dlatego stan ustawiamy tutaj.
-      // oxlint-disable-next-line react/set-state-in-effect
-      setSaveFailed(!saveMatch(match));
-    }
-  }, [match, canSave]);
-
-  // Gdy mecz zmieni się w innej karcie przeglądarki, wczytuje nowszy stan,
-  // żeby ta karta nie nadpisała go starszym.
-  useEffect(() => {
-    function handleStorage(change: StorageEvent) {
-      if (change.key !== STORAGE_KEY || change.newValue === null) {
-        return;
-      }
-
-      const update = parseMatch(change.newValue);
-      setCanSave(update.canSave);
-      setStorageNotice(update.notice);
-
-      if (update.match) {
-        setMatch(update.match);
-        resetForm();
-      }
-    }
-
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
-  }, []);
-
   // Ctrl+Z (na Macu Cmd+Z) cofa ostatnią operację w bieżącym secie.
   // W polach tekstowych zostaje zwykłe cofanie pisania.
   // W trakcie szkicu nowej akcji usuwa ostatnie zdarzenie ze szkicu.
@@ -229,7 +191,7 @@ function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentSetId, hasDraft, isMatchVisible]);
+  }, [currentSetId, hasDraft, isMatchVisible, setMatch]);
 
   // Zastępuje bieżący mecz innym, już po zgodzie użytkownika. Najpierw odkłada
   // jego kopię, a jeśli to się nie uda, niczego nie zmienia.
@@ -237,7 +199,7 @@ function App() {
     const current = latestMatch.current;
     const isKept = !isEmptyMatch(current);
     setPending(null);
-    if (!replaceStoredMatch(isKept ? current : null, next)) {
+    if (!storedMatch.replace(isKept ? current : null, next)) {
       setFileNotice({
         text: 'Zabrakło miejsca na zapis, więc nic nie zmieniono. Najpierw wyeksportuj bieżący mecz do pliku.',
         failed: true,
@@ -245,7 +207,6 @@ function App() {
       return;
     }
 
-    setMatch(next);
     video.reset(next.sets);
     resetForm();
     setMatchKey((key) => key + 1);
@@ -298,7 +259,7 @@ function App() {
   }
 
   function restorePrevious() {
-    const previous = loadPreviousMatch();
+    const previous = storedMatch.loadPrevious();
     if (previous) {
       setPending({ kind: 'restore', match: previous, notes: [] });
     } else {
@@ -741,11 +702,11 @@ function App() {
         {isMatchVisible && noticeBar}
 
         <main key={matchKey}>
-          {(storageNotice || saveFailed) && (
+          {(storedMatch.notice || storedMatch.saveFailed) && (
             <p className="storage-notice" role="alert">
-              {saveFailed
+              {storedMatch.saveFailed
                 ? 'Nie udało się zapisać ostatnich zmian w przeglądarce. Nie zamykaj strony.'
-                : storageNotice}
+                : storedMatch.notice}
             </p>
           )}
 
@@ -936,7 +897,9 @@ function App() {
 
   // Kopię czytamy tylko wtedy, gdy ją widać.
   const previousMatch =
-    screens.screen === 'details' || screens.screen === 'newMatch' ? loadPreviousMatch() : null;
+    screens.screen === 'details' || screens.screen === 'newMatch' 
+      ? storedMatch.loadPrevious()
+      : null;
   const question = pending && (
     <ReplaceMatch
       pending={pending}
@@ -970,7 +933,7 @@ function App() {
             match={match}
             data={teamData}
             previous={previousMatch}
-            canReplace={canSave}
+            canReplace={storedMatch.canSave}
             notice={screens.screen === 'details' && noticeBar}
             question={pending?.kind !== 'new' && question}
             onSave={(changes) => setMatch((current) => ({ ...current, ...changes }))}
@@ -1007,7 +970,7 @@ function App() {
             canEdit={teams.canSave}
             notice={teams.notice}
             match={match}
-            loadPreviousMatch={loadPreviousMatch}
+            loadPreviousMatch={storedMatch.loadPrevious}
             onChange={teams.change}
             onMenu={() => screens.open('menu')}
           />
