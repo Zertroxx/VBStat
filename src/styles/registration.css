@@ -67,8 +67,39 @@
 /* Siatka kart zawodników: tyle kolumn, ile się zmieści */
 .player-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
   gap: 6px;
+}
+
+/* Pierwszy skład i reszta, oddzieleni cienką linią */
+.player-grid + .player-grid {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #354256;
+}
+
+/* Układanie koszulek */
+.player-card.movable {
+  cursor: grab;
+  border-style: dashed;
+}
+
+.order-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.action-panel .order-actions > button {
+  flex: 1;
+  width: auto;
+  min-height: 40px;
+  margin: 0;
+}
+
+.action-panel .section-description .link-button {
+  margin: 0 0 0 8px;
+  font-size: inherit;
 }
 
 /* Karty: zawodnicy i "Drużyna", koszulka przed nazwiskiem */

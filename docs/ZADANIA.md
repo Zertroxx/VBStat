@@ -167,12 +167,20 @@ Aplikacja zawsze zapisuje najpierw lokalnie, a wysyłanie do bazy będzie dział
 - **Gotowe, gdy:** strefy, zagrywający i ostrzeżenia zgadzają się we wszystkich sześciu rotacjach obu systemów, a zmiana systemu nie rusza wyniku, historii ani numerów rotacji.
 
 **8E. Role w secie**
-- **Status:** do sprawdzenia przez autora (projekt zaakceptowany 25.12.2026)
+- **Status:** gotowe (25.12.2026)
 - **Cel:** statystyki według ról prawie bez dodatkowej pracy statystyka.
 - **Zasady:** `KONCEPCJA.md`, punkty 9.10 i 11.1.
 - **Zakres:** role wyliczane z ustawienia, potwierdzenie przy zakończeniu seta, zmiana w zakończonym secie, tabela według ról, wersja 10 zapisu.
 - **Poza zakresem:** zmiany zawodników w trakcie seta (8D), kilka ról jednej osoby w secie, pozycje na stałe przy zawodniku.
 - **Gotowe, gdy:** role w obu systemach zgadzają się z ustawieniem, a suma ról z sumą zawodników.
+
+**Szybsze rejestrowanie**
+- **Status:** do sprawdzenia przez autora (zakres zaakceptowany 25.12.2026)
+- **Cel:** mniej kliknięć i szukania zawodnika. Autor zarejestrował pół seta i nie nadążał za nagraniem.
+- **Zasady:** `KONCEPCJA.md`, punkt o szybkości rejestrowania.
+- **Zakres:** stała i własna kolejność koszulek, domyślne wyniki, podpowiadany zawodnik przy zagrywce i rozegraniu, Enter.
+- **Poza zakresem:** kolejne skróty klawiszowe, zmiana formatu zapisu.
+- **Gotowe, gdy:** zwykła akcja przyjęcie, rozegranie, atak wymaga pięciu kliknięć i Entera zamiast dwunastu kliknięć.
 
 **8D. Zmiany zawodników**
 - **Status:** odłożone przez autora (25.12.2026) do próby na jednym całym meczu

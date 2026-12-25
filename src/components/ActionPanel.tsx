@@ -1,11 +1,16 @@
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { actionTypes, attackTypes } from '../data/mockData';
 import type { ActionId, ActionType, Assignee, AttackTypeId } from '../data/mockData';
 import type { MatchPlayer, OpponentEventType, SelectedPlayer } from '../types';
 import { opponentEventLabels } from '../utils/eventDisplay';
+import type { Id } from '../utils/ids';
+import { useEnterKey } from '../utils/useEnterKey';
 import PlayerGrid from './PlayerGrid';
+import PlayerOrder from './PlayerOrder';
 
 interface ActionPanelProps {
+  isActive: boolean; // widać ekran meczu, więc działa Enter
   status: ReactNode; // wynik, rotacja i cofanie
   lockedMessage: string | null; // dlaczego nie można teraz rejestrować zdarzeń
   editedOpponentType: OpponentEventType | null; // edytowane zdarzenie uproszczone
@@ -16,7 +21,9 @@ interface ActionPanelProps {
   onOpponentEvent: (type: OpponentEventType) => void;
   currentAction: ActionType | undefined;
   assignee: Assignee;
-  matchPlayers: MatchPlayer[];
+  playerGroups: MatchPlayer[][];
+  isOrderCustom: boolean;
+  onChangeOrder: (order: Id[]) => void;
   selectedPlayer: SelectedPlayer;
   selectedAction: ActionId | null;
   selectedResult: string | null;
@@ -46,6 +53,7 @@ const OPPONENT_EVENTS: OpponentEventType[] = ['opponent_point', 'opponent_error'
 
 // Panel rejestracji i edycji: zawodnik, rodzaj akcji, wynik i rodzaj ataku.
 function ActionPanel({
+  isActive,
   status,
   lockedMessage,
   editedOpponentType,
@@ -56,7 +64,9 @@ function ActionPanel({
   onOpponentEvent,
   currentAction,
   assignee,
-  matchPlayers,
+  playerGroups,
+  isOrderCustom,
+  onChangeOrder,
   selectedPlayer,
   selectedAction,
   selectedResult,
@@ -71,6 +81,25 @@ function ActionPanel({
   onRegister,
   onCancelEdit,
 }: ActionPanelProps) {
+  const [isOrdering, setIsOrdering] = useState(false);
+  const players = playerGroups.flat();
+  const canOrder = !lockedMessage && !isEditing && !insertion && players.length > 1;
+  const showsOrder = isOrdering && canOrder;
+  const showsForm = !lockedMessage && editedOpponentType === null && !showsOrder;
+  const canRegister =
+    showsForm &&
+    selectedPlayer !== null &&
+    selectedAction !== null &&
+    selectedResult !== null &&
+    !insertion?.problem;
+
+  useEnterKey(isActive, '.action-panel', () => {
+    if (canRegister) {
+      onRegister();
+    }
+    return canRegister;
+  });
+
   return (
     <section className="action-panel">
       {status}
@@ -80,19 +109,33 @@ function ActionPanel({
       <div className="panel-heading registration-heading">
         <h2>{insertion?.heading ?? (isEditing ? 'Edycja zdarzenia' : 'Rejestracja akcji')}</h2>
         {timeEditor}
-        <span>{matchPlayers.length} zawodników</span>
+        <span>{players.length} zawodników</span>
       </div>
 
       {lockedMessage && <p className="section-description">{lockedMessage}</p>}
 
-      {!lockedMessage && editedOpponentType === null && (
+      {showsOrder && (
+        <PlayerOrder
+          players={players}
+          isCustom={isOrderCustom}
+          onChange={onChangeOrder}
+          onClose={() => setIsOrdering(false)}
+        />
+      )}
+
+      {showsForm && (
         <>
         <p className="section-description">
           1. Zawodnik (drużyna tylko dla akcji „Inne”)
+          {canOrder && (
+            <button className="link-button" onClick={() => setIsOrdering(true)}>
+              Ułóż koszulki
+            </button>
+          )}
         </p>
 
         <PlayerGrid
-          players={matchPlayers}
+          groups={playerGroups}
           selectedPlayer={selectedPlayer}
           playersAllowed={assignee !== 'team'}
           teamAllowed={assignee !== 'player'}
@@ -167,12 +210,8 @@ function ActionPanel({
 
         <button
           className="register-button"
-          disabled={
-            selectedPlayer === null ||
-            !selectedAction ||
-            !selectedResult ||
-            Boolean(insertion?.problem)
-          }
+          disabled={!canRegister}
+          title="Enter"
           onClick={onRegister}
         >
           {insertion?.registerLabel ?? (isEditing ? 'Zapisz zmiany' : 'Zarejestruj akcję')}
@@ -180,7 +219,7 @@ function ActionPanel({
         </>
       )}
 
-      {!lockedMessage && (!isEditing || editedOpponentType !== null) && (
+      {!lockedMessage && !showsOrder && (!isEditing || editedOpponentType !== null) && (
         <div className="action-section">
           <p className="section-description">
             {isEditing
