@@ -272,7 +272,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Katalog bloku zostaje bez zmian. Aut po bloku to "Bez efektu" i "Punkt przeciwnika" (3.1.1).
 - Wyniki Obrony to "Obrona po ataku", "Asekuracja", "Freeball" i "Błąd". Nieudaną asekurację zapisujemy jako "Atak: Zablokowany", a udaną tylko po ataku "Nieskończonym", gdy piłka została po naszej stronie (3.2.2).
 - Nowy mecz wymaga naszej drużyny i daty, a przeciwnik jest opcjonalny (10.3).
-- Bieżący mecz jest jeden, a nowy nigdy nie nadpisuje go bez ostrzeżenia i możliwości zapisu do pliku (10.3). Po zalogowaniu zastąpiony mecz zostaje w bazie (4.4).
+- Bieżący mecz jest jeden. Bez logowania nowy nigdy nie nadpisuje go bez ostrzeżenia i możliwości zapisu do pliku (10.3). Po zalogowaniu poprzedni zostaje w bazie i na liście meczów, więc aplikacja pyta tylko o niezapisany szkic akcji (4.4, 10.5).
 - Późniejsze zmiany danych zawodnika nie zmieniają historycznych składów meczowych (10.3).
 - Data początku przynależności jest opcjonalna, okresy jednej osoby w drużynie się nie nakładają, a zmiana numeru to nowy okres (4.2).
 - Drużyny nie można zmienić po rozpoczęciu meczu, a zawodnika ze zdarzeniami lub w ustawieniu seta nie można odznaczyć w składzie (4.4).
