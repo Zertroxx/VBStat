@@ -6,17 +6,24 @@ const codeFromAddress = () => window.location.hash.slice(1);
 
 // Wybrany mecz jest w historii przeglądarki, a nie w adresie. Działa więc „Wstecz”
 // i odświeżenie, a skopiowany adres to zawsze link do drużyny.
-const matchFromHistory = () =>
-  (window.history.state as { matchId?: Id } | null)?.matchId ?? null;
+interface Page {
+  matchId: Id | null; // null: lista
+  isFilm: boolean; // film i akcje zamiast statystyk
+}
+
+function pageFromHistory(): Page {
+  const state = window.history.state as Partial<Page> | null;
+  return { matchId: state?.matchId ?? null, isFilm: state?.isFilm === true };
+}
 
 export function useViewerPage() {
   const [code, setCode] = useState(codeFromAddress);
-  const [matchId, setMatchId] = useState(matchFromHistory);
+  const [page, setPage] = useState(pageFromHistory);
 
   useEffect(() => {
     const update = () => {
       setCode(codeFromAddress());
-      setMatchId(matchFromHistory());
+      setPage(pageFromHistory());
     };
     window.addEventListener('popstate', update);
     window.addEventListener('hashchange', update);
@@ -26,16 +33,19 @@ export function useViewerPage() {
     };
   }, []);
 
-  function show(next: Id | null, replace: boolean) {
-    window.history[replace ? 'replaceState' : 'pushState'](next && { matchId: next }, '');
-    setMatchId(next);
+  // replace: bez nowego wpisu, więc „Wstecz” pominie obecny widok.
+  function show(next: Page, replace: boolean) {
+    window.history[replace ? 'replaceState' : 'pushState'](next, '');
+    setPage(next);
     document.documentElement.scrollTop = 0;
   }
 
-  return { code, matchId, show };
+  return { code, ...page, show };
 }
 
-const WIDE = '(min-width: 900px)';
+// Telefon trzymany poziomo bywa szeroki, ale jest niski, więc zostaje przy
+// widoku telefonu.
+const WIDE = '(min-width: 900px) and (min-height: 500px)';
 
 // Na szerokim ekranie lista meczów i statystyki są obok siebie.
 export function useIsWide(): boolean {

@@ -125,6 +125,27 @@ function TeamLinkPanel({ team, controls }: TeamLinkPanelProps) {
           </strong>
           . Udostępniasz je na ekranie „Przegląd meczów”.
         </p>
+        <label className="team-link-recordings">
+          <input
+            type="checkbox"
+            checked={link.showsRecordings}
+            disabled={isBusy}
+            onChange={(e) => {
+              const isShown = e.target.checked;
+              void run(
+                controls.setRecordings(team.id, isShown),
+                isShown ? 'Oglądający widzą nagrania i akcje.' : 'Nagrania są ukryte.'
+              );
+            }}
+          />
+          <span>
+            Pokazuj nagrania z YouTube
+            <span className="team-hint">
+              Razem z listą akcji i wyróżnieniami, w każdym udostępnionym meczu. Kto raz zobaczy
+              film, zna jego adres także po wymianie linku.
+            </span>
+          </span>
+        </label>
         <div className="team-buttons">
           <button
             className="secondary-button"

@@ -53,6 +53,10 @@ export function createYouTubeController(
   // Nieuruchomiony film pokazuje tylko okładkę. Żeby zobaczyć wybrany moment,
   // włączamy go bez dźwięku i zatrzymujemy, gdy tylko ruszy.
   let preview: { seconds: number; wasMuted: boolean } | null = null;
+  // Odtwarzanie od momentu: zlecone, zanim film był gotowy, i takie, które czeka na
+  // start. Telefon może wymagać najpierw kliknięcia w film.
+  let requestedStart: number | null = null;
+  let pendingStart: number | null = null;
   let lastSeek: { seconds: number; at: number } | null = null;
 
   function update(changes: Partial<VideoState>) {
@@ -74,7 +78,20 @@ export function createYouTubeController(
     preview = null;
   }
 
+  function playFrom(seconds: number) {
+    if (!player) {
+      requestedStart = seconds;
+      return;
+    }
+    endPreview();
+    pendingStart = state.hasTime ? null : seconds;
+    seekTo(seconds);
+    player.playVideo();
+  }
+
   function showAt(seconds: number) {
+    requestedStart = null;
+    pendingStart = null;
     if (!player) {
       requestedMoment = seconds;
       return;
@@ -111,6 +128,10 @@ export function createYouTubeController(
       showAt(requestedMoment);
       requestedMoment = null;
     }
+    if (requestedStart !== null) {
+      playFrom(requestedStart);
+      requestedStart = null;
+    }
   }
 
   function handleStateChange(playerState: number) {
@@ -123,6 +144,13 @@ export function createYouTubeController(
       endPreview();
       update({ hasTime: true, isPlaying: false, error: null });
       return;
+    }
+    if (playerState === PLAYING && pendingStart !== null) {
+      const start = pendingStart;
+      pendingStart = null;
+      if (Math.abs((player?.getCurrentTime() ?? start) - start) > SEEK_TOLERANCE) {
+        seekTo(start);
+      }
     }
     if (playerState === PLAYING) {
       update({ hasTime: true, isPlaying: true, error: null });
@@ -203,6 +231,7 @@ export function createYouTubeController(
       seekTo(Math.min(Math.max(seconds, 0), duration));
     },
     showAt,
+    playFrom,
     setRate(rate) {
       if (state.hasTime) {
         player?.setPlaybackRate(rate); // stan zmieni się po potwierdzeniu z YouTube

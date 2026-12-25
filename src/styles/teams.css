@@ -710,6 +710,26 @@
   white-space: nowrap;
 }
 
+.team-link-recordings {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.team-link-recordings input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: #58a6ff;
+}
+
+.team-link-recordings .team-hint {
+  display: block;
+  margin-top: 3px;
+}
+
 .team-link-range {
   display: flex;
   flex-wrap: wrap;

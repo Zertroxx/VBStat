@@ -249,15 +249,15 @@ Plan, decyzje i projekt wyglądu zaakceptowane przez autora 25.12.2026. Projekt:
 | 2 | Tabela linków, odczyt przez link i testy dostępu. Bez zmian w aplikacji | gotowe (25.12.2026) |
 | 3 | Ekrany admina i statystyka: link, udostępnianie meczu, ukrywanie zawodnika | gotowe (25.12.2026) |
 | 4 | Strona oglądającego: mecze i statystyki, na telefonie i laptopie. Do tego przycisk „Zobacz jako oglądający” przy linku | gotowe (25.12.2026) |
-| 5 | Publikacja na Cloudflare Workers, blokada wyszukiwarek, tytuł i język strony, publiczny adres | konfiguracja gotowa, publikacja po scaleniu |
-| 6 | Próba na drużynie testowej i rozesłanie linków | do zrobienia |
-| 11B | Film i lista akcji | do zrobienia |
+| 5 | Publikacja na Cloudflare Workers, blokada wyszukiwarek, tytuł i język strony, publiczny adres | gotowe (25.12.2026), sprawdzone przez autora na prawdziwym telefonie |
+| 6 | Próba na drużynie testowej i rozesłanie linków | próba gotowa (25.12.2026); linki do prawdziwych drużyn odłożone przez autora, aż będzie czym się podzielić |
+| 11B | Film i lista akcji | do sprawdzenia przez autora |
 
 Zasady filmu i listy akcji (11B):
 
 - Na telefonie film oraz wybór seta, zawodnika i wyróżnionych akcji zostają u góry, a przewija się lista akcji. Nagłówek z wynikiem i przełącznik „Statystyki / Film i akcje” odjeżdżają.
-- Kliknięcie akcji przewija film, a lista zostaje w tym samym miejscu.
-- Gdy telefon jest trzymany poziomo, film nie jest przypięty.
+- Kliknięcie akcji włącza film 2 sekundy przed zapisanym czasem, a lista zostaje w tym samym miejscu.
+- Gdy telefon jest trzymany poziomo, film nie jest przypięty, a kliknięcie akcji przewija stronę do niego.
 - Na laptopie film zajmuje jak najwięcej miejsca: listy meczów nie ma (wraca się przyciskiem „Mecze”), a wąska lista akcji jest obok filmu i przewija się osobno. Film rośnie razem z oknem, ale zawsze mieści się w nim w całości.
 - Filtr „Wyróżnione” działa na telefonie i laptopie i łączy się z wyborem seta i zawodnika. Pokazuje akcje oznaczone gwiazdką przy rejestrowaniu.
 

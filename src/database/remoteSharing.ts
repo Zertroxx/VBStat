@@ -22,6 +22,7 @@ export interface RemoteSharing {
   renewLink(teamId: Id): Promise<SharingOutcome>; // tworzy albo wymienia
   disableLink(teamId: Id): Promise<SharingOutcome>;
   setRange(teamId: Id, from: string | null, to: string | null): Promise<SharingOutcome>;
+  setRecordings(teamId: Id, isShown: boolean): Promise<SharingOutcome>;
   setShared(matchId: Id, isShared: boolean): Promise<SharingOutcome>;
   setHidden(playerId: Id, isHidden: boolean): Promise<SharingOutcome>;
 }
@@ -63,6 +64,7 @@ interface LinkRow {
   code_created_at: string;
   starts_on: string | null;
   ends_on: string | null;
+  shows_recordings: boolean;
 }
 
 interface MatchRow {
@@ -77,7 +79,9 @@ export function createRemoteSharing(connect: () => SupabaseClient = getClient): 
     async load() {
       const client = connect();
       const answers = await Promise.all([
-        client.from('team_links').select('team_id,is_active,code_created_at,starts_on,ends_on'),
+        client
+          .from('team_links')
+          .select('team_id,is_active,code_created_at,starts_on,ends_on,shows_recordings'),
         client.from('matches').select('id,team_id,played_on,is_shared'),
         client.from('players').select('id').eq('is_hidden', true),
       ]);
@@ -94,6 +98,7 @@ export function createRemoteSharing(connect: () => SupabaseClient = getClient): 
             createdAt: row.code_created_at,
             from: row.starts_on,
             to: row.ends_on,
+            showsRecordings: row.shows_recordings,
           })),
           matches: (matches.data as MatchRow[]).map((row) => ({
             id: row.id,
@@ -119,6 +124,14 @@ export function createRemoteSharing(connect: () => SupabaseClient = getClient): 
         connect()
           .from('team_links')
           .update({ starts_on: from, ends_on: to })
+          .eq('team_id', teamId)
+          .select('team_id')
+      ),
+    setRecordings: (teamId, isShown) =>
+      change(
+        connect()
+          .from('team_links')
+          .update({ shows_recordings: isShown })
           .eq('team_id', teamId)
           .select('team_id')
       ),

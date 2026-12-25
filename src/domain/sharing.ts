@@ -8,6 +8,7 @@ export interface TeamLink {
   createdAt: string; // kiedy powstał obecny kod
   from: string | null; // zakres dat meczów, razem z pierwszym i ostatnim dniem
   to: string | null;
+  showsRecordings: boolean; // film i lista akcji
 }
 
 export interface SharedState {

@@ -13,6 +13,7 @@ export interface SharingControls {
   renewLink(teamId: Id): Promise<string | null>;
   disableLink(teamId: Id): Promise<string | null>;
   setRange(teamId: Id, from: string | null, to: string | null): Promise<string | null>;
+  setRecordings(teamId: Id, isShown: boolean): Promise<string | null>;
   setShared(matchId: Id, isShared: boolean): Promise<string | null>;
   setHidden(playerId: Id, isHidden: boolean): Promise<string | null>;
 }
@@ -73,6 +74,7 @@ export function useSharing(
     renewLink: (teamId) => run(() => remote.renewLink(teamId)),
     disableLink: (teamId) => run(() => remote.disableLink(teamId)),
     setRange: (teamId, from, to) => run(() => remote.setRange(teamId, from, to)),
+    setRecordings: (teamId, isShown) => run(() => remote.setRecordings(teamId, isShown)),
     setShared: (matchId, isShared) => run(() => remote.setShared(matchId, isShared)),
     setHidden: (playerId, isHidden) => run(() => remote.setHidden(playerId, isHidden)),
   };
