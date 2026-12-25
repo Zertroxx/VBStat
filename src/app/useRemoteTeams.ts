@@ -14,7 +14,7 @@ interface State {
   problem: string | null; // dlaczego ostatniej zmiany nie zapisano
 }
 
-export function useRemoteTeams(remote: RemoteTeams, userId: string | null) {
+export function useRemoteTeams(remote: RemoteTeams, userId: string | null, isSignedIn: boolean) {
   const start = (id: string | null): State => ({
     userId: id,
     data: id === null ? null : remote.readCopy(id),
@@ -71,7 +71,8 @@ export function useRemoteTeams(remote: RemoteTeams, userId: string | null) {
       window.removeEventListener('online', refresh);
       window.removeEventListener('offline', loseConnection);
     };
-  }, [remote, userId]);
+    // Ponowne zalogowanie po wygaśnięciu odświeża drużyny.
+  }, [remote, userId, isSignedIn]);
 
   return {
     data: state.data,

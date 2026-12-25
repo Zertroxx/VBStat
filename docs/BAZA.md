@@ -1,6 +1,6 @@
 # VBStat: baza danych, dostęp i zapis
 
-Zasady zatwierdzone przez autora 24.12.2026 jako podstawa pracy z Supabase, z dostępem zmienionym 25.12.2026. **Aplikacja używa bazy do logowania i drużyn.** Mecze są w przeglądarce do etapu 10C i korzystają z zapisanych tam drużyn. Tabele i reguły dostępu są w projekcie Supabase i w `supabase/migrations/`. Etapy są w `ZADANIA.md`, a zasady siatkarskie w `KONCEPCJA.md`.
+Zasady zatwierdzone przez autora 24.12.2026 jako podstawa pracy z Supabase, z dostępem zmienionym 25.12.2026. **Po zalogowaniu aplikacja używa bazy do drużyn i meczów (etapy 9–10C).** Bez logowania wszystko jest tylko w przeglądarce. Tabele i reguły dostępu są w projekcie Supabase i w `supabase/migrations/`. Etapy są w `ZADANIA.md`, a zasady siatkarskie w `KONCEPCJA.md`.
 
 ## 1. Role i dostęp
 
@@ -107,8 +107,15 @@ Okres przynależności zawodnika nie wpływa na to, co widać. Data „Od” sł
 - **Logowanie a dane.** Po zalogowaniu aplikacja pokazuje dane z bazy, a bez logowania tylko te z przeglądarki. Nie mieszają się. Mecz nagrany bez logowania można potem świadomie wysłać.
 - **Drużyny i zawodników** zmienia się tylko z internetem. Bez niego są widoczne, a rejestrowanie działa. Do bazy trafiają same różnice, po kolei. Gdy zapis się urwie, aplikacja mówi, że część zmian mogła już wejść, i pokazuje stan z bazy.
 - **Kopia drużyn** do oglądania bez internetu należy do zalogowanej osoby i znika po wylogowaniu.
-- **Po przejęciu edycji meczu** rejestrowanie na pierwszym komputerze się zatrzymuje, żeby nie powstały dwie wersje (10C).
-- **Odrzucona wersja meczu** przy konflikcie sama pobiera się do pliku (10C).
+- **Mecz wysyła się** ok. 3 sekundy po ostatniej zmianie, a przy wyjściu z karty od razu. Po niepowodzeniu aplikacja próbuje co 30 sekund i po powrocie internetu.
+- **Zajęcie meczu:** aplikacja zajmuje go po otwarciu ekranu meczu, a zwalnia po powrocie do menu, rozpoczęciu innego meczu i wylogowaniu. Zamknięcie karty go nie zwalnia, więc inny komputer zapyta o przejęcie.
+- **Po przejęciu edycji meczu** rejestrowanie na pierwszym komputerze się zatrzymuje, żeby nie powstały dwie wersje. Dowiaduje się o tym przy następnym zapisie albo po powrocie do karty.
+- **Odrzucona wersja meczu** przy konflikcie sama pobiera się do pliku. Decyzję można odłożyć, ale do tego czasu tego meczu nie da się rejestrować.
+- **Plik ze starszą wersją meczu** nie nadpisze bazy: aplikacja zapyta, która wersja ma zostać.
+- **Mecz usunięty z bazy** nie wraca sam. Można go świadomie zapisać ponownie.
+- **Nowy komputer** zaczyna od meczu, który ostatnio zmieniono. Pozostałe pokaże lista meczów (10D).
+- **Wygaśnięcie logowania** niczego nie przerywa. Zmiany czekają w przeglądarce na ponowne zalogowanie.
+- **Po wylogowaniu** w przeglądarce zostają tylko niewysłane mecze tej osoby. Nie widać ich, dopóki się nie zaloguje.
 - **Podgląd meczu edytowanego przez kogoś innego** to na razie tylko statystyki.
 - **Mecze bez internetu:** dostępny jest ostatnio otwarty mecz i te, które czekają na wysłanie. Pozostałe wracają razem z połączeniem.
 - **Najpierw lokalnie.** Każda zmiana trafia od razu do przeglądarki, a dopiero potem do bazy. Aplikacja pokazuje, czy coś czeka na wysłanie.

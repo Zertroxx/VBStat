@@ -11,6 +11,7 @@ import { addMembers, addTeam } from '../src/domain/teamEdits';
 import type { StoredTeamData } from '../src/domain/teamSync';
 import type { TeamData } from '../src/types';
 import { newId } from '../src/utils/ids';
+import { fakeRemoteMatches } from './fakeRemoteMatches';
 import { fakeRemoteTeams } from './fakeRemoteTeams';
 import { createMemoryStores } from './memoryStores';
 
@@ -34,11 +35,11 @@ function fakeAccounts(initial: Account | null) {
       return () => listeners.delete(onChange);
     },
     signIn: async () => 'ok',
-    signOut: () => set(null),
+    signOut: () => set(null, 'signedOut'),
     dismissNotice() {},
   };
-  function set(next: Account | null) {
-    state = { account: next, notice: null };
+  function set(next: Account | null, notice: AccountState['notice'] = null) {
+    state = { account: next, notice };
     listeners.forEach((onChange) => onChange());
   }
   return { accounts, set };
@@ -66,7 +67,7 @@ describe('ekrany', () => {
     prepare?.(fake.server);
     const users = fakeAccounts(user);
     const memory = createMemoryStores();
-    render(<App stores={memory.stores} accounts={users.accounts} databaseTeams={fake.remote} />, { wrapper: StrictMode });
+    render(<App stores={memory.stores} accounts={users.accounts} databaseTeams={fake.remote} createSync={fakeRemoteMatches().createSync} />, { wrapper: StrictMode });
     await settle();
     return { ...fake, ...users, memory };
   }
@@ -91,6 +92,7 @@ describe('ekrany', () => {
 
     click('Menu');
     click('Wyloguj się');
+    await settle();
     click(/Drużyny i zawodnicy/);
     expect(screen.getByRole('heading', { name: 'Moja drużyna' })).toBeTruthy();
     expect(screen.queryByText('TEST')).toBeNull();
@@ -160,7 +162,7 @@ describe('ekrany', () => {
     const { server } = await open(DATA, account(true), (server) => {
       server.isOffline = true;
     });
-    expect(screen.getByText('Brak połączenia z bazą')).toBeTruthy();
+    expect(screen.getAllByText('Brak połączenia z bazą').length).toBeGreaterThan(0);
     await openTeams();
     server.isOffline = false;
     click('Spróbuj ponownie');
@@ -183,20 +185,15 @@ describe('ekrany', () => {
   it('wylogowanie usuwa kopię, a następna osoba nie widzi cudzych drużyn', async () => {
     const { server, set } = await open(DATA, account(true));
     expect(server.copies.size).toBe(1);
-    act(() => set(null));
+    act(() => set(null, 'signedOut'));
+    await settle();
     expect(server.copies.size).toBe(0);
     server.isOffline = true;
     act(() => set(account(false, 'b')));
     await settle();
-    expect(screen.getByText('Brak połączenia z bazą')).toBeTruthy();
+    expect(screen.getAllByText('Brak połączenia z bazą').length).toBeGreaterThan(0);
   });
 
-  it('rejestrowanie meczu nadal korzysta z przeglądarki', async () => {
-    const { memory } = await open(DATA, account(true));
-    click(/Rejestrowanie meczu/);
-    expect(memory.saved.match?.team.name ?? 'Moja drużyna').toBe('Moja drużyna');
-    expect(screen.getByRole('button', { name: 'Dane meczu' })).toBeTruthy();
-  });
 });
 
 describe('pytania do Supabase', () => {

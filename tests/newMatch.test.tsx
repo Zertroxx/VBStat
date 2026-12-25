@@ -341,7 +341,7 @@ describe('import meczu z nieznaną drużyną', () => {
       target: { files: [new File([serializeMatch(foreign)], 'mecz.json')] },
     });
     const box = await screen.findByRole('region', { name: 'Wczytać mecz z pliku?' });
-    expect(box.textContent).toMatch(/nie ma na liście w tej przeglądarce/);
+    expect(box.textContent).toMatch(/nie ma na liście drużyn/);
     click('Wczytaj mecz');
     await waitFor(() => expect(loadMatch().match).toEqual(foreign));
     expect(localStorage.getItem(TEAMS_KEY)).toBe(teams);

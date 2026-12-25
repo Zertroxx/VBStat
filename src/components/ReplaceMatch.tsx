@@ -19,6 +19,7 @@ interface ReplaceMatchProps {
   pending: PendingMatch;
   current: Match;
   previous: Match | null; // obecna kopia poprzedniego meczu
+  isShared: boolean; // mecze są w bazie, więc zastąpiony nie znika
   draftCount: number; // zdarzenia w niezapisanym szkicu akcji
   onExport: (match: Match, name?: string) => void;
   onConfirm: () => void;
@@ -31,6 +32,7 @@ function ReplaceMatch({
   pending,
   current,
   previous,
+  isShared,
   draftCount,
   onExport,
   onConfirm,
@@ -38,7 +40,9 @@ function ReplaceMatch({
 }: ReplaceMatchProps) {
   const { title, button } = TEXTS[pending.kind];
   // Pustego meczu nie odkładamy, żeby nie wyparł kopii, w której coś jest.
-  const isKept = !isEmptyMatch(current);
+  const isKept = isShared || !isEmptyMatch(current);
+  // Plik z tym samym meczem, np. jego starsza kopia.
+  const isSameMatch = isShared && pending.match.id === current.id;
 
   return (
     <section className="team-panel replace-match" aria-label={title}>
@@ -64,9 +68,13 @@ function ReplaceMatch({
             {matchTitle(current)}, {describeMatch(current)}
           </p>
           <p className={isKept ? 'fate kept' : 'fate lost'}>
-            {isKept
-              ? 'Zostanie jako poprzedni mecz i będzie można go przywrócić.'
-              : 'Nie ma w nim zdarzeń, więc nie zostanie zachowany. Znikną jego data, przeciwnik i skład.'}
+            {isSameMatch
+              ? 'To ten sam mecz. Obecna wersja pobierze się do pliku, a aplikacja zapyta, którą zostawić w bazie.'
+              : isShared
+                ? 'Zostanie w bazie i będzie można go przywrócić.'
+                : isKept
+                  ? 'Zostanie jako poprzedni mecz i będzie można go przywrócić.'
+                  : 'Nie ma w nim zdarzeń, więc nie zostanie zachowany. Znikną jego data, przeciwnik i skład.'}
           </p>
         </div>
         <button className="secondary-button" onClick={() => onExport(current)}>
@@ -74,7 +82,7 @@ function ReplaceMatch({
         </button>
       </div>
 
-      {previous && pending.kind !== 'restore' && (
+      {previous && !isShared && pending.kind !== 'restore' && (
         <div className="team-option">
           <div>
             <h3>Obecna kopia poprzedniego meczu</h3>

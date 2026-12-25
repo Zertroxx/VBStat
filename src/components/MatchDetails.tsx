@@ -10,6 +10,7 @@ interface MatchDetailsProps {
   match: Match;
   data: TeamData;
   previous: Match | null; // kopia poprzedniego meczu
+  isShared: boolean; // mecze są w bazie, a nie tylko w przeglądarce
   canReplace: boolean; // false: przeglądarka nie zapisuje zmian
   notice: ReactNode;
   question: ReactNode; // pytanie przed zastąpieniem meczu, zamiast formularzy
@@ -27,6 +28,7 @@ function MatchDetails({
   match,
   data,
   previous,
+  isShared,
   canReplace,
   notice,
   question,
@@ -91,7 +93,7 @@ function MatchDetails({
             </p>
             {!isTeamKnown(match, data) && (
               <p className="team-note">
-                Tej drużyny nie ma na liście w tej przeglądarce. Mecz działa w całości, ale do
+                Tej drużyny nie ma na liście drużyn. Mecz działa w całości, ale do
                 składu nie można dodać nowych osób.
               </p>
             )}
@@ -250,8 +252,8 @@ function MatchDetails({
               <div>
                 <h3>Poprzedni mecz</h3>
                 <p className="team-hint">
-                  {matchTitle(previous)}, {describeMatch(previous)}. Jedyna kopia w tej
-                  przeglądarce.
+                  {matchTitle(previous)}, {describeMatch(previous)}.
+                  {!isShared && ' Jedyna kopia w tej przeglądarce.'}
                 </p>
               </div>
               <button className="secondary-button" disabled={!canReplace} onClick={onRestore}>
