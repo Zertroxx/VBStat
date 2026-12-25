@@ -1,9 +1,11 @@
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useState, useSyncExternalStore } from 'react';
 import ActionPanel from '../components/ActionPanel';
 import type { PanelInsertion } from '../components/ActionPanel';
 import EventHistory from '../components/EventHistory';
 import type { Insertion } from '../components/EventHistory';
 import { InsertionBanner, InsertionPreview } from '../components/InsertionPlace';
+import AccountBar from '../components/AccountBar';
+import LoginScreen from '../components/LoginScreen';
 import MainMenu from '../components/MainMenu';
 import MatchDetails from '../components/MatchDetails';
 import NewMatch from '../components/NewMatch';
@@ -71,6 +73,8 @@ import {
   updateSet,
 } from '../domain/setOperations';
 import { exportMatch, readMatchFile } from '../storage/matchFile';
+import type { Accounts } from '../account/accounts';
+import { supabaseAccounts } from '../account/supabaseAccounts';
 import { browserStores } from '../storage/browserStores';
 import type { Stores } from '../storage/stores';
 import type {
@@ -86,6 +90,7 @@ import type {
   TeamData,
   VideoMark,
 } from '../types';
+import { accountNotice } from '../utils/accountText';
 import { getAssignee } from '../utils/assignment';
 import { newId } from '../utils/ids';
 import { describeInsertion } from '../utils/insertionText';
@@ -95,6 +100,7 @@ import { useVideo } from '../video/useVideo';
 import { parseYouTubeLink } from '../video/youtubeLink';
 import { usePointAlerts } from './usePointAlerts';
 import { useScreen } from './useScreen';
+import type { Screen } from './useScreen';
 import { useStoredMatch } from './useStoredMatch';
 import { useTeamData } from './useTeamData';
 import type { Id } from '../utils/ids';
@@ -109,7 +115,13 @@ function createFirstMatch(data: TeamData): Match {
 }
 
 // Główny komponent: przechowuje wspólny stan i przekazuje go do paneli.
-function App({ stores = browserStores }: { stores?: Stores }) {
+function App({
+  stores = browserStores,
+  accounts = supabaseAccounts,
+}: {
+  stores?: Stores;
+  accounts?: Accounts;
+}) {
   // Mecz, który zastąpi bieżący, jeśli użytkownik się zgodzi.
   const [pending, setPending] = useState<PendingMatch | null>(null);
   const [fileNotice, setFileNotice] = useState<{ text: string; failed: boolean } | null>(null);
@@ -120,6 +132,16 @@ function App({ stores = browserStores }: { stores?: Stores }) {
 
   const screens = useScreen();
   const isMatchVisible = screens.screen === 'match';
+
+  const accountState = useSyncExternalStore(accounts.subscribe, accounts.getState);
+  // Po zalogowaniu ekran logowania nie ma już nic do pokazania.
+  const isLoginVisible = screens.screen === 'login' && !accountState.account;
+  const isMenuVisible = screens.screen === 'menu' || (screens.screen === 'login' && !isLoginVisible);
+
+  function openFromMenu(screen: Screen) {
+    accounts.dismissNotice();
+    screens.open(screen);
+  }
 
   const teams = useTeamData(stores.teams);
   const teamData = teams.data;
@@ -1089,14 +1111,34 @@ function App({ stores = browserStores }: { stores?: Stores }) {
   // akcji i niezapisane formularze są po powrocie takie same.
   return (
     <>
-      {screens.screen === 'menu' && (
+      {isLoginVisible && (
+        <LoginScreen
+          onSignIn={async (email, password) => {
+            const result = await accounts.signIn(email, password);
+            if (result === 'ok') {
+              screens.open('menu');
+            }
+            return result;
+          }}
+          onMenu={() => screens.open('menu')}
+        />
+      )}
+      {isMenuVisible && (
         <MainMenu
           match={match}
           setNumber={currentSet.number}
           teamCount={teamData.teams.filter(({ isArchived }) => !isArchived).length}
-          onOpenMatch={() => screens.open('match')}
-          onOpenTeams={() => screens.open('teams')}
-          onOpenStats={() => screens.open('stats')}
+          accountBar={
+            <AccountBar
+              account={accountState.account}
+              onSignIn={() => openFromMenu('login')}
+              onSignOut={accounts.signOut}
+            />
+          }
+          notice={accountNotice(accountState)}
+          onOpenMatch={() => openFromMenu('match')}
+          onOpenTeams={() => openFromMenu('teams')}
+          onOpenStats={() => openFromMenu('stats')}
         />
       )}
       {screens.wasOpened('match') && <div hidden={!isMatchVisible}>{matchScreen}</div>}

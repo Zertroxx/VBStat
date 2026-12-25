@@ -210,7 +210,7 @@ Plan zaakceptowany przez autora 24.12.2026, a etapy 9 i 11 zmienione 25.12.2026:
 | 12 | Statystyki i analizy. Najpierw wspólnie ustalone definicje i wzory, potem tabela zdarzeń do analiz |
 
 **9A. Baza i uprawnienia**
-- **Status:** do sprawdzenia przez autora
+- **Status:** gotowe (25.12.2026)
 - **Cel:** drużyny, zawodnicy i dostęp w bazie, zanim aplikacja zacznie się z nią łączyć.
 - **Zasady:** `BAZA.md`, punkty 1, 2 i 6.
 - **Zakres:** tabele drużyn, zawodników, przynależności, kont i dostępu statystyków; reguły; testy uprawnień.
@@ -218,8 +218,8 @@ Plan zaakceptowany przez autora 24.12.2026, a etapy 9 i 11 zmienione 25.12.2026:
 - **Gotowe, gdy:** testy przechodzą, migracja jest wykonana w projekcie Supabase, rejestracja jest wyłączona, a konto autora jest adminem.
 
 **9B. Logowanie w aplikacji**
-- **Status:** do zrobienia, na osobne polecenie
-- **Zakres:** ekran logowania i wylogowanie; najpierw projekt wyglądu do akceptacji.
+- **Status:** gotowe (25.12.2026), sprawdzone przez autora na prawdziwym koncie
+- **Zakres:** ekran logowania, zalogowane konto i rola w menu, wylogowanie, komunikaty.
 - **Zasady:** rejestrowanie działa lokalnie, także bez logowania i internetu. Drużyny i mecze zostają w przeglądarce do etapu 10.
 
 ### Odtwarzacz wideo i timestampy
