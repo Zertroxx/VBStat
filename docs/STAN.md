@@ -72,7 +72,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `components/Jersey.tsx`: rysunek koszulki z numerem.
 - `account/accounts.ts`: opis tego, czego aplikacja potrzebuje od logowania.
 - `account/supabaseAccounts.ts`: logowanie przez Supabase, zapamiętane konto i jego rola.
-- `database/project.ts`: adres projektu Supabase i klucz publiczny.
+- `database/project.ts`: adres projektu Supabase, klucz publiczny i publiczny adres aplikacji.
 - `database/client.ts`: jedno połączenie z bazą dla całej aplikacji.
 - `database/remoteTeams.ts`: drużyny w bazie, zapis różnic i kopia do oglądania bez internetu.
 - `database/matchSync.ts`: zapis meczów zalogowanej osoby: kolejka wysyłania, zajęcie meczu i pytania o wersje.
@@ -122,11 +122,12 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `data/mockData.ts`: katalog akcji, wyników i rodzajów ataku z ich ID.
 - `data/legacyPlayerIds.ts`: stałe ID zawodników dla meczów z wersji 1–3. Tej tabeli nie wolno zmieniać.
 - `styles/index.css`: podstawy całej strony (czcionka, tło, marginesy).
+- `ogladaj.html`, `wrangler.jsonc`, `public/_headers` (katalog główny): strona dla oglądających i publikacja.
 - `styles/App.css`: wczytuje style części ekranu z tego samego katalogu: `layout.css` (układ strony), `controls.css` (wspólne przyciski i opisy), `setup.css` (skład i sety), `status.css` (stan seta), `registration.css` (rejestracja akcji), `video.css` (odtwarzacz i nagrania), `history.css` (historia), `menu.css` (menu główne), `account.css` (logowanie, konto, stan zapisu i pytania o mecz), `teams.css` (ekrany drużyn i danych meczu), `stats.css` (statystyki).
 
 `supabase/migrations/` to budowa bazy (`BAZA.md`). Aplikacja używa jej do logowania, drużyn i meczów. Uprawnienia sprawdza `tests/database/access.test.ts`, zapis meczów `tests/database/matches.test.ts`, kopię zapasową `tests/database/backup.test.ts`, odczyt przez link `tests/database/links.test.ts`, pracę na dwóch komputerach `tests/database/matchSync.test.ts`, a zapis zmian z ekranu drużyn `tests/database/teamSync.test.ts`. Wszystkie działają na tymczasowej bazie w pamięci (biblioteka PGlite, tylko do testów).
 
-Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz, aktualizacja starszego zapisu, drużyny, menu, logowanie, praca z bazą i cała aplikacja. `tests/fixtures/match-v3.json` to wzorcowy mecz zapisany wersją 3, a `match-v4.json` wersją 4. `match-v11.json` i `teams-v1.json` pilnują zgodności obecnego formatu, a `match-v8.json`, `match-v9.json` i `match-v10.json` aktualizacji z wersji 8–10. `substitutions.test.ts` porównuje losowe sety ze zmianami z takimi samymi setami bez zmian. `tests/memoryStores.ts` to zapis w pamięci, na którym aplikacja działa bez przeglądarki. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
+Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz, aktualizacja starszego zapisu, drużyny, menu, logowanie, praca z bazą, udostępnianie, strona dla oglądających i cała aplikacja. `tests/fixtures/match-v3.json` to wzorcowy mecz zapisany wersją 3, a `match-v4.json` wersją 4. `match-v11.json` i `teams-v1.json` pilnują zgodności obecnego formatu, a `match-v8.json`, `match-v9.json` i `match-v10.json` aktualizacji z wersji 8–10. `substitutions.test.ts` porównuje losowe sety ze zmianami z takimi samymi setami bez zmian. `tests/memoryStores.ts` to zapis w pamięci, na którym aplikacja działa bez przeglądarki. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
 
 ## Jak działa silnik seta
 1. Użytkownik wykonuje operację, np. usuwa zdarzenie. `setOperations.ts` zmienia historię i zapamiętuje, jak to cofnąć.
@@ -136,9 +137,12 @@ Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, p
 Korekta rotacji jest punktem kontrolnym: od niej liczenie zaczyna się od zapisanej rotacji i zagrywającego. Dlatego zmiany przed nią nie wpływają na rotacje za nią. Punkty i korekty wyniku sumują się przez cały set.
 
 ## Obecny etap
-Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używane na laptopie. Do tego podstawowe statystyki bieżącego meczu. Po zalogowaniu drużyny i mecze są w bazie Supabase, a bez logowania tylko w przeglądarce (etapy 9A–10F). W bazie są prawdziwe drużyny i osobna drużyna testowa do prób. Następny jest link do drużyny (11A), a analizy i widok mobilny są planowane na później.
+Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na laptopie admin i statystycy rejestrują mecze z nagrań, prowadzą drużyny i oglądają podstawowe statystyki, a dane są w bazie Supabase. Oglądający, także na telefonie, widzą udostępnione mecze przez link do drużyny, bez konta. W bazie są prawdziwe drużyny, jeszcze bez meczów i działających linków, oraz osobna drużyna testowa do prób. Następny jest etap 12: statystyki i analizy, zaczynając od wspólnych definicji i wzorów.
 
 ## Zaimplementowane
+- Publiczny adres (Cloudflare Workers): scalenie do `main` samo publikuje nową wersję. Bez logowania widać tylko ekran logowania, a wyszukiwarki dostają informację, żeby strony nie pokazywać (`BAZA.md`, punkt 1).
+- Link do drużyny: tworzenie, kopiowanie, wymiana, wyłączanie, zakres dat i liczba widocznych meczów. Udostępnianie meczów na liście z powodem, gdy meczu nie widać, oraz ukrywanie zawodnika (10.7).
+- Strona dla oglądających, na telefon i laptop: mecze drużyny i pełne statystyki, a po włączeniu nagrań film z klikaną listą akcji i filtrami: set, zawodnik, wyróżnione (10.7).
 - Logowanie admina i statystyków e-mailem i hasłem; w menu konto, rola, źródło danych i wylogowanie. Zapamiętane konto działa bez internetu, a wygaśnięcie logowania nie przerywa rejestrowania (10.4).
 - Baza Supabase z regułami dostępu: admin widzi wszystko, statystyk tylko swoje drużyny. Uprawnień pilnuje baza, a nie sam ekran (`BAZA.md`, punkty 1 i 2).
 - Drużyny i zawodnicy z bazy po zalogowaniu: do bazy trafiają same różnice, odmowa zostawia otwarty formularz z powodem, a bez internetu widać ostatnio pobraną kopię (10.4).
@@ -204,12 +208,12 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Skróty klawiszowe rejestracji zdarzeń (6).
 
 ### Dane (1, 10)
-- Rozesłanie linków do drużyn (11A, krok 6), po próbie na drużynie testowej. Zasady są w `BAZA.md`.
+- Rozesłanie linków do prawdziwych drużyn: odłożone przez autora, aż będzie czym się podzielić. Próba na drużynie testowej się udała.
 - Przypisywanie statystyków do drużyn w aplikacji: na razie w panelu Supabase.
 
 ### Późniejsze etapy (11)
-- Statystyki wielu meczów, wskaźniki procentowe i analizy, filtrowanie ulubionych.
-- Eksport do Google Sheets, widok danych na telefonie.
+- Statystyki wielu meczów, wskaźniki procentowe i analizy, filtrowanie ulubionych w samej aplikacji (oglądający mają filtr wyróżnionych).
+- Eksport do Google Sheets.
 
 ### Świadomie odłożone
 - Szczegółowa ocena jakości wystawy, do czasu próby na jednym secie (3.2).
@@ -241,7 +245,22 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Plan Free nie robi kopii bazy, a aplikacja nie robi jej sama ani o niej nie przypomina. Admin pobiera ją ręcznie.
 - Odtworzenie nie cofa zmian w meczu, który nadal jest w bazie. Wyboru wersji z kopii nie ma (decyzja autora z 25.12.2026, 10F).
 
+## Ograniczenia strony dla oglądających
+- Każdy z linkiem widzi to samo, a link można przesłać dalej. Osobne dostępy dla osób wymagałyby kont.
+- Poprawki w meczu widać dopiero po odświeżeniu strony.
+- Ukryty zawodnik ma nadal swoje liczby, więc koledzy mogą się domyślić, kto to.
+- Przebieg akcji jest wysyłany także przy wyłączonych nagraniach, bo z niego liczą się statystyki.
+- Kto raz poznał adres filmu na YouTube, obejrzy go także po wymianie linku.
+- Na telefonie pierwsze kliknięcie akcji może tylko ustawić film. Trzeba wtedy raz stuknąć w odtwarzacz.
+- Gdy Supabase wstrzyma projekt po tygodniu małego ruchu, strona pokazuje „Chwilowo niedostępne”. Wznawia go admin.
+
+## Ograniczenia publikacji
+- Otwarcie lub odświeżenie strony wymaga internetu. Już otwarta działa bez niego dalej.
+- Dla przeglądarki publiczny adres i `localhost` to dwie osobne aplikacje: logowanie, niewysłane mecze i kolejność koszulek nie przechodzą między nimi.
+- Baza jest jedna, więc zmiany z obu wersji trafiają w to samo miejsce.
+
 ## Ograniczenia pracy bez logowania
+Dotyczy tylko wersji uruchomionej na własnym komputerze (`npm run dev`).
 - Mecz i lista drużyn są tylko w tej przeglądarce i znikną po wyczyszczeniu jej danych, chyba że mecz wyeksportowano do pliku. Listy drużyn w pliku nie ma.
 - Przeglądarka pamięta bieżący mecz i jedną kopię poprzedniego.
 
@@ -260,7 +279,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Zagrywka ma tylko trzy wyniki, więc nie widać, jak bardzo utrudniła przyjęcie.
 
 ## Znane problemy
-- Na telefonie strona jest za szeroka (historia).
+- Na telefonie ekran rejestrowania jest za szeroki (historia). Strona dla oglądających jest dostosowana.
 - Nagłówki kolumn historii lekko przesunięte względem wierszy.
 
 ## Do ustalenia przez autora
@@ -272,7 +291,8 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 ## Ustalone zasady
 - Nagrania należą do seta, a zasady odtwarzacza i timestampów opisuje koncepcja (11.4).
 - Operacje na nagraniach nie trafiają do cofania i działają też w zakończonym secie. Nagranie, na które nie wskazuje żadne zdarzenie, po usunięciu znika całkowicie.
-- VBStat to aplikacja webowa, używana przede wszystkim na laptopie (1).
+- VBStat to aplikacja webowa, używana przede wszystkim na laptopie, a na telefonie do oglądania (1).
+- Kliknięcie czasu w aplikacji zatrzymuje film dokładnie na nim (11.4), a u oglądających włącza film 2 sekundy wcześniej (10.7).
 - "Atak sytuacyjny" zostaje jako rodzaj ataku obok "Atak po wystawie" (3.2).
 - Edycja lub usunięcie zdarzenia przelicza automatyczne rotacje kolejnych zdarzeń aż do najbliższej korekty ręcznej (9.5).
 - Korekta ręczna tworzy checkpoint z rotacją i ostatnim znanym zagrywającym; zmiany przed nim nie wpływają na rotacje za nim (9.5).
@@ -302,4 +322,4 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Koncepcja: autor + ChatGPT. Kod: Claude. Decyzje: autor.
 - Zmiana ustaleń z koncepcji wymaga najpierw przedstawienia problemu i możliwych rozwiązań autorowi (12).
 - Claude nie wysyła zmian na GitHuba bez zgody autora.
-- Każda zmiana powstaje na osobnej gałęzi z `main` i wraca do `main` pull requestem, po testach i zgodzie autora, przez „Create a merge commit”. Osobna gałąź deweloperska powstanie, gdy aplikacja będzie działać produkcyjnie.
+- Każda zmiana powstaje na osobnej gałęzi z `main` i wraca do `main` pull requestem, po testach i zgodzie autora, przez „Create a merge commit”. Scalenie od razu publikuje nową wersję, a inne gałęzie nie mają publicznych podglądów. Osobną gałąź deweloperską dodamy, gdy pojawi się taka potrzeba (decyzja autora, 25.12.2026).

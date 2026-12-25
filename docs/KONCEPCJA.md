@@ -18,10 +18,10 @@ Główne założenia:
 - aplikacja obsługuje kilka własnych drużyn, także jednorazowe, np. na jednodniowy turniej (4.2)
 - nie analizujemy drużyny przeciwnej; zapisujemy tylko punkty wynikające z jej gry, bez zawodników i szczegółów (3.4)
 - aplikacja ma być darmowa w użytkowaniu i utrzymaniu
-- baza danych to Supabase, z rolami Admina i Statystyka, którzy po zalogowaniu wprowadzają dane do bazy (10.4); wyniki i analizy będzie się oglądać bez konta, przez link do drużyny
+- baza danych to Supabase, z rolami Admina i Statystyka, którzy po zalogowaniu wprowadzają dane do bazy (10.4); wyniki i nagrania ogląda się bez konta, przez link do drużyny (10.7)
 
 
-Aplikacja jest tworzona przede wszystkim z myślą o użytkowaniu na laptopie ale w przyszłości dostosujemy do oglądania danych na urządzeniu mobilnym
+Aplikacja jest tworzona przede wszystkim z myślą o użytkowaniu na laptopie. Na telefonie można oglądać udostępnione mecze, statystyki i nagrania (10.7), a rejestrowanie na telefonie nie jest zaplanowane.
 
 2. Główna filozofia rejestrowania danych
 
@@ -456,7 +456,7 @@ Edycja powinna umożliwiać poprawienie zawodnika, rodzaju zdarzenia, wyniku i d
 
 Usunięcie zdarzenia nie powinno powodować niespójności pozostałej historii.
 
-Oznaczanie zdarzeń jako ulubione jest przydatne do późniejszej analizy, ale filtrowanie i rozbudowane wykorzystanie tej funkcji należy pozostawić na etap modułu analitycznego.
+Ulubione zdarzenia (gwiazdka w historii) to dla oglądających "Wyróżnione": mogą obejrzeć na filmie tylko je (10.7). Filtrowanie w samej aplikacji i dalsze wykorzystanie tej funkcji należą do modułu analitycznego.
 
 8. Akcje i grupowanie zdarzeń
 
@@ -788,7 +788,7 @@ Zasady dla Supabase autor zatwierdził 24.12.2026, a dostęp zmienił 25.12.2026
 
 10.4. Logowanie i praca z bazą
 
-Zatwierdzone przez autora 25.12.2026 i wdrożone w etapach 9A–10C. Tu jest działanie widoczne dla użytkownika, a szczegóły opisuje "docs/BAZA.md".
+Zatwierdzone przez autora 25.12.2026 i wdrożone w etapach 9A–10C, z zasadą dla publicznego adresu z etapu 11. Tu jest działanie widoczne dla użytkownika, a szczegóły opisuje "docs/BAZA.md".
 
 Logowanie:
 
@@ -845,13 +845,14 @@ Zatwierdzona przez autora 25.12.2026 (etap 10E). Zabezpieczenie na wyjątkowe sy
 
 10.7. Udostępnianie do oglądania
 
-Zatwierdzone przez autora 25.12.2026 (etap 11). Zasady dostępu są w "docs/BAZA.md", punkt 1. Publikację opisuje ten sam punkt.
+Zatwierdzone przez autora 25.12.2026 i wdrożone (etapy 11A i 11B). Zasady dostępu i publikację opisuje "docs/BAZA.md", punkt 1.
 
 - link tworzy, kopiuje, wymienia i wyłącza admin na ekranie drużyn, dla każdej drużyny osobno; wymiana i wyłączenie wymagają potwierdzenia;
 - obok linku widać, ile meczów drużyny jest przez niego widocznych, i można podać zakres dat;
 - mecz udostępnia admin albo statystyk na ekranie "Przegląd meczów"; mecz, którego nie ma jeszcze w bazie, trzeba najpierw wysłać;
 - gdy udostępnionego meczu nie widać przez link, lista mówi dlaczego: drużyna nie ma linku, mecz nie ma daty albo jest poza zakresem;
 - zawodnika ukrywa i przywraca admin w jego edycji; statystyk widzi, że jest ukryty;
+- nagrania włącza i wyłącza admin przy linku, dla każdej drużyny osobno; na początku są wyłączone;
 - wszystkie te zmiany wymagają internetu i działają od razu.
 
 Strona dla oglądających, pod adresem z linku:
@@ -889,7 +890,7 @@ Dalszy rozwój:
 - statystyki całej drużyny;
 - analiza skuteczności poszczególnych elementów;
 - analiza wyników w podziale na rotacje;
-- filtrowanie zdarzeń, w tym oznaczonych jako ulubione;
+- filtrowanie zdarzeń w aplikacji, w tym oznaczonych jako ulubione (oglądający już to mają, 10.7);
 - porównywanie zawodników i meczów.
 
 11.2. Zarządzanie meczami
