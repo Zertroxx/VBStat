@@ -5,9 +5,11 @@ import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AccountRole, Accounts } from '../src/account/accounts';
 import App from '../src/app/App';
+import { createStartingTeamData } from '../src/data/startingTeam';
 import type { Backup } from '../src/database/remoteBackup';
 import { addMembers, addTeam } from '../src/domain/teamEdits';
 import { LAST_BACKUP_KEY } from '../src/storage/backupFile';
+import { browserTeamsBackup } from '../src/storage/browserTeams';
 import { serializeMatch } from '../src/storage/matchFormat';
 import type { Match, TeamData } from '../src/types';
 import { countPart } from '../src/utils/backupText';
@@ -79,7 +81,11 @@ afterEach(async () => {
   vi.restoreAllMocks();
 });
 
-async function open(role: AccountRole | null = { isAdmin: true, teams: [] }, isSignedIn = true) {
+async function open(
+  role: AccountRole | null = { isAdmin: true, teams: [] },
+  isSignedIn = true,
+  browserTeams?: TeamData
+) {
   const matches = fakeRemoteMatches();
   for (const match of [BIALI, ZIELONI]) {
     matches.server.rows.set(match.id, {
@@ -95,9 +101,13 @@ async function open(role: AccountRole | null = { isAdmin: true, teams: [] }, isS
   const accounts: Accounts = {
     getState: () => state, subscribe: () => () => {}, signIn: async () => 'ok', signOut: () => {}, dismissNotice: () => {},
   };
+  const memory = createMemoryStores();
+  if (browserTeams) {
+    memory.stores.teams.save(browserTeams);
+  }
   render(
     <App
-      stores={createMemoryStores().stores}
+      stores={memory.stores}
       accounts={accounts}
       databaseTeams={teams.remote}
       databaseBackup={backup.remote}
@@ -318,6 +328,60 @@ describe('odtworzenie', () => {
     click('Dodaj brakujące dane');
     await seen('Nie wiadomo, czy dane się zapisały');
     expect(button('Wybierz plik kopii').disabled).toBe(false);
+  });
+});
+
+describe('drużyny z przeglądarki', () => {
+  const [SUN, CREAM, EWA] = [newId(), newId(), newId()];
+  const member = { playerId: EWA, name: 'Ewa', number: 5 };
+  const starting = createStartingTeamData();
+  const withSun = addMembers(addTeam(starting, SUN, 'Słońce'), SUN, [member], null);
+  const BROWSER = addMembers(addTeam(withSun, CREAM, 'Ciastka'), CREAM, [member], '2026-09-01');
+
+  async function openWith(teams: TeamData) {
+    const servers = await open(undefined, true, teams);
+    click('Kopia zapasowa');
+    await settle();
+    return servers;
+  }
+
+  it('przechodzą do bazy po jednym potwierdzeniu, bez drużyny początkowej', async () => {
+    const { backup, teams } = await openWith(BROWSER);
+    await seen('Słońce, Ciastka (1 zawodnik)');
+    click('Przenieś drużyny');
+    await seen('Drużyny z tej przeglądarki');
+    const list = within(screen.getByRole('list', { name: 'Zostanie dodane' }));
+    expect(list.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
+      'Drużyna: Słońce',
+      'Drużyna: Ciastka',
+      expect.stringMatching(/^Zawodnik: EwaSłońce, nr 5, .*Ciastka, nr 5, od 01\.09\.2026$/),
+    ]);
+    expect(backup.writes).toBe(0);
+    const load = vi.spyOn(teams.remote, 'load');
+    click('Dodaj do bazy');
+    await seen('Drużyny są w bazie');
+    expect(document.body.textContent).toContain('Dodano: 2 drużyny, 1 zawodnika i 2 okresy gry.');
+    expect(backup.writes).toBe(1);
+    expect(load).toHaveBeenCalled();
+    click('Drużyny i zawodnicy');
+    await settle();
+    expect(window.location.hash).toBe('#druzyny');
+  });
+
+  it.each([
+    ['jest tylko drużyna początkowa', starting],
+    ['wszystko jest już w bazie', TEAMS],
+  ])('propozycji nie ma, gdy %s', async (_, teams) => {
+    await openWith(teams);
+    await seen('W bazie: 1 drużyna');
+    expect(screen.queryByRole('button', { name: 'Przenieś drużyny' })).toBeNull();
+  });
+
+  it('drużyny z archiwum zostają w przeglądarce', () => {
+    const teams = BROWSER.teams.map((team) => (team.id === SUN ? { ...team, isArchived: true } : team));
+    const backup = browserTeamsBackup({ ...BROWSER, teams });
+    expect(backup.teams.map(({ name }) => name)).toEqual(['Ciastka']);
+    expect(backup.memberships).toHaveLength(1);
   });
 });
 

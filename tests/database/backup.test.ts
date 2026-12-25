@@ -1,8 +1,9 @@
 // Kopia zapasowa całej bazy i jej odtworzenie (docs/BAZA.md, punkt 5).
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { readBackupFile } from '../../src/storage/backupFile';
+import { browserTeamsBackup } from '../../src/storage/browserTeams';
 import { readMatch, serializeMatch } from '../../src/storage/matchFormat';
-import type { Match } from '../../src/types';
+import type { Match, TeamData } from '../../src/types';
 import { newId } from '../../src/utils/ids';
 import type { Id } from '../../src/utils/ids';
 import fixture from '../fixtures/match-v11.json';
@@ -252,6 +253,30 @@ describe('dodawanie brakujących danych', () => {
     expect(memberships).toMatchObject({ added: [], same: MATCH.players.length + 1 });
     expect(memberships.different).toHaveLength(1);
     expect(await everything()).toEqual(before);
+  });
+});
+
+describe('drużyny z przeglądarki', () => {
+  it('trafiają do bazy, a powtórzenie z nowymi ID okresów nic nie zmienia', async () => {
+    const [team, other, player] = [newId(), newId(), newId()];
+    const data: TeamData = {
+      teams: [
+        { id: team, name: 'Słońce', isArchived: false },
+        { id: other, name: 'Ciastka', isArchived: false },
+      ],
+      players: [{ id: player, name: 'Ewa', isArchived: false }],
+      memberships: [
+        { playerId: player, teamId: team, number: 5, from: null, to: '2026-08-31' },
+        { playerId: player, teamId: team, number: 6, from: '2026-09-01', to: null },
+        { playerId: player, teamId: other, number: 5, from: null, to: null },
+      ],
+    };
+    const first = await restore(browserTeamsBackup(data));
+    expect([first.teams, first.players, first.memberships].map(({ added }) => added.length)).toEqual([2, 1, 3]);
+    const saved = await exportBackup();
+    const second = await restore(browserTeamsBackup(data));
+    expect(second.memberships).toMatchObject({ added: [], same: 3, different: [] });
+    expect({ ...(await exportBackup()), exportedAt: '' }).toEqual({ ...saved, exportedAt: '' });
   });
 });
 

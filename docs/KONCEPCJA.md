@@ -351,7 +351,7 @@ Import:
 - nie zmienia listy drużyn i nie jest przypisywany do innej drużyny na podstawie nazwy;
 - mecz drużyny spoza listy działa w całości, ale do składu nie można dodać nowych osób, o czym aplikacja informuje.
 
-Dodawanie drużyn i zawodników z pliku oraz osoby o tej samej nazwie i różnych ID odkładamy do przeniesienia danych do bazy (etap 10F). Porównywanie dwóch wersji tego samego meczu działa po zalogowaniu (10.4).
+Dodawanie drużyn i zawodników z pliku oraz osoby o tej samej nazwie i różnych ID nie są zaplanowane. Drużyny z przeglądarki przenosi do bazy ekran kopii zapasowej (10.6). Porównywanie dwóch wersji tego samego meczu działa po zalogowaniu (10.4).
 
 5. Interfejs rejestrowania zdarzeń
 
@@ -839,7 +839,8 @@ Zatwierdzona przez autora 25.12.2026 (etap 10E). Zabezpieczenie na wyjątkowe sy
 - pobranie zapisuje całą bazę do pliku; gdy jakiś mecz czeka na wysłanie, aplikacja najpierw proponuje go wysłać;
 - odtworzenie pokazuje przed zapisem, co zostanie dodane, ile już jest w bazie i co się różni; dodaje tylko brakujące dane i tylko po potwierdzeniu;
 - gdy odpowiedź na zapis nie dotrze, aplikacja mówi, że wynik jest niepewny; ponowne wczytanie tego samego pliku to rozstrzyga i niczego nie dubluje;
-- plik z uszkodzonym meczem jest odrzucany w całości.
+- plik z uszkodzonym meczem jest odrzucany w całości;
+- gdy w przeglądarce są drużyny, których nie ma w bazie, ten sam ekran proponuje je przenieść (etap 10F); po przeniesieniu propozycja znika.
 
 11. Przyszłe kierunki rozwoju
 

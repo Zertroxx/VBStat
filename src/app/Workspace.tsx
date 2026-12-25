@@ -1389,6 +1389,7 @@ function Workspace({
         <BackupScreen
           remote={databaseBackup}
           teamData={remoteTeams.connection === 'ready' ? remoteTeams.data : null}
+          browserTeams={teams.data}
           matchCount={matchList.listedCount}
           findUnsent={sync.unsent}
           onSend={sync.finish}
@@ -1397,6 +1398,7 @@ function Workspace({
             matchList.reload();
           }}
           onMatches={() => screens.open('matches')}
+          onTeams={() => screens.open('teams')}
           onMenu={() => screens.open('menu')}
         />
       )}
