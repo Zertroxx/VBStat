@@ -18,7 +18,7 @@ Główne założenia:
 - aplikacja obsługuje kilka własnych drużyn, także jednorazowe, np. na jednodniowy turniej (4.2)
 - nie analizujemy drużyny przeciwnej; zapisujemy tylko punkty wynikające z jej gry, bez zawodników i szczegółów (3.4)
 - aplikacja ma być darmowa w użytkowaniu i utrzymaniu
-- baza danych będzie oparta o supabase wraz z rolami Admina, Statystyka z usprawnieniami do dodawania danych do bazy, oraz obserwatora do oglądania wyników i analiz
+- baza danych będzie oparta o supabase wraz z rolami Admina i Statystyka z usprawnieniami do dodawania danych do bazy; wyniki i analizy ogląda się bez konta, przez link do drużyny
 
 
 Aplikacja jest tworzona przede wszystkim z myślą o użytkowaniu na laptopie ale w przyszłości dostosujemy do oglądania danych na urządzeniu mobilnym
@@ -288,8 +288,8 @@ Import meczu rozpoznaje drużyny i zawodników po ID: nie tworzy duplikatów i n
 Statystyki i dostęp:
 
 - statystyki domyślnie dotyczą jednej drużyny; dla zawodnika będzie można połączyć je ze wszystkich jego drużyn;
-- Admin ma rolę globalną, a role Statystyka i Obserwatora nadajemy osobno w każdej drużynie;
-- zawodnik widzi udostępnione mecze i statystyki drużyny z okresu, w którym do niej należał; do dostępu potrzebna jest data początku okresu, choć w składzie może być pusta;
+- Admin ma rolę globalną, a Statystyka przypisujemy osobno do każdej drużyny;
+- oglądający nie mają kont: udostępnione mecze i statystyki drużyny widzi każdy, kto ma aktualny link do niej; link można wymienić na nowy i ograniczyć do zakresu dat, a okres przynależności zawodnika na to nie wpływa;
 - szczegóły dostępu, zapisu i przenoszenia danych opisuje "docs/BAZA.md".
 
 4.3. Menu główne
@@ -773,7 +773,7 @@ Zasady:
 
 Migracja dotychczasowego meczu: kopia oryginału zostaje w przeglądarce, a wynik, rotacje, akcje, korekty, nagrania i cofanie muszą być takie same jak przed zmianą. Czternastu zawodników z listy w kodzie dostaje te same stałe ID na każdym komputerze.
 
-Zasady dla Supabase autor zatwierdził 24.12.2026. Są w "docs/BAZA.md": role, dostęp, tabele, konflikty wersji, przeniesienie danych i kopia zapasowa. Jedna osoba edytuje mecz, pozostali mają podgląd, a ulubione zdarzenia są wspólne.
+Zasady dla Supabase autor zatwierdził 24.12.2026, a dostęp zmienił 25.12.2026. Są w "docs/BAZA.md": role, dostęp, tabele, konflikty wersji, przeniesienie danych i kopia zapasowa. Jedna osoba edytuje mecz, pozostali mają podgląd, a ulubione zdarzenia są wspólne.
 
 11. Przyszłe kierunki rozwoju
 

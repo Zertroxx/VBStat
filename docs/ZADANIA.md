@@ -15,7 +15,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 3. Zapis lokalny w przeglądarce: zdarzenia, skład meczowy i wersja formatu; "Błąd rotacji" i przypisywanie zawodnika lub drużyny na poziomie wyniku. **Status:** gotowe (23.12.2026).
 4. Odtwarzacz wideo: YouTube, lokalne MP4 i timestampy. Etapy są niżej.
 5. Poprawki historii, w tym przesunięte nagłówki kolumn. Porządki w CSS bez zmian w wyglądzie: **gotowe** (23.12.2026).
-6. Supabase: logowanie, role, drużyny i mecze w bazie. Zasady są w `BAZA.md`, przygotowanie to etap 8 zmian po audycie.
+6. Supabase: logowanie, role, drużyny i mecze w bazie, link dla oglądających. Zasady są w `BAZA.md`, przygotowanie to etap 8 zmian po audycie.
 7. Analizy i statystyki. Dane w podziale na rotacje i ustawienia są już wyliczane (`src/domain/replay.ts`).
 8. Widok na telefonie, na późniejszym etapie.
 9. Układ strony: ciaśniejszy, żeby film i rejestracja mieściły się na ekranie Full HD bez przewijania. **Status:** gotowe (24.12.2026). Dalsze prace nad wyglądem na późniejszym etapie, np. mały laptop.
@@ -189,23 +189,24 @@ Aplikacja zawsze zapisuje najpierw lokalnie, a wysyłanie do bazy będzie dział
 - **Poza zakresem:** samoczynny zapis. Klawiszy dla zawodników i akcji nie robimy (decyzja autora, 25.12.2026).
 
 **8D. Zmiany zawodników**
-- **Status:** w trakcie (projekt zaakceptowany 25.12.2026)
+- **Status:** gotowe (25.12.2026)
 - **Cel:** poprawne podpowiedzi, strefy i rotacje, gdy ktoś wejdzie na zmianę. Próba autora na prawdziwym secie pokazała, że bez tego podpowiedzi trzeba poprawiać ręcznie.
 - **Zasady:** `KONCEPCJA.md`, punkt 9.11.
 - **Zakres, w dwóch pull requestach:**
   1. Liczenie i testy, wersja 11 zapisu: gotowe (25.12.2026).
-  2. Do sprawdzenia przez autora. Ekran: przycisk „Zmiana zawodnika”, pytanie po zdarzeniu osoby spoza boiska, zmiany w historii.
+  2. Ekran: przycisk „Zmiana zawodnika”, pytanie po zdarzeniu osoby spoza boiska, zmiany w historii: gotowe (25.12.2026).
 - **Poza zakresem:** nowe systemy gry, kontrola przepisów, kilka ról jednej osoby w secie.
 - **Potem:** próba na całym meczu, zanim zapadnie decyzja o dalszych pracach.
 
 #### Dalsze etapy
-Plan zaakceptowany przez autora 24.12.2026. Nie jest zgodą na implementację: każdy etap wymaga osobnego polecenia. Zasady: `BAZA.md`.
+Plan zaakceptowany przez autora 24.12.2026, a etapy 9 i 11 zmienione 25.12.2026: oglądający korzystają z linku do drużyny zamiast kont. Nie jest zgodą na implementację: każdy etap wymaga osobnego polecenia. Zasady: `BAZA.md`.
 
 | Etap | Zakres |
 |---|---|
-| 9 | Logowanie kontem Google, zatwierdzanie kont, pierwszy admin, role, tabele drużyn i testy uprawnień w bazie |
+| 9 | Konta admina i statystyków (e-mail i hasło, bez rejestracji), pierwszy admin, tabele drużyn i zawodników, testy uprawnień w bazie |
 | 10 | Mecze w bazie z kontrolą wersji od pierwszego zapisu, lista meczów, kopia zapasowa z odtworzeniem, a dopiero po niej przeniesienie danych |
-| 11 | Udostępnianie i widok obserwatora. Publikacja techniczna może być wcześniej, gdy logowanie i zabezpieczenia są gotowe. Zaproszenia dopiero po testach dostępu |
+| 11A | Link do drużyny: tworzenie, wymiana, wyłączanie i zakres dat; udostępnianie meczów; podgląd meczów i statystyk, wygodny na telefonie; ukrywanie zawodnika. Publikacja techniczna może być wcześniej, gdy logowanie i zabezpieczenia są gotowe. Linki rozsyłamy dopiero po testach dostępu |
+| 11B | Nagrania z klikanymi czasami dla oglądających, włączane osobno dla drużyny |
 | 12 | Statystyki i analizy. Najpierw wspólnie ustalone definicje i wzory |
 
 ### Odtwarzacz wideo i timestampy
