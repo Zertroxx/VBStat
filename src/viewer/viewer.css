@@ -1,0 +1,283 @@
+/* Strona dla oglądających. Najpierw telefon, a niżej szeroki ekran. */
+@import '../styles/controls.css';
+@import '../styles/teams.css';
+@import '../styles/stats.css';
+
+.viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 100vh;
+  padding: 16px;
+}
+
+.viewer p,
+.viewer h1,
+.viewer h2 {
+  margin: 0;
+}
+
+.viewer h1 {
+  font-size: 28px;
+  overflow-wrap: anywhere;
+}
+
+.viewer > header > p,
+.viewer > p {
+  margin-top: 6px;
+  color: #a9b6c8;
+  font-size: 15px;
+}
+
+.viewer .viewer-app {
+  color: #a9b6c8;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.viewer-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 520px;
+  padding: 20px;
+}
+
+.viewer-notice p {
+  color: #b7c4d6;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.viewer-notice .secondary-button {
+  min-height: 44px;
+  font-size: 15px;
+}
+
+/* --- Lista meczów --- */
+
+.viewer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.viewer-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #35465c;
+  border-radius: 12px;
+  background: #191e26;
+  color: #edf0f5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.viewer-card:hover {
+  background: #202d3f;
+}
+
+.viewer-card.selected {
+  border-color: #58a6ff;
+  background: #23466a;
+  box-shadow: inset 0 0 0 1px #58a6ff;
+}
+
+.viewer-card strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+
+.viewer-card b {
+  font-size: 28px;
+}
+
+.viewer-date,
+.viewer-scores {
+  color: #b7c4d6;
+  font-size: 14px;
+}
+
+.viewer-date em {
+  color: #ffc98a;
+  font-style: normal;
+}
+
+.viewer-scores {
+  display: block;
+  margin-top: 6px;
+}
+
+/* --- Jeden mecz --- */
+
+.viewer-match {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.viewer-back {
+  min-height: 44px;
+  padding: 0 12px 0 0;
+  border: none;
+  background: none;
+  color: #a9d0ff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.viewer-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.viewer-title h2 {
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+
+.viewer-title b {
+  font-size: 28px;
+}
+
+.viewer .viewer-match > header > .viewer-date {
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+.viewer .choice-button {
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.viewer .stats-filters {
+  margin: 0;
+}
+
+.viewer .stats-heading {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+/* Telefon: wybór i tabela przewijają się w bok, a nazwiska zostają na miejscu */
+@media (max-width: 899px) {
+  .viewer .stats-filters {
+    flex-flow: column nowrap;
+    gap: 10px;
+    margin-inline: -16px;
+  }
+
+  .viewer .stats-filters > div {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-inline: 16px;
+    scrollbar-width: none;
+  }
+
+  .viewer .stats-filters .choice-button {
+    flex-shrink: 0;
+  }
+
+  .viewer .team-panel {
+    padding: 14px 12px;
+  }
+
+  .viewer .stats-scroll {
+    margin-inline: -12px;
+  }
+
+  /* Osobne ramki komórek, bo wspólne nie zostają z nieruchomą kolumną */
+  .viewer .stats-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 16px;
+  }
+
+  .viewer .stats-table th,
+  .viewer .stats-table td {
+    height: 48px;
+    padding: 0 8px;
+  }
+
+  .viewer .stats-table thead th {
+    height: 38px;
+    font-size: 13px;
+  }
+
+  .viewer .stats-scroll .stats-table th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    padding-left: 12px;
+    border-right: 1px solid #35465c;
+    background: #191e26;
+  }
+
+  .viewer .stats-scroll .stats-name {
+    max-width: 114px;
+    overflow-wrap: break-word;
+    white-space: normal;
+  }
+}
+
+/* Laptop: lista meczów po lewej, statystyki po prawej */
+.viewer.wide {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 14px 16px;
+  padding: 16px 20px;
+}
+
+.viewer.wide > header {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: baseline;
+  gap: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #303640;
+}
+
+.viewer.wide > header h1 {
+  font-size: 22px;
+}
+
+.viewer.wide > header p {
+  margin: 0;
+}
+
+.viewer.wide .viewer-title {
+  justify-content: flex-start;
+}
+
+.viewer.wide .viewer-card {
+  padding: 12px 14px;
+}
+
+.viewer.wide .viewer-card strong {
+  font-size: 16px;
+}
+
+.viewer.wide .viewer-card b {
+  font-size: 20px;
+}
+
+.viewer.wide .viewer-scores {
+  font-size: 13px;
+}
+
+.viewer.wide .choice-button {
+  min-height: 38px;
+  font-size: 13px;
+}

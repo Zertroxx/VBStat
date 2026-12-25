@@ -844,7 +844,7 @@ Zatwierdzona przez autora 25.12.2026 (etap 10E). Zabezpieczenie na wyjątkowe sy
 
 10.7. Udostępnianie do oglądania
 
-Zatwierdzone przez autora 25.12.2026 (etap 11). Zasady dostępu są w "docs/BAZA.md", punkt 1. Strona dla oglądających i publiczny adres powstaną w następnych krokach.
+Zatwierdzone przez autora 25.12.2026 (etap 11). Zasady dostępu są w "docs/BAZA.md", punkt 1. Publiczny adres powstanie w następnym kroku.
 
 - link tworzy, kopiuje, wymienia i wyłącza admin na ekranie drużyn, dla każdej drużyny osobno; wymiana i wyłączenie wymagają potwierdzenia;
 - obok linku widać, ile meczów drużyny jest przez niego widocznych, i można podać zakres dat;
@@ -852,6 +852,16 @@ Zatwierdzone przez autora 25.12.2026 (etap 11). Zasady dostępu są w "docs/BAZA
 - gdy udostępnionego meczu nie widać przez link, lista mówi dlaczego: drużyna nie ma linku, mecz nie ma daty albo jest poza zakresem;
 - zawodnika ukrywa i przywraca admin w jego edycji; statystyk widzi, że jest ukryty;
 - wszystkie te zmiany wymagają internetu i działają od razu.
+
+Strona dla oglądających, pod adresem z linku:
+
+- pokazuje udostępnione mecze drużyny i te same statystyki co aplikacja; niczego nie da się na niej zmienić;
+- na telefonie najpierw jest lista meczów, a po wybraniu statystyki; tabela przewija się w bok, a nazwiska zostają na miejscu;
+- na laptopie lista jest obok statystyk i od razu otwiera się najnowszy mecz;
+- "Wstecz" w przeglądarce wraca do listy, a odświeżenie zostawia otwarty mecz i pokazuje poprawki;
+- ukryty zawodnik jest na końcu listy, bez numeru;
+- gdy nie ma czego pokazać, strona mówi dlaczego: nieaktualny link, brak meczów, brak internetu albo chwilowo niedostępna baza;
+- admin otwiera ją przyciskiem "Zobacz jako oglądający" przy linku drużyny.
 
 11. Przyszłe kierunki rozwoju
 

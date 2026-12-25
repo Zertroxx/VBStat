@@ -31,7 +31,9 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `domain/suggestions.ts`: podpowiadana następna akcja, zawodnik i kolejność koszulek.
 - `domain/recordings.ts`: nagrania seta, zbiorcza lista meczu i moment w nagraniu.
 - `components/MainMenu.tsx`: menu główne.
-- `components/StatsScreen.tsx`: statystyki bieżącego meczu.
+- `components/StatsScreen.tsx`: ekran statystyk bieżącego meczu.
+- `components/MatchStatsView.tsx`: tabele statystyk, wspólne dla aplikacji i strony dla oglądających.
+- `viewer/`: strona dla oglądających (`ogladaj.html`), osobna od aplikacji: `Viewer.tsx` (widok), `sharedReader.ts` (odczyt przez link), `useViewerPage.ts` (kod z adresu i otwarty mecz), `viewer.css`.
 - `components/TeamsScreen.tsx`: ekran drużyn: lista drużyn i zawodników.
 - `components/PlayerForm.tsx`: edycja zawodnika i jego okresów.
 - `components/AddPlayers.tsx`: dodawanie zawodników do drużyny.
@@ -202,7 +204,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Skróty klawiszowe rejestracji zdarzeń (6).
 
 ### Dane (1, 10)
-- Strona dla oglądających i publiczny adres (11A). Link można już utworzyć, ale nie ma jeszcze strony, którą otwiera. Zasady są w `BAZA.md`.
+- Publiczny adres (11A). Strona dla oglądających już jest, ale działa tylko na komputerze, na którym uruchomiono aplikację. Zasady są w `BAZA.md`.
 - Przypisywanie statystyków do drużyn w aplikacji: na razie w panelu Supabase.
 
 ### Późniejsze etapy (11)
