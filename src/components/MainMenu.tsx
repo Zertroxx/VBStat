@@ -11,10 +11,12 @@ interface MainMenuProps {
   accountBar: ReactNode;
   notice: string | null;
   matchListStatus: string | null; // null: bez logowania nie ma listy meczów
+  backupStatus: string | null; // null: kopię bazy pobiera tylko admin
   onOpenMatch: () => void;
   onOpenMatches: () => void;
   onOpenTeams: () => void;
   onOpenStats: () => void;
+  onOpenBackup: () => void;
 }
 
 interface TileProps {
@@ -50,10 +52,12 @@ function MainMenu({
   accountBar,
   notice,
   matchListStatus,
+  backupStatus,
   onOpenMatch,
   onOpenMatches,
   onOpenTeams,
   onOpenStats,
+  onOpenBackup,
 }: MainMenuProps) {
   return (
     <div className="app main-menu">
@@ -113,6 +117,14 @@ function MainMenu({
             onOpen={onOpenStats}
           />
         </div>
+        {backupStatus !== null && (
+          <div className="menu-extra">
+            <button className="secondary-button" onClick={onOpenBackup}>
+              Kopia zapasowa
+            </button>
+            <span>{backupStatus}</span>
+          </div>
+        )}
       </main>
     </div>
   );

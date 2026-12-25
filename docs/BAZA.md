@@ -1,6 +1,6 @@
 # VBStat: baza danych, dostęp i zapis
 
-Zasady zatwierdzone przez autora 24.12.2026 jako podstawa pracy z Supabase, z dostępem zmienionym 25.12.2026. **Po zalogowaniu aplikacja używa bazy do drużyn i meczów (etapy 9–10D).** Bez logowania wszystko jest tylko w przeglądarce. Tabele i reguły dostępu są w projekcie Supabase i w `supabase/migrations/`. Etapy są w `ZADANIA.md`, a zasady siatkarskie w `KONCEPCJA.md`.
+Zasady zatwierdzone przez autora 24.12.2026 jako podstawa pracy z Supabase, z dostępem zmienionym 25.12.2026. **Po zalogowaniu aplikacja używa bazy do drużyn i meczów (etapy 9–10E).** Bez logowania wszystko jest tylko w przeglądarce. Tabele i reguły dostępu są w projekcie Supabase i w `supabase/migrations/`. Etapy są w `ZADANIA.md`, a zasady siatkarskie w `KONCEPCJA.md`.
 
 ## 1. Role i dostęp
 

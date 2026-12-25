@@ -15,7 +15,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 3. Zapis lokalny w przeglądarce: zdarzenia, skład meczowy i wersja formatu; "Błąd rotacji" i przypisywanie zawodnika lub drużyny na poziomie wyniku. **Status:** gotowe (23.12.2026).
 4. Odtwarzacz wideo: YouTube, lokalne MP4 i timestampy. Etapy są niżej.
 5. Poprawki historii, w tym przesunięte nagłówki kolumn. Porządki w CSS bez zmian w wyglądzie: **gotowe** (23.12.2026).
-6. Supabase: logowanie, role, drużyny i mecze w bazie, link dla oglądających. Zasady są w `BAZA.md`. **Status:** w toku; gotowe są etapy 9A–10D, następny jest 10E.
+6. Supabase: logowanie, role, drużyny i mecze w bazie, link dla oglądających. Zasady są w `BAZA.md`. **Status:** w toku; gotowe są etapy 9A–10D, a 10E czeka na sprawdzenie przez autora.
 7. Analizy i statystyki. Dane w podziale na rotacje i ustawienia są już wyliczane (`src/domain/replay.ts`).
 8. Widok na telefonie, na późniejszym etapie.
 9. Układ strony: ciaśniejszy, żeby film i rejestracja mieściły się na ekranie Full HD bez przewijania. **Status:** gotowe (24.12.2026). Dalsze prace nad wyglądem na późniejszym etapie, np. mały laptop.
@@ -224,7 +224,7 @@ Plan zaakceptowany przez autora 24.12.2026, a etapy 9 i 11 zmienione 25.12.2026:
 
 **Etap 10. Mecze i drużyny w bazie**
 
-Plan zaakceptowany przez autora 25.12.2026. Zasady: `BAZA.md`, punkty 2–5. Każda część to osobny pull request. Przed 10B, 10C i 10D powstaje projekt wyglądu do akceptacji.
+Plan zaakceptowany przez autora 25.12.2026. Zasady: `BAZA.md`, punkty 2–5. Każda część to osobny pull request. Przed 10B, 10C, 10D i ekranem 10E powstaje projekt wyglądu do akceptacji.
 
 | Część | Zakres | Status |
 |---|---|---|
@@ -232,7 +232,7 @@ Plan zaakceptowany przez autora 25.12.2026. Zasady: `BAZA.md`, punkty 2–5. Ka�
 | 10B | Po zalogowaniu drużyny i zawodnicy z bazy. Mecz korzysta z przeglądarki do 10C | gotowe (25.12.2026) |
 | 10C | Zapis meczu w tle, stan wysyłania, przejęcie edycji i konflikty. Listę pozostałych meczów dodał etap 10D | gotowe (25.12.2026) |
 | 10D | Lista meczów, otwieranie, nowy mecz obok poprzednich, usuwanie przez admina | gotowe (25.12.2026) |
-| 10E | Kopia zapasowa do pliku i sprawdzone odtworzenie. Najpierw funkcje bazy, potem ekran, w osobnych pull requestach | w toku: funkcje bazy do sprawdzenia |
+| 10E | Kopia zapasowa do pliku i sprawdzone odtworzenie. Najpierw funkcje bazy, potem ekran, w osobnych pull requestach | funkcje bazy gotowe (25.12.2026), ekran do sprawdzenia przez autora |
 | 10F | Próba odtworzenia całej bazy z kopii, czyszczenie bazy testowej i przeniesienie prawdziwych danych, za zgodą autora | do zrobienia |
 
 Działanie gotowych części opisuje `KONCEPCJA.md`, punkt 10.4, a ograniczenia `STAN.md`.

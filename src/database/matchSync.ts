@@ -69,7 +69,8 @@ export interface MatchSync {
   // Odrzucona wersja trafia do onRejected, zanim zniknie.
   resolve(choice: 'remote' | 'local', onRejected: (match: Match) => void): Promise<void>;
   saveAgain(): Promise<void>; // mecz usunięty z bazy
-  // Przed wylogowaniem. false: coś zostało niewysłane.
+  unsent(): Match[]; // mecze ze zmianami, których nie ma w bazie
+  // Wysyła wszystko, np. przed wylogowaniem. false: coś zostało niewysłane.
   finish(): Promise<boolean>;
   forgetSent(): void; // po wylogowaniu
 }
@@ -675,6 +676,8 @@ export function createMatchSync(
         await flush();
       }
     },
+
+    unsent: () => copies.pending().flatMap(({ id }) => copies.readMatch(id) ?? []),
 
     async finish() {
       await flush();

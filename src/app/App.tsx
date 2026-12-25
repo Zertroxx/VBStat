@@ -3,6 +3,8 @@ import type { Accounts } from '../account/accounts';
 import { supabaseAccounts } from '../account/supabaseAccounts';
 import { createMatchSync } from '../database/matchSync';
 import type { MatchSync } from '../database/matchSync';
+import { supabaseBackup } from '../database/remoteBackup';
+import type { RemoteBackup } from '../database/remoteBackup';
 import { supabaseMatches } from '../database/remoteMatches';
 import { supabaseTeams } from '../database/remoteTeams';
 import type { RemoteTeams } from '../database/remoteTeams';
@@ -19,11 +21,13 @@ function App({
   stores = browserStores,
   accounts = supabaseAccounts,
   databaseTeams = supabaseTeams,
+  databaseBackup = supabaseBackup,
   createSync = syncWithSupabase,
 }: {
   stores?: Stores;
   accounts?: Accounts;
   databaseTeams?: RemoteTeams;
+  databaseBackup?: RemoteBackup;
   createSync?: (userId: string) => MatchSync;
 }) {
   const accountState = useSyncExternalStore(accounts.subscribe, accounts.getState);
@@ -44,6 +48,7 @@ function App({
       accounts={accounts}
       accountState={accountState}
       databaseTeams={databaseTeams}
+      databaseBackup={databaseBackup}
       createSync={createSync}
     />
   );
