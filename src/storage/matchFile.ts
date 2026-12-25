@@ -11,7 +11,7 @@ const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const twoDigits = (value: number) => String(value).padStart(2, '0');
 
 // Np. "vbstat-mecz-2026-12-24-1805.json". Czas odróżnia kolejne kopie.
-export function matchFileName(date: Date, name = 'mecz'): string {
+export function fileName(date: Date, name = 'mecz'): string {
   const day = [date.getFullYear(), twoDigits(date.getMonth() + 1), twoDigits(date.getDate())];
   return `vbstat-${name}-${day.join('-')}-${twoDigits(date.getHours())}${twoDigits(date.getMinutes())}.json`;
 }
@@ -19,11 +19,14 @@ export function matchFileName(date: Date, name = 'mecz'): string {
 // Zapisuje mecz na dysku tak jak każdy pobrany plik.
 export function exportMatch(match: Match, name?: string) {
   const now = new Date();
-  const text = serializeMatch(match, { exportedAt: now.toISOString() });
+  downloadFile(fileName(now, name), serializeMatch(match, { exportedAt: now.toISOString() }));
+}
+
+export function downloadFile(name: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = matchFileName(now, name);
+  link.download = name;
   link.click();
   // Przeglądarka musi zdążyć rozpocząć pobieranie.
   setTimeout(() => URL.revokeObjectURL(url), 10_000);

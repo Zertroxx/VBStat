@@ -831,6 +831,16 @@ Zatwierdzone przez autora 25.12.2026 (etap 10D). Lista jest dostępna tylko po z
 - usuwa tylko admin, po potwierdzeniu i z możliwością zapisu do pliku; usuniętego meczu nie da się przywrócić;
 - bez internetu widać tylko mecze zapisane w tej przeglądarce i nie da się ich usuwać.
 
+10.6. Kopia zapasowa
+
+Zatwierdzona przez autora 25.12.2026 (etap 10E). Zabezpieczenie na wyjątkowe sytuacje: pomyłkowe usunięcie meczu, kłopot z projektem Supabase albo zmiana dostawcy bazy. Zasady odtwarzania są w "docs/BAZA.md", punkt 5:
+
+- ekran widzi tylko zalogowany admin; otwiera go mały przycisk pod kafelkami menu, obok daty ostatniej kopii z tej przeglądarki;
+- pobranie zapisuje całą bazę do pliku; gdy jakiś mecz czeka na wysłanie, aplikacja najpierw proponuje go wysłać;
+- odtworzenie pokazuje przed zapisem, co zostanie dodane, ile już jest w bazie i co się różni; dodaje tylko brakujące dane i tylko po potwierdzeniu;
+- gdy odpowiedź na zapis nie dotrze, aplikacja mówi, że wynik jest niepewny; ponowne wczytanie tego samego pliku to rozstrzyga i niczego nie dubluje;
+- plik z uszkodzonym meczem jest odrzucany w całości.
+
 11. Przyszłe kierunki rozwoju
 
 Poniższe funkcje są pomysłami na kolejne etapy projektu, a nie wymaganiami do natychmiastowej implementacji. Wyjątkiem jest obsługa nagrań (11.4): YouTube, timestampy oraz eksport i import meczu są już wdrożone, a lokalne pliki MP4 odłożono na później.

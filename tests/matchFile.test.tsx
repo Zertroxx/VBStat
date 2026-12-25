@@ -3,7 +3,7 @@ import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addRecording, createRecording, createVideoMark } from '../src/domain/recordings';
 import { addEvent, finishSet } from '../src/domain/setOperations';
-import { matchFileName, readMatchFile } from '../src/storage/matchFile';
+import { fileName, readMatchFile } from '../src/storage/matchFile';
 import { FORMAT_VERSION, serializeMatch } from '../src/storage/matchFormat';
 import {
   BACKUP_KEY,
@@ -68,7 +68,7 @@ const current = () => loadMatch().match;
 
 describe('plik meczu', () => {
   it('ma w nazwie datę i godzinę', () => {
-    expect(matchFileName(new Date(2026, 0, 5, 8, 3))).toBe('vbstat-mecz-2026-01-05-0803.json');
+    expect(fileName(new Date(2026, 0, 5, 8, 3))).toBe('vbstat-mecz-2026-01-05-0803.json');
   });
 
   it('odczytuje mecz bez zmian razem z cofaniem i datą zapisu', async () => {

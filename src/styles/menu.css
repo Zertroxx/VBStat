@@ -91,3 +91,13 @@
 .menu-tile:disabled .menu-status {
   color: #9aa8bb;
 }
+
+/* Rzadko używane, pod kafelkami */
+.menu-extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  color: #a9b6c8;
+  font-size: 14px;
+}

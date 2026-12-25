@@ -1,5 +1,6 @@
 // Kopia zapasowa całej bazy i jej odtworzenie (docs/BAZA.md, punkt 5).
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { readBackupFile } from '../../src/storage/backupFile';
 import { readMatch, serializeMatch } from '../../src/storage/matchFormat';
 import type { Match } from '../../src/types';
 import { newId } from '../../src/utils/ids';
@@ -174,6 +175,11 @@ describe('kopia i odtworzenie', () => {
     const backup = await exportBackup();
     expect(backup).toMatchObject({ teams: [], players: [], memberships: [], matches: [] });
     expect((await restore(backup)).matches).toMatchObject({ added: [], same: 0 });
+  });
+
+  it('aplikacja przyjmuje plik z taką kopią', async () => {
+    const backup = await exportBackup();
+    expect(await readBackupFile(new File([JSON.stringify(backup)], 'kopia.json'))).toEqual(backup);
   });
 
   it('kopia nie zawiera adresów e-mail, ról ani tego, kto edytuje', async () => {

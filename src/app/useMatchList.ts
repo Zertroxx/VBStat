@@ -63,6 +63,7 @@ export function useMatchList(
   return {
     connection,
     entries,
+    listedCount: connection === 'ready' ? (answer.listed?.length ?? null) : null, // ile jest w bazie
     reload,
     // Od razu po usunięciu, zanim przyjdzie nowa lista.
     forget: (id: Id) =>

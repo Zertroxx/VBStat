@@ -73,6 +73,10 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `database/matchSync.ts`: zapis meczów zalogowanej osoby: kolejka wysyłania, zajęcie meczu i pytania o wersje.
 - `database/matchCopies.ts`: mecze zalogowanej osoby w tej przeglądarce i ich numer zmiany.
 - `database/remoteMatches.ts`: pytania o mecze wysyłane do bazy.
+- `database/remoteBackup.ts`: pobranie i odtworzenie kopii całej bazy.
+- `storage/backupFile.ts`: plik kopii, jego sprawdzenie i data ostatniej kopii.
+- `utils/backupText.ts`: opis tego, co kopia doda i czym różni się od bazy.
+- `components/BackupScreen.tsx`: ekran kopii zapasowej.
 - `components/MatchQuestion.tsx`: przejęcie edycji, dwie wersje i mecz usunięty z bazy.
 - `components/MatchesScreen.tsx`: lista meczów, ich otwieranie i usuwanie.
 - `components/DraftWarning.tsx`: pytanie o niezapisany szkic akcji przed przejściem do innego meczu.
@@ -127,7 +131,7 @@ Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, p
 Korekta rotacji jest punktem kontrolnym: od niej liczenie zaczyna się od zapisanej rotacji i zagrywającego. Dlatego zmiany przed nią nie wpływają na rotacje za nią. Punkty i korekty wyniku sumują się przez cały set.
 
 ## Obecny etap
-Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używane na laptopie. Do tego podstawowe statystyki bieżącego meczu. Po zalogowaniu drużyny i mecze są w bazie Supabase, a bez logowania tylko w przeglądarce (etapy 9A–10D). Baza jest na razie testowa. Następna jest kopia zapasowa (10E), a analizy i widok mobilny są planowane na później.
+Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używane na laptopie. Do tego podstawowe statystyki bieżącego meczu. Po zalogowaniu drużyny i mecze są w bazie Supabase, a bez logowania tylko w przeglądarce (etapy 9A–10E). Baza jest na razie testowa. Następne jest przeniesienie prawdziwych danych (10F), a analizy i widok mobilny są planowane na później.
 
 ## Zaimplementowane
 - Logowanie admina i statystyków e-mailem i hasłem; w menu konto, rola, źródło danych i wylogowanie. Zapamiętane konto działa bez internetu, a wygaśnięcie logowania nie przerywa rejestrowania (10.4).
@@ -136,6 +140,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Zapis meczu w bazie po zalogowaniu: najpierw w przeglądarce, a ok. 3 sekundy po ostatniej zmianie w bazie. Stan zapisu jest w górnym pasku. Zmiany bez internetu, także w kilku meczach, czekają na wysłanie (10.4).
 - Jeden komputer edytuje mecz: pytanie o przejęcie edycji, porównanie dwóch wersji z pobraniem odrzuconej do pliku i pytanie o mecz usunięty z bazy (10.4).
 - Przegląd meczów po zalogowaniu: wyniki setów, wybór drużyny, otwieranie, statystyki, nowy mecz bez zastępowania poprzedniego i usuwanie przez admina (10.5).
+- Kopia zapasowa całej bazy dla admina: pobranie do pliku, podgląd pliku i dodanie z niego brakujących danych (10.6).
 - Wylogowanie wysyła ostatnie zmiany i uprzedza, gdy coś zostało niewysłane (10.4).
 - Menu główne z modułami; „Wstecz” w przeglądarce, odświeżanie bez utraty miejsca, film zatrzymany po wyjściu z meczu (4.3).
 - Statystyki bieżącego meczu lub jednego seta: podsumowanie, tabela każdego elementu, punkty w rotacjach i pochodzenie wyniku. Same liczby, bez procentów (11.1).
@@ -194,7 +199,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Skróty klawiszowe rejestracji zdarzeń (6).
 
 ### Dane (1, 10)
-- Ekran kopii zapasowej całej bazy (10E; funkcje bazy są przygotowane), przeniesienie danych z przeglądarki (10F) oraz link do drużyny (11A). Zasady są zatwierdzone w `BAZA.md`.
+- Przeniesienie danych z przeglądarki (10F) oraz link do drużyny (11A). Zasady są zatwierdzone w `BAZA.md`.
 - Udostępnianie meczu i ukrywanie zawodnika przed oglądającymi: baza ma na to miejsce, ekranów jeszcze nie ma (11A).
 - Przypisywanie statystyków do drużyn w aplikacji: na razie w panelu Supabase.
 
@@ -229,7 +234,8 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Komputer, któremu odebrano edycję, dowiaduje się o tym dopiero przy następnym zapisie albo po powrocie do karty.
 - Po pobraniu z bazy innej wersji meczu historia cofania jest pusta, a aplikacja jeszcze o tym nie informuje, choć wymaga tego `BAZA.md` (punkt 3).
 - Mecz z osobą lub drużyną, której nie ma w bazie, nie wyśle się. Powód widać na ekranie „Dane meczu”, a zmiany zostają w przeglądarce.
-- Plan Free nie robi kopii bazy. Do czasu 10E kopią jest eksport meczu do pliku.
+- Plan Free nie robi kopii bazy, a aplikacja nie robi jej sama ani o niej nie przypomina. Admin pobiera ją ręcznie.
+- Odtworzenie nie cofa zmian w meczu, który nadal jest w bazie. Wybór wersji z kopii ma powstać w 10F.
 
 ## Ograniczenia pracy bez logowania
 - Mecz i lista drużyn są tylko w tej przeglądarce i znikną po wyczyszczeniu jej danych, chyba że mecz wyeksportowano do pliku. Listy drużyn w pliku nie ma.

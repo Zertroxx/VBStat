@@ -4,6 +4,7 @@ import type { PanelInsertion } from '../components/ActionPanel';
 import EventHistory from '../components/EventHistory';
 import type { Insertion } from '../components/EventHistory';
 import { InsertionBanner, InsertionPreview } from '../components/InsertionPlace';
+import BackupScreen from '../components/BackupScreen';
 import AccountBar from '../components/AccountBar';
 import FirstTeam from '../components/FirstTeam';
 import DraftWarning from '../components/DraftWarning';
@@ -77,9 +78,11 @@ import {
   updateOpponentEvent,
   updateSet,
 } from '../domain/setOperations';
+import { readLastBackup } from '../storage/backupFile';
 import { exportMatch, readMatchFile } from '../storage/matchFile';
 import type { Accounts, AccountState } from '../account/accounts';
 import type { MatchSync } from '../database/matchSync';
+import type { RemoteBackup } from '../database/remoteBackup';
 import type { RemoteTeams } from '../database/remoteTeams';
 import { addTeam } from '../domain/teamEdits';
 import type { Stores } from '../storage/stores';
@@ -107,6 +110,7 @@ import { getAssignee } from '../utils/assignment';
 import { countTeams } from '../utils/teamText';
 import { newId } from '../utils/ids';
 import { describeInsertion } from '../utils/insertionText';
+import { describeLastBackup } from '../utils/backupText';
 import { isTyping } from '../utils/keyboard';
 import { playerNames, PlayerNamesContext } from '../utils/playerNames';
 import { useVideo } from '../video/useVideo';
@@ -142,6 +146,7 @@ interface WorkspaceProps {
   accounts: Accounts;
   accountState: AccountState;
   databaseTeams: RemoteTeams;
+  databaseBackup: RemoteBackup;
   createSync: (userId: string) => MatchSync;
 }
 
@@ -153,6 +158,7 @@ function Workspace({
   accounts,
   accountState,
   databaseTeams,
+  databaseBackup,
   createSync,
 }: WorkspaceProps) {
   // Mecz, który zastąpi bieżący, jeśli użytkownik się zgodzi.
@@ -230,15 +236,18 @@ function Workspace({
   const matchQuestion = syncState?.question ?? null;
   const isQuestionVisible =
     matchQuestion !== null && (screens.screen === 'match' || screens.screen === 'details');
+  const canBackUp = sync !== null && isAdmin; // także: nadal zalogowany
+  const isBackupVisible = screens.screen === 'backup' && canBackUp;
   const isMatchVisible = screens.screen === 'match' && hasMatch && !isQuestionVisible;
   const isMenuVisible =
     screens.screen === 'menu' ||
     (screens.screen === 'login' && !isLoginVisible) ||
     (screens.screen === 'matches' && !sync) ||
+    (screens.screen === 'backup' && !canBackUp) ||
     (!hasMatch && ['match', 'details', 'stats'].includes(screens.screen));
   const [isAnswering, setIsAnswering] = useState(false);
   const isListVisible = screens.screen === 'matches' && sync !== null;
-  const matchList = useMatchList(sync, syncState, isListVisible, isSignedIn);
+  const matchList = useMatchList(sync, syncState, isListVisible || isBackupVisible, isSignedIn);
 
   const isMatchOpen = screens.screen === 'match' && hasMatch;
   useEffect(() => {
@@ -1371,7 +1380,24 @@ function Workspace({
             openFromMenu('matches');
           }}
           onOpenTeams={() => openFromMenu('teams')}
+          backupStatus={canBackUp ? describeLastBackup(readLastBackup()) : null}
           onOpenStats={() => openFromMenu('stats')}
+          onOpenBackup={() => openFromMenu('backup')}
+        />
+      )}
+      {isBackupVisible && (
+        <BackupScreen
+          remote={databaseBackup}
+          teamData={remoteTeams.connection === 'ready' ? remoteTeams.data : null}
+          matchCount={matchList.listedCount}
+          findUnsent={sync.unsent}
+          onSend={sync.finish}
+          onRestored={() => {
+            void remoteTeams.reload();
+            matchList.reload();
+          }}
+          onMatches={() => screens.open('matches')}
+          onMenu={() => screens.open('menu')}
         />
       )}
       {isListVisible && (
