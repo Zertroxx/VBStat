@@ -131,7 +131,7 @@ Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, p
 Korekta rotacji jest punktem kontrolnym: od niej liczenie zaczyna się od zapisanej rotacji i zagrywającego. Dlatego zmiany przed nią nie wpływają na rotacje za nią. Punkty i korekty wyniku sumują się przez cały set.
 
 ## Obecny etap
-Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używane na laptopie. Do tego podstawowe statystyki bieżącego meczu. Po zalogowaniu drużyny i mecze są w bazie Supabase, a bez logowania tylko w przeglądarce (etapy 9A–10E). Baza jest na razie testowa. Następne jest przeniesienie prawdziwych danych (10F), a analizy i widok mobilny są planowane na później.
+Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używane na laptopie. Do tego podstawowe statystyki bieżącego meczu. Po zalogowaniu drużyny i mecze są w bazie Supabase, a bez logowania tylko w przeglądarce (etapy 9A–10F). W bazie są prawdziwe drużyny i osobna drużyna testowa do prób. Następny jest link do drużyny (11A), a analizy i widok mobilny są planowane na później.
 
 ## Zaimplementowane
 - Logowanie admina i statystyków e-mailem i hasłem; w menu konto, rola, źródło danych i wylogowanie. Zapamiętane konto działa bez internetu, a wygaśnięcie logowania nie przerywa rejestrowania (10.4).
@@ -199,7 +199,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Skróty klawiszowe rejestracji zdarzeń (6).
 
 ### Dane (1, 10)
-- Przeniesienie danych z przeglądarki (10F) oraz link do drużyny (11A). Zasady są zatwierdzone w `BAZA.md`.
+- Link do drużyny (11A). Zasady są zatwierdzone w `BAZA.md`.
 - Udostępnianie meczu i ukrywanie zawodnika przed oglądającymi: baza ma na to miejsce, ekranów jeszcze nie ma (11A).
 - Przypisywanie statystyków do drużyn w aplikacji: na razie w panelu Supabase.
 
@@ -235,7 +235,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Po pobraniu z bazy innej wersji meczu historia cofania jest pusta, a aplikacja jeszcze o tym nie informuje, choć wymaga tego `BAZA.md` (punkt 3).
 - Mecz z osobą lub drużyną, której nie ma w bazie, nie wyśle się. Powód widać na ekranie „Dane meczu”, a zmiany zostają w przeglądarce.
 - Plan Free nie robi kopii bazy, a aplikacja nie robi jej sama ani o niej nie przypomina. Admin pobiera ją ręcznie.
-- Odtworzenie nie cofa zmian w meczu, który nadal jest w bazie. Wybór wersji z kopii ma powstać w 10F.
+- Odtworzenie nie cofa zmian w meczu, który nadal jest w bazie. Wyboru wersji z kopii nie ma (decyzja autora z 25.12.2026, 10F).
 
 ## Ograniczenia pracy bez logowania
 - Mecz i lista drużyn są tylko w tej przeglądarce i znikną po wyczyszczeniu jej danych, chyba że mecz wyeksportowano do pliku. Listy drużyn w pliku nie ma.
@@ -246,7 +246,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Mecz bez daty pokazuje do wyboru wszystkich zawodników drużyny, także byłych, bo nie wiadomo, kiedy się odbył. Datę można wpisać na ekranie „Dane meczu”.
 
 ## Ograniczenia pliku meczu
-- Plik zawiera drużynę i zawodników tego meczu, ale nie całą listę drużyn. Zawodników drużyny nieznanej na danym komputerze nie da się tam dodać do składu. Uzupełnianie listy drużyn z pliku odłożono do przeniesienia danych do bazy (10F, 4.4).
+- Plik zawiera drużynę i zawodników tego meczu, ale nie całą listę drużyn. Zawodników drużyny nieznanej na danym komputerze nie da się tam dodać do składu. Uzupełnianie listy drużyn z pliku nie jest zaplanowane, bo po zalogowaniu drużyny są w bazie (4.4).
 - Ten sam plik z wersji 1–3 wczytany na dwóch komputerach dostanie na każdym inne ID meczu. ID zawodników będą takie same. Plik z wersji 4 zachowuje wszystkie ID.
 - Import nie łączy zmian z dwóch komputerów. Bez logowania nie ostrzega też, że plik jest starszy niż bieżący mecz; potwierdzenie pokazuje datę zapisu pliku. Po zalogowaniu inna wersja meczu z pliku nie nadpisze bazy bez pytania (10.4).
 

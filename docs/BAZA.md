@@ -1,6 +1,6 @@
 # VBStat: baza danych, dostęp i zapis
 
-Zasady zatwierdzone przez autora 24.12.2026 jako podstawa pracy z Supabase, z dostępem zmienionym 25.12.2026. **Po zalogowaniu aplikacja używa bazy do drużyn i meczów (etapy 9–10E).** Bez logowania wszystko jest tylko w przeglądarce. Tabele i reguły dostępu są w projekcie Supabase i w `supabase/migrations/`. Etapy są w `ZADANIA.md`, a zasady siatkarskie w `KONCEPCJA.md`.
+Zasady zatwierdzone przez autora 24.12.2026 jako podstawa pracy z Supabase, z dostępem zmienionym 25.12.2026. **Po zalogowaniu aplikacja używa bazy do drużyn i meczów (etapy 9–10F).** Bez logowania wszystko jest tylko w przeglądarce. Tabele i reguły dostępu są w projekcie Supabase i w `supabase/migrations/`. Etapy są w `ZADANIA.md`, a zasady siatkarskie w `KONCEPCJA.md`.
 
 ## 1. Role i dostęp
 
@@ -140,9 +140,11 @@ Okres przynależności zawodnika nie wpływa na to, co widać. Data „Od” sł
 |---|---|
 | ID nie ma w bazie | dodaje |
 | to samo ID i te same dane | pomija, więc przeniesienie można bezpiecznie powtórzyć |
-| to samo ID, różne dane | pokazuje obie wersje i pyta; bez decyzji w bazie nic się nie zmienia |
+| to samo ID, różne dane | pokazuje obie wersje, a w bazie nic się nie zmienia |
 | ta sama nazwa, inne ID | traktuje jako różne osoby lub drużyny i tylko o tym informuje |
 | starszy format | najpierw aktualizuje kopię, a oryginał zostaje bez zmian |
+
+Zakres przeniesienia (decyzje autora, 25.12.2026): tylko drużyny z zawodnikami i okresami, bez meczów. Admin robi to na ekranie „Kopia zapasowa” jednym przyciskiem i potwierdzeniem listy. Zapisuje je funkcja odtwarzania kopii, więc różniące się dane zostają w wersji z bazy i są tylko wypisane, bez wyboru. Drużyny z archiwum i niezmieniona drużyna początkowa nie są przenoszone.
 
 Nic nie jest scalane automatycznie po nazwach. Łączenie dwóch wpisów tej samej osoby to osobna decyzja na później.
 
@@ -157,7 +159,7 @@ Plan Free nie robi automatycznych kopii, dlatego:
 
 Zasady odtwarzania (zatwierdzone przez autora 25.12.2026):
 
-- **Tylko dodaje.** O tym, czy dana rzecz jest już w bazie, decyduje ID. Brakujące dane są dodawane, takie same pomijane, a różniące się zostają w wersji z bazy i trafiają na listę różnic. Wybór między wersjami powstanie w etapie 10F. Danych, których nie ma w kopii, odtworzenie nie rusza.
+- **Tylko dodaje.** O tym, czy dana rzecz jest już w bazie, decyduje ID. Brakujące dane są dodawane, takie same pomijane, a różniące się zostają w wersji z bazy i trafiają na listę różnic. Aplikacja nie pozwala wybrać między wersjami (decyzja autora, 25.12.2026). Danych, których nie ma w kopii, odtworzenie nie rusza.
 - **Mecz jest całością.** Akcje z dwóch wersji nie są łączone. Inne udostępnienie meczu też jest różnicą.
 - **Wraca też to, co usunięto celowo** po zrobieniu kopii. Dlatego przed zapisem admin widzi listę i ją potwierdza.
 - **Okres gry** wpisany od nowa z tymi samymi danymi liczy się jako ten sam, a nakładający się na inny okres tej osoby w drużynie jest różnicą.

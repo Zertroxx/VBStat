@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type { Backup, BackupRefusal, RemoteBackup, RestorePlan } from '../database/remoteBackup';
 import { downloadBackup, readBackupFile, readLastBackup } from '../storage/backupFile';
 import type { BackupProblem } from '../storage/backupFile';
+import { teamsToMove } from '../storage/browserTeams';
 import { matchTitle } from '../storage/matchFile';
 import type { Match, TeamData } from '../types';
 import {
@@ -21,11 +22,13 @@ import { countPlayers, countTeams } from '../utils/teamText';
 interface BackupScreenProps {
   remote: RemoteBackup;
   teamData: TeamData | null; // z bazy; null: jeszcze nie wiadomo
+  browserTeams: TeamData; // używane bez logowania
   matchCount: number | null;
   findUnsent: () => Match[];
   onSend: () => Promise<boolean>; // false: coś zostało niewysłane
   onRestored: () => void;
   onMatches: () => void;
+  onTeams: () => void;
   onMenu: () => void;
 }
 
@@ -35,7 +38,7 @@ interface Problem {
 }
 
 interface Preview {
-  fileName: string;
+  fileName: string | null; // null: drużyny z tej przeglądarki, a nie plik
   backup: Backup;
   plan: RestorePlan;
   different: BackupLine[];
@@ -69,15 +72,15 @@ const REFUSALS: Record<BackupRefusal['kind'], Problem> = {
   },
   uncertain: {
     title: 'Nie wiadomo, czy dane się zapisały',
-    text: 'Wczytaj ten sam plik ponownie. Podgląd pokaże, czy czegoś brakuje, a nic się nie zdubluje.',
+    text: 'Powtórz to samo. Podgląd pokaże, czy czegoś brakuje, a nic się nie zdubluje.',
   },
   refused: {
     title: 'Baza odmówiła dostępu',
     text: 'Kopię pobiera i wczytuje tylko admin. Zaloguj się ponownie i spróbuj jeszcze raz.',
   },
   broken: {
-    title: 'Kopia jest uszkodzona albo niepełna',
-    text: 'Dane w pliku nie pasują do siebie. W bazie nic się nie zmieniło.',
+    title: 'Dane są uszkodzone albo niepełne',
+    text: 'Nie pasują do siebie, więc nie da się ich dodać. W bazie nic się nie zmieniło.',
   },
   failed: {
     title: 'Baza nie wykonała tej operacji',
@@ -112,15 +115,17 @@ function SkippedNote({ plan }: { plan: RestorePlan }) {
 }
 
 // Kopia zapasowa całej bazy, tylko dla admina: pobranie do pliku i dodanie
-// z niego tego, czego w bazie brakuje.
+// z niego albo z drużyn w przeglądarce tego, czego w bazie brakuje.
 function BackupScreen({
   remote,
   teamData,
+  browserTeams,
   matchCount,
   findUnsent,
   onSend,
   onRestored,
   onMatches,
+  onTeams,
   onMenu,
 }: BackupScreenProps) {
   const [view, setView] = useState<View>({ kind: 'start' });
@@ -179,28 +184,34 @@ function BackupScreen({
     }
   }
 
+  // Pokazuje, co by się zmieniło. Niczego nie zapisuje.
+  async function check(backup: Backup, fileName: string | null): Promise<Problem | null> {
+    const answer = await remote.plan(backup);
+    if (answer.kind !== 'ok') {
+      return REFUSALS[answer.kind];
+    }
+    const { plan } = answer;
+    let different: BackupLine[] = [];
+    if (PARTS.some((part) => plan[part].different.length > 0)) {
+      // Druga strona porównania: co jest teraz w bazie.
+      const current = await remote.read();
+      if (current.kind !== 'ok') {
+        return REFUSALS[current.kind];
+      }
+      different = differentLines(
+        backup, plan, current.backup, fileName === null ? 'w przeglądarce' : undefined
+      );
+    }
+    setView({ kind: 'preview', preview: { fileName, backup, plan, different } });
+    return null;
+  }
+
   const open = (file: File) =>
     run('Sprawdzanie pliku…', async () => {
       const backup = await readBackupFile(file);
-      if (typeof backup === 'string') {
-        return FILE_PROBLEMS[backup](file.name);
-      }
-      const answer = await remote.plan(backup);
-      if (answer.kind !== 'ok') {
-        return REFUSALS[answer.kind];
-      }
-      const { plan } = answer;
-      let different: BackupLine[] = [];
-      if (PARTS.some((part) => plan[part].different.length > 0)) {
-        // Druga strona porównania: co jest teraz w bazie.
-        const current = await remote.read();
-        if (current.kind !== 'ok') {
-          return REFUSALS[current.kind];
-        }
-        different = differentLines(backup, plan, current.backup);
-      }
-      setView({ kind: 'preview', preview: { fileName: file.name, backup, plan, different } });
-      return null;
+      return typeof backup === 'string'
+        ? FILE_PROBLEMS[backup](file.name)
+        : check(backup, file.name);
     });
 
   const restore = (preview: Preview) =>
@@ -222,13 +233,33 @@ function BackupScreen({
   }
 
   const isBusy = busy !== null;
-  const differentNote = (lines: BackupLine[]) =>
+  const toMove = teamData && teamsToMove(browserTeams, teamData);
+  const differentNote = ({ different: lines, fileName }: Preview) =>
     lines.length > 0 && (
       <p>
-        <strong>Różnią się od kopii:</strong> {lines.map(({ title }) => title).join('; ')}. W bazie
-        zostają obecne wersje.
+        <strong>Różnią się od {fileName === null ? 'przeglądarki' : 'kopii'}:</strong>{' '}
+        {lines.map(({ title }) => title).join('; ')}. W bazie zostają obecne wersje.
       </p>
     );
+
+  const moveView = toMove && (
+    <section className="team-panel backup-panel backup-result">
+      <h2>Przenieś drużyny z tej przeglądarki</h2>
+      <p>
+        <strong>{toMove.teams.map(({ name }) => name).join(', ')}</strong> (
+        {countPlayers(toMove.players.length)}). Są tylko w tej przeglądarce, w drużynach używanych bez
+        logowania. Mecze nie są przenoszone.
+      </p>
+      <button
+        className="primary-button"
+        disabled={isBusy}
+        onClick={() => void run('Sprawdzanie drużyn…', () => check(toMove, null))}
+      >
+        Przenieś drużyny
+      </button>
+      <p className="team-hint">Najpierw zobaczysz listę. Drużyny w przeglądarce zostaną bez zmian.</p>
+    </section>
+  );
 
   const startView = (
     <div className="details-layout backup-choices">
@@ -310,12 +341,13 @@ function BackupScreen({
   function previewView(preview: Preview) {
     const { fileName, backup, plan, different } = preview;
     const moment = describeMoment(backup.exportedAt);
+    const isFile = fileName !== null;
     if (countAdded(plan) === 0) {
       return (
         <section className="team-panel backup-panel backup-result" role="status">
           <h2>Nie ma czego dodać</h2>
-          <p>W bazie nie brakuje niczego z kopii ({moment}).</p>
-          {differentNote(different)}
+          <p>W bazie nie brakuje niczego z {isFile ? `kopii (${moment})` : 'tej przeglądarki'}.</p>
+          {differentNote(preview)}
           <SkippedNote plan={plan} />
           <button className="secondary-button" onClick={returnToStart}>
             Zamknij
@@ -325,16 +357,16 @@ function BackupScreen({
     }
     return (
       <div className="backup-preview">
-        <h2>Co jest w pliku</h2>
+        <h2>{isFile ? 'Co jest w pliku' : 'Drużyny z tej przeglądarki'}</h2>
         <p>
-          Kopia: {moment} ({fileName}). W bazie nic się jeszcze nie zmieniło.
+          {isFile && `Kopia: ${moment} (${fileName}). `}W bazie nic się jeszcze nie zmieniło.
         </p>
         <div className="team-panel">
           <table className="team-table">
             <thead>
               <tr>
                 <th scope="col">Dane</th>
-                <th scope="col">W pliku</th>
+                <th scope="col">{isFile ? 'W pliku' : 'W przeglądarce'}</th>
                 <th scope="col">Do dodania</th>
                 <th scope="col">Już są w bazie</th>
                 <th scope="col">Różnią się</th>
@@ -361,7 +393,9 @@ function BackupScreen({
           <section className="team-panel">
             <h2>Zostanie dodane</h2>
             <Lines lines={addedLines(backup, plan)} label="Zostanie dodane" />
-            <p className="team-hint">Wróci też to, co po zrobieniu kopii usunięto celowo.</p>
+            {isFile && (
+              <p className="team-hint">Wróci też to, co po zrobieniu kopii usunięto celowo.</p>
+            )}
           </section>
           {different.length > 0 && (
             <section className="team-warning">
@@ -372,7 +406,7 @@ function BackupScreen({
         </div>
         <div className="team-buttons">
           <button className="primary-button" disabled={isBusy} onClick={() => void restore(preview)}>
-            Dodaj brakujące dane
+            {isFile ? 'Dodaj brakujące dane' : 'Dodaj do bazy'}
           </button>
           <button className="secondary-button" disabled={isBusy} onClick={returnToStart}>
             Anuluj
@@ -385,16 +419,22 @@ function BackupScreen({
 
   const doneView = (preview: Preview, plan: RestorePlan) => (
     <section className="team-panel backup-panel backup-result" role="status">
-      <h2>Dane z kopii są w bazie</h2>
+      <h2>{preview.fileName === null ? 'Drużyny są w bazie' : 'Dane z kopii są w bazie'}</h2>
       <p>
         <strong>Dodano:</strong> {describeAdded(plan) || 'nic, bo niczego już nie brakowało'}.
       </p>
-      {differentNote(preview.different)}
+      {differentNote(preview)}
       <SkippedNote plan={plan} />
       <div className="team-buttons">
-        <button className="primary-button" onClick={onMatches}>
-          Przegląd meczów
-        </button>
+        {preview.fileName === null ? (
+          <button className="primary-button" onClick={onTeams}>
+            Drużyny i zawodnicy
+          </button>
+        ) : (
+          <button className="primary-button" onClick={onMatches}>
+            Przegląd meczów
+          </button>
+        )}
         <button className="secondary-button" onClick={returnToStart}>
           Zamknij
         </button>
@@ -424,6 +464,7 @@ function BackupScreen({
           </div>
         )}
         {view.kind === 'start' && startView}
+        {view.kind === 'start' && moveView}
         {view.kind === 'unsent' && unsentView(view.matches)}
         {view.kind === 'preview' && previewView(view.preview)}
         {view.kind === 'done' && doneView(view.preview, view.plan)}

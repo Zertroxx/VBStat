@@ -114,11 +114,16 @@ export function addedLines(backup: Backup, plan: RestorePlan): BackupLine[] {
   ];
 }
 
-// current: obecna zawartość bazy, do porównania.
-export function differentLines(backup: Backup, plan: RestorePlan, current: Backup): BackupLine[] {
+// current: obecna zawartość bazy, do porównania. source: skąd są nowe dane.
+export function differentLines(
+  backup: Backup,
+  plan: RestorePlan,
+  current: Backup,
+  source = 'w pliku'
+): BackupLine[] {
   const { nameOf, period } = describer(backup, current);
   const compare = (key: string, title: string, inFile: string, inDatabase: string) => ({
-    key, title, details: [`w pliku: ${inFile}`, `w bazie: ${inDatabase}`],
+    key, title, details: [`${source}: ${inFile}`, `w bazie: ${inDatabase}`],
   });
   const named = (part: 'teams' | 'players', label: string) =>
     plan[part].different.map((id) =>
