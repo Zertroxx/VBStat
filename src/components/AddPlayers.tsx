@@ -10,13 +10,14 @@ import { DATE_LIMITS, NUMBER_PROBLEM, parseNumber } from '../utils/teamText';
 interface AddPlayersProps {
   data: TeamData;
   team: Team;
+  isReadOnly: boolean; // formularz zostaje otwarty, ale nie da się zapisać
   onEdit: () => void; // są niezapisane zmiany
   onSave: (data: TeamData, count: number) => void;
   onCancel: () => void;
 }
 
 // Dodawanie do drużyny osób z innych drużyn i zupełnie nowych.
-function AddPlayers({ data, team, onEdit, onSave, onCancel }: AddPlayersProps) {
+function AddPlayers({ data, team, isReadOnly, onEdit, onSave, onCancel }: AddPlayersProps) {
   // Zaznaczone osoby: ID zawodnika → wpisany numer.
   const [chosen, setChosen] = useState<Record<Id, string>>({});
   const [added, setAdded] = useState<NewMember[]>([]); // dopisane z pola nazwy
@@ -328,7 +329,11 @@ function AddPlayers({ data, team, onEdit, onSave, onCancel }: AddPlayersProps) {
         )}
 
         <div className="team-buttons">
-          <button type="submit" className="primary-button" disabled={members.length === 0}>
+          <button
+            type="submit"
+            className="primary-button"
+            disabled={members.length === 0 || isReadOnly}
+          >
             Dodaj zawodników ({members.length})
           </button>
           <button type="button" className="secondary-button" onClick={onCancel}>

@@ -64,7 +64,12 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `components/PlayerGrid.tsx`: karty zawodników i "Drużyna".
 - `account/accounts.ts`: opis tego, czego aplikacja potrzebuje od logowania.
 - `account/supabaseAccounts.ts`: logowanie przez Supabase, zapamiętane konto i jego rola.
-- `account/supabaseProject.ts`: adres projektu i klucz publiczny.
+- `database/project.ts`: adres projektu Supabase i klucz publiczny.
+- `database/client.ts`: jedno połączenie z bazą dla całej aplikacji.
+- `database/remoteTeams.ts`: drużyny w bazie, zapis różnic i kopia do oglądania bez internetu.
+- `app/useRemoteTeams.ts`: drużyny zalogowanej osoby i stan połączenia.
+- `domain/teamSync.ts`: co zmienić w bazie, żeby zgadzała się z ekranem drużyn.
+- `components/FirstTeam.tsx`: ekran drużyn przy pustej albo niedostępnej bazie.
 - `components/LoginScreen.tsx`: ekran logowania.
 - `components/AccountBar.tsx`: konto, rola i przycisk logowania w menu.
 - `storage/stores.ts`: opis tego, czego aplikacja potrzebuje od zapisu. Ekrany nie wiedzą, gdzie są dane.
@@ -95,7 +100,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `styles/index.css`: podstawy całej strony (czcionka, tło, marginesy).
 - `styles/App.css`: wczytuje style części ekranu z tego samego katalogu: `layout.css` (układ strony), `controls.css` (wspólne przyciski i opisy), `setup.css` (skład i sety), `status.css` (stan seta), `registration.css` (rejestracja akcji), `video.css` (odtwarzacz i nagrania), `history.css` (historia), `menu.css` (menu główne), `teams.css` (ekrany drużyn i danych meczu), `stats.css` (statystyki).
 
-`supabase/migrations/` to budowa bazy (`BAZA.md`). Aplikacja używa jej tylko do logowania. Uprawnienia sprawdza `tests/database/access.test.ts`, a zapis meczów `tests/database/matches.test.ts`, na tymczasowej bazie w pamięci (biblioteka PGlite, tylko do testów).
+`supabase/migrations/` to budowa bazy (`BAZA.md`). Aplikacja używa jej do logowania i drużyn. Uprawnienia sprawdza `tests/database/access.test.ts`, a zapis meczów `tests/database/matches.test.ts`, na tymczasowej bazie w pamięci (biblioteka PGlite, tylko do testów).
 
 Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz, aktualizacja starszego zapisu, drużyny, menu i cała aplikacja. `tests/fixtures/match-v3.json` to wzorcowy mecz zapisany wersją 3, a `match-v4.json` wersją 4. `match-v11.json` i `teams-v1.json` pilnują zgodności obecnego formatu, a `match-v8.json`, `match-v9.json` i `match-v10.json` aktualizacji z wersji 8–10. `substitutions.test.ts` porównuje losowe sety ze zmianami z takimi samymi setami bez zmian. `tests/memoryStores.ts` to zapis w pamięci, na którym aplikacja działa bez przeglądarki. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
 
@@ -169,7 +174,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 ### Dane (1, 10)
 - Automatyczny zapis poza przeglądarką: do czasu Supabase dane są na jednym komputerze i znikną po wyczyszczeniu danych przeglądarki, chyba że mecz wyeksportowano do pliku.
 - Więcej niż dwa mecze naraz: przeglądarka pamięta bieżący i jedną kopię poprzedniego, pozostałe trzeba zapisać do pliku.
-- Zapis drużyn i meczów w bazie (10) oraz link do drużyny (11A). Zasady są zatwierdzone w `BAZA.md`. Tabele drużyn, reguły (9A) i logowanie (9B) już są, a tabele meczów są przygotowane (10A).
+- Zapis meczów w bazie (10C–10F) oraz link do drużyny (11A). Zasady są zatwierdzone w `BAZA.md`. Tabele drużyn, reguły (9A) i logowanie (9B), tabele meczów (10A) i drużyny z bazy (10B) już są.
 
 ### Późniejsze etapy (11)
 - Zarządzanie wieloma meczami.

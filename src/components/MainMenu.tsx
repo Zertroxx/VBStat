@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react';
 import { describeMatch } from '../storage/matchFile';
 import type { Match } from '../types';
-import { countTeams } from '../utils/teamText';
 
 interface MainMenuProps {
   match: Match;
   setNumber: number;
-  teamCount: number;
+  teamStatus: string;
   accountBar: ReactNode;
   notice: string | null;
   onOpenMatch: () => void;
@@ -40,7 +39,7 @@ function Tile({ title, description, status, isMain = false, icon, onOpen }: Tile
 function MainMenu({
   match,
   setNumber,
-  teamCount,
+  teamStatus,
   accountBar,
   notice,
   onOpenMatch,
@@ -79,7 +78,7 @@ function MainMenu({
           <Tile
             title="Drużyny i zawodnicy"
             description="Składy drużyn, numery i okresy gry."
-            status={countTeams(teamCount)}
+            status={teamStatus}
             icon={<path d="M11 5 4 9l2 6 3-1v13h14V14l3 1 2-6-7-4c-1 3-9 3-10 0z" />}
             onOpen={onOpenTeams}
           />

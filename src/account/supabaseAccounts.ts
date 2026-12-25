@@ -1,13 +1,12 @@
 // Logowanie przez Supabase. Biblioteka sama pamięta logowanie w przeglądarce
 // i je przedłuża. Ostatnio znane konto zapisujemy osobno, bo bez internetu nie
 // da się go sprawdzić, a brak internetu to nie wylogowanie.
-import { createClient, isAuthRetryableFetchError } from '@supabase/supabase-js';
+import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
+import { getClient, SESSION_KEY } from '../database/client';
 import type { Account, AccountRole, Accounts, AccountState } from './accounts';
-import { SUPABASE_KEY, SUPABASE_URL } from './supabaseProject';
 
 export const ACCOUNT_KEY = 'vbstat:account';
-export const SESSION_KEY = 'vbstat:session'; // zapisuje je biblioteka
 
 function readKnownAccount(): Account | null {
   try {
@@ -49,11 +48,7 @@ async function loadRole(client: SupabaseClient, userId: string): Promise<Account
 }
 
 export function createSupabaseAccounts(
-  connect = () =>
-    createClient(SUPABASE_URL, SUPABASE_KEY, {
-      // W adresie aplikacja trzyma nazwę ekranu, a nie dane logowania.
-      auth: { detectSessionInUrl: false, storageKey: SESSION_KEY },
-    })
+  connect: () => SupabaseClient = getClient
 ): Accounts {
   const listeners = new Set<() => void>();
   let state: AccountState = { account: readKnownAccount(), notice: null };

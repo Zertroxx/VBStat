@@ -1,4 +1,32 @@
 import type { AccountState } from '../account/accounts';
+import type { Team } from '../types';
+import { countTeams } from './teamText';
+
+// Napis na kafelku drużyn po zalogowaniu.
+export function remoteTeamStatus(teams: Team[] | null, hasFailed: boolean, isAdmin: boolean) {
+  if (!teams) {
+    return hasFailed ? 'Brak połączenia z bazą' : 'Pobieranie z bazy…';
+  }
+  if (teams.length === 0) {
+    return isAdmin ? 'Dodaj pierwszą drużynę' : 'Brak przypisanej drużyny';
+  }
+  return countTeams(teams.filter(({ isArchived }) => !isArchived).length);
+}
+
+// Pierwsze logowanie admina: uspokaja, że drużyny z przeglądarki nie zniknęły.
+export function emptyDatabaseNotice(localTeams: number): string {
+  return `W tej przeglądarce są też dane zapisane bez logowania, w tym ${countTeams(localTeams)}. Zostają tu bez zmian i zobaczysz je po wylogowaniu.`;
+}
+
+// Dlaczego drużyn z bazy nie można teraz zmienić. null: można albo jeszcze nie wiadomo.
+export function readOnlyNotice(connection: 'loading' | 'ready' | 'offline' | 'failed') {
+  if (connection === 'offline') {
+    return 'Brak internetu. Drużyny możesz oglądać, a zmienisz je po powrocie połączenia. Rejestrowanie meczu działa.';
+  }
+  return connection === 'failed'
+    ? 'Nie udało się połączyć z bazą. Widać ostatnio pobrane drużyny, a zmienić je będzie można później. Rejestrowanie meczu działa.'
+    : null;
+}
 
 // Komunikat w menu. null: nie ma o czym mówić.
 export function accountNotice({ account, notice }: AccountState): string | null {

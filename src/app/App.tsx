@@ -5,6 +5,7 @@ import EventHistory from '../components/EventHistory';
 import type { Insertion } from '../components/EventHistory';
 import { InsertionBanner, InsertionPreview } from '../components/InsertionPlace';
 import AccountBar from '../components/AccountBar';
+import FirstTeam from '../components/FirstTeam';
 import LoginScreen from '../components/LoginScreen';
 import MainMenu from '../components/MainMenu';
 import MatchDetails from '../components/MatchDetails';
@@ -75,6 +76,9 @@ import {
 import { exportMatch, readMatchFile } from '../storage/matchFile';
 import type { Accounts } from '../account/accounts';
 import { supabaseAccounts } from '../account/supabaseAccounts';
+import { supabaseTeams } from '../database/remoteTeams';
+import type { RemoteTeams } from '../database/remoteTeams';
+import { addTeam } from '../domain/teamEdits';
 import { browserStores } from '../storage/browserStores';
 import type { Stores } from '../storage/stores';
 import type {
@@ -90,8 +94,14 @@ import type {
   TeamData,
   VideoMark,
 } from '../types';
-import { accountNotice } from '../utils/accountText';
+import {
+  accountNotice,
+  emptyDatabaseNotice,
+  readOnlyNotice,
+  remoteTeamStatus,
+} from '../utils/accountText';
 import { getAssignee } from '../utils/assignment';
+import { countTeams } from '../utils/teamText';
 import { newId } from '../utils/ids';
 import { describeInsertion } from '../utils/insertionText';
 import { isTyping } from '../utils/keyboard';
@@ -99,6 +109,7 @@ import { playerNames, PlayerNamesContext } from '../utils/playerNames';
 import { useVideo } from '../video/useVideo';
 import { parseYouTubeLink } from '../video/youtubeLink';
 import { usePointAlerts } from './usePointAlerts';
+import { useRemoteTeams } from './useRemoteTeams';
 import { useScreen } from './useScreen';
 import type { Screen } from './useScreen';
 import { useStoredMatch } from './useStoredMatch';
@@ -118,9 +129,11 @@ function createFirstMatch(data: TeamData): Match {
 function App({
   stores = browserStores,
   accounts = supabaseAccounts,
+  databaseTeams = supabaseTeams,
 }: {
   stores?: Stores;
   accounts?: Accounts;
+  databaseTeams?: RemoteTeams;
 }) {
   // Mecz, który zastąpi bieżący, jeśli użytkownik się zgodzi.
   const [pending, setPending] = useState<PendingMatch | null>(null);
@@ -138,8 +151,17 @@ function App({
   const isLoginVisible = screens.screen === 'login' && !accountState.account;
   const isMenuVisible = screens.screen === 'menu' || (screens.screen === 'login' && !isLoginVisible);
 
+  // Po zalogowaniu ekran drużyn pokazuje drużyny z bazy. Mecz do etapu 10C korzysta
+  // z drużyn w przeglądarce.
+  const { account } = accountState;
+  const isAdmin = account?.role?.isAdmin === true;
+  const remoteTeams = useRemoteTeams(databaseTeams, account?.id ?? null);
+
   function openFromMenu(screen: Screen) {
     accounts.dismissNotice();
+    if (screen === 'teams') {
+      void remoteTeams.reload();
+    }
     screens.open(screen);
   }
 
@@ -1127,7 +1149,15 @@ function App({
         <MainMenu
           match={match}
           setNumber={currentSet.number}
-          teamCount={teamData.teams.filter(({ isArchived }) => !isArchived).length}
+          teamStatus={
+            account
+              ? remoteTeamStatus(
+                  remoteTeams.data?.teams ?? null,
+                  remoteTeams.connection === 'offline' || remoteTeams.connection === 'failed',
+                  isAdmin
+                )
+              : countTeams(teamData.teams.filter(({ isArchived }) => !isArchived).length)
+          }
           accountBar={
             <AccountBar
               account={accountState.account}
@@ -1135,7 +1165,12 @@ function App({
               onSignOut={accounts.signOut}
             />
           }
-          notice={accountNotice(accountState)}
+          notice={
+            accountNotice(accountState) ??
+            (isAdmin && remoteTeams.data?.teams.length === 0
+              ? emptyDatabaseNotice(teamData.teams.length)
+              : null)
+          }
           onOpenMatch={() => openFromMenu('match')}
           onOpenTeams={() => openFromMenu('teams')}
           onOpenStats={() => openFromMenu('stats')}
@@ -1189,15 +1224,53 @@ function App({
       )}
       {screens.wasOpened('teams') && (
         <div hidden={screens.screen !== 'teams'}>
-          <TeamsScreen
-            data={teamData}
-            canEdit={teams.canSave}
-            notice={teams.notice}
-            match={match}
-            loadPreviousMatch={storedMatch.loadPrevious}
-            onChange={teams.change}
-            onMenu={() => screens.open('menu')}
-          />
+          {!account ? (
+            <TeamsScreen
+              key="browser"
+              data={teamData}
+              canEdit={teams.canSave}
+              notice={teams.notice}
+              match={match}
+              loadPreviousMatch={storedMatch.loadPrevious}
+              onChange={teams.change}
+              onMenu={() => screens.open('menu')}
+            />
+          ) : remoteTeams.data?.teams.length ? (
+            <TeamsScreen
+              key={account.id}
+              data={remoteTeams.data}
+              canEdit
+              notice={remoteTeams.problem ?? readOnlyNotice(remoteTeams.connection)}
+              match={match}
+              loadPreviousMatch={storedMatch.loadPrevious}
+              isShared
+              canManage={isAdmin}
+              isReadOnly={!remoteTeams.canChange}
+              onChange={remoteTeams.change}
+              onMenu={() => screens.open('menu')}
+            />
+          ) : (
+            <FirstTeam
+              waiting={
+                remoteTeams.connection === 'ready'
+                  ? null
+                  : remoteTeams.connection === 'loading'
+                    ? 'loading'
+                    : 'failed'
+              }
+              canAdd={isAdmin}
+              isDisabled={!remoteTeams.canChange}
+              problem={remoteTeams.problem}
+              onAdd={(name) => {
+                const empty = remoteTeams.data;
+                if (empty) {
+                  void remoteTeams.change(addTeam(empty, newId(), name));
+                }
+              }}
+              onRetry={() => void remoteTeams.reload()}
+              onMenu={() => screens.open('menu')}
+            />
+          )}
         </div>
       )}
     </>

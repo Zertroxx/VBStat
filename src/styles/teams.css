@@ -542,3 +542,14 @@
 .fate.lost {
   color: #ffd58a;
 }
+
+/* Ekran drużyn, gdy baza jest pusta albo niedostępna */
+.first-team {
+  width: min(520px, 100%);
+  margin: 28px auto 0;
+}
+
+.first-team h2,
+.first-team p {
+  margin: 0 0 14px;
+}

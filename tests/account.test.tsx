@@ -5,9 +5,11 @@ import { createClient } from '@supabase/supabase-js';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Account, Accounts, AccountState, SignInResult } from '../src/account/accounts';
-import { ACCOUNT_KEY, createSupabaseAccounts, SESSION_KEY } from '../src/account/supabaseAccounts';
+import { ACCOUNT_KEY, createSupabaseAccounts } from '../src/account/supabaseAccounts';
 import App from '../src/app/App';
 import { TAB_KEY } from '../src/app/useScreen';
+import { SESSION_KEY } from '../src/database/client';
+import { fakeRemoteTeams } from './fakeRemoteTeams';
 import { createMemoryStores } from './memoryStores';
 
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
@@ -59,7 +61,13 @@ afterEach(() => {
 
 describe('ekrany', () => {
   const open = (accounts: Accounts) =>
-    render(<App stores={createMemoryStores().stores} accounts={accounts} />);
+    render(
+      <App
+        stores={createMemoryStores().stores}
+        accounts={accounts}
+        databaseTeams={fakeRemoteTeams().remote}
+      />
+    );
 
   it('logowanie prowadzi do menu z adresem i rolą, a wylogowanie zostawia mecz', async () => {
     const { accounts, signIn } = fakeAccounts();
@@ -72,7 +80,7 @@ describe('ekrany', () => {
     expect(signIn).toHaveBeenCalledWith('admin@przyklad.pl', ' tajne ');
     expect(screen.getByText('admin@przyklad.pl')).toBeTruthy();
     expect(screen.getByText('Admin')).toBeTruthy();
-    expect(screen.getByText('Dane są na razie tylko w tej przeglądarce')).toBeTruthy();
+    expect(screen.getByText(/mecz na razie tylko w tej przeglądarce/)).toBeTruthy();
 
     click('Wyloguj się');
     expect(screen.getByRole('status').textContent).toContain('Wylogowano');

@@ -30,7 +30,12 @@ interface TeamsScreenProps {
   notice: string | null;
   match: Match;
   loadPreviousMatch: () => Match | null;
-  onChange: (data: TeamData) => void;
+  // Dane z bazy, a nie z tej przeglądarki. Bieżący mecz jest wtedy osobno.
+  isShared?: boolean;
+  canManage?: boolean; // tworzenie i usuwanie, tylko dla admina
+  isReadOnly?: boolean; // np. bez internetu: widać, ale nie da się zmienić
+  // Zapis w bazie trwa, a wynik false zostawia otwarty formularz.
+  onChange: (data: TeamData) => void | Promise<boolean>;
   onMenu: () => void;
 }
 
@@ -43,6 +48,9 @@ function TeamsScreen({
   notice,
   match,
   loadPreviousMatch,
+  isShared = false,
+  canManage = true,
+  isReadOnly = false,
   onChange,
   onMenu,
 }: TeamsScreenProps) {
@@ -86,7 +94,7 @@ function TeamsScreen({
   const removalProblem =
     match.team.id === team.id
       ? 'Nie można usunąć: to drużyna z bieżącego meczu.'
-      : data.teams.length === 1
+      : data.teams.length === 1 && !isShared
         ? 'Nie można usunąć jedynej drużyny.'
         : null;
 
@@ -108,10 +116,21 @@ function TeamsScreen({
     setJustArchivedId(null);
   }
 
-  function saveAndClose(next: TeamData, text: string) {
-    onChange(next);
-    closeForms();
-    setMessage(text);
+  function change(next: TeamData, onSaved: () => void) {
+    const result = onChange(next);
+    if (result instanceof Promise) {
+      void result.then((isSaved) => isSaved && onSaved());
+    } else {
+      onSaved();
+    }
+  }
+
+  function saveAndClose(next: TeamData, text: string, onSaved?: () => void) {
+    change(next, () => {
+      closeForms();
+      setMessage(text);
+      onSaved?.();
+    });
   }
 
   function openView(next: View) {
@@ -150,17 +169,23 @@ function TeamsScreen({
       return;
     }
     const id = newId();
-    saveAndClose(addTeam(data, id, name), `Utworzono drużynę „${name}”. Teraz dodaj zawodników.`);
-    setTeamId(id);
-    setGroup('current');
-    setView({ kind: 'add' });
+    saveAndClose(
+      addTeam(data, id, name),
+      `Utworzono drużynę „${name}”. Teraz dodaj zawodników.`,
+      () => {
+        setTeamId(id);
+        setGroup('current');
+        setView({ kind: 'add' });
+      }
+    );
   }
 
   function setTeamArchived(isArchived: boolean) {
     if (leaveForm()) {
-      onChange(changeTeam(data, team.id, { isArchived }));
-      setTeamId(team.id);
-      setMessage(isArchived ? 'Drużyna jest w archiwum.' : 'Przywrócono drużynę.');
+      change(changeTeam(data, team.id, { isArchived }), () => {
+        setTeamId(team.id);
+        setMessage(isArchived ? 'Drużyna jest w archiwum.' : 'Przywrócono drużynę.');
+      });
     }
   }
 
@@ -189,20 +214,22 @@ function TeamsScreen({
     if ((teamNames.length > 1 && !window.confirm(question)) || !leaveForm()) {
       return;
     }
-    onChange(changePlayer(data, id, { isArchived: true }));
-    setMessage(
-      `Zawodnik „${name}” jest w archiwum. Znajdziesz go na liście „Zarchiwizowani” ${
-        teamNames.length > 1 ? 'w każdej z jego drużyn' : 'w tej drużynie'
-      }.`
-    );
-    setJustArchivedId(id);
+    change(changePlayer(data, id, { isArchived: true }), () => {
+      setMessage(
+        `Zawodnik „${name}” jest w archiwum. Znajdziesz go na liście „Zarchiwizowani” ${
+          teamNames.length > 1 ? 'w każdej z jego drużyn' : 'w tej drużynie'
+        }.`
+      );
+      setJustArchivedId(id);
+    });
   }
 
   function restorePlayer(playerId: Id) {
     if (leaveForm()) {
       const name = data.players.find(({ id }) => id === playerId)?.name;
-      onChange(changePlayer(data, playerId, { isArchived: false }));
-      setMessage(`Przywrócono z archiwum: „${name}”.`);
+      change(changePlayer(data, playerId, { isArchived: false }), () =>
+        setMessage(`Przywrócono z archiwum: „${name}”.`)
+      );
     }
   }
 
@@ -220,7 +247,7 @@ function TeamsScreen({
             hasChanges.current = true;
           }}
         />
-        <button type="submit" className="primary-button" disabled={!teamName.trim()}>
+        <button type="submit" className="primary-button" disabled={!teamName.trim() || isReadOnly}>
           {button}
         </button>
         <button type="button" className="secondary-button" onClick={closeForms}>
@@ -238,7 +265,7 @@ function TeamsScreen({
         </button>
         <strong className="app-name">VBStat</strong>
         <h1>Drużyny i zawodnicy</h1>
-        <p className="match-info">Bieżący mecz: {match.team.name}</p>
+        {!isShared && <p className="match-info">Bieżący mecz: {match.team.name}</p>}
       </header>
 
       {notice && (
@@ -271,9 +298,15 @@ function TeamsScreen({
             {naming === 'new' ? (
               nameForm('Nazwa nowej drużyny', 'Utwórz')
             ) : (
-              <button className="secondary-button" onClick={() => startNaming('new')}>
-                ＋ Nowa drużyna
-              </button>
+              canManage && (
+                <button
+                  className="secondary-button"
+                  disabled={isReadOnly}
+                  onClick={() => startNaming('new')}
+                >
+                  ＋ Nowa drużyna
+                </button>
+              )
             )}
             {archivedCount > 0 && (
               <button className="link-button" onClick={() => setShowArchived(!showArchived)}>
@@ -287,13 +320,13 @@ function TeamsScreen({
               key={team.id}
               data={data}
               team={team}
+              isReadOnly={isReadOnly}
               onEdit={() => {
                 hasChanges.current = true;
               }}
-              onSave={(next, count) => {
-                saveAndClose(next, `Dodano: ${countPlayers(count)}.`);
-                setGroup('current');
-              }}
+              onSave={(next, count) =>
+                saveAndClose(next, `Dodano: ${countPlayers(count)}.`, () => setGroup('current'))
+              }
               onCancel={leaveForm}
             />
           ) : (
@@ -304,30 +337,43 @@ function TeamsScreen({
                 ) : (
                   <>
                     <h2>{team.name}</h2>
-                    <button className="small-button" onClick={() => startNaming('rename')}>
-                      Zmień nazwę
-                    </button>
-                    <button
-                      className="small-button"
-                      onClick={() => setTeamArchived(!team.isArchived)}
-                    >
-                      {team.isArchived ? 'Przywróć z archiwum' : 'Archiwizuj'}
-                    </button>
-                    <button
-                      className="small-button"
-                      disabled={removalProblem !== null}
-                      title={removalProblem ?? undefined}
-                      onClick={() => {
-                        if (leaveForm()) {
-                          setIsRemovingTeam(true);
-                        }
-                      }}
-                    >
-                      Usuń
-                    </button>
+                    {canManage && (
+                      <>
+                        <button
+                          className="small-button"
+                          disabled={isReadOnly}
+                          onClick={() => startNaming('rename')}
+                        >
+                          Zmień nazwę
+                        </button>
+                        <button
+                          className="small-button"
+                          disabled={isReadOnly}
+                          onClick={() => setTeamArchived(!team.isArchived)}
+                        >
+                          {team.isArchived ? 'Przywróć z archiwum' : 'Archiwizuj'}
+                        </button>
+                        <button
+                          className="small-button"
+                          disabled={removalProblem !== null || isReadOnly}
+                          title={removalProblem ?? undefined}
+                          onClick={() => {
+                            if (leaveForm()) {
+                              setIsRemovingTeam(true);
+                            }
+                          }}
+                        >
+                          Usuń
+                        </button>
+                      </>
+                    )}
                   </>
                 )}
-                <button className="primary-button" onClick={() => openView({ kind: 'add' })}>
+                <button
+                  className="primary-button"
+                  disabled={isReadOnly}
+                  onClick={() => openView({ kind: 'add' })}
+                >
                   ＋ Dodaj zawodników
                 </button>
               </div>
@@ -336,13 +382,17 @@ function TeamsScreen({
                 <p className="team-note" role="status">
                   {message}{' '}
                   {justArchivedId && (
-                    <button className="link-button" onClick={() => restorePlayer(justArchivedId)}>
+                    <button
+                      className="link-button"
+                      disabled={isReadOnly}
+                      onClick={() => restorePlayer(justArchivedId)}
+                    >
                       Cofnij
                     </button>
                   )}
                 </p>
               )}
-              {isRemovingTeam && removalProblem === null && (
+              {isRemovingTeam && removalProblem === null && !isReadOnly && (
                 <RemovalBox
                   question={`Usunąć drużynę „${team.name}” na stałe?`}
                   warnings={[
@@ -356,8 +406,11 @@ function TeamsScreen({
                   isArchived={team.isArchived}
                   onArchive={() => setTeamArchived(true)}
                   onConfirm={() => {
-                    saveAndClose(removeTeam(data, team.id), `Usunięto drużynę „${team.name}”.`);
-                    setTeamId(null);
+                    saveAndClose(
+                      removeTeam(data, team.id),
+                      `Usunięto drużynę „${team.name}”.`,
+                      () => setTeamId(null)
+                    );
                   }}
                   onCancel={() => setIsRemovingTeam(false)}
                 />
@@ -426,6 +479,7 @@ function TeamsScreen({
                         <td>
                           <button
                             className="small-button"
+                            disabled={isReadOnly}
                             aria-label={`Edytuj: ${player.name}`}
                             onClick={() => openView({ kind: 'player', playerId: player.id })}
                           >
@@ -454,6 +508,8 @@ function TeamsScreen({
               member={edited}
               match={match}
               previousMatch={loadPreviousMatch()}
+              canRemove={canManage}
+              isReadOnly={isReadOnly}
               onEdit={() => {
                 hasChanges.current = true;
               }}
