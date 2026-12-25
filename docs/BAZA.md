@@ -151,9 +151,20 @@ Nic nie jest scalane automatycznie po nazwach. Łączenie dwóch wpisów tej sam
 Plan Free nie robi automatycznych kopii, dlatego:
 
 - admin może pobrać jednym przyciskiem plik ze wszystkimi drużynami, zawodnikami, okresami, meczami i nadanym dostępem;
-- z takiego pliku da się odtworzyć dane w pustej bazie, a w niepustej obowiązują zasady z punktu 4;
+- z takiego pliku da się odtworzyć dane w pustej bazie, a w niepustej dodać to, czego brakuje;
 - odtworzenie jest sprawdzane testem: dane po pobraniu i wczytaniu muszą być takie same;
 - plik zawiera dane osób, więc nie wolno wysyłać go do repozytorium.
+
+Zasady odtwarzania (zatwierdzone przez autora 25.12.2026):
+
+- **Tylko dodaje.** O tym, czy dana rzecz jest już w bazie, decyduje ID. Brakujące dane są dodawane, takie same pomijane, a różniące się zostają w wersji z bazy i trafiają na listę różnic. Wybór między wersjami powstanie w etapie 10F. Danych, których nie ma w kopii, odtworzenie nie rusza.
+- **Mecz jest całością.** Akcje z dwóch wersji nie są łączone. Inne udostępnienie meczu też jest różnicą.
+- **Wraca też to, co usunięto celowo** po zrobieniu kopii. Dlatego przed zapisem admin widzi listę i ją potwierdza.
+- **Okres gry** wpisany od nowa z tymi samymi danymi liczy się jako ten sam, a nakładający się na inny okres tej osoby w drużynie jest różnicą.
+- **Wszystko albo nic.** Błąd w trakcie cofa całe odtworzenie.
+- **Numer zmiany** odtworzonego meczu jest wyższy niż każdy wcześniejszy, żeby stara wersja z innej przeglądarki nie nadpisała go bez pytania.
+- **Kont, adresów e-mail i roli admina** w kopii nie ma. Przypisanie statystyka wraca tylko wtedy, gdy jego konto istnieje. Nie ma też informacji, kto zmieniał mecz ostatnio.
+- **W bazie** robią to funkcje `export_backup` i `restore_backup`, dostępne tylko dla admina. Druga bez zgody na zapis (`apply`) tylko sprawdza, co by się stało. Kopia ma własny numer wersji (`backupVersion`). Nowa tabela lub kolumna z danymi musi trafić także do kopii.
 
 ## 6. Testy uprawnień
 

@@ -194,7 +194,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Skróty klawiszowe rejestracji zdarzeń (6).
 
 ### Dane (1, 10)
-- Kopia zapasowa całej bazy (10E), przeniesienie danych z przeglądarki (10F) oraz link do drużyny (11A). Zasady są zatwierdzone w `BAZA.md`.
+- Ekran kopii zapasowej całej bazy (10E; funkcje bazy są przygotowane), przeniesienie danych z przeglądarki (10F) oraz link do drużyny (11A). Zasady są zatwierdzone w `BAZA.md`.
 - Udostępnianie meczu i ukrywanie zawodnika przed oglądającymi: baza ma na to miejsce, ekranów jeszcze nie ma (11A).
 - Przypisywanie statystyków do drużyn w aplikacji: na razie w panelu Supabase.
 
