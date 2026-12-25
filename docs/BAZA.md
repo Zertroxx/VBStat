@@ -87,6 +87,7 @@ Okres przynależności zawodnika nie wpływa na to, co widać. Data „Od” sł
 ### Budowa bazy w repozytorium
 - Bazę opisują pliki w `supabase/migrations/`, wykonywane po kolei. Pliku już wykonanego w projekcie Supabase nie zmieniamy: poprawka to nowy plik.
 - Zmianę w projekcie Supabase wykonujemy dopiero po scaleniu pull requestu i za zgodą autora.
+- Baza jest jedna dla wszystkich gałęzi. Dlatego zmiana bazy i zmiana aplikacji to osobne pull requesty: najpierw baza, potem korzystający z niej ekran. Zmiana bazy musi działać także z aplikacją z `main`, więc dodaje, a nie usuwa ani nie zmienia nazw.
 - Nowe tabele i funkcje są domyślnie zamknięte. Każda migracja sama nadaje uprawnienia i włącza reguły.
 - Konto w tabeli kont powstaje samo po założeniu go w panelu i nie daje uprawnień. Adres e-mail zostaje tylko w systemie logowania.
 
@@ -103,12 +104,18 @@ Okres przynależności zawodnika nie wpływa na to, co widać. Data „Od” sł
 
 ## 3. Zapis i konflikty
 
+- **Logowanie a dane.** Po zalogowaniu aplikacja pokazuje dane z bazy, a bez logowania tylko te z przeglądarki. Nie mieszają się. Mecz nagrany bez logowania można potem świadomie wysłać.
+- **Drużyny i zawodników** zmienia się tylko z internetem. Bez niego są widoczne, a rejestrowanie działa.
+- **Mecze bez internetu:** dostępny jest ostatnio otwarty mecz i te, które czekają na wysłanie. Pozostałe wracają razem z połączeniem.
 - **Najpierw lokalnie.** Każda zmiana trafia od razu do przeglądarki, a dopiero potem do bazy. Aplikacja pokazuje, czy coś czeka na wysłanie.
 - **Brak internetu** nie przerywa rejestrowania. Zmiany zostają w przeglądarce i są wysyłane po powrocie połączenia.
 - **Jedna osoba edytuje mecz**, pozostali mają podgląd. Przejęcie edycji wymaga świadomego potwierdzenia. Osoba, której odebrano edycję, zachowuje niewysłane zmiany u siebie.
 - **Od pierwszego dnia.** Kontrola wersji i ochrona przed nadpisaniem działają od uruchomienia zapisu do bazy, a nie są dodawane później.
 - **Numer zmiany.** Zapis podaje wersję, na której powstał. Gdy w bazie jest już nowsza, baza go odrzuca.
 - **Konflikt.** Aplikacja niczego nie scala ani nie nadpisuje sama. Zachowuje lokalną wersję jako osobną kopię, pokazuje obie (data zapisu, sety, zdarzenia) i pozwala zostawić wersję z bazy, świadomie zapisać lokalną albo pobrać ją do pliku.
+- **W bazie** mecz zapisuje tylko funkcja `save_match`. Odpowiada: numerem zmiany, `PT409` (jest nowsza wersja), `PT423` (edytuje ktoś inny) albo `PT404` (mecz usunięto). Ten sam zapis wysłany ponownie nie jest konfliktem.
+- **Kto edytuje** oznacza przeglądarkę, a nie tylko konto, bo jedna osoba może pracować na dwóch komputerach.
+- **Skład** może zawierać tylko osoby, które są już w bazie. Statystyk dodaje osoby ze swoich drużyn.
 - **Cofanie** zostaje na komputerze osoby, która wprowadzała dane. Działa tylko wtedy, gdy zapamiętana historia pasuje do aktualnej wersji meczu. W przeciwnym razie aplikacja ją czyści i o tym informuje. Cofnięcie jest zwykłą nową zmianą, więc też nie nadpisze nowszych danych.
 
 ## 4. Przeniesienie obecnych danych

@@ -222,6 +222,21 @@ Plan zaakceptowany przez autora 24.12.2026, a etapy 9 i 11 zmienione 25.12.2026:
 - **Zakres:** ekran logowania, zalogowane konto i rola w menu, wylogowanie, komunikaty.
 - **Zasady:** rejestrowanie działa lokalnie, także bez logowania i internetu. Drużyny i mecze zostają w przeglądarce do etapu 10.
 
+**Etap 10. Mecze i drużyny w bazie**
+
+Plan zaakceptowany przez autora 25.12.2026. Zasady: `BAZA.md`, punkty 2–5. Każda część to osobny pull request. Przed 10B, 10C i 10D powstaje projekt wyglądu do akceptacji.
+
+| Część | Zakres | Status |
+|---|---|---|
+| 10A | Tabele meczów i składów, zapis z numerem zmiany, kto edytuje, reguły i testy. Bez zmian w aplikacji | do sprawdzenia przez autora |
+| 10B | Po zalogowaniu drużyny i zawodnicy z bazy | do zrobienia |
+| 10C | Zapis meczu w tle, stan wysyłania, przejęcie edycji i konflikty | do zrobienia |
+| 10D | Lista meczów, otwieranie, nowy mecz obok poprzednich, usuwanie przez admina | do zrobienia |
+| 10E | Kopia zapasowa do pliku i sprawdzone odtworzenie | do zrobienia |
+| 10F | Czyszczenie bazy testowej i przeniesienie prawdziwych danych, za zgodą autora | do zrobienia |
+
+Próbę na całym meczu autor uznał za zaliczoną po zarejestrowaniu całego seta (25.12.2026). Poprawki rejestrowania robimy na bieżąco.
+
 ### Odtwarzacz wideo i timestampy
 - **Status:** gotowe (24.12.2026), oprócz lokalnych MP4 odłożonych na później
 - **Cel:** zdarzenia mają czas z nagrania, a kliknięcie czasu w historii pokazuje dany moment.
