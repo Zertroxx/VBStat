@@ -12,7 +12,7 @@ import { readMatch, serializeMatch } from '../src/storage/matchFormat';
 import { loadMatch, saveMatch, STORAGE_KEY } from '../src/storage/matchStorage';
 import type { MatchSet, Rotation, SetConfig, TeamSide } from '../src/types';
 import textV8 from './fixtures/match-v8.json?raw';
-import textV9 from './fixtures/match-v9.json?raw';
+import currentText from './fixtures/match-v10.json?raw';
 import { add, config, contexts, LIBERO, matchOf, newMatch, newSet, opponent, P, receive, renderMatch, serve } from './helpers';
 
 // Szóstka z helpers.ts stoi w strefach 1–6. Rozgrywający 1, atakujący 4.
@@ -197,7 +197,10 @@ describe('zmiana systemu w secie', () => {
           return [id, rest];
         });
       expect(kept(after)).toEqual(kept(before));
-      expect(computeStats([changed])).toEqual(computeStats([set]));
+      // Role wynikają z systemu, więc mogą się zmienić; liczby zawodników nie.
+      const { roles: _after, ...changedStats } = computeStats([changed]);
+      const { roles: _before, ...stats } = computeStats([set]);
+      expect(changedStats).toEqual(stats);
       expect(undoLast(changed)).toEqual(set);
     }
   });
@@ -225,7 +228,7 @@ describe('zapis', () => {
   it('mecz z wersji 8 dostaje system pełny, a reszta zostaje bez zmian', () => {
     const result = readMatch(textV8);
     expect(result).toMatchObject({ kind: 'match', skipped: 0, version: 8 });
-    expect(result.kind === 'match' && serializeMatch(result.match)).toBe(textV9.trim());
+    expect(result.kind === 'match' && serializeMatch(result.match)).toBe(currentText.trim());
     const [old] = [JSON.parse(textV8)];
     const match = result.kind === 'match' ? result.match : null;
     expect(match!.sets.map(({ timeline }) => timeline)).toEqual(
@@ -236,7 +239,7 @@ describe('zapis', () => {
   it('brak systemu w wersji 9 nie kasuje konfiguracji ani cofania', () => {
     const result = readMatch(textV8.replace('"formatVersion":8', '"formatVersion":9'));
     expect(result).toMatchObject({ kind: 'match', skipped: 0 });
-    expect(result.kind === 'match' && serializeMatch(result.match)).toBe(textV9.trim());
+    expect(result.kind === 'match' && serializeMatch(result.match)).toBe(currentText.trim());
   });
 
   it('system seta przechodzi przez zapis, a nieznany jest zgłaszany', () => {

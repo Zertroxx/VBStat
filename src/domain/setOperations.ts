@@ -33,6 +33,7 @@ export function createSet(number: number): MatchSet {
     id: newId(),
     number,
     recordings: [],
+    roles: {},
     config: null,
     status: 'in_progress',
     officialScore: null,

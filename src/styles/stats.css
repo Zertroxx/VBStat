@@ -79,9 +79,47 @@
   font-weight: 700;
 }
 
+/* Tytuł tabeli i wybór: zawodnicy albo role */
+.stats-heading,
+.stats-heading > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stats-heading {
+  gap: 16px;
+}
+
+.stats-heading .choice-button {
+  min-height: 32px;
+  padding: 2px 14px;
+}
+
+/* Nazwa, a pod nią mniejszą czcionką rola albo zawodnicy */
+.stats-name {
+  display: inline-block;
+  vertical-align: middle;
+  line-height: 1.25;
+}
+
+.stats-name small {
+  display: block;
+  max-width: 260px;
+  color: #a9b6c8;
+  font-size: 12px;
+  font-weight: 400;
+  white-space: normal;
+}
+
+.stats-name small span {
+  white-space: nowrap;
+}
+
 /* Numer na koszulce przed nazwą, w równej kolumnie */
 .stats-number {
   display: inline-block;
+  vertical-align: middle;
   width: 28px;
   color: #a9b6c8;
   font-weight: 400;

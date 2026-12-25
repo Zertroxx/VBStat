@@ -3,6 +3,7 @@
 // boisku są zawsze wyliczane z tych danych w domain/replay.ts.
 import type { ActionId, AttackTypeId } from './data/mockData';
 import type { GameSystem } from './data/gameSystems';
+import type { PlayerRole } from './data/roles';
 import type { Id } from './utils/ids';
 
 // Numer rotacji, a zarazem numer strefy boiska (P1–P6).
@@ -163,11 +164,13 @@ export interface UndoStep {
   timeline: { start: number; added: number; removed: TimelineEntry[] };
 }
 
-// Nagrania są poza SetState, więc cofanie operacji ich nie zmienia.
+// Nagrania i role są poza SetState, więc cofanie operacji ich nie zmienia.
 export interface MatchSet extends SetState {
   id: Id;
   number: number;
   recordings: Recording[];
+  // Role wybrane ręcznie, inne niż wyliczone w domain/roles.ts. null: bez roli.
+  roles: Record<Id, PlayerRole | null>;
   undo: UndoStep[]; // ostatnia operacja na końcu
 }
 

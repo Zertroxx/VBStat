@@ -117,9 +117,11 @@ describe('aktualizacja z wersji 4', () => {
     const { match, notice } = loadMatch();
     expect(notice).toBeNull();
     expect(match).toMatchObject({ team: startingTeam, date: null, opponent: null });
-    // Dochodzi tylko system gry (wersja 9), także w krokach cofania.
-    const withoutSystem = JSON.stringify(match!.sets).replaceAll('"gameSystem":"full_5_1",', '');
-    expect(JSON.parse(withoutSystem)).toEqual(version4.match.sets);
+    // Dochodzi tylko system gry (wersja 9), także w krokach cofania, i role (wersja 10).
+    const withoutNew = JSON.stringify(match!.sets)
+      .replaceAll('"gameSystem":"full_5_1",', '')
+      .replaceAll('"roles":{},', '');
+    expect(JSON.parse(withoutNew)).toEqual(version4.match.sets);
     expect(match!.id).toBe(version4.match.id);
     expect(match!.players.map(({ number, name, isActive }) => [number, name, isActive])).toEqual([
       [16, 'Marek S.', true],

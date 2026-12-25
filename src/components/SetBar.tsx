@@ -2,10 +2,12 @@ import { useState } from 'react';
 import type { GameSystem } from '../data/gameSystems';
 import type { PointWarning } from '../domain/pointWarnings';
 import type { SetReplay } from '../domain/replay';
+import type { RoleChoices } from '../domain/roles';
 import { scoreDifference } from '../domain/scoring';
 import type { MatchPlayer, MatchSet, Score, SetConfig } from '../types';
 import { formatScore } from '../utils/eventDisplay';
 import FinishSetForm from './FinishSetForm';
+import SetRoles from './SetRoles';
 import SetSetup from './SetSetup';
 import type { Id } from '../utils/ids';
 
@@ -22,7 +24,8 @@ interface SetBarProps {
   onAddSet: () => void;
   onRemoveSet: () => void;
   onConfigure: (config: SetConfig) => void;
-  onFinish: (score: Score) => void;
+  onFinish: (score: Score, roles: RoleChoices) => void;
+  onSaveRoles: (roles: RoleChoices) => void;
   onReopen: () => void;
 }
 
@@ -45,13 +48,16 @@ function SetBar({
   onRemoveSet,
   onConfigure,
   onFinish,
+  onSaveRoles,
   onReopen,
 }: SetBarProps) {
-  const [openForm, setOpenForm] = useState<'setup' | 'finish' | null>(null);
+  const [openForm, setOpenForm] = useState<'setup' | 'finish' | 'roles' | null>(null);
+  const [roles, setRoles] = useState<RoleChoices>({}); // niezapisane, w zakończonym secie
 
   const { config, officialScore } = currentSet;
   const isFinished = currentSet.status === 'finished';
-  const isFormOpen = !isFinished && (!config || openForm !== null);
+  const areRolesOpen = isFinished && openForm === 'roles';
+  const isFormOpen = areRolesOpen || (!isFinished && (!config || openForm !== null));
   const previousSet = sets[sets.indexOf(currentSet) - 1];
   const difference =
     isFinished && officialScore ? scoreDifference(officialScore, replay.score) : null;
@@ -105,9 +111,27 @@ function SetBar({
             </>
           )}
           {isFinished && (
-            <button className="secondary-button" onClick={onReopen}>
-              Otwórz ponownie
-            </button>
+            <>
+              <button
+                className="secondary-button"
+                aria-expanded={areRolesOpen}
+                onClick={() => {
+                  setRoles({});
+                  setOpenForm(areRolesOpen ? null : 'roles');
+                }}
+              >
+                Role w secie
+              </button>
+              <button
+                className="secondary-button"
+                onClick={() => {
+                  setOpenForm(null);
+                  onReopen();
+                }}
+              >
+                Otwórz ponownie
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -118,6 +142,27 @@ function SetBar({
             ? `Wynik rzeczywisty ${formatScore(officialScore)}, z historii ${formatScore(replay.score)}. Różnica: my ${signed(difference.us)}, przeciwnik ${signed(difference.opponent)}.`
             : `Wynik rzeczywisty ${formatScore(officialScore)} zgadza się z historią.`}
         </p>
+      )}
+
+      {areRolesOpen && (
+        <form
+          className="set-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSaveRoles(roles);
+            setOpenForm(null);
+          }}
+        >
+          <SetRoles set={currentSet} choices={roles} onChange={setRoles} />
+          <div className="set-form-footer">
+            <button type="submit" className="register-button">
+              Zapisz role
+            </button>
+            <button type="button" className="cancel-button" onClick={() => setOpenForm(null)}>
+              Anuluj
+            </button>
+          </div>
+        </form>
       )}
 
       {!isFinished && (!config || openForm === 'setup') && (
@@ -136,11 +181,11 @@ function SetBar({
 
       {!isFinished && config && openForm === 'finish' && (
         <FinishSetForm
+          set={currentSet}
           calculatedScore={replay.score}
           pointWarnings={pointWarnings}
-          previousScore={officialScore}
-          onFinish={(score) => {
-            onFinish(score);
+          onFinish={(score, choices) => {
+            onFinish(score, choices);
             setOpenForm(null);
           }}
           onCancel={() => setOpenForm(null)}

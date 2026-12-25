@@ -35,6 +35,7 @@ import { canStartRally, defaultPlace, planInsertion, setAtPlace } from '../domai
 import { archivedChoices, isTeamKnown, playersInUse } from '../domain/matchRoster';
 import { endsWithDoublePoint, findPointWarnings } from '../domain/pointWarnings';
 import { replaySet } from '../domain/replay';
+import { setRoles } from '../domain/roles';
 import { findServeHints } from '../domain/serveHints';
 import { rosterChoices, teamPlayers, togglePlayer } from '../domain/teams';
 import { nextRotation, previousRotation } from '../domain/rotation';
@@ -748,13 +749,14 @@ function App({ stores = browserStores }: { stores?: Stores }) {
                 resetForm();
               }}
               onConfigure={(config) => changeSet((set) => configureSet(set, config))}
-              onFinish={(score) => {
+              onFinish={(score, roles) => {
                 if (!confirmLeavingDraft()) {
                   return;
                 }
-                changeSet((set) => finishSet(set, score));
+                changeSet((set) => setRoles(finishSet(set, score), roles));
                 resetForm();
               }}
+              onSaveRoles={(roles) => changeSet((set) => setRoles(set, roles))}
               onReopen={() => changeSet(reopenSet)}
             />
           </div>
