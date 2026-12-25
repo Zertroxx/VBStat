@@ -2,7 +2,7 @@
 // rodzaju akcji i w jakiej kolejności pokazać zawodników (KONCEPCJA, punkt 6).
 import type { ActionId } from '../data/mockData';
 import type { PlayerRole } from '../data/roles';
-import type { MatchPlayer, MatchSet, Rotation, SetConfig } from '../types';
+import type { MatchPlayer, MatchSet, Rotation, SetConfig, Substitution } from '../types';
 import type { Id } from '../utils/ids';
 import { activePlayers, lineupPlayers, positionsInRotation } from './lineup';
 import type { SetReplay } from './replay';
@@ -90,11 +90,13 @@ export function suggestedPlayer(
 
 // Grupy zawodników w panelu. Domyślnie najpierw pierwszy skład z libero, potem
 // reszta, w obu według numeru. Własna kolejność to jedna grupa; osoby, których
-// w niej nie ma, są na końcu.
+// w niej nie ma, są na końcu. W domyślnej kolejności wchodzący na zmianę zamienia
+// się miejscem ze schodzącym, a pozostałe koszulki się nie przesuwają.
 export function playerGroups(
   players: MatchPlayer[],
   config: SetConfig | null,
-  customOrder: Id[]
+  customOrder: Id[],
+  substitutions: Pick<Substitution, 'outId' | 'inId'>[] = []
 ): MatchPlayer[][] {
   const byNumber = players.toSorted((a, b) => a.number - b.number || a.name.localeCompare(b.name, 'pl'));
   if (customOrder.length > 0) {
@@ -109,10 +111,17 @@ export function playerGroups(
   if (config?.libero) {
     starting.push(config.libero.playerId);
   }
-  return [
-    byNumber.filter(({ id }) => starting.includes(id)),
-    byNumber.filter(({ id }) => !starting.includes(id)),
-  ].filter((group) => group.length > 0);
+  const first = byNumber.filter(({ id }) => starting.includes(id));
+  const rest = byNumber.filter(({ id }) => !starting.includes(id));
+  const order = substitutions.reduce(
+    (ids, { outId, inId }) =>
+      ids.includes(outId) && ids.includes(inId) ? swapPlayers(ids, outId, inId) : ids,
+    [...first, ...rest].map(({ id }) => id)
+  );
+  const shown = order.map((id) => players.find((player) => player.id === id)!);
+  return [shown.slice(0, first.length), shown.slice(first.length)].filter(
+    (group) => group.length > 0
+  );
 }
 
 // Zamienia miejscami dwie osoby.

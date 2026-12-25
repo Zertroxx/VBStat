@@ -493,7 +493,7 @@ Sposób działania:
 - przed zagrywką i przyjęciem na początku akcji miejsca nie ma, bo to one ją zaczynają;
 - panel pokazuje wynik, rotację i skład z wybranego miejsca oraz to, co się zmieni po zapisaniu;
 - po dodaniu zdarzenia do akcji panel wraca do zwykłej rejestracji;
-- "Wstaw akcję" między akcjami otwiera szkic: zdarzenia zbiera się w panelu, a w historii zapisuje je dopiero ostatni przycisk;
+- "Nowa akcja" między akcjami otwiera szkic: zdarzenia zbiera się w panelu, a w historii zapisuje je dopiero ostatni przycisk;
 - wstawiana akcja musi zaczynać się od zagrywki, przyjęcia albo, gdy w poprzedniej akcji padł punkt, od "Punktu" lub "Błędu przeciwnika"; inaczej połączyłaby się z poprzednią;
 - "Ctrl+Z" w trakcie szkicu usuwa jego ostatnie zdarzenie;
 - przed porzuceniem szkicu aplikacja pyta o zgodę; po odświeżeniu strony szkic przepada.
@@ -678,6 +678,10 @@ Zatwierdzone przez autora 25.12.2026. Zmiana to wpis w historii: kto schodzi, kt
 - zmiany się nie edytuje: usuwa się ją i dodaje od nowa;
 - zmiana, która straciła podstawę (schodzącego nie ma już w szóstce albo wchodzący już w niej jest), zostaje w historii z ostrzeżeniem, ale nie działa;
 - po zdarzeniu osoby spoza boiska aplikacja pyta, czy weszła na zmianę; pytanie jest opcjonalne i niczego nie blokuje;
+- zmiana z tego pytania trafia przed akcję z pierwszym takim zdarzeniem; odpowiedź "Nie" zamyka pytanie dla tej osoby do końca seta (po odświeżeniu strony pojawi się znowu);
+- zmianę można też dodać przyciskiem "Zmiana zawodnika" nad boiskiem albo między akcjami w historii;
+- domyślnie podpowiadamy rolę, którą wchodzący ma już w tym secie, a bez niej rolę schodzącego;
+- w domyślnej kolejności koszulek wchodzący zamienia się miejscem ze schodzącym, a własnej kolejności zmiana nie rusza;
 - przepisowych limitów zmian nie sprawdzamy;
 - bez ustawienia w strefach nie ma zmian, ale rejestrowanie działa.
 

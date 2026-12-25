@@ -26,6 +26,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `domain/setOperations.ts`: wszystkie operacje na secie i cofanie.
 - `domain/matchStats.ts`: liczby do statystyk z wybranych setów.
 - `domain/roles.ts`: role w secie, wyliczone i wybrane ręcznie.
+- `domain/substitutions.ts`: kto może zejść i wejść, podpowiadana rola i pytanie o zmianę.
 - `domain/suggestions.ts`: podpowiadana następna akcja, zawodnik i kolejność koszulek.
 - `domain/recordings.ts`: nagrania seta, zbiorcza lista meczu i moment w nagraniu.
 - `components/MainMenu.tsx`: menu główne.
@@ -41,7 +42,8 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `components/SetRoles.tsx`: wybór ról przy zakończeniu seta i w zakończonym secie.
 - `components/PlayerOrder.tsx`: układanie koszulek.
 - `components/SetStatus.tsx`: wynik, rotacja, skład na boisku, cofanie.
-- `components/CorrectionRow.tsx`: wiersz historii z korektą ręczną albo zmianą zawodnika.
+- `components/CorrectionRow.tsx`: wiersz historii z korektą ręczną.
+- `components/SubstitutionForm.tsx`, `SubstitutionPrompt.tsx`, `SubstitutionRow.tsx`: formularz zmiany zawodnika, pytanie po zdarzeniu osoby spoza boiska i wiersz w historii.
 - `components/TopBar.tsx`: nagłówek z danymi meczu.
 - `components/MatchDetails.tsx`: dane meczu, pliki i kopia poprzedniego meczu.
 - `components/NewMatch.tsx`: formularz nowego meczu.
@@ -126,6 +128,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Sety: dodawanie, przełączanie, zakończenie z wynikiem rzeczywistym, ponowne otwarcie i usuwanie ostatniego pustego seta (9.8).
 - Przepisanie systemu, rotacji i ustawienia z poprzedniego seta w konfiguracji nowego (9.1).
 - System gry „5-1 Pełny” lub „5-1 Uproszczony”: wybierany w meczu, z możliwością zmiany w secie (9.9).
+- Zmiany zawodników w secie: przycisk nad boiskiem, pytanie po zdarzeniu osoby spoza boiska, dodawanie między akcjami i usuwanie w historii (9.11).
 - Szybsze rejestrowanie: podpowiadana następna akcja, domyślne wyniki, podpowiadany zagrywający i rozgrywający, Enter, stała lub własna kolejność koszulek.
 - Role w secie: wyliczone z ustawienia, z poprawkami przy zakończeniu seta lub później (9.10). W statystykach rola pod nazwiskiem i tabela według ról (11.1).
 - Konfiguracja seta: rotacja początkowa, zagrywka lub przyjęcie, opcjonalnie ustawienie w strefach i libero (9.1, 9.6, 9.7).
@@ -178,7 +181,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Drużyna zagrywająca wynika z zagrywki lub przyjęcia. Gdy akcja zaczyna się inaczej, przyjmujemy, że zagrywa zdobywca ostatniego punktu ze zdarzeń; korekty wyniku na to nie wpływają.
 - Szkic wstawianej akcji nie jest zapisywany w przeglądarce: znika po odświeżeniu strony i po zmianie meczu w innej karcie.
 - Nie ma ponawiania cofniętej operacji.
-- Zmiany zawodników są policzone (9.11), ale nie ma jeszcze ekranu, więc nie da się ich wpisać. Do tego czasu po zmianie zagrywającego aplikacja może niepotrzebnie podpowiedzieć „Sprawdź zagrywkę”.
+- Odpowiedź „Nie” na pytanie o zmianę zawodnika nie jest zapisywana, więc po odświeżeniu strony pytanie wraca (9.11).
 - Kontrola 5 sekund to podejrzenie, a nie pewność: może ostrzec np. przy wpisywaniu dwóch akcji na zatrzymanym filmie, a bez timestampów nie działa.
 
 ## Ograniczenia odtwarzacza
