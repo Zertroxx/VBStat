@@ -244,7 +244,7 @@ describe('które mecze widać przez link', () => {
     ]) {
       await db.as(ADMIN, 'update public.team_links set starts_on = $1, ends_on = $2', [from, to]);
       const seen = await visible(code);
-      const link = { teamId: REDS, isActive: true, createdAt: '', from, to };
+      const link = { teamId: REDS, isActive: true, createdAt: '', from, to, showsRecordings: false };
       for (const date of dates) {
         expect(hiddenReason(date, link) === null).toBe(seen.includes(ids.get(date)!));
       }

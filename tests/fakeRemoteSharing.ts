@@ -31,8 +31,8 @@ export function fakeRemoteSharing(matches?: MatchServer) {
       return {
         kind: 'ok',
         sharing: {
-          links: [...server.links.values()].map(({ teamId, isActive, createdAt, from, to }) => ({
-            teamId, isActive, createdAt, from, to,
+          links: [...server.links.values()].map(({ teamId, isActive, createdAt, from, to, showsRecordings }) => ({
+            teamId, isActive, createdAt, from, to, showsRecordings,
           })),
           matches: [...(matches?.rows.values() ?? [])].map(({ text }) => {
             const { id, team, date } = (JSON.parse(text) as { match: Match }).match;
@@ -49,13 +49,15 @@ export function fakeRemoteSharing(matches?: MatchServer) {
         const old = server.links.get(teamId);
         const createdAt = `2026-12-28T10:00:0${server.codes}Z`;
         server.links.set(teamId, {
-          teamId, from: old?.from ?? null, to: old?.to ?? null, isActive: true, createdAt, code: `kod${server.codes}`,
+          teamId, from: old?.from ?? null, to: old?.to ?? null, showsRecordings: old?.showsRecordings ?? false, isActive: true, createdAt, code: `kod${server.codes}`,
         });
       }),
     disableLink: async (teamId) =>
       change(() => void Object.assign(server.links.get(teamId)!, { isActive: false, code: '' })),
     setRange: async (teamId, from, to) =>
       change(() => void Object.assign(server.links.get(teamId)!, { from, to })),
+    setRecordings: async (teamId, showsRecordings) =>
+      change(() => void Object.assign(server.links.get(teamId)!, { showsRecordings })),
     setShared: async (id, isShared) => change(() => toggle(server.shared, id, isShared)),
     setHidden: async (id, isHidden) => change(() => toggle(server.hidden, id, isHidden)),
   };

@@ -75,7 +75,7 @@ const openTeams = (isAdmin = true, prepare?: Parameters<typeof open>[2]) => open
 const openMatches = (isAdmin = true, prepare?: Parameters<typeof open>[2]) => open(isAdmin, /Przegląd meczów/, prepare);
 
 const link = (changes = {}) => ({
-  teamId: REDS, isActive: true, createdAt: '2026-12-28T10:00:00Z', from: null, to: null, code: 'kod', ...changes,
+  teamId: REDS, isActive: true, createdAt: '2026-12-28T10:00:00Z', from: null, to: null, showsRecordings: false, code: 'kod', ...changes,
 });
 const address = () => (screen.getByLabelText('Link do drużyny') as HTMLInputElement).value;
 const panel = () => screen.getByRole('region', { name: 'Link dla oglądających' });
@@ -133,6 +133,21 @@ describe('link do drużyny', () => {
     await press('Zapisz zakres');
     expect(server.links.get(REDS)).toMatchObject({ from: '2026-09-01', to: null });
     expect(panel().textContent).toContain('1 z 3');
+  });
+
+  it('admin włącza i wyłącza nagrania, a wymiana linku tego nie zmienia', async () => {
+    const server = await openTeams(true, (initial) => initial.links.set(REDS, link()));
+    const box = () => screen.getByRole('checkbox', { name: /Pokazuj nagrania/ }) as HTMLInputElement;
+    expect(box().checked).toBe(false);
+    fireEvent.click(box());
+    await settle();
+    expect(box().checked).toBe(true);
+    click('Wymień na nowy link');
+    await press('Wymień link');
+    expect(box().checked).toBe(true);
+    fireEvent.click(box());
+    await settle();
+    expect(server.links.get(REDS)?.showsRecordings).toBe(false);
   });
 
   it('odmowa bazy pokazuje powód, a brak połączenia zastępuje link opisem', async () => {
@@ -245,7 +260,7 @@ describe('pytania do Supabase', () => {
     const { remote, requests } = connect((path) =>
       json(
         path.startsWith('team_links')
-          ? [{ team_id: REDS, is_active: true, code_created_at: '2026-12-28T10:00:00Z', starts_on: '2026-09-01', ends_on: null }]
+          ? [{ team_id: REDS, is_active: true, code_created_at: '2026-12-28T10:00:00Z', starts_on: '2026-09-01', ends_on: null, shows_recordings: true }]
           : path.startsWith('matches')
             ? [{ id: NEW.id, team_id: REDS, played_on: '2026-12-20', is_shared: true }]
             : [{ id: OLA }]
@@ -254,7 +269,7 @@ describe('pytania do Supabase', () => {
     expect(await remote.load()).toEqual({
       kind: 'ok',
       sharing: {
-        links: [{ teamId: REDS, isActive: true, createdAt: '2026-12-28T10:00:00Z', from: '2026-09-01', to: null }],
+        links: [{ teamId: REDS, isActive: true, createdAt: '2026-12-28T10:00:00Z', from: '2026-09-01', to: null, showsRecordings: true }],
         matches: [{ id: NEW.id, teamId: REDS, date: '2026-12-20', isShared: true }],
         hiddenPlayers: [OLA],
       },
@@ -262,7 +277,7 @@ describe('pytania do Supabase', () => {
     expect(requests.map(({ path }) => path).toSorted()).toEqual([
       'matches?select=id,team_id,played_on,is_shared',
       'players?select=id&is_hidden=eq.true',
-      'team_links?select=team_id,is_active,code_created_at,starts_on,ends_on',
+      'team_links?select=team_id,is_active,code_created_at,starts_on,ends_on,shows_recordings',
     ]);
   });
 
@@ -271,12 +286,14 @@ describe('pytania do Supabase', () => {
     await remote.setShared(NEW.id, true);
     await remote.setHidden(OLA, true);
     await remote.setRange(REDS, '2026-09-01', null);
+    await remote.setRecordings(REDS, true);
     await remote.renewLink(REDS);
     await remote.disableLink(REDS);
     expect(requests).toEqual([
       { method: 'PATCH', path: `matches?id=eq.${NEW.id}&select=id`, body: { is_shared: true } },
       { method: 'PATCH', path: `players?id=eq.${OLA}&select=id`, body: { is_hidden: true } },
       { method: 'PATCH', path: `team_links?team_id=eq.${REDS}&select=team_id`, body: { starts_on: '2026-09-01', ends_on: null } },
+      { method: 'PATCH', path: `team_links?team_id=eq.${REDS}&select=team_id`, body: { shows_recordings: true } },
       { method: 'POST', path: 'rpc/renew_team_link', body: { team_id: REDS } },
       { method: 'POST', path: 'rpc/disable_team_link', body: { team_id: REDS } },
     ]);

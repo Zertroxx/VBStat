@@ -6,13 +6,14 @@ import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { finishSet } from '../src/domain/setOperations';
 import { serializeMatch } from '../src/storage/matchFormat';
-import type { Match } from '../src/types';
+import type { GameEvent, Match, MatchSet } from '../src/types';
 import { newId } from '../src/utils/ids';
 import type { Id } from '../src/utils/ids';
 import { createSharedReader } from '../src/viewer/sharedReader';
 import type { Answer, SharedMatch, SharedReader, SharedTeam } from '../src/viewer/sharedReader';
 import Viewer from '../src/viewer/Viewer';
-import { matchOf, newSet, P, serve } from './helpers';
+import { FakePlayer, installFakeYouTube, playerReady } from './fakeYouTube';
+import { matchOf, newSet, opponent, P, serve } from './helpers';
 
 const CODE = 'a'.repeat(32);
 const make = (opponent: string | null, date: string | null, isFinished: boolean): Match => {
@@ -29,7 +30,7 @@ const listItem = ({ id, date, opponent, sets }: Match, version = 'v1') => ({
 
 function fakeReader(matches = [UNDATED, NEW, OLD]) {
   const server = {
-    team: { kind: 'ok', value: { name: 'Czerwoni', matches: matches.map((match) => listItem(match)) } } as Answer<SharedTeam>,
+    team: { kind: 'ok', value: { name: 'Czerwoni', showsRecordings: false, matches: matches.map((match) => listItem(match)) } } as Answer<SharedTeam>,
     match: null as Answer<SharedMatch> | null, // odpowiedź zamiast meczu
     hiddenPlayers: [] as Id[],
     codes: [] as string[],
@@ -134,7 +135,7 @@ describe('komunikaty', () => {
     ['zły link', { kind: 'invalid' }, 'Link jest nieaktualny'],
     ['brak internetu', { kind: 'offline' }, 'Brak internetu'],
     ['uśpiona baza', { kind: 'unavailable' }, 'Chwilowo niedostępne'],
-    ['pusta lista', { kind: 'ok', value: { name: 'Czerwoni', matches: [] } }, 'Nie ma jeszcze meczów'],
+    ['pusta lista', { kind: 'ok', value: { name: 'Czerwoni', showsRecordings: false, matches: [] } }, 'Nie ma jeszcze meczów'],
   ])('%s', async (_, team, title) => {
     const fake = fakeReader();
     fake.server.team = team;
@@ -164,7 +165,7 @@ describe('komunikaty', () => {
     fake.server.match = { kind: 'invalid' };
     await press(/Zieloni/);
     expect(screen.getByText('Tego meczu już tu nie ma')).toBeTruthy();
-    fake.server.team = { kind: 'ok', value: { name: 'Czerwoni', matches: [listItem(OLD)] } };
+    fake.server.team = { kind: 'ok', value: { name: 'Czerwoni', showsRecordings: false, matches: [listItem(OLD)] } };
     await press('Pokaż aktualną listę');
     expect(screen.getAllByRole('button')).toHaveLength(1);
   });
@@ -190,7 +191,7 @@ describe('odczyt z bazy', () => {
   }
 
   it('kod jest w treści pytania, a nie w adresie', async () => {
-    const { reader, requests } = connect(() => ({ name: 'Czerwoni', matches: [] }));
+    const { reader, requests } = connect(() => ({ name: 'Czerwoni', showsRecordings: false, matches: [] }));
     expect(await reader.readTeam(CODE)).toMatchObject({ kind: 'ok', value: { name: 'Czerwoni' } });
     expect(requests).toHaveLength(1);
     expect(requests[0].path).not.toContain(CODE);
@@ -220,5 +221,127 @@ describe('odczyt z bazy', () => {
     expect(await reader.readTeam(CODE)).toEqual({ kind: 'unavailable' });
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     expect(await reader.readTeam(CODE)).toEqual({ kind: 'offline' });
+  });
+});
+
+describe('film i akcje', () => {
+  const [FIRST, SECOND, REMOVED] = ['nagranie-1', 'nagranie-2', 'nagranie-3'];
+  const recording = (id: string, videoId: string, isRemoved = false) => ({
+    id, name: id, source: { kind: 'youtube' as const, videoId }, isRemoved,
+  });
+  // Kolejne zdarzenia dostają czas i nagranie; null: zapisane bez nagrania.
+  const mark = (set: MatchSet, marks: ([string, number] | null)[], favorites: number[]): MatchSet => {
+    let index = -1;
+    return {
+      ...set,
+      timeline: set.timeline.map((entry) => {
+        index += 1;
+        const at = marks[index];
+        return {
+          ...(entry as GameEvent),
+          isFavorite: favorites.includes(index),
+          video: at ? { recordingId: at[0], seconds: at[1] } : null,
+        };
+      }),
+    };
+  };
+  const first = mark(
+    opponent(serve(serve(newSet(), 1, 'ace'), 1), 'opponent_point'),
+    [[FIRST, 61], [SECOND, 30.5], null], [0]
+  );
+  const second = { ...mark(serve(newSet(), 2), [[REMOVED, 5]], []), id: newId(), number: 2 };
+  const match: Match = {
+    ...NEW,
+    sets: [
+      { ...first, recordings: [recording(FIRST, 'aaaaaaaaaaa'), recording(SECOND, 'bbbbbbbbbbb')] },
+      { ...second, recordings: [recording(REMOVED, 'ccccccccccc', true)] },
+    ],
+  };
+
+  async function watch(isWide = false) {
+    installFakeYouTube();
+    setWidth(isWide);
+    const fake = fakeReader([match]);
+    if (fake.server.team.kind === 'ok') {
+      fake.server.team.value.showsRecordings = true;
+    }
+    await open(fake);
+    if (!isWide) {
+      await press(/Zieloni/);
+    }
+    await press('Film i akcje');
+    return fake;
+  }
+  const actions = () => [...document.querySelectorAll('.film-event')].map((item) => item.textContent);
+
+  it('kliknięcie akcji włącza film trochę wcześniej, a drugie nagranie zmienia się samo', async () => {
+    await watch();
+    const player = await playerReady();
+    expect(player.options.videoId).toBe('aaaaaaaaaaa');
+    fireEvent.click(button(/01:01/));
+    expect([player.time, player.playerState]).toEqual([59, 1]);
+    expect(button(/01:01/).getAttribute('aria-current')).toBe('true');
+
+    fireEvent.click(button(/00:30/));
+    const next = await playerReady();
+    expect(next.options.videoId).toBe('bbbbbbbbbbb');
+    expect([next.time, next.playerState]).toEqual([28.5, 1]);
+    expect(FakePlayer.all.filter(({ isDestroyed }) => !isDestroyed)).toHaveLength(1);
+  });
+
+  it('gdy telefon wymaga kliknięcia w film, rusza on od wybranego momentu', async () => {
+    await watch();
+    const player = await playerReady();
+    player.autoplayBlocked = true;
+    fireEvent.click(button(/01:01/));
+    expect(player.playerState).toBe(5);
+    player.time = 0;
+    player.autoplayBlocked = false;
+    act(() => player.playVideo());
+    expect(player.time).toBe(59);
+  });
+
+  it('akcji bez czasu nie da się kliknąć, a filtry się łączą', async () => {
+    await watch();
+    expect(actions()).toHaveLength(3);
+    expect(screen.queryByRole('button', { name: /Punkt przeciwnika/ })).toBeNull();
+    await press(/Wyróżnione/);
+    expect(actions()).toHaveLength(1);
+    expect(actions()[0]).toContain('As');
+
+    const player = screen.getByLabelText('Zawodnik') as HTMLSelectElement;
+    fireEvent.change(player, { target: { value: P(2) } });
+    expect(screen.getByText(/Nie ma tu wyróżnionych akcji/)).toBeTruthy();
+    await press(/Wyróżnione/);
+    fireEvent.change(player, { target: { value: P(1) } });
+    expect(actions()).toHaveLength(2); // bez punktu przeciwnika
+  });
+
+  it('set z samym usuniętym nagraniem pokazuje akcje bez filmu', async () => {
+    await watch();
+    fireEvent.change(screen.getByLabelText('Set'), { target: { value: second.id } });
+    expect(screen.getByText('Ten set nie ma nagrania.')).toBeTruthy();
+    expect(actions()).toHaveLength(1);
+    expect(document.querySelector('button.film-event')).toBeNull();
+  });
+
+  it('na laptopie film chowa listę meczów, a „‹ Mecze” ją przywraca', async () => {
+    await watch(true);
+    expect(screen.queryByRole('navigation', { name: 'Mecze' })).toBeNull();
+    await press('‹ Mecze');
+    expect(screen.getByRole('navigation', { name: 'Mecze' })).toBeTruthy();
+    expect(screen.getAllByRole('table').length).toBeGreaterThan(0);
+  });
+
+  it('bez zgody na nagrania albo bez filmu nie ma przełącznika', async () => {
+    await open(fakeReader([match]));
+    await press(/Zieloni/);
+    expect(screen.queryByRole('button', { name: 'Film i akcje' })).toBeNull();
+    cleanup();
+    const fake = fakeReader([OLD]);
+    fake.server.team = { kind: 'ok', value: { name: 'Czerwoni', showsRecordings: true, matches: [listItem(OLD)] } };
+    await open(fake);
+    await press(/Dawni/);
+    expect(screen.queryByRole('button', { name: 'Film i akcje' })).toBeNull();
   });
 });

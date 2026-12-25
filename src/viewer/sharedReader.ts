@@ -17,6 +17,7 @@ export interface SharedListItem {
 
 export interface SharedTeam {
   name: string;
+  showsRecordings: boolean;
   matches: SharedListItem[]; // bez daty na górze, dalej od najnowszego
 }
 

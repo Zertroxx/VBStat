@@ -33,7 +33,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `components/MainMenu.tsx`: menu główne.
 - `components/StatsScreen.tsx`: ekran statystyk bieżącego meczu.
 - `components/MatchStatsView.tsx`: tabele statystyk, wspólne dla aplikacji i strony dla oglądających.
-- `viewer/`: strona dla oglądających (`ogladaj.html`), osobna od aplikacji: `Viewer.tsx` (widok), `sharedReader.ts` (odczyt przez link), `useViewerPage.ts` (kod z adresu i otwarty mecz), `viewer.css`.
+- `viewer/`: strona dla oglądających (`ogladaj.html`), osobna od aplikacji: `Viewer.tsx` (widok), `FilmView.tsx` (film i akcje), `sharedReader.ts` (odczyt przez link), `useViewerPage.ts` (kod z adresu i otwarty mecz), `viewer.css`.
 - `components/TeamsScreen.tsx`: ekran drużyn: lista drużyn i zawodników.
 - `components/PlayerForm.tsx`: edycja zawodnika i jego okresów.
 - `components/AddPlayers.tsx`: dodawanie zawodników do drużyny.

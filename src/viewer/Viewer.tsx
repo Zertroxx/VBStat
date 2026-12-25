@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import MatchStatsView from '../components/MatchStatsView';
+import { matchRecordings } from '../domain/recordings';
+import type { Match } from '../types';
 import type { Id } from '../utils/ids';
 import { formatDate } from '../utils/eventDisplay';
 import { describeListedSets } from '../utils/matchListText';
+import FilmView from './FilmView';
 import { sharedReader } from './sharedReader';
 import type { Answer, ReadProblem, SharedListItem, SharedMatch, SharedReader, SharedTeam } from './sharedReader';
 import { useIsWide, useViewerPage } from './useViewerPage';
@@ -50,7 +53,7 @@ function Notice({ title, text, button, onRetry }: (typeof PROBLEMS)[ReadProblem]
 
 // Strona z linku: mecze drużyny i ich statystyki, bez logowania.
 function Viewer({ reader = sharedReader }: { reader?: SharedReader }) {
-  const { code, matchId, show } = useViewerPage();
+  const { code, matchId, isFilm, show } = useViewerPage();
   const isWide = useIsWide();
   const [round, setRound] = useState(0);
   const [team, setTeam] = useState<{ key: string; answer: Answer<SharedTeam> } | null>(null);
@@ -91,10 +94,13 @@ function Viewer({ reader = sharedReader }: { reader?: SharedReader }) {
     );
   }
 
-  const { matches } = answer.value;
+  const { matches, showsRecordings } = answer.value;
   const chosen = matches.find(({ id }) => id === matchId);
   // Na szerokim ekranie od razu widać najnowszy mecz.
   const shown = chosen ?? (isWide ? (matches.find(({ date }) => date) ?? matches[0]) : undefined);
+  const isFilmShown = isFilm && showsRecordings && shown !== undefined;
+  // Film na laptopie potrzebuje całej szerokości, więc lista wtedy znika.
+  const isListVisible = matches.length > 0 && (isWide ? !isFilmShown : !shown);
 
   const list = (
     <nav className="viewer-list" aria-label="Mecze">
@@ -103,15 +109,15 @@ function Viewer({ reader = sharedReader }: { reader?: SharedReader }) {
           key={item.id}
           item={item}
           isSelected={isWide && item === shown}
-          onOpen={() => show(item.id, isWide)}
+          onOpen={() => show({ matchId: item.id, isFilm: false }, isWide)}
         />
       ))}
     </nav>
   );
 
   return (
-    <div className={`viewer ${isWide ? 'wide' : ''}`}>
-      {(isWide || !shown) && (
+    <div className={`viewer ${isWide ? 'wide' : 'narrow'} ${isFilmShown ? 'film' : ''}`}>
+      {(isListVisible || !shown) && (
         <header>
           <span className="viewer-app">VBStat</span>
           <h1>{name}</h1>
@@ -125,7 +131,7 @@ function Viewer({ reader = sharedReader }: { reader?: SharedReader }) {
           button={null}
         />
       )}
-      {(isWide || !shown) && matches.length > 0 && list}
+      {isListVisible && list}
       {shown && (
         <MatchPage
           key={`${shown.id}:${shown.version}`}
@@ -133,7 +139,16 @@ function Viewer({ reader = sharedReader }: { reader?: SharedReader }) {
           code={code}
           item={shown}
           teamName={answer.value.name}
-          onBack={isWide ? null : () => show(null, false)}
+          showsRecordings={showsRecordings}
+          isFilm={isFilmShown}
+          onBack={
+            !isWide
+              ? () => show({ matchId: null, isFilm: false }, false)
+              : isFilmShown
+                ? () => show({ matchId: shown.id, isFilm: false }, true)
+                : null
+          }
+          onView={(next) => show({ matchId: shown.id, isFilm: next }, !isWide || !next)}
           onReload={reload}
         />
       )}
@@ -170,19 +185,30 @@ function MatchCard({
   );
 }
 
+const hasFilm = (match: Match) =>
+  matchRecordings(match).some(
+    ({ recording }) => !recording.isRemoved && recording.source.kind === 'youtube'
+  );
+
 function MatchPage({
   reader,
   code,
   item,
   teamName,
+  showsRecordings,
+  isFilm,
   onBack,
+  onView,
   onReload,
 }: {
   reader: SharedReader;
   code: string;
   item: SharedListItem;
   teamName: string;
+  showsRecordings: boolean;
+  isFilm: boolean;
   onBack: (() => void) | null;
+  onView: (isFilm: boolean) => void;
   onReload: () => void;
 }) {
   const [answer, setAnswer] = useState<Answer<SharedMatch> | null>(null);
@@ -205,6 +231,7 @@ function MatchPage({
   }, [reader, code, id, version, round]);
 
   const { result } = describeListedSets(item.sets);
+  const canWatch = showsRecordings && answer?.kind === 'ok' && hasFilm(answer.value.match);
   return (
     <article className="viewer-match stats-screen">
       <header>
@@ -221,9 +248,25 @@ function MatchPage({
           {dateText(item.date)}
           {isInProgress(item) && <em> · w toku</em>}
         </p>
+        {canWatch && (
+          <div className="viewer-views" role="group" aria-label="Widok">
+            {[false, true].map((film) => (
+              <button
+                key={String(film)}
+                className={`choice-button ${film === isFilm ? 'selected' : ''}`}
+                aria-pressed={film === isFilm}
+                onClick={() => film !== isFilm && onView(film)}
+              >
+                {film ? 'Film i akcje' : 'Statystyki'}
+              </button>
+            ))}
+          </div>
+        )}
       </header>
       {answer === null ? (
         <p role="status">Pobieranie statystyk…</p>
+      ) : answer.kind === 'ok' && isFilm && canWatch ? (
+        <FilmView match={answer.value.match} hiddenPlayers={answer.value.hiddenPlayers} />
       ) : answer.kind === 'ok' ? (
         <MatchStatsView
           match={answer.value.match}

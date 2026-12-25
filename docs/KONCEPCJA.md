@@ -861,6 +861,8 @@ Strona dla oglądających, pod adresem z linku:
 - na laptopie lista jest obok statystyk i od razu otwiera się najnowszy mecz;
 - "Wstecz" w przeglądarce wraca do listy, a odświeżenie zostawia otwarty mecz i pokazuje poprawki;
 - ukryty zawodnik jest na końcu listy, bez numeru;
+- gdy admin włączy nagrania przy linku drużyny, a mecz ma film z YouTube, dochodzi widok "Film i akcje": kliknięcie akcji włącza film 2 sekundy przed zapisanym czasem, a akcje można ograniczyć do seta, zawodnika i wyróżnionych;
+- akcje bez czasu i z usuniętego nagrania są na liście, ale nie da się ich kliknąć;
 - gdy nie ma czego pokazać, strona mówi dlaczego: nieaktualny link, brak meczów, brak internetu albo chwilowo niedostępna baza;
 - admin otwiera ją przyciskiem "Zobacz jako oglądający" przy linku drużyny.
 
