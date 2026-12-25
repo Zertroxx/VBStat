@@ -28,6 +28,8 @@ interface PlayerFormProps {
   member: Member;
   match: Match;
   previousMatch: Match | null; // kopia poprzedniego meczu w przeglądarce
+  canRemove: boolean;
+  isReadOnly: boolean; // formularz zostaje otwarty, ale nie da się zapisać
   onEdit: () => void; // są niezapisane zmiany
   onSave: (data: TeamData) => void;
   onSetArchived: (isArchived: boolean) => void;
@@ -43,6 +45,8 @@ function PlayerForm({
   member,
   match,
   previousMatch,
+  canRemove,
+  isReadOnly,
   onEdit,
   onSave,
   onSetArchived,
@@ -205,7 +209,7 @@ function PlayerForm({
         )}
 
         <div className="team-buttons">
-          <button type="submit" className="primary-button">
+          <button type="submit" className="primary-button" disabled={isReadOnly}>
             Zapisz zmiany
           </button>
           <button type="button" className="secondary-button" onClick={onCancel}>
@@ -223,31 +227,34 @@ function PlayerForm({
         <button
           type="button"
           className="secondary-button"
+          disabled={isReadOnly}
           onClick={() => onSetArchived(!player.isArchived)}
         >
           {player.isArchived ? 'Przywróć z archiwum' : 'Archiwizuj we wszystkich drużynach'}
         </button>
       </div>
 
-      <div className="team-option">
-        <p className="team-hint">
-          {isRemovalBlocked
-            ? 'Nie można usunąć: zawodnik jest w bieżącym meczu.'
-            : isElsewhere
-              ? 'Tylko gdy dodano go tu przez pomyłkę. W innych drużynach zostanie.'
-              : 'Trwałe usunięcie, tylko dla osoby dodanej przez pomyłkę.'}
-        </p>
-        <button
-          type="button"
-          className="danger-button"
-          disabled={isRemovalBlocked}
-          onClick={() => setIsRemoving(true)}
-        >
-          {isElsewhere ? 'Usuń z tej drużyny' : 'Usuń na stałe'}
-        </button>
-      </div>
+      {canRemove && (
+        <div className="team-option">
+          <p className="team-hint">
+            {isRemovalBlocked
+              ? 'Nie można usunąć: zawodnik jest w bieżącym meczu.'
+              : isElsewhere
+                ? 'Tylko gdy dodano go tu przez pomyłkę. W innych drużynach zostanie.'
+                : 'Trwałe usunięcie, tylko dla osoby dodanej przez pomyłkę.'}
+          </p>
+          <button
+            type="button"
+            className="danger-button"
+            disabled={isRemovalBlocked || isReadOnly}
+            onClick={() => setIsRemoving(true)}
+          >
+            {isElsewhere ? 'Usuń z tej drużyny' : 'Usuń na stałe'}
+          </button>
+        </div>
+      )}
 
-      {isRemoving && !isRemovalBlocked && (
+      {isRemoving && canRemove && !isRemovalBlocked && !isReadOnly && (
         <RemovalBox
           question={
             isElsewhere

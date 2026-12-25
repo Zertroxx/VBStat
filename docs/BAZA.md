@@ -1,6 +1,6 @@
 # VBStat: baza danych, dostęp i zapis
 
-Zasady zatwierdzone przez autora 24.12.2026 jako podstawa pracy z Supabase, z dostępem zmienionym 25.12.2026. **Aplikacja używa bazy tylko do logowania.** Mecze i drużyny są w przeglądarce do etapu 10. Tabele drużyn i reguły dostępu są w projekcie Supabase i w `supabase/migrations/` (etap 9A). Etapy są w `ZADANIA.md`, a zasady siatkarskie w `KONCEPCJA.md`.
+Zasady zatwierdzone przez autora 24.12.2026 jako podstawa pracy z Supabase, z dostępem zmienionym 25.12.2026. **Aplikacja używa bazy do logowania i drużyn.** Mecze są w przeglądarce do etapu 10C i korzystają z zapisanych tam drużyn. Tabele i reguły dostępu są w projekcie Supabase i w `supabase/migrations/`. Etapy są w `ZADANIA.md`, a zasady siatkarskie w `KONCEPCJA.md`.
 
 ## 1. Role i dostęp
 
@@ -35,7 +35,7 @@ Statystyk poprawia i usuwa zbędne okresy, ale ostatniego okresu osoby w drużyn
 - Zapomnianym hasłem zajmuje się admin w panelu Supabase. Aplikacja go nie odzyskuje.
 - Przed publikacją (po etapie 10) trzeba zdecydować, co widzi osoba bez konta i linku. Propozycja: tylko ekran logowania.
 - **Pierwszy admin** jest ustawiany raz, ręcznie, przez autora w panelu Supabase, dla wskazanego konta. Aplikacja nie ma takiej funkcji, a pierwsza zalogowana osoba nie zostaje adminem automatycznie. Kolejnych adminów nadaje admin, a ostatniego nie da się usunąć.
-- Klucz publiczny bazy jest widoczny w aplikacji (`src/account/supabaseProject.ts`). Klucza tajnego nie wolno umieszczać w kodzie. Danych chronią reguły w bazie (RLS), a nie ukrycie strony lub przycisków.
+- Klucz publiczny bazy jest widoczny w aplikacji (`src/database/project.ts`). Klucza tajnego nie wolno umieszczać w kodzie. Danych chronią reguły w bazie (RLS), a nie ukrycie strony lub przycisków.
 
 ### Link do drużyny
 - Drużyna ma najwyżej jeden aktywny link z długim, losowym kodem. Nie da się go odgadnąć ani wyliczyć z ID drużyny.
@@ -105,7 +105,11 @@ Okres przynależności zawodnika nie wpływa na to, co widać. Data „Od” sł
 ## 3. Zapis i konflikty
 
 - **Logowanie a dane.** Po zalogowaniu aplikacja pokazuje dane z bazy, a bez logowania tylko te z przeglądarki. Nie mieszają się. Mecz nagrany bez logowania można potem świadomie wysłać.
-- **Drużyny i zawodników** zmienia się tylko z internetem. Bez niego są widoczne, a rejestrowanie działa.
+- **Drużyny i zawodników** zmienia się tylko z internetem. Bez niego są widoczne, a rejestrowanie działa. Do bazy trafiają same różnice, po kolei. Gdy zapis się urwie, aplikacja mówi, że część zmian mogła już wejść, i pokazuje stan z bazy.
+- **Kopia drużyn** do oglądania bez internetu należy do zalogowanej osoby i znika po wylogowaniu.
+- **Po przejęciu edycji meczu** rejestrowanie na pierwszym komputerze się zatrzymuje, żeby nie powstały dwie wersje (10C).
+- **Odrzucona wersja meczu** przy konflikcie sama pobiera się do pliku (10C).
+- **Podgląd meczu edytowanego przez kogoś innego** to na razie tylko statystyki.
 - **Mecze bez internetu:** dostępny jest ostatnio otwarty mecz i te, które czekają na wysłanie. Pozostałe wracają razem z połączeniem.
 - **Najpierw lokalnie.** Każda zmiana trafia od razu do przeglądarki, a dopiero potem do bazy. Aplikacja pokazuje, czy coś czeka na wysłanie.
 - **Brak internetu** nie przerywa rejestrowania. Zmiany zostają w przeglądarce i są wysyłane po powrocie połączenia.

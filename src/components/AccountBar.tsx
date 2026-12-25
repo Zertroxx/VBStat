@@ -22,7 +22,9 @@ function AccountBar({ account, onSignIn, onSignOut }: AccountBarProps) {
   return (
     <div className="account-bar">
       <span>
-        {account ? 'Dane są na razie tylko w tej przeglądarce' : 'Dane są tylko w tej przeglądarce'}
+        {account
+          ? 'Drużyny są w bazie, a mecz na razie tylko w tej przeglądarce'
+          : 'Dane są tylko w tej przeglądarce'}
       </span>
       {account && (
         <div className="account-name">
