@@ -183,10 +183,10 @@ Aplikacja zawsze zapisuje najpierw lokalnie, a wysyłanie do bazy będzie dział
 - **Gotowe, gdy:** zwykła akcja przyjęcie, rozegranie, atak wymaga pięciu kliknięć i Entera zamiast dwunastu kliknięć.
 
 **Podpowiadanie następnej akcji**
-- **Status:** do sprawdzenia przez autora (zakres zaakceptowany 25.12.2026)
+- **Status:** gotowe (25.12.2026)
 - **Cel:** jeszcze mniej klikania: przyjęcie, rozegranie, atak to dwa kliknięcia i trzy razy Enter.
 - **Zasady:** `KONCEPCJA.md`, punkt o szybkości rejestrowania.
-- **Poza zakresem:** klawisze dla zawodników i akcji, samoczynny zapis.
+- **Poza zakresem:** samoczynny zapis. Klawiszy dla zawodników i akcji nie robimy (decyzja autora, 25.12.2026).
 
 **8D. Zmiany zawodników**
 - **Status:** odłożone przez autora (25.12.2026) do próby na jednym całym meczu

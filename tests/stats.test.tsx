@@ -148,11 +148,11 @@ describe('ekran', () => {
     openStats([countedSet()]);
     const before = localStorage.getItem(STORAGE_KEY);
     expect(window.location.hash).toBe('#statystyki');
-    // Zdobyte, stracone, ratio, atak, ataki punktowe, zagrywka, przyjęcie, blok, obrona,
-    // rozegranie, inne.
-    expect(row('Zawodnicy', /Kuba M\./)).toEqual(['1', '1', '0', '2', '1', '–', '–', '–', '–', '–', '–']);
+    // Zdobyte, stracone, ratio, zagrywka, przyjęcie, rozegranie, atak, ataki punktowe,
+    // obrona, blok, inne.
+    expect(row('Zawodnicy', /Kuba M\./)).toEqual(['1', '1', '0', '–', '–', '–', '2', '1', '–', '–', '–']);
     expect(row('Zawodnicy', 'Drużyna')).toEqual(['–', '1', '−1', '–', '–', '–', '–', '–', '–', '–', '1']);
-    expect(row('Zawodnicy', 'Razem')).toEqual(['2', '3', '−1', '2', '1', '3', '2', '–', '–', '1', '1']);
+    expect(row('Zawodnicy', 'Razem')).toEqual(['2', '3', '−1', '3', '2', '1', '2', '1', '–', '–', '1']);
     expect(row('Punkty w rotacjach', 'P1')).toEqual(['2', '1']);
     expect(row('Punkty w rotacjach', 'P6')).toEqual(['1', '3']);
     const source = screen.getByRole('region', { name: 'Skąd się wziął wynik' }).textContent;
@@ -188,7 +188,7 @@ describe('ekran', () => {
     click('Zarejestruj akcję');
     click('Menu');
     click(/Statystyki meczu/);
-    expect(row('Zawodnicy', /Marek S\./).slice(0, 6)).toEqual(['1', '–', '+1', '–', '–', '1']);
+    expect(row('Zawodnicy', /Marek S\./).slice(0, 4)).toEqual(['1', '–', '+1', '1']);
     expect(loadMatch().match!.sets[0].timeline).toHaveLength(1);
   });
 });

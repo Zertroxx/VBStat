@@ -21,6 +21,12 @@ const server = (set: MatchSet) => suggestedPlayer('serve', set, replaySet(set));
 const regain = (set: MatchSet) => add(receive(set, 5), 4, 'attack', 'point');
 
 describe('domyślne wyniki', () => {
+  it('rodzaje akcji stoją w kolejności ustalonej przez autora', () => {
+    expect(actionTypes.map(({ label }) => label)).toEqual(
+      ['Zagrywka', 'Przyjęcie', 'Rozegranie', 'Atak', 'Obrona', 'Blok', 'Inne']
+    );
+  });
+
   it('są takie, jak ustalił autor', () => {
     const labels = Object.fromEntries(
       actionTypes.map(({ label, results, defaultResult }) => [

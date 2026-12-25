@@ -398,6 +398,7 @@ Skróty filmu (ustalone 24.12.2026):
 
 Podpowiedzi przy rejestrowaniu (ustalone 25.12.2026 po próbie autora na połowie seta):
 
+- rodzaje akcji stoją w kolejności: Zagrywka, Przyjęcie, Rozegranie, Atak, Obrona, Blok, Inne; tak samo w statystykach;
 - po wyborze rodzaju akcji od razu zaznaczony jest najczęstszy wynik; wystarczy go zmienić, gdy było inaczej:
 
 Akcja| Wynik domyślny
