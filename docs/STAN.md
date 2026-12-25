@@ -131,7 +131,7 @@ Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, p
 Korekta rotacji jest punktem kontrolnym: od niej liczenie zaczyna się od zapisanej rotacji i zagrywającego. Dlatego zmiany przed nią nie wpływają na rotacje za nią. Punkty i korekty wyniku sumują się przez cały set.
 
 ## Obecny etap
-Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używane na laptopie. Do tego podstawowe statystyki bieżącego meczu. Po zalogowaniu drużyny i mecze są w bazie Supabase, a bez logowania tylko w przeglądarce (etapy 9A–10E). Baza jest na razie testowa. Następne jest przeniesienie prawdziwych danych (10F), a analizy i widok mobilny są planowane na później.
+Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używane na laptopie. Do tego podstawowe statystyki bieżącego meczu. Po zalogowaniu drużyny i mecze są w bazie Supabase, a bez logowania tylko w przeglądarce (etapy 9A–10F). W bazie są prawdziwe drużyny i osobna drużyna testowa do prób. Następny jest link do drużyny (11A), a analizy i widok mobilny są planowane na później.
 
 ## Zaimplementowane
 - Logowanie admina i statystyków e-mailem i hasłem; w menu konto, rola, źródło danych i wylogowanie. Zapamiętane konto działa bez internetu, a wygaśnięcie logowania nie przerywa rejestrowania (10.4).
@@ -199,7 +199,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Skróty klawiszowe rejestracji zdarzeń (6).
 
 ### Dane (1, 10)
-- Przeniesienie danych z przeglądarki (10F) oraz link do drużyny (11A). Zasady są zatwierdzone w `BAZA.md`.
+- Link do drużyny (11A). Zasady są zatwierdzone w `BAZA.md`.
 - Udostępnianie meczu i ukrywanie zawodnika przed oglądającymi: baza ma na to miejsce, ekranów jeszcze nie ma (11A).
 - Przypisywanie statystyków do drużyn w aplikacji: na razie w panelu Supabase.
 
