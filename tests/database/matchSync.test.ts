@@ -362,6 +362,40 @@ describe('dwa komputery', () => {
     expect((await stored())?.editor).not.toBeNull();
   });
 
+  it('przejście do innego meczu z niewysłaną zmianą zwalnia poprzedni', async () => {
+    const first = computer();
+    await first.start();
+    first.begin(MATCH);
+    first.sync.open();
+    await until(first.sync, 'saved');
+    await idle();
+    first.sync.store.save(edited('ostatnia zmiana'));
+    first.sync.close();
+    const next = { ...edited('następny'), id: newId() };
+    first.begin(next);
+    first.sync.open();
+    const held = () =>
+      owner('select opponent, editor_id is not null as held from public.matches order by opponent');
+    await vi.waitFor(async () =>
+      expect(await held()).toEqual([
+        { opponent: 'następny', held: true },
+        { opponent: 'ostatnia zmiana', held: false },
+      ])
+    );
+
+    // Powrót do poprzedniego znowu go zajmuje, a zwalnia ten drugi.
+    first.sync.close();
+    first.begin(edited('ostatnia zmiana'));
+    first.sync.open();
+    await vi.waitFor(async () =>
+      expect(await held()).toEqual([
+        { opponent: 'następny', held: false },
+        { opponent: 'ostatnia zmiana', held: true },
+      ])
+    );
+    expect(first.status()).toBe('saved');
+  });
+
   it('powrót do karty pokazuje nowszą wersję, gdy nie ma własnych zmian', async () => {
     const { first, second } = await twoComputers();
     second.sync.open();

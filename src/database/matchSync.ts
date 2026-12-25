@@ -174,7 +174,7 @@ export function createMatchSync(
         return;
       }
       if (answer.kind === 'ok') {
-        confirm(copy, answer.revision);
+        await confirm(copy, answer.revision);
       } else if (answer.kind === 'failed') {
         // Kłopot z jednym meczem nie wstrzymuje pozostałych.
         if (result === 'ok' || id === copies.currentId) {
@@ -189,7 +189,7 @@ export function createMatchSync(
   }
 
   // Zmiany zrobione w trakcie wysyłania czekają na następne.
-  function confirm(sent: MatchCopy, revision: number) {
+  async function confirm(sent: MatchCopy, revision: number) {
     const now = copies.read(sent.id);
     if (now) {
       copies.setState(sent.id, { ...now, revision, isPending: now.text !== sent.text });
@@ -199,6 +199,10 @@ export function createMatchSync(
       if (!isOpen && !copies.read(sent.id)?.isPending) {
         void release(sent.id);
       }
+    } else if (!copies.read(sent.id)?.isPending) {
+      // Zapis zajął mecz, z którego już wyszliśmy. Czekamy na zwolnienie, żeby
+      // nie wyprzedziło go ponowne otwarcie tego meczu.
+      await remote.release(sent.id, editor);
     }
   }
 
