@@ -246,7 +246,6 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Zagrywka ma tylko trzy wyniki, więc nie widać, jak bardzo utrudniła przyjęcie.
 
 ## Znane problemy
-- Po przejściu do innego meczu z niewysłaną zmianą poprzedni zostaje w bazie oznaczony jako edytowany, więc inny komputer niepotrzebnie pyta o przejęcie. Poprawka: pull request nr 38, czeka na scalenie.
 - Na telefonie strona jest za szeroka (historia).
 - Nagłówki kolumn historii lekko przesunięte względem wierszy.
 
