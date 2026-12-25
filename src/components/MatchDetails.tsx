@@ -9,7 +9,7 @@ import GameSystemPicker from './GameSystemPicker';
 interface MatchDetailsProps {
   match: Match;
   data: TeamData;
-  previous: Match | null; // kopia poprzedniego meczu
+  previous: Match | null; // kopia poprzedniego meczu, tylko bez logowania
   isShared: boolean; // mecze są w bazie, a nie tylko w przeglądarce
   canReplace: boolean; // false: przeglądarka nie zapisuje zmian
   notice: ReactNode;
@@ -223,7 +223,11 @@ function MatchDetails({
           <div className="team-option">
             <div>
               <h3>Wczytaj z pliku</h3>
-              <p className="team-hint">Zastąpi bieżący mecz. Aplikacja najpierw zapyta o zgodę.</p>
+              <p className="team-hint">
+                {isShared
+                  ? 'Otworzy mecz z pliku i zapisze go w bazie. Aplikacja najpierw zapyta o zgodę.'
+                  : 'Zastąpi bieżący mecz. Aplikacja najpierw zapyta o zgodę.'}
+              </p>
             </div>
             <button
               className="secondary-button"
@@ -252,8 +256,8 @@ function MatchDetails({
               <div>
                 <h3>Poprzedni mecz</h3>
                 <p className="team-hint">
-                  {matchTitle(previous)}, {describeMatch(previous)}.
-                  {!isShared && ' Jedyna kopia w tej przeglądarce.'}
+                  {matchTitle(previous)}, {describeMatch(previous)}. Jedyna kopia w tej
+                  przeglądarce.
                 </p>
               </div>
               <button className="secondary-button" disabled={!canReplace} onClick={onRestore}>

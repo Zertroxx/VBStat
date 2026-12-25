@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState, useSyncExternalStore } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
 import ActionPanel from '../components/ActionPanel';
 import type { PanelInsertion } from '../components/ActionPanel';
 import EventHistory from '../components/EventHistory';
@@ -6,9 +6,11 @@ import type { Insertion } from '../components/EventHistory';
 import { InsertionBanner, InsertionPreview } from '../components/InsertionPlace';
 import AccountBar from '../components/AccountBar';
 import FirstTeam from '../components/FirstTeam';
+import DraftWarning from '../components/DraftWarning';
 import LoginScreen from '../components/LoginScreen';
 import MainMenu from '../components/MainMenu';
 import MatchDetails from '../components/MatchDetails';
+import MatchesScreen from '../components/MatchesScreen';
 import MatchQuestion from '../components/MatchQuestion';
 import NewMatch from '../components/NewMatch';
 import PointWarningBar from '../components/PointWarningBar';
@@ -110,6 +112,7 @@ import { playerNames, PlayerNamesContext } from '../utils/playerNames';
 import { useVideo } from '../video/useVideo';
 import { parseYouTubeLink } from '../video/youtubeLink';
 import { usePointAlerts } from './usePointAlerts';
+import { useMatchList } from './useMatchList';
 import { useRemoteTeams } from './useRemoteTeams';
 import { useScreen } from './useScreen';
 import type { Screen } from './useScreen';
@@ -160,7 +163,17 @@ function Workspace({
   // Zmienia się po anulowaniu nowego meczu, żeby formularz był znów pusty.
   const [newMatchKey, setNewMatchKey] = useState(0);
 
+  // Przejście do innego meczu, które czeka na zgodę na porzucenie szkicu akcji.
+  const [afterDraft, setAfterDraft] = useState<{ label: string; run: () => void } | null>(null);
+  // Skąd otwarto formularz nowego meczu, żeby „Anuluj” tam wróciło.
+  const [newMatchFrom, setNewMatchFrom] = useState<Screen>('details');
+
   const screens = useScreen();
+  // Po pobraniu meczu z bazy użytkownik mógł już wyjść z listy.
+  const latestScreen = useRef(screens.screen);
+  useEffect(() => {
+    latestScreen.current = screens.screen;
+  }, [screens.screen]);
   const { account } = accountState;
   const isAdmin = account?.role?.isAdmin === true;
 
@@ -221,8 +234,11 @@ function Workspace({
   const isMenuVisible =
     screens.screen === 'menu' ||
     (screens.screen === 'login' && !isLoginVisible) ||
+    (screens.screen === 'matches' && !sync) ||
     (!hasMatch && ['match', 'details', 'stats'].includes(screens.screen));
   const [isAnswering, setIsAnswering] = useState(false);
+  const isListVisible = screens.screen === 'matches' && sync !== null;
+  const matchList = useMatchList(sync, syncState, isListVisible, isSignedIn);
 
   const isMatchOpen = screens.screen === 'match' && hasMatch;
   useEffect(() => {
@@ -370,17 +386,75 @@ function Workspace({
       import: 'Wczytano mecz z pliku.',
       restore: 'Przywrócono poprzedni mecz.',
     }[kind];
+    const wayBack = sync
+      ? 'Poprzedni jest na liście w „Przeglądzie meczów”.'
+      : 'Do tego sprzed zmiany wrócisz na ekranie „Dane meczu”.';
     setFileNotice({
-      text: isKept && !isSameMatch
-        ? `${message} Do tego sprzed zmiany wrócisz na ekranie „Dane meczu”.`
-        : message,
+      text: isKept && !isSameMatch ? `${message} ${wayBack}` : message,
       failed: false,
     });
     screens.open('match');
   }
 
-  // Pyta o zgodę, chyba że bieżący mecz jest całkiem pusty.
+  // Szkic akcji nie jest zapisany, więc przed przejściem do innego meczu pyta.
+  function leaveMatch(label: string, run: () => void) {
+    if (hasDraft) {
+      setAfterDraft({ label, run });
+    } else {
+      run();
+    }
+  }
+
+  // Otwiera mecz z listy. Zwraca tekst problemu albo null.
+  async function openListed(id: Id, screen: 'match' | 'stats'): Promise<string | null> {
+    if (id !== match.id) {
+      const outcome = await sync!.choose(id, () => latestScreen.current === 'matches');
+      if (outcome.kind === 'problem') {
+        return outcome.text;
+      }
+    }
+    if (latestScreen.current === 'matches') {
+      setFileNotice(null);
+      screens.open(screen);
+    }
+    return null;
+  }
+
+  async function openFromList(id: Id, screen: 'match' | 'stats', label: string) {
+    if (id === match.id || !hasDraft) {
+      return openListed(id, screen);
+    }
+    setAfterDraft({
+      label,
+      run: () =>
+        void openListed(id, screen).then(
+          (problem) => problem && setFileNotice({ text: problem, failed: true })
+        ),
+    });
+    return null;
+  }
+
+  async function exportListed(id: Id): Promise<string | null> {
+    const result = await sync!.read(id);
+    if (result.kind === 'problem') {
+      return result.text;
+    }
+    exportMatch(result.match);
+    return null;
+  }
+
+  function openNewMatch(from: Screen) {
+    setNewMatchFrom(from);
+    screens.open('newMatch');
+  }
+
+  // Bez logowania pyta o zgodę, chyba że bieżący mecz jest całkiem pusty. W bazie
+  // zostaje każdy mecz, więc tam wystarczy pytanie o szkic.
   function startMatch(next: Match) {
+    if (sync) {
+      leaveMatch('Porzuć szkic i rozpocznij mecz', () => replaceMatch({ kind: 'new', match: next }));
+      return;
+    }
     const { date, opponent } = latestMatch.current;
     if (isEmptyMatch(latestMatch.current) && date === null && opponent === null) {
       replaceMatch({ kind: 'new', match: next });
@@ -1197,7 +1271,7 @@ function Workspace({
 
   // Kopię czytamy tylko wtedy, gdy ją widać.
   const previousMatch =
-    screens.screen === 'details' || screens.screen === 'newMatch' 
+    !sync && (screens.screen === 'details' || screens.screen === 'newMatch')
       ? storedMatch.loadPrevious()
       : null;
   const replaceQuestion = pending && (
@@ -1210,6 +1284,22 @@ function Workspace({
       onExport={exportMatch}
       onConfirm={() => replaceMatch(pending)}
       onCancel={() => setPending(null)}
+    />
+  );
+
+  const draftWarning = afterDraft && (
+    <DraftWarning
+      match={match}
+      draftCount={draft.length}
+      confirmLabel={afterDraft.label}
+      onConfirm={() => {
+        setAfterDraft(null);
+        afterDraft.run();
+      }}
+      onReturn={() => {
+        setAfterDraft(null);
+        screens.open('match');
+      }}
     />
   );
 
@@ -1264,9 +1354,48 @@ function Workspace({
               ? emptyDatabaseNotice(teams.data.teams.length)
               : (waitingNotice(syncState?.waiting ?? []) ?? (sync ? storedMatch.notice : null)))
           }
-          onOpenMatch={() => openFromMenu(hasMatch ? 'match' : 'newMatch')}
+          matchListStatus={
+            !sync
+              ? null
+              : syncState?.waiting.length
+                ? `Czeka na wysłanie: ${syncState.waiting.length}`
+                : 'Mecze z bazy'
+          }
+          onOpenMatch={() => {
+            setNewMatchFrom('menu');
+            openFromMenu(hasMatch ? 'match' : 'newMatch');
+          }}
+          onOpenMatches={() => {
+            setFileNotice(null);
+            setAfterDraft(null);
+            openFromMenu('matches');
+          }}
           onOpenTeams={() => openFromMenu('teams')}
           onOpenStats={() => openFromMenu('stats')}
+        />
+      )}
+      {isListVisible && (
+        <MatchesScreen
+          entries={matchList.entries}
+          connection={matchList.connection}
+          canRemove={isAdmin}
+          canStart={teamData.teams.some(({ isArchived }) => !isArchived)}
+          notice={noticeBar}
+          warning={draftWarning}
+          onOpen={(id) => openFromList(id, 'match', 'Porzuć szkic i otwórz mecz')}
+          onStats={(id) => openFromList(id, 'stats', 'Porzuć szkic i pokaż statystyki')}
+          onExport={exportListed}
+          onRemove={async (id) => {
+            const outcome = await sync.remove(id);
+            if (outcome.kind === 'ok') {
+              matchList.forget(id);
+              matchList.reload();
+            }
+            return outcome;
+          }}
+          onNew={() => openNewMatch('matches')}
+          onRetry={matchList.reload}
+          onMenu={() => screens.open('menu')}
         />
       )}
       {isQuestionVisible && (
@@ -1310,7 +1439,7 @@ function Workspace({
             }
             question={pending?.kind !== 'new' && replaceQuestion}
             onSave={(changes) => setMatch((current) => ({ ...current, ...changes }))}
-            onNewMatch={() => screens.open('newMatch')}
+            onNewMatch={() => openNewMatch('details')}
             onExport={() => exportMatch(match)}
             onImport={importMatch}
             onRestore={restorePrevious}
@@ -1326,11 +1455,12 @@ function Workspace({
             current={match}
             data={teamData}
             notice={screens.screen === 'newMatch' && noticeBar}
-            question={pending?.kind === 'new' && replaceQuestion}
+            question={sync ? draftWarning : pending?.kind === 'new' && replaceQuestion}
             onStart={startMatch}
             onCancel={() => {
               setNewMatchKey(newMatchKey + 1);
-              screens.open(hasMatch ? 'details' : 'menu');
+              setAfterDraft(null);
+              screens.open(newMatchFrom === 'details' && !hasMatch ? 'menu' : newMatchFrom);
             }}
             onMenu={() => screens.open('menu')}
           />

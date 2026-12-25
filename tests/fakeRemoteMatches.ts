@@ -2,6 +2,7 @@
 // funkcja save_match. Dla testów ekranów.
 import { createMatchSync } from '../src/database/matchSync';
 import type { RemoteMatches } from '../src/database/remoteMatches';
+import type { Match } from '../src/types';
 import type { Id } from '../src/utils/ids';
 
 interface Row {
@@ -28,6 +29,20 @@ export function fakeRemoteMatches() {
   const missing = { kind: 'missing' } as const;
 
   const remote: RemoteMatches = {
+    async list() {
+      if (server.isOffline) return offline;
+      const matches = [...server.rows.values()].map(({ text, editor, updatedAt }) => {
+        const { match } = JSON.parse(text) as { match: Match };
+        const { id, team, date, opponent } = match;
+        const sets = match.sets.map(({ status, officialScore }) => ({ status, officialScore }));
+        return { id, team, date, opponent, sets, editorId: editor, updatedAt };
+      });
+      return { kind: 'ok', matches };
+    },
+    async remove(id) {
+      if (server.isOffline) return offline;
+      return server.rows.delete(id) ? { kind: 'ok' } : missing;
+    },
     async findLatest() {
       const latest = [...server.rows.values()].toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
       return server.isOffline ? offline : latest ? { kind: 'ok', match: latest } : missing;

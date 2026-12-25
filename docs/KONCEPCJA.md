@@ -299,7 +299,7 @@ Statystyki i dostęp:
 
 Zatwierdzone przez autora 24.12.2026. Każdy moduł ma własny ekran, żeby opcje nie tłoczyły się w jednym miejscu.
 
-- menu pokazuje po jednym kafelku na działający moduł; obecnie "Rejestrowanie meczu", "Drużyny i zawodnicy" oraz "Statystyki meczu", a później "Przegląd meczów" oraz "Statystyki i analizy";
+- menu pokazuje po jednym kafelku na działający moduł; obecnie "Rejestrowanie meczu", "Drużyny i zawodnicy", "Statystyki meczu" oraz, po zalogowaniu, "Przegląd meczów" (10.5), a później "Statystyki i analizy";
 - modułów, których jeszcze nie ma, menu nie pokazuje;
 - górny pasek menu pokazuje, skąd są dane (z bazy czy tylko z tej przeglądarki), zalogowane konto z rolą oraz przycisk logowania lub wylogowania (10.4);
 - z każdego ekranu wraca się przyciskiem "Menu"; na ekranie meczu nie ma stałego paska modułów, bo miejsce zajmują film i panel;
@@ -340,9 +340,9 @@ Zastępowanie meczu bez logowania (nowy mecz, import, powrót do poprzedniego):
 
 Zastępowanie meczu po zalogowaniu:
 
-- przed zmianą aplikacja też pyta o zgodę, ale zastąpiony mecz zostaje w bazie, nawet gdy nie ma w nim zdarzeń;
+- poprzedni mecz zostaje w bazie, nawet gdy nie ma w nim zdarzeń, więc przed nowym meczem aplikacja pyta tylko o niezapisany szkic akcji, a przed wczytaniem pliku o zgodę;
 - pierwszy mecz rozpoczyna się z menu, po dodaniu drużyny; aplikacja nie tworzy go sama;
-- do czasu listy meczów (etap 10D) otworzyć można bieżący i poprzedni mecz;
+- do każdego meczu wraca się z listy (10.5), więc na ekranie "Dane meczu" nie ma osobnego powrotu do poprzedniego;
 - wczytanie z pliku innej wersji bieżącego meczu nie nadpisuje bazy: dotychczasowa pobiera się do pliku, a aplikacja pyta, którą zostawić w bazie.
 
 Import:
@@ -717,7 +717,7 @@ Docelowo podstawowe informacje będą obejmowały:
 
 Istotne jest zachowanie relacji pomiędzy drużyną, meczem, setem, zawodnikami, akcjami i pojedynczymi zdarzeniami.
 
-Aplikacja pracuje na jednym bieżącym meczu z dowolną liczbą setów. Po zalogowaniu baza przechowuje wiele meczów (10.4), a ich lista powstanie w etapie 10D.
+Aplikacja pracuje na jednym bieżącym meczu z dowolną liczbą setów. Po zalogowaniu baza przechowuje wiele meczów (10.4), a bieżący wybiera się z listy (10.5).
 
 10.1. Model danych
 
@@ -818,6 +818,18 @@ Mecz zmieniono w dwóch miejscach| porównać obie wersje i wybrać jedną; drug
 Mecz usunięto z bazy| zapisać go ponownie albo pobrać do pliku; sam do bazy nie wraca
 
 Decyzję można odłożyć i wrócić do menu. Aplikacja nigdy nie scala ani nie nadpisuje wersji sama.
+
+10.5. Przegląd meczów
+
+Zatwierdzone przez autora 25.12.2026 (etap 10D). Lista jest dostępna tylko po zalogowaniu.
+
+- wiersz pokazuje datę, drużynę i przeciwnika, wynik meczu w zakończonych setach, wyniki setów i ostatnią zmianę; set w toku ma napis "w toku", bez wyniku;
+- mecze bez daty są na górze, a dalej od najnowszego; można wybrać jedną drużynę;
+- lista oznacza bieżący mecz, mecz czekający na wysłanie i otwarty na innym komputerze;
+- "Otwórz" i "Statystyki" ustawiają mecz jako bieżący, ale same statystyki nie zajmują go do edycji;
+- przed przejściem do innego meczu aplikacja pyta o niezapisany szkic akcji; pozostałe zmiany zostają i wysyłają się same;
+- usuwa tylko admin, po potwierdzeniu i z możliwością zapisu do pliku; usuniętego meczu nie da się przywrócić;
+- bez internetu widać tylko mecze zapisane w tej przeglądarce i nie da się ich usuwać.
 
 11. Przyszłe kierunki rozwoju
 

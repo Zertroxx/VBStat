@@ -7,7 +7,7 @@ import type { Match } from '../types';
 import type { Id } from '../utils/ids';
 import { MatchCopies, readEditorId } from './matchCopies';
 import type { MatchCopy } from './matchCopies';
-import type { RemoteMatch, RemoteMatches } from './remoteMatches';
+import type { ListedMatch, RemoteMatch, RemoteMatches } from './remoteMatches';
 
 // Co trzeba rozstrzygnąć, zanim będzie można dalej rejestrować.
 export type MatchQuestion =
@@ -38,8 +38,27 @@ export interface SyncState {
   waiting: Match[]; // inne mecze, które czekają na wysłanie
 }
 
+// Wiersz listy meczów: z bazy, a przy niewysłanych zmianach z tej przeglądarki.
+export interface MatchEntry extends Pick<ListedMatch, 'id' | 'team' | 'date' | 'opponent' | 'sets'> {
+  changedAt: string;
+  isCurrent: boolean;
+  isPending: boolean; // są tu zmiany, których nie ma w bazie
+  isElsewhere: boolean; // edytuje go inna przeglądarka
+  question: MatchQuestion['kind'] | null; // czeka na decyzję po otwarciu
+}
+
+// problem: tekst dla użytkownika. Nic się wtedy nie zmieniło.
+export type Outcome = { kind: 'ok' } | { kind: 'problem'; text: string };
+
 export interface MatchSync {
   store: MatchStore;
+  list: RemoteMatches['list'];
+  // null: baza jest niedostępna, więc tylko mecze z tej przeglądarki.
+  entries(listed: ListedMatch[] | null): MatchEntry[];
+  // Ustawia mecz jako bieżący. isWanted: czy po pobraniu nadal ma to zrobić.
+  choose(id: Id, isWanted: () => boolean): Promise<Outcome>;
+  read(id: Id): Promise<{ kind: 'ok'; match: Match } | { kind: 'problem'; text: string }>;
+  remove(id: Id): Promise<Outcome>;
   getState(): SyncState;
   subscribe(onChange: () => void): () => void;
   start(): () => void;
@@ -54,6 +73,10 @@ export interface MatchSync {
   finish(): Promise<boolean>;
   forgetSent(): void; // po wylogowaniu
 }
+
+const OFFLINE = 'Brak internetu. Spróbuj ponownie po powrocie połączenia.';
+const NEWER = 'Mecz zapisano w bazie nowszą wersją aplikacji. Odśwież stronę.';
+const UNREADABLE = 'Nie udało się odczytać meczu z bazy.';
 
 interface Options {
   storage?: Storage;
@@ -242,8 +265,8 @@ export function createMatchSync(
       setConnection(
         'failed',
         result.kind === 'newer'
-          ? 'Mecz zapisano w bazie nowszą wersją aplikacji. Odśwież stronę.'
-          : 'Nie udało się odczytać meczu z bazy.'
+          ? NEWER
+          : UNREADABLE
       );
       return;
     }
@@ -268,6 +291,12 @@ export function createMatchSync(
     if (match.id === copies.currentId) {
       matchListeners.forEach((onChange) => onChange({ match, canSave: true, notice: null }));
     }
+  }
+
+  function showNoMatch() {
+    matchListeners.forEach((onChange) =>
+      onChange({ match: null, canSave: true, notice: null, isRemoved: true })
+    );
   }
 
   // Zajmuje mecz do edycji i sprawdza, czy w bazie nie ma nowszej wersji.
@@ -346,6 +375,24 @@ export function createMatchSync(
       }
     }
     notify();
+  }
+
+  // Cały mecz z bazy, bez zapisywania go w przeglądarce.
+  async function download(id: Id) {
+    const answer = await remote.load(id);
+    if (answer.kind !== 'ok') {
+      const text =
+        answer.kind === 'offline'
+          ? OFFLINE
+          : answer.kind === 'missing'
+            ? 'Tego meczu nie ma już w bazie.'
+            : 'Nie udało się pobrać meczu z bazy. Spróbuj ponownie.';
+      return { kind: 'problem' as const, text };
+    }
+    const result = readMatch(answer.match.text);
+    return result.kind === 'match' && result.skipped === 0
+      ? { kind: 'ok' as const, match: result.match, saved: answer.match }
+      : { kind: 'problem' as const, text: result.kind === 'newer' ? NEWER : UNREADABLE };
   }
 
   function saveCopy(match: Match): boolean {
@@ -429,6 +476,102 @@ export function createMatchSync(
 
   return {
     store,
+    list: () => remote.list(),
+
+    entries(listed) {
+      const entries = new Map<Id, MatchEntry>();
+      const add = (match: Omit<ListedMatch, 'updatedAt'>, changedAt: string, isPending: boolean) =>
+        entries.set(match.id, {
+          id: match.id,
+          team: match.team,
+          date: match.date,
+          opponent: match.opponent,
+          sets: match.sets.map(({ status, officialScore }) => ({ status, officialScore })),
+          changedAt,
+          isCurrent: match.id === copies.currentId,
+          isPending,
+          isElsewhere: match.editorId !== null && match.editorId !== editor,
+          question: questions.get(match.id)?.kind ?? null,
+        });
+      listed?.forEach((match) => add(match, match.updatedAt, false));
+      for (const copy of copies.all()) {
+        const isListed = entries.has(copy.id);
+        // Kopia bez zmian jest potrzebna tylko wtedy, gdy nie ma listy z bazy. Mecz
+        // bieżący widać zawsze, także usunięty z bazy na innym komputerze.
+        const isNeeded = copy.isPending || !listed || (!isListed && copy.id === copies.currentId);
+        const match = isNeeded && copies.readMatch(copy.id);
+        if (match) {
+          const editorId = listed?.find(({ id }) => id === copy.id)?.editorId ?? null;
+          add({ ...match, editorId }, copy.changedAt, copy.isPending);
+        }
+      }
+      return [...entries.values()];
+    },
+
+    async choose(id, isWanted) {
+      if (id === copies.currentId && copies.read(id)) {
+        return { kind: 'ok' };
+      }
+      // Kopię z przeglądarki otwiera od razu, z historią cofania. Czy w bazie jest
+      // nowsza wersja, sprawdzi po otwarciu.
+      let match = copies.readMatch(id);
+      const isCopied = match !== null;
+      try {
+        if (!match) {
+          const answer = await download(id);
+          if (answer.kind === 'problem' || !isWanted()) {
+            return answer.kind === 'problem' ? answer : { kind: 'ok' };
+          }
+          match = answer.match;
+          const { revision, updatedAt } = answer.saved;
+          copies.write(match, { revision, isPending: false, changedAt: updatedAt });
+          questions.delete(id);
+        }
+        const before = copies.currentId;
+        copies.setCurrent(id, before);
+        if (before) {
+          void release(before);
+        }
+      } catch {
+        return { kind: 'problem', text: 'Zabrakło miejsca w przeglądarce, żeby otworzyć ten mecz.' };
+      }
+      const opened = match;
+      matchListeners.forEach((onChange) => onChange({ match: opened, canSave: true, notice: null }));
+      copies.removeUnused();
+      if (isCopied) {
+        void check();
+      }
+      notify();
+      return { kind: 'ok' };
+    },
+
+    async read(id) {
+      const local = copies.read(id)?.isPending ? copies.readMatch(id) : null;
+      return local ? { kind: 'ok', match: local } : download(id);
+    },
+
+    async remove(id) {
+      let outcome: Outcome = { kind: 'problem', text: 'Nie udało się połączyć z bazą.' };
+      await exclusively(async () => {
+        const answer = await remote.remove(id);
+        if (answer.kind === 'offline' || answer.kind === 'failed') {
+          outcome = { kind: 'problem', text: answer.kind === 'offline' ? OFFLINE : answer.text };
+          return;
+        }
+        // Także wtedy, gdy ktoś usunął go wcześniej albo nie zdążył trafić do bazy.
+        const isCurrent = id === copies.currentId;
+        copies.remove(id);
+        questions.delete(id);
+        if (isCurrent) {
+          isHeld = false;
+          showNoMatch();
+        }
+        outcome = { kind: 'ok' };
+      });
+      notify();
+      return outcome;
+    },
+
     getState: () => state,
     subscribe(onChange) {
       listeners.add(onChange);
@@ -451,7 +594,9 @@ export function createMatchSync(
       const readOtherTab = (change: StorageEvent) => {
         if (copies.owns(change.key)) {
           const id = copies.currentId;
-          if (change.newValue !== null && (change.key?.endsWith('current') || change.key?.endsWith(`match:${id}`))) {
+          if (change.newValue === null && change.key?.endsWith('current')) {
+            showNoMatch(); // usunięto go w innej karcie
+          } else if (change.newValue !== null && (change.key?.endsWith('current') || change.key?.endsWith(`match:${id}`))) {
             matchListeners.forEach((onChange) => onChange(store.load()));
           }
           notify();

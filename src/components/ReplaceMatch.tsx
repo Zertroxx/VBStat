@@ -71,7 +71,7 @@ function ReplaceMatch({
             {isSameMatch
               ? 'To ten sam mecz. Obecna wersja pobierze się do pliku, a aplikacja zapyta, którą zostawić w bazie.'
               : isShared
-                ? 'Zostanie w bazie i będzie można go przywrócić.'
+                ? 'Zostanie w bazie, na liście meczów.'
                 : isKept
                   ? 'Zostanie jako poprzedni mecz i będzie można go przywrócić.'
                   : 'Nie ma w nim zdarzeń, więc nie zostanie zachowany. Znikną jego data, przeciwnik i skład.'}

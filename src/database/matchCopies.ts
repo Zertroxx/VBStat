@@ -109,12 +109,26 @@ export class MatchCopies {
     }
   }
 
+  all(): MatchCopy[] {
+    return this.ids().flatMap((id) => this.read(id) ?? []);
+  }
+
   // Bieżący pierwszy, bo na nim najbardziej zależy.
   pending(): MatchCopy[] {
-    return this.ids()
-      .map((id) => this.read(id))
-      .filter((copy) => copy?.isPending === true)
-      .toSorted((a, b) => Number(b!.id === this.currentId) - Number(a!.id === this.currentId)) as MatchCopy[];
+    return this.all()
+      .filter(({ isPending }) => isPending)
+      .toSorted((a, b) => Number(b.id === this.currentId) - Number(a.id === this.currentId));
+  }
+
+  // Mecz usunięty z bazy na polecenie użytkownika, więc także z niewysłanymi zmianami.
+  remove(id: Id): void {
+    for (const name of ['current', 'previous'] as const) {
+      if (this.get(name) === id) {
+        this.storage.removeItem(this.prefix + name);
+      }
+    }
+    this.storage.removeItem(`${this.prefix}match:${id}`);
+    this.storage.removeItem(`${this.prefix}state:${id}`);
   }
 
   // Usuwa kopie, które są w bazie i nie są potrzebne.
