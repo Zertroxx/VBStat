@@ -90,6 +90,8 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `styles/index.css`: podstawy całej strony (czcionka, tło, marginesy).
 - `styles/App.css`: wczytuje style części ekranu z tego samego katalogu: `layout.css` (układ strony), `controls.css` (wspólne przyciski i opisy), `setup.css` (skład i sety), `status.css` (stan seta), `registration.css` (rejestracja akcji), `video.css` (odtwarzacz i nagrania), `history.css` (historia), `menu.css` (menu główne), `teams.css` (ekrany drużyn i danych meczu), `stats.css` (statystyki).
 
+`supabase/migrations/` to budowa bazy (`BAZA.md`). Aplikacja jej jeszcze nie używa. Uprawnienia sprawdza `tests/database/access.test.ts` na tymczasowej bazie w pamięci (biblioteka PGlite, tylko do testów).
+
 Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz, aktualizacja starszego zapisu, drużyny, menu i cała aplikacja. `tests/fixtures/match-v3.json` to wzorcowy mecz zapisany wersją 3, a `match-v4.json` wersją 4. `match-v11.json` i `teams-v1.json` pilnują zgodności obecnego formatu, a `match-v8.json`, `match-v9.json` i `match-v10.json` aktualizacji z wersji 8–10. `substitutions.test.ts` porównuje losowe sety ze zmianami z takimi samymi setami bez zmian. `tests/memoryStores.ts` to zapis w pamięci, na którym aplikacja działa bez przeglądarki. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
 
 ## Jak działa silnik seta
@@ -162,7 +164,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 ### Dane (1, 10)
 - Automatyczny zapis poza przeglądarką: do czasu Supabase dane są na jednym komputerze i znikną po wyczyszczeniu danych przeglądarki, chyba że mecz wyeksportowano do pliku.
 - Więcej niż dwa mecze naraz: przeglądarka pamięta bieżący i jedną kopię poprzedniego, pozostałe trzeba zapisać do pliku.
-- Supabase, logowanie, role i link do drużyny. Zasady są zatwierdzone w `BAZA.md`, kodu jeszcze nie ma.
+- Supabase, logowanie, role i link do drużyny. Zasady są zatwierdzone w `BAZA.md`. Tabele drużyn i reguły są przygotowane (9A), a aplikacja nie łączy się jeszcze z bazą.
 
 ### Późniejsze etapy (11)
 - Zarządzanie wieloma meczami.
