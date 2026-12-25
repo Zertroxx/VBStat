@@ -1,4 +1,4 @@
-# VBStat: stan projektu (24.12.2026)
+# VBStat: stan projektu (25.12.2026)
 
 Dokument porównuje kod z koncepcją (`docs/KONCEPCJA.md`). Numery w nawiasach to jej punkty.
 
@@ -162,7 +162,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 ### Dane (1, 10)
 - Automatyczny zapis poza przeglądarką: do czasu Supabase dane są na jednym komputerze i znikną po wyczyszczeniu danych przeglądarki, chyba że mecz wyeksportowano do pliku.
 - Więcej niż dwa mecze naraz: przeglądarka pamięta bieżący i jedną kopię poprzedniego, pozostałe trzeba zapisać do pliku.
-- Supabase, logowanie i role. Zasady są zatwierdzone w `BAZA.md`, kodu jeszcze nie ma.
+- Supabase, logowanie, role i link do drużyny. Zasady są zatwierdzone w `BAZA.md`, kodu jeszcze nie ma.
 
 ### Późniejsze etapy (11)
 - Zarządzanie wieloma meczami.
@@ -171,7 +171,6 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 
 ### Świadomie odłożone
 - Szczegółowa ocena jakości wystawy, do czasu próby na jednym secie (3.2).
-- Zmiany zawodników w trakcie seta i historia ich obecności na boisku.
 - Pełny system zmian libero, np. drugi libero albo ręczne wejścia.
 - Stałe pozycje przy zawodniku. Rola należy do seta (9.10).
 - Ekrany analityczne. Dane do nich są już wyliczane.
@@ -235,7 +234,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Data początku przynależności jest opcjonalna, okresy jednej osoby w drużynie się nie nakładają, a zmiana numeru to nowy okres (4.2).
 - Drużyny nie można zmienić po rozpoczęciu meczu, a zawodnika ze zdarzeniami lub w ustawieniu seta nie można odznaczyć w składzie (4.4).
 - Mecz trafi do bazy w całości jako dokument, a historia cofania zostanie lokalnie. Konfliktów wersji aplikacja nie rozstrzyga sama (`BAZA.md`).
-- Admin ma rolę globalną, pozostałe role są drużynowe, a bez zatwierdzonego konta nie ma dostępu (`BAZA.md`).
+- Konta mają tylko admin i statystycy. Admin ma rolę globalną, statystyk jest przypisany do drużyn, a oglądający korzystają z linku do drużyny (`BAZA.md`).
 - Do czasu Supabase trwałe usuwanie jest zablokowane tylko dla danych z bieżącego meczu, a poza nim poprzedza je ostrzeżenie (4.2).
 - Zakończony set można ponownie otworzyć i edytować (9.8).
 - "Drużyna" służy tylko akcji "Inne", np. błędom całego zespołu; zasadę można ustawić osobno dla każdego wyniku (3.1).

@@ -1,56 +1,75 @@
 # VBStat: baza danych, dostęp i zapis
 
-Zasady zatwierdzone przez autora 24.12.2026 jako podstawa pracy z Supabase. **Aplikacja nie łączy się jeszcze z bazą.** Etapy są w `ZADANIA.md`, a zasady siatkarskie w `KONCEPCJA.md`.
+Zasady zatwierdzone przez autora 24.12.2026 jako podstawa pracy z Supabase, z dostępem zmienionym 25.12.2026. **Aplikacja nie łączy się jeszcze z bazą.** Etapy są w `ZADANIA.md`, a zasady siatkarskie w `KONCEPCJA.md`.
 
 ## 1. Role i dostęp
 
-Admin ma rolę globalną, w całej aplikacji. Statystyk i Obserwator mają role drużynowe, nadawane przez admina osobno w każdej drużynie. Jedna osoba może mieć różne role w różnych drużynach.
+Zmienione przez autora 25.12.2026: oglądający nie mają kont, tylko link do drużyny. Dzięki temu aplikacja nie zbiera ich danych.
 
-| Co można zrobić | Admin | Statystyk | Obserwator | Bez konta |
+Admin ma rolę globalną, w całej aplikacji. Statystyk ma dostęp tylko do drużyn, które przypisał mu admin. Oglądający nie jest rolą: to każdy, kto ma aktualny link do drużyny.
+
+| Co można zrobić | Admin | Statystyk | Osoba z linkiem | Bez linku i konta |
 |---|---|---|---|---|
-| Oglądać mecze i analizy | wszystkie | swoich drużyn | udostępnione, w granicach swojego dostępu | nie |
+| Oglądać mecze i statystyki | wszystkie | swoich drużyn | udostępnione mecze jednej drużyny | nie |
 | Rejestrować i poprawiać mecze | wszystkie | swoich drużyn | nie | nie |
-| Udostępnić mecz obserwatorom i to cofnąć | wszystkie | swoich drużyn | nie | nie |
+| Udostępnić mecz oglądającym i to cofnąć | wszystkie | swoich drużyn | nie | nie |
+| Utworzyć, wymienić lub wyłączyć link do drużyny | tak | nie | nie | nie |
 | Zmieniać skład, numery i okresy | wszystkie | swoich drużyn | nie | nie |
 | Zmienić nazwę zawodnika lub go zarchiwizować | tak | tylko gdy należy wyłącznie do jego drużyn | nie | nie |
+| Ukryć zawodnika przed oglądającymi | tak | nie | nie | nie |
 | Tworzyć i archiwizować drużyny | tak | nie | nie | nie |
 | Usuwać na stałe | tak, jeśli nic na to nie wskazuje | nie | nie | nie |
-| Nadawać dostęp | tak | nie | nie | nie |
+| Przypisywać statystyków do drużyn | tak | nie | nie | nie |
 
 Nazwa i archiwizacja zawodnika są wspólne dla wszystkich drużyn. Dlatego osobę, która należy też do drużyny spoza dostępu statystyka, zmienia tylko admin.
 
 ### Logowanie
-- Każda osoba ma własne konto Google. Wspólnych kont drużyny nie zakładamy.
-- Samo zalogowanie nie daje żadnych uprawnień: konto musi zatwierdzić admin.
+- Konta mają tylko admin i statystycy: e-mail i hasło. Logowania przez Google nie ma.
+- Konta zakłada ręcznie admin w panelu Supabase. Rejestracja jest wyłączona.
+- Samo konto nie daje żadnych uprawnień, dopóki admin nie przypisze mu drużyny.
 - **Pierwszy admin** jest ustawiany raz, ręcznie, przez autora w panelu Supabase, dla wskazanego konta. Aplikacja nie ma takiej funkcji, a pierwsza zalogowana osoba nie zostaje adminem automatycznie. Kolejnych adminów nadaje admin, a ostatniego nie da się usunąć.
-- Na start nic nie jest dostępne bez konta.
 - Klucz publiczny bazy jest widoczny w aplikacji. Danych chronią reguły w bazie (RLS), a nie ukrycie strony lub przycisków.
 
-### Co widzi obserwator
-Mecz jest widoczny tylko wtedy, gdy spełnia wszystkie warunki:
+### Link do drużyny
+- Drużyna ma najwyżej jeden aktywny link z długim, losowym kodem. Nie da się go odgadnąć ani wyliczyć z ID drużyny.
+- Nowy link od razu wyłącza poprzedni. Link można też wyłączyć bez tworzenia nowego.
+- Link może mieć zakres dat, np. sezon.
+- Każdy z linkiem widzi to samo, a link można przesłać dalej. Odcięcie jednej osoby oznacza nowy link dla pozostałych.
+- Osoba z dwóch drużyn dostaje dwa linki.
+- Link daje tylko odczyt. Bez poprawnego kodu baza nie zwraca niczego, także listy drużyn.
+- Strona jest oznaczona tak, żeby wyszukiwarki jej nie pokazywały.
 
-1. jest udostępniony obserwatorom;
-2. ma datę;
-3. data mieści się w okresie dostępu do tej drużyny, razem z pierwszym i ostatnim dniem.
+Przez link widać mecz, gdy:
 
-Okres dostępu pochodzi z jednego z dwóch źródeł:
+1. należy do tej drużyny;
+2. jest udostępniony;
+3. jego data mieści się w zakresie linku, razem z pierwszym i ostatnim dniem. Gdy link ma zakres, mecz bez daty nie jest widoczny.
 
-- **Zawodnik:** konto jest połączone z zawodnikiem, a dostęp wynika z jego okresów w drużynie. Okres bez daty „Od” nie daje dostępu. Pusta data jest nadal dozwolona w składzie, a aplikacja powinna pokazać adminowi, komu brakuje jej do dostępu.
-- **Dostęp ręczny:** dla trenera, rodzica i innych osób, opcjonalnie z datą początku i końca. Tu brak dat oznacza dostęp bez ograniczenia, bo admin nadaje go świadomie.
+Okres przynależności zawodnika nie wpływa na to, co widać. Data „Od” służy tylko do składu.
 
-Obserwator widzi cały mecz drużyny, także statystyki pozostałych zawodników i mecze, w których sam nie grał.
+### Dane zawodników
+- Zapisujemy tylko nazwę i numer, bez dat urodzenia, kontaktów i innych danych. Zalecane są ksywki lub same imiona.
+- Drużyna powinna wiedzieć o statystykach i zgadzać się na ich udostępnienie. Osób niepełnoletnich w drużynach nie ma i nie będzie.
+- Na prośbę zawodnika admin ukrywa go przed oglądającymi, także w starych meczach. Baza nie wysyła wtedy jego nazwy, a zapisany mecz się nie zmienia.
+
+### Nagrania
+- W pierwszym wdrożeniu oglądający nie widzą nagrań, a baza nie wysyła im linków do filmów.
+- Później (etap 11B) nagrania z klikanymi czasami będzie można włączyć osobno dla każdej drużyny.
+- Film „niepubliczny” na YouTube zadziała, a „prywatny” nie.
+- Wymiana linku do drużyny nie chroni filmu: kto zna jego adres na YouTube, nadal go obejrzy.
 
 ## 2. Tabele
 
 | Tabela | Co zawiera |
 |---|---|
 | Drużyny | ID, nazwa, archiwum |
-| Zawodnicy | ID, nazwa, archiwum |
+| Zawodnicy | ID, nazwa, archiwum, czy ukryty przed oglądającymi |
 | Przynależność | zawodnik, drużyna, numer, od, do |
 | Mecze | ID, drużyna, data, przeciwnik, wersja formatu, wersja reguł, numer zmiany, udostępnienie, kto edytuje, dokument meczu |
 | Skład meczu | mecz, zawodnik, nazwa i numer z dnia meczu, czy w składzie |
-| Konta | konto, czy zatwierdzone, czy admin, z którym zawodnikiem połączone |
-| Dostęp do drużyn | konto, drużyna, rola, opcjonalnie od i do |
+| Konta | konto, czy admin |
+| Dostęp statystyków | konto, drużyna |
+| Linki do drużyn | drużyna, kod, czy aktywny, opcjonalnie od i do |
 
 - **Dokument meczu** ma tę samą budowę co plik meczu: stałe ID, kolejność wpisów na liście, wersję formatu i wersję reguł. Nie zawiera historii cofania.
 - **Późniejsze analizy SQL:** dokument jest zapisany jako dane, które baza potrafi czytać (JSONB). Każde zdarzenie ma stałe ID, set i miejsce na liście, więc zdarzenia można później wydzielić do osobnej tabeli, także dla starych meczów.
@@ -93,13 +112,15 @@ Plan Free nie robi automatycznych kopii, dlatego:
 
 ## 6. Testy uprawnień
 
-Testy sprawdzają bezpośrednio bazę, z pominięciem interfejsu. Przypadki dozwolone i zabronione dla każdej roli:
+Testy sprawdzają bezpośrednio bazę, z pominięciem interfejsu. Przypadki dozwolone i zabronione:
 
-- bez logowania i po zalogowaniu kontem, którego admin nie zatwierdził: brak danych;
-- statystyk: brak dostępu do innych drużyn, usuwania, nadawania ról i zmiany nazwy osoby, która należy też do innej drużyny;
-- obserwator: mecz nieudostępniony, cofnięte udostępnienie, brak daty meczu, brak „Od”, dzień przed okresem, pierwszy i ostatni dzień, dzień po okresie;
-- osoba z różnymi rolami w dwóch drużynach: uprawnienia z jednej nie działają w drugiej;
-- nikt poza adminem nie zmienia swojej roli ani połączenia z zawodnikiem;
+- bez logowania i linku oraz po zalogowaniu kontem bez przypisanej drużyny: brak danych;
+- próba samodzielnego założenia konta: odrzucona;
+- statystyk: brak dostępu do innych drużyn, usuwania, tworzenia linków, przypisywania drużyn i zmiany nazwy osoby, która należy też do innej drużyny;
+- link: zły kod, link wyłączony i zastąpiony nowym, mecz innej drużyny, mecz nieudostępniony, cofnięte udostępnienie;
+- link z zakresem dat: mecz bez daty, dzień przed zakresem, pierwszy i ostatni dzień, dzień po zakresie;
+- link: brak zapisu, linków do nagrań i nazw ukrytych zawodników;
+- nikt poza adminem nie zmienia uprawnień;
 - zapis ze starym numerem zmiany jest odrzucany.
 
 ## 7. Koszt 0 zł
@@ -107,5 +128,5 @@ Testy sprawdzają bezpośrednio bazę, z pominięciem interfejsu. Przypadki dozw
 - Zmiany są wysyłane zbiorczo po krótkiej przerwie w pracy, a nie po każdym kliknięciu, i tylko wtedy, gdy coś się zmieniło.
 - Lista meczów pobiera same nagłówki. Cały mecz pobieramy po otwarciu i ponownie tylko wtedy, gdy zmienił się jego numer zmiany.
 - W bazie nie ma filmów ani historii cofania. Mecz z 720 zdarzeniami zajmuje bez niej ok. 0,15 MB.
-- Projekt z małym ruchem przez 7 dni może zostać wstrzymany. Wznawia go admin w panelu Supabase, a rejestrowanie działa w tym czasie lokalnie.
-- Limity trzeba sprawdzić ponownie przed etapem 9, bo mogą się zmienić.
+- Projekt z małym ruchem przez 7 dni może zostać wstrzymany. Wznawia go admin w panelu Supabase, a rejestrowanie działa w tym czasie lokalnie. Linki do drużyn wtedy nie działają.
+- Limity planu Free sprawdzone 25.12.2026: 500 MB bazy i 5 GB transferu miesięcznie. Przed etapem 9 trzeba je sprawdzić ponownie, bo mogą się zmienić.
