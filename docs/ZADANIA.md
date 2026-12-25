@@ -175,12 +175,18 @@ Aplikacja zawsze zapisuje najpierw lokalnie, a wysyłanie do bazy będzie dział
 - **Gotowe, gdy:** role w obu systemach zgadzają się z ustawieniem, a suma ról z sumą zawodników.
 
 **Szybsze rejestrowanie**
-- **Status:** do sprawdzenia przez autora (zakres zaakceptowany 25.12.2026)
+- **Status:** gotowe (25.12.2026)
 - **Cel:** mniej kliknięć i szukania zawodnika. Autor zarejestrował pół seta i nie nadążał za nagraniem.
 - **Zasady:** `KONCEPCJA.md`, punkt o szybkości rejestrowania.
 - **Zakres:** stała i własna kolejność koszulek, domyślne wyniki, podpowiadany zawodnik przy zagrywce i rozegraniu, Enter.
 - **Poza zakresem:** kolejne skróty klawiszowe, zmiana formatu zapisu.
 - **Gotowe, gdy:** zwykła akcja przyjęcie, rozegranie, atak wymaga pięciu kliknięć i Entera zamiast dwunastu kliknięć.
+
+**Podpowiadanie następnej akcji**
+- **Status:** do sprawdzenia przez autora (zakres zaakceptowany 25.12.2026)
+- **Cel:** jeszcze mniej klikania: przyjęcie, rozegranie, atak to dwa kliknięcia i trzy razy Enter.
+- **Zasady:** `KONCEPCJA.md`, punkt o szybkości rejestrowania.
+- **Poza zakresem:** klawisze dla zawodników i akcji, samoczynny zapis.
 
 **8D. Zmiany zawodników**
 - **Status:** odłożone przez autora (25.12.2026) do próby na jednym całym meczu
