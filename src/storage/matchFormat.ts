@@ -3,6 +3,7 @@
 import { DEFAULT_GAME_SYSTEM, gameSystems } from '../data/gameSystems';
 import type { GameSystem } from '../data/gameSystems';
 import { legacyPlayerIds } from '../data/legacyPlayerIds';
+import { playerRoles } from '../data/roles';
 import { startingPlayers, startingTeam } from '../data/startingTeam';
 import { isRotation, ROTATIONS } from '../domain/rotation';
 import { findConfigProblem } from '../domain/lineup';
@@ -37,7 +38,8 @@ import type {
 // Wersja 6: nowe wyniki Rozegrania i automatyczny rodzaj ataku (attackTypeId: null).
 // Wersja 7: robocza, z osobnym rodzajem obrony. Wersja 8: nowe wyniki Obrony.
 // Wersja 9: system gry w meczu i w konfiguracji seta.
-export const FORMAT_VERSION = 9;
+// Wersja 10: role zawodników wybrane w secie.
+export const FORMAT_VERSION = 10;
 
 type JsonObject = Record<string, unknown>;
 
@@ -279,6 +281,12 @@ const migrations: Record<number, (match: JsonObject) => JsonObject> = {
     sets: mapEntries(match.sets, withDefenseResult),
   }),
   8: withGameSystems,
+  9: (match) => ({
+    ...match,
+    sets: Array.isArray(match.sets)
+      ? match.sets.map((set) => (isObject(set) ? { roles: {}, ...set } : set))
+      : match.sets,
+  }),
 };
 
 function isTeam(value: unknown): value is TeamSide {
@@ -287,6 +295,10 @@ function isTeam(value: unknown): value is TeamSide {
 
 function isGameSystem(value: unknown): value is GameSystem {
   return gameSystems.some(({ id }) => id === value);
+}
+
+function isRoleEntry([id, role]: [string, unknown]): boolean {
+  return isId(id) && (role === null || playerRoles.some((item) => item.id === role));
 }
 
 function isIdOrNull(value: unknown): value is Id | null {
@@ -425,7 +437,12 @@ function readSet(value: unknown): { set: MatchSet; skipped: number } | null {
   const statusOk = value.status === 'in_progress' || value.status === 'finished';
   const timeline = value.timeline.filter(isEntry);
   const recordings = value.recordings.filter(isRecording);
+  // Role są dodatkiem: ich brak albo błąd nie może odrzucić seta.
+  const savedRoles = Object.entries(isObject(value.roles) ? value.roles : {});
+  const roles = savedRoles.filter(isRoleEntry);
   const skipped =
+    savedRoles.length -
+    roles.length +
     value.timeline.length -
     timeline.length +
     value.recordings.length -
@@ -442,6 +459,7 @@ function readSet(value: unknown): { set: MatchSet; skipped: number } | null {
       id: value.id,
       number: value.number,
       recordings,
+      roles: Object.fromEntries(roles) as MatchSet['roles'],
       config: configOk ? (value.config as SetConfig | null) : null,
       // Set bez wyniku rzeczywistego nie może być zakończony.
       status: value.status === 'finished' && scoreOk && value.officialScore

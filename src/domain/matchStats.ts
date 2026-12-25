@@ -3,9 +3,11 @@
 // sposobu ich liczenia.
 import { actionTypes, attackTypes } from '../data/mockData';
 import type { ActionId, AttackTypeId } from '../data/mockData';
+import type { PlayerRole } from '../data/roles';
 import type { MatchSet, Rotation, Score, TeamSide } from '../types';
 import type { Id } from '../utils/ids';
 import { replaySet } from './replay';
+import { rolesInSet } from './roles';
 import { ROTATIONS } from './rotation';
 import { sumScores } from './scoring';
 
@@ -16,8 +18,13 @@ export interface StatLine {
   attackTypes: Record<AttackTypeId, number>;
 }
 
+// Rola, zdarzenia osób bez roli albo przypisane drużynie.
+export type RoleKey = PlayerRole | 'none' | 'team';
+
 export interface MatchStats {
   lines: Map<Id | 'team', StatLine>; // tylko osoby z zapisanym zdarzeniem
+  // Suma według ról. Rola należy do seta, więc osoba może mieć kilka.
+  roles: Map<RoleKey, { line: StatLine; people: Map<Id, StatLine> }>;
   total: StatLine;
   rotations: { rotation: Rotation | null; points: Score }[]; // null: set bez konfiguracji
   opponent: Score; // us: błędy przeciwnika, opponent: jego punkty
@@ -47,8 +54,9 @@ export function countAction(line: StatLine, actionId: ActionId): number {
   return Object.values(line.results[actionId]).reduce((sum, count) => sum + count, 0);
 }
 
-export function computeStats(sets: Pick<MatchSet, 'id' | 'config' | 'timeline'>[]): MatchStats {
+export function computeStats(sets: Pick<MatchSet, 'id' | 'config' | 'timeline' | 'roles'>[]): MatchStats {
   const lines: MatchStats['lines'] = new Map();
+  const roles: MatchStats['roles'] = new Map();
   const total = emptyLine();
   const rotations = new Map<Rotation | null, Score>(
     ROTATIONS.map((rotation) => [rotation, { ...ZERO }])
@@ -65,6 +73,7 @@ export function computeStats(sets: Pick<MatchSet, 'id' | 'config' | 'timeline'>[
 
   for (const set of sets) {
     const replay = replaySet(set);
+    const chosenRoles = rolesInSet(set);
     corrections = sumScores(corrections, replay.corrections);
     score = sumScores(score, replay.score);
 
@@ -86,7 +95,16 @@ export function computeStats(sets: Pick<MatchSet, 'id' | 'config' | 'timeline'>[
 
       const line = lines.get(entry.playerId) ?? emptyLine();
       lines.set(entry.playerId, line);
-      for (const target of [line, total]) {
+      const key = entry.playerId === 'team' ? 'team' : (chosenRoles[entry.playerId] ?? 'none');
+      const role = roles.get(key) ?? { line: emptyLine(), people: new Map() };
+      roles.set(key, role);
+      const targets = [line, role.line, total];
+      if (entry.playerId !== 'team') {
+        const person = role.people.get(entry.playerId) ?? emptyLine();
+        role.people.set(entry.playerId, person);
+        targets.push(person);
+      }
+      for (const target of targets) {
         target.results[entry.actionId][entry.resultId] += 1;
         if (point) {
           target.points[point] += 1;
@@ -100,6 +118,7 @@ export function computeStats(sets: Pick<MatchSet, 'id' | 'config' | 'timeline'>[
 
   return {
     lines,
+    roles,
     total,
     rotations: [...rotations].map(([rotation, points]) => ({ rotation, points })),
     opponent,

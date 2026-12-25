@@ -268,3 +268,82 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* --- Role w secie --- */
+
+/* Wynik po lewej, role po prawej */
+.finish-form.with-roles {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 0 28px;
+}
+
+.finish-form.with-roles .set-form-footer {
+  grid-column: 1 / -1;
+}
+
+.set-roles .system-hint {
+  margin: 0 0 10px;
+}
+
+/* Osoba z listą ról */
+.role-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+  border: 1px solid #35465c;
+  border-radius: 8px;
+  background: #202d3f;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.set-roles small {
+  color: #a9b6c8;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.role-card select {
+  min-height: 34px;
+  padding: 0 8px;
+  border: 1px solid #40516a;
+  border-radius: 7px;
+  background: #10151c;
+  color: #edf0f5;
+}
+
+/* Wymaga wyboru: środkowi w systemie pełnym bez libero albo zmiennik */
+.role-question {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border: 1px solid #58a6ff;
+  border-radius: 8px;
+  background: #1d3148;
+  font-size: 14px;
+}
+
+.role-question > span {
+  flex: 1;
+}
+
+.role-question > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.role-question .choice-button {
+  padding: 4px 14px;
+}
+
+@media (max-width: 800px) {
+  .finish-form.with-roles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

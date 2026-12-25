@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { actionTypes, attackTypes } from '../data/mockData';
 import type { ActionId, AttackTypeId } from '../data/mockData';
+import { playerRoles } from '../data/roles';
 import { computeStats, countAction } from '../domain/matchStats';
 import type { StatLine } from '../domain/matchStats';
 import { replaySet } from '../domain/replay';
@@ -22,6 +23,15 @@ interface Column {
   tone?: 'won' | 'lost'; // punkt nasz lub przeciwnika
   isDifference?: boolean; // liczba ze znakiem, a zero też coś znaczy
   value: (line: StatLine) => number;
+}
+
+// Wiersz tabeli: zawodnik z rolami albo rola z zawodnikami.
+interface Row {
+  id: string;
+  line: StatLine;
+  number?: number;
+  name: string;
+  details: string[]; // mniejszą czcionką pod nazwą
 }
 
 const SUMMARY: Column[] = [
@@ -108,6 +118,7 @@ function correctionText(count: number): string {
 function StatsScreen({ match, isVisible, onMenu }: StatsScreenProps) {
   const [chosenSetId, setChosenSetId] = useState<Id | null>(null); // null: cały mecz
   const [actionId, setActionId] = useState<ActionId | null>(null); // null: podsumowanie
+  const [isByRole, setIsByRole] = useState(false);
 
   // Ukryty ekran pamięta wybór, ale nie liczy.
   if (!isVisible) {
@@ -121,24 +132,50 @@ function StatsScreen({ match, isVisible, onMenu }: StatsScreenProps) {
   const columns = action ? actionColumns(action.id) : SUMMARY;
   const scope = chosenSet ? `set ${chosenSet.number}` : 'cały mecz';
 
-  const rows = [...stats.lines]
-    .filter(([, line]) => !action || countAction(line, action.id) > 0)
-    .map(([id, line]) => {
-      const player = match.players.find((item) => item.id === id);
-      return {
-        id,
-        line,
-        number: player?.number ?? null,
-        name: id === 'team' ? 'Drużyna' : (player?.name ?? 'Nieznany zawodnik'),
-      };
-    })
-    // Zdarzenia przypisane drużynie są zawsze na końcu.
-    .toSorted(
-      (a, b) =>
-        Number(a.id === 'team') - Number(b.id === 'team') ||
-        (a.number ?? 100) - (b.number ?? 100) ||
-        a.name.localeCompare(b.name, 'pl')
-    );
+  const hasRow = (line: StatLine) => !action || countAction(line, action.id) > 0;
+  const findPlayer = (id: Id) => match.players.find((item) => item.id === id);
+  const nameOf = (id: Id) => findPlayer(id)?.name ?? 'Nieznany zawodnik';
+  const numberOf = (id: Id) => findPlayer(id)?.number ?? 100;
+  const byNumber = (a: Id, b: Id) =>
+    numberOf(a) - numberOf(b) || nameOf(a).localeCompare(nameOf(b), 'pl');
+
+  const playerRows: Row[] = [...stats.lines.keys()]
+    .filter((id) => id !== 'team')
+    .toSorted(byNumber)
+    .map((id) => ({
+      id,
+      line: stats.lines.get(id)!,
+      number: findPlayer(id)?.number,
+      name: nameOf(id),
+      details: playerRoles
+        .filter((role) => stats.roles.get(role.id)?.people.has(id))
+        .map(({ label }) => label),
+    }));
+
+  const roleRows: Row[] = [...playerRoles, { id: 'none' as const, label: 'Bez roli' }].flatMap(
+    ({ id, label }) => {
+      const role = stats.roles.get(id);
+      return role
+        ? {
+            id,
+            line: role.line,
+            name: label,
+            details: [...role.people]
+              .filter(([, line]) => hasRow(line))
+              .map(([playerId]) => playerId)
+              .toSorted(byNumber)
+              .map(nameOf),
+          }
+        : [];
+    }
+  );
+
+  // Zdarzenia przypisane drużynie są zawsze na końcu.
+  const teamLine = stats.lines.get('team');
+  const rows = [
+    ...(isByRole ? roleRows : playerRows),
+    ...(teamLine ? [{ id: 'team', line: teamLine, name: 'Drużyna', details: [] }] : []),
+  ].filter(({ line }) => hasRow(line));
 
   const { us: ownPoints, opponent: ownErrors } = stats.total.points;
   const shownScore = sets.map(setScore).reduce(sumScores);
@@ -198,13 +235,34 @@ function StatsScreen({ match, isVisible, onMenu }: StatsScreenProps) {
 
       <main className={`stats-layout ${action ? '' : 'summary'}`}>
         <section className="team-panel" aria-label="Zawodnicy">
-          <h2>
-            {action ? action.label : 'Zawodnicy'}, {scope}
-          </h2>
+          <div className="stats-heading">
+            <h2>
+              {action ? action.label : 'Podsumowanie'}, {scope}
+            </h2>
+            <div role="group" aria-label="Wiersze tabeli">
+              <button
+                className={`choice-button ${isByRole ? '' : 'selected'}`}
+                aria-pressed={!isByRole}
+                onClick={() => setIsByRole(false)}
+              >
+                Zawodnicy
+              </button>
+              <button
+                className={`choice-button ${isByRole ? 'selected' : ''}`}
+                aria-pressed={isByRole}
+                onClick={() => setIsByRole(true)}
+              >
+                Role
+              </button>
+            </div>
+          </div>
           <p className="team-hint">
             {action
               ? 'Ile razy zapisano każdy wynik. Bez osób, które nie mają takiego zdarzenia.'
               : 'Punkty oraz liczba zapisanych zdarzeń w każdym elemencie.'}
+            {isByRole &&
+              stats.roles.has('none') &&
+              ' Role uzupełnisz przy zakończeniu seta albo przyciskiem „Role w secie”.'}
           </p>
           {rows.length === 0 ? (
             <p className="team-note">Nie ma jeszcze takich zdarzeń.</p>
@@ -213,7 +271,7 @@ function StatsScreen({ match, isVisible, onMenu }: StatsScreenProps) {
               <table className="stats-table">
                 <thead>
                   <tr>
-                    <th scope="col">Zawodnik</th>
+                    <th scope="col">{isByRole ? 'Rola' : 'Zawodnik'}</th>
                     {columns.map(({ id, label }) => (
                       <th scope="col" key={id}>
                         {label}
@@ -222,11 +280,26 @@ function StatsScreen({ match, isVisible, onMenu }: StatsScreenProps) {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map(({ id, line, number, name }) => (
+                  {rows.map(({ id, line, number, name, details }) => (
                     <tr key={id}>
                       <th scope="row">
-                        <span className="stats-number">{number}</span>
-                        {name}
+                        {!isByRole && <span className="stats-number">{number}</span>}
+                        <span className="stats-name">
+                          {name}
+                          {details.length > 0 && (
+                            <small>
+                              {details.map((text, index) => (
+                                <Fragment key={`${index}:${text}`}>
+                                  {index > 0 && ' '}
+                                  <span>
+                                    {text}
+                                    {index < details.length - 1 && ','}
+                                  </span>
+                                </Fragment>
+                              ))}
+                            </small>
+                          )}
+                        </span>
                       </th>
                       {columns.map((column) => (
                         <Cell key={column.id} {...column} value={column.value(line)} />

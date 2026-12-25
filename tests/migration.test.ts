@@ -81,11 +81,11 @@ describe('aktualizacja z wersji 3', () => {
     expect(set.undo).toEqual([]);
   });
 
-  it('poza ID i systemem gry niczego nie zmienia', () => {
+  it('poza ID, systemem gry i rolami niczego nie zmienia', () => {
     const withoutIds = (value: unknown): unknown =>
       JSON.parse(
         JSON.stringify(value, (key, item) =>
-          ['id', 'eventId', 'playerId', 'lastServerId', 'lineup', 'libero', 'gameSystem'].includes(
+          ['id', 'eventId', 'playerId', 'lastServerId', 'lineup', 'libero', 'gameSystem', 'roles'].includes(
             key
           )
             ? undefined
@@ -94,6 +94,7 @@ describe('aktualizacja z wersji 3', () => {
       );
     expect(withoutIds(migrated().sets)).toEqual(withoutIds(fixture.saved.match.sets));
     expect(migrated().sets.every(({ config }) => config?.gameSystem === 'full_5_1')).toBe(true);
+    expect(migrated().sets.map(({ roles }) => roles)).toEqual([{}, {}]);
   });
 
   it('nadaje unikalne ID i zachowuje powiązanie korekty ze zdarzeniem', () => {

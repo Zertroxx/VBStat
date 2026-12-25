@@ -611,6 +611,26 @@ Wybór systemu:
 
 Inne systemy, np. 4-2, dodamy tylko na osobną decyzję.
 
+9.10. Role w secie
+
+Zatwierdzone przez autora 25.12.2026. Role: Rozgrywający, Atakujący, Przyjmujący, Środkowy, Libero.
+
+Role pierwszego składu aplikacja wylicza z ustawienia:
+
+Rola| Skąd
+Rozgrywający| stoi w strefie rotacji początkowej
+Atakujący| naprzeciwko rozgrywającego
+Libero i środkowi| wskazani w systemie gry (9.7, 9.9)
+Przyjmujący| pozostałe dwie osoby
+
+- w systemie "5-1 Pełny" bez libero nie wiadomo, która para gra na środku, więc aplikacja o to pyta;
+- przy zakończeniu seta role są już wpisane; poprawia się tylko niezgodne i wybiera rolę osobom, które mają zdarzenia, a nie było ich w ustawieniu;
+- role są opcjonalne i niczego nie blokują; w zakończonym secie zmienia się je przyciskiem "Role w secie", bez otwierania seta;
+- jedna osoba ma w secie jedną rolę, a w innym secie może mieć inną;
+- zapisujemy tylko role wybrane ręcznie, inne niż wyliczone; po poprawieniu ustawienia pozostałe przeliczają się same;
+- zmiana ról nie trafia do cofania i nie zmienia wyniku, historii ani rotacji;
+- bez ustawienia w strefach role można wybrać tylko ręcznie.
+
 10. Dane i model przechowywania
 
 Dane powinny być przechowywane w uporządkowanej strukturze, umożliwiającej późniejsze filtrowanie, agregowanie i analizowanie statystyk.
@@ -644,7 +664,7 @@ Zawodnik| stałe ID, nazwa wyświetlana, oznaczenie archiwizacji
 Przynależność| zawodnik, drużyna, numer na koszulce, data początku, data końca
 Mecz| stałe ID, wersja reguł, nasza drużyna (ID i nazwa z chwili meczu), data, przeciwnik, system gry, skład meczowy, sety, ID bieżącego seta
 Skład meczowy| ID zawodnika, jego nazwa i numer z chwili meczu, oznaczenie, czy jest w składzie
-Set| stałe ID, numer, nagrania, konfiguracja początkowa, status, wynik rzeczywisty, historia, kroki cofania
+Set| stałe ID, numer, nagrania, role wybrane ręcznie, konfiguracja początkowa, status, wynik rzeczywisty, historia, kroki cofania
 Nagranie| stałe ID, nazwa, rodzaj (YouTube z ID filmu albo plik lokalny), oznaczenie usunięcia
 Konfiguracja seta| system gry, rotacja początkowa, kto zagrywa pierwszy, ustawienie (strefa → ID zawodnika), libero i zawodnicy, z którymi się zmienia (dwóch w systemie pełnym, jeden środkowy w uproszczonym)
 Historia| jedna lista wpisów w kolejności zapisania
@@ -713,6 +733,7 @@ Statystyki bieżącego meczu (zatwierdzone przez autora 24.12.2026):
 - "Punkty zdobyte" i "Punkty stracone" to zdarzenia, które według tabeli punktów (3.3) dają punkt nam albo przeciwnikowi; stracone to błędy we wszystkich elementach i zablokowany atak;
 - "Ratio" w podsumowaniu to różnica: punkty zdobyte minus stracone; obok liczby ataków jest liczba ataków punktowych;
 - w tabeli są tylko osoby z zapisanym zdarzeniem w wybranym zakresie; zdarzenia przypisane drużynie mają osobny wiersz "Drużyna";
+- tabelę można przełączyć z zawodników na role (9.10); pod nazwiskiem jest rola, a pod rolą nazwiska; zdarzenia osób bez roli trafiają do wiersza "Bez roli", więc suma się zgadza;
 - korekty ręczne wyniku nie trafiają do zawodników ani rotacji; są pokazane osobno;
 - na razie same liczby; procenty i skuteczność dopiero po wspólnym ustaleniu wzorów.
 

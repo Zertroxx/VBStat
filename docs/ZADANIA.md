@@ -159,14 +159,22 @@ Aplikacja zawsze zapisuje najpierw lokalnie, a wysyłanie do bazy będzie dział
 - **Gotowe, gdy:** liczby zgadzają się z ręcznym policzeniem jednego seta, a autor wie, czego w danych brakuje.
 
 **System gry: 5-1 Pełny i 5-1 Uproszczony**
-- **Status:** do sprawdzenia przez autora (projekt zaakceptowany 25.12.2026)
+- **Status:** gotowe (25.12.2026)
 - **Cel:** poprawne strefy i mniej fałszywych ostrzeżeń, gdy drużyna gra z jednym środkowym i libero w szóstce.
 - **Zasady:** `KONCEPCJA.md`, punkt 9.9.
 - **Zakres:** system w meczu i w konfiguracji seta, zamiana środkowego z libero, wersja 9 zapisu z aktualizacją starszych meczów.
 - **Poza zakresem:** inne systemy, zmiany zawodników (8D), pozycje (8E).
 - **Gotowe, gdy:** strefy, zagrywający i ostrzeżenia zgadzają się we wszystkich sześciu rotacjach obu systemów, a zmiana systemu nie rusza wyniku, historii ani numerów rotacji.
 
-**8D i 8E. Zmiany zawodników i pozycje**
+**8E. Role w secie**
+- **Status:** do sprawdzenia przez autora (projekt zaakceptowany 25.12.2026)
+- **Cel:** statystyki według ról prawie bez dodatkowej pracy statystyka.
+- **Zasady:** `KONCEPCJA.md`, punkty 9.10 i 11.1.
+- **Zakres:** role wyliczane z ustawienia, potwierdzenie przy zakończeniu seta, zmiana w zakończonym secie, tabela według ról, wersja 10 zapisu.
+- **Poza zakresem:** zmiany zawodników w trakcie seta (8D), kilka ról jednej osoby w secie, pozycje na stałe przy zawodniku.
+- **Gotowe, gdy:** role w obu systemach zgadzają się z ustawieniem, a suma ról z sumą zawodników.
+
+**8D. Zmiany zawodników**
 - **Status:** odłożone przez autora (25.12.2026) do próby na jednym całym meczu
 
 #### Dalsze etapy
