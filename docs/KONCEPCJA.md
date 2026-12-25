@@ -18,7 +18,7 @@ Główne założenia:
 - aplikacja obsługuje kilka własnych drużyn, także jednorazowe, np. na jednodniowy turniej (4.2)
 - nie analizujemy drużyny przeciwnej; zapisujemy tylko punkty wynikające z jej gry, bez zawodników i szczegółów (3.4)
 - aplikacja ma być darmowa w użytkowaniu i utrzymaniu
-- baza danych będzie oparta o supabase wraz z rolami Admina i Statystyka z usprawnieniami do dodawania danych do bazy; wyniki i analizy ogląda się bez konta, przez link do drużyny
+- baza danych to Supabase, z rolami Admina i Statystyka, którzy po zalogowaniu wprowadzają dane do bazy (10.4); wyniki i analizy będzie się oglądać bez konta, przez link do drużyny
 
 
 Aplikacja jest tworzona przede wszystkim z myślą o użytkowaniu na laptopie ale w przyszłości dostosujemy do oglądania danych na urządzeniu mobilnym
@@ -281,9 +281,12 @@ Usuwanie i archiwizacja:
 - trwale usunąć można tylko wpis dodany przez pomyłkę, z którym nie wiążą się żadne mecze; osobę, która należy też do innej drużyny, usuwa się tylko z wybranej;
 - usunięcie drużyny usuwa jej okresy i numery, a zawodnicy zostają i można ich dodać do innej.
 
-Zasady tymczasowe do czasu Supabase: aplikacja zna tylko bieżący mecz i kopię poprzedniego. Trwałe usunięcie jest zablokowane, gdy zawodnik lub drużyna występuje w bieżącym meczu. W pozostałych przypadkach aplikacja ostrzega, że nie widzi meczów zapisanych w plikach, i proponuje archiwizację. Po wdrożeniu Supabase wrócimy do kontroli wszystkich powiązań w bazie.
+Kontrola powiązań przy trwałym usuwaniu:
 
-Import meczu rozpoznaje drużyny i zawodników po ID: nie tworzy duplikatów i nie nadpisuje aktualnych danych starszymi. Do czasu Supabase import w ogóle nie zmienia listy drużyn (4.4).
+- bez logowania aplikacja zna tylko bieżący mecz i kopię poprzedniego: usunięcie jest zablokowane, gdy zawodnik lub drużyna występuje w bieżącym meczu, a w pozostałych przypadkach aplikacja ostrzega, że nie widzi meczów zapisanych w plikach, i proponuje archiwizację;
+- po zalogowaniu usuwa tylko admin, a baza odmawia, gdy zawodnik lub drużyna występuje w jakimkolwiek zapisanym w niej meczu.
+
+Import meczu rozpoznaje drużyny i zawodników po ID: nie tworzy duplikatów i nie nadpisuje aktualnych danych starszymi. Obecnie import w ogóle nie zmienia listy drużyn, także po zalogowaniu (4.4).
 
 Statystyki i dostęp:
 
@@ -298,6 +301,7 @@ Zatwierdzone przez autora 24.12.2026. Każdy moduł ma własny ekran, żeby opcj
 
 - menu pokazuje po jednym kafelku na działający moduł; obecnie "Rejestrowanie meczu", "Drużyny i zawodnicy" oraz "Statystyki meczu", a później "Przegląd meczów" oraz "Statystyki i analizy";
 - modułów, których jeszcze nie ma, menu nie pokazuje;
+- górny pasek menu pokazuje, skąd są dane (z bazy czy tylko z tej przeglądarki), zalogowane konto z rolą oraz przycisk logowania lub wylogowania (10.4);
 - z każdego ekranu wraca się przyciskiem "Menu"; na ekranie meczu nie ma stałego paska modułów, bo miejsce zajmują film i panel;
 - nowe uruchomienie aplikacji otwiera menu, a odświeżenie strony zostawia użytkownika na tym samym ekranie;
 - "Wstecz" i "Dalej" w przeglądarce przechodzą między ekranami;
@@ -328,19 +332,26 @@ Skład meczowy:
 - zarchiwizowany zawodnik nie jest widoczny od razu; przycisk "Pokaż zarchiwizowanych" pokazuje osoby z archiwum, które były w drużynie w dniu meczu, żeby dało się zarejestrować dawny mecz; wybrana osoba zostaje w archiwum;
 - drużynę z archiwum trzeba najpierw przywrócić.
 
-Zastępowanie meczu (nowy mecz, import, powrót do poprzedniego):
+Zastępowanie meczu bez logowania (nowy mecz, import, powrót do poprzedniego):
 
 - przed zmianą aplikacja pokazuje, co stanie się z bieżącym meczem i z kopią poprzedniego, i pozwala zapisać oba do pliku;
 - bieżący mecz zostaje jako kopia, a starsza kopia znika; meczu, w którym nic nie zapisano, nie odkładamy, żeby nie wyparł kopii z danymi;
 - anulowanie niczego nie zmienia, a gdy zabraknie miejsca, zostają oba dotychczasowe zapisy.
 
-Import do czasu Supabase:
+Zastępowanie meczu po zalogowaniu:
+
+- przed zmianą aplikacja też pyta o zgodę, ale zastąpiony mecz zostaje w bazie, nawet gdy nie ma w nim zdarzeń;
+- pierwszy mecz rozpoczyna się z menu, po dodaniu drużyny; aplikacja nie tworzy go sama;
+- do czasu listy meczów (etap 10D) otworzyć można bieżący i poprzedni mecz;
+- wczytanie z pliku innej wersji bieżącego meczu nie nadpisuje bazy: dotychczasowa pobiera się do pliku, a aplikacja pyta, którą zostawić w bazie.
+
+Import:
 
 - wczytany mecz zachowuje wszystkie dane, skład i stałe ID;
 - nie zmienia listy drużyn i nie jest przypisywany do innej drużyny na podstawie nazwy;
 - mecz drużyny spoza listy działa w całości, ale do składu nie można dodać nowych osób, o czym aplikacja informuje.
 
-Dodawanie drużyn i zawodników z pliku, osoby o tej samej nazwie i różnych ID oraz porównywanie wersji tego samego meczu odkładamy do przenoszenia meczów do bazy.
+Dodawanie drużyn i zawodników z pliku oraz osoby o tej samej nazwie i różnych ID odkładamy do przeniesienia danych do bazy (etap 10F). Porównywanie dwóch wersji tego samego meczu działa po zalogowaniu (10.4).
 
 5. Interfejs rejestrowania zdarzeń
 
@@ -387,7 +398,7 @@ Założenia:
 - docelowo mają być dostępne kolejne skróty klawiszowe, np. wybór pierwszego zawodnika klawiszem "1";
 - użytkownik powinien móc szybko cofnąć ostatnie błędne zdarzenie za pomocą "Ctrl+Z".
 
-Cofanie działa osobno w każdym secie i obejmuje każdą operację: zdarzenia, edycję, usuwanie, wyróżnienie, korekty ręczne, konfigurację, zakończenie i ponowne otwarcie. Pamiętanych jest ostatnich 100 operacji, także po ponownym uruchomieniu aplikacji. Cofanie nie obejmuje nagrań, składu meczowego ani dodawania i usuwania setów.
+Cofanie działa osobno w każdym secie i obejmuje każdą operację: zdarzenia, edycję, usuwanie, wyróżnienie, korekty ręczne, konfigurację, zakończenie i ponowne otwarcie. Pamiętanych jest ostatnich 100 operacji, także po ponownym uruchomieniu aplikacji. Cofanie nie obejmuje nagrań, składu meczowego ani dodawania i usuwania setów. Historia cofania jest tylko w przeglądarce, w której powstała: nie trafia do bazy, a po pobraniu z niej innej wersji meczu zaczyna się od nowa.
 
 Skróty filmu (ustalone 24.12.2026):
 
@@ -706,7 +717,7 @@ Docelowo podstawowe informacje będą obejmowały:
 
 Istotne jest zachowanie relacji pomiędzy drużyną, meczem, setem, zawodnikami, akcjami i pojedynczymi zdarzeniami.
 
-Aplikacja obsługuje obecnie jeden mecz z dowolną liczbą setów. Zarządzanie wieloma meczami powstanie później.
+Aplikacja pracuje na jednym bieżącym meczu z dowolną liczbą setów. Po zalogowaniu baza przechowuje wiele meczów (10.4), a ich lista powstanie w etapie 10D.
 
 10.1. Model danych
 
@@ -747,7 +758,7 @@ Zmiany zawodników są osobnym rodzajem wpisu w historii, a istniejących wpisó
 
 10.3. Plan modelu danych
 
-Założenia zatwierdzone przez autora 24.12.2026 po audycie. Wdrożone są stałe ID, wersja reguł oraz zapis drużyn, zawodników, składu i danych meczu (10.1). Pozostałe etapy są w "docs/ZADANIA.md".
+Założenia zatwierdzone przez autora 24.12.2026 po audycie. Wdrożone są stałe ID, wersja reguł oraz zapis drużyn, zawodników, składu i danych meczu (10.1). Zapis w bazie opisuje punkt 10.4, a pozostałe etapy "docs/ZADANIA.md".
 
 Element| Co zawiera
 Drużyna| stałe ID, nazwa, oznaczenie archiwizacji
@@ -767,13 +778,46 @@ Zasady:
 - każdy nowy wynik lub rodzaj zdarzenia podnosi wersję formatu, żeby starsza aplikacja odmówiła odczytu, zamiast pokazać zły wynik;
 - ID w katalogu nigdy nie zmieniają znaczenia; nowe znaczenie dostaje nowe ID;
 - plik meczu zawiera drużynę i zawodników, których dotyczy;
-- do czasu Supabase aplikacja przechowuje jeden bieżący mecz;
+- bez logowania aplikacja przechowuje jeden bieżący mecz, a po zalogowaniu mecze zostają w bazie (10.4);
 - rozpoczęcie nowego meczu wymaga ostrzeżenia i nigdy nie nadpisuje poprzedniego po cichu: przed zmianą można zapisać go do pliku, a potem wczytać z powrotem;
-- przeglądarka pamięta tylko jedną kopię poprzedniego meczu, więc aplikacja uprzedza także o zastąpieniu tej kopii.
+- bez logowania przeglądarka pamięta tylko jedną kopię poprzedniego meczu, więc aplikacja uprzedza także o zastąpieniu tej kopii.
 
 Migracja dotychczasowego meczu: kopia oryginału zostaje w przeglądarce, a wynik, rotacje, akcje, korekty, nagrania i cofanie muszą być takie same jak przed zmianą. Czternastu zawodników z listy w kodzie dostaje te same stałe ID na każdym komputerze.
 
 Zasady dla Supabase autor zatwierdził 24.12.2026, a dostęp zmienił 25.12.2026. Są w "docs/BAZA.md": role, dostęp, tabele, konflikty wersji, przeniesienie danych i kopia zapasowa. Jedna osoba edytuje mecz, pozostali mają podgląd, a ulubione zdarzenia są wspólne.
+
+10.4. Logowanie i praca z bazą
+
+Zatwierdzone przez autora 25.12.2026 i wdrożone w etapach 9A–10C. Tu jest działanie widoczne dla użytkownika, a szczegóły opisuje "docs/BAZA.md".
+
+Logowanie:
+
+- logują się tylko admin i statystycy, e-mailem i hasłem; konta zakłada admin poza aplikacją;
+- logowanie jest dodatkiem: bez niego i bez internetu rejestrowanie działa tak jak dotąd;
+- po zalogowaniu widać dane z bazy, a bez logowania tylko dane tej przeglądarki; nie mieszają się, a dane sprzed logowania wracają po wylogowaniu;
+- aplikacja pamięta logowanie po zamknięciu przeglądarki, a jego wygaśnięcie nie przerywa rejestrowania;
+- wylogowanie najpierw wysyła ostatnie zmiany; gdy się nie uda, aplikacja uprzedza, a zmiany czekają w przeglądarce na następne logowanie.
+
+Drużyny i zawodnicy z bazy:
+
+- ekran jest ten sam, ale zmiany wymagają internetu; bez niego widać ostatnio pobrane drużyny;
+- drużyny tworzy, nazywa, archiwizuje i usuwa admin; statystyk zmienia zawodników, numery i okresy w swoich drużynach;
+- gdy baza odmówi zapisu, formularz zostaje otwarty, a aplikacja podaje powód.
+
+Zapis meczu:
+
+- każda zmiana trafia od razu do przeglądarki, a chwilę później sama do bazy; rejestrowanie nigdy nie czeka na internet;
+- górny pasek ekranu meczu pokazuje, czy zmiany są już w bazie, a jeśli nie, to dlaczego;
+- na nowym komputerze aplikacja otwiera ostatnio zmieniony mecz.
+
+Pytania, które zatrzymują rejestrowanie, żeby nie powstały dwie wersje meczu:
+
+Sytuacja| Co można zrobić
+Mecz jest otwarty na innym komputerze| przejąć edycję albo obejrzeć statystyki; po przejęciu tamten komputer przestaje zapisywać
+Mecz zmieniono w dwóch miejscach| porównać obie wersje i wybrać jedną; druga sama pobiera się do pliku
+Mecz usunięto z bazy| zapisać go ponownie albo pobrać do pliku; sam do bazy nie wraca
+
+Decyzję można odłożyć i wrócić do menu. Aplikacja nigdy nie scala ani nie nadpisuje wersji sama.
 
 11. Przyszłe kierunki rozwoju
 
@@ -807,7 +851,7 @@ Dalszy rozwój:
 - przypisywanie składu do meczu;
 - wynik całego meczu.
 
-Sety, ich konfiguracja i wyniki są już wdrożone (9).
+Sety, ich konfiguracja i wyniki (9), rozpoczynanie meczu ze składem (4.4) oraz zapis meczów w bazie (10.4) są już wdrożone.
 
 11.3. Integracja z danymi zewnętrznymi
 
@@ -849,8 +893,8 @@ Odtwarzacz nie zmienia zasad edycji: zakończony set nadal można ponownie otwor
 Przenoszenie meczu między komputerami:
 
 - cały mecz można wyeksportować do pliku i wczytać na innym komputerze; plik zawiera skład, sety, historię, timestampy i linki, ale nie filmy ani ścieżki;
-- wczytanie pliku zastępuje bieżący mecz, więc aplikacja pyta o zgodę i zachowuje kopię zastąpionego meczu, do której można wrócić;
-- docelowo tę rolę przejmie Supabase, a plik zostanie kopią zapasową.
+- wczytanie pliku zastępuje bieżący mecz, więc aplikacja pyta o zgodę i zachowuje kopię zastąpionego meczu, do której można wrócić (4.4);
+- po zalogowaniu mecz przenosi baza (10.4), a plik jest kopią zapasową; bez logowania plik pozostaje jedynym sposobem.
 
 11.5. Rozbudowa aplikacji
 

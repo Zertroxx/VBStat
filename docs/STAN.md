@@ -60,9 +60,11 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `components/EventHistory.tsx`: historia i zwijanie akcji.
 - `components/EventRow.tsx`: jeden wiersz historii z przyciskami.
 - `components/EventTime.tsx`: czas zdarzenia, który po kliknięciu pokazuje moment w nagraniu.
+- `components/InsertionPlace.tsx`: pasek i zapowiedź skutków przy dodawaniu we wcześniejsze miejsce.
 - `components/ActionPanel.tsx`: panel rejestracji i edycji zdarzenia.
 - `components/EventTimeEditor.tsx`: zmiana czasu w formularzu edycji.
 - `components/PlayerGrid.tsx`: karty zawodników i "Drużyna".
+- `components/Jersey.tsx`: rysunek koszulki z numerem.
 - `account/accounts.ts`: opis tego, czego aplikacja potrzebuje od logowania.
 - `account/supabaseAccounts.ts`: logowanie przez Supabase, zapamiętane konto i jego rola.
 - `database/project.ts`: adres projektu Supabase i klucz publiczny.
@@ -96,6 +98,9 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `utils/ids.ts`: tworzenie i sprawdzanie stałych ID.
 - `utils/assignment.ts`: ustala, czy zdarzenie przypisujemy zawodnikowi, czy drużynie.
 - `utils/keyboard.ts`: sprawdza, czy użytkownik pisze w polu tekstowym.
+- `utils/useEnterKey.ts`: Enter jako zatwierdzenie w panelu rejestracji.
+- `utils/accountText.ts`: komunikaty o koncie, drużynach z bazy i meczach czekających na wysłanie.
+- `utils/matchText.ts`: opis wersji meczu do porównania.
 - `utils/eventDisplay.ts`: zamiana ID na nazwy i sekund na zapis czasu.
 - `types.ts`: model danych meczu, seta i historii.
 - `data/startingTeam.ts`: drużyna początkowa; z niej pochodzą też nazwiska w meczach z wersji 1–4.
@@ -104,11 +109,11 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `data/mockData.ts`: katalog akcji, wyników i rodzajów ataku z ich ID.
 - `data/legacyPlayerIds.ts`: stałe ID zawodników dla meczów z wersji 1–3. Tej tabeli nie wolno zmieniać.
 - `styles/index.css`: podstawy całej strony (czcionka, tło, marginesy).
-- `styles/App.css`: wczytuje style części ekranu z tego samego katalogu: `layout.css` (układ strony), `controls.css` (wspólne przyciski i opisy), `setup.css` (skład i sety), `status.css` (stan seta), `registration.css` (rejestracja akcji), `video.css` (odtwarzacz i nagrania), `history.css` (historia), `menu.css` (menu główne), `teams.css` (ekrany drużyn i danych meczu), `stats.css` (statystyki).
+- `styles/App.css`: wczytuje style części ekranu z tego samego katalogu: `layout.css` (układ strony), `controls.css` (wspólne przyciski i opisy), `setup.css` (skład i sety), `status.css` (stan seta), `registration.css` (rejestracja akcji), `video.css` (odtwarzacz i nagrania), `history.css` (historia), `menu.css` (menu główne), `account.css` (logowanie, konto, stan zapisu i pytania o mecz), `teams.css` (ekrany drużyn i danych meczu), `stats.css` (statystyki).
 
-`supabase/migrations/` to budowa bazy (`BAZA.md`). Aplikacja używa jej do logowania, drużyn i meczów. Uprawnienia sprawdza `tests/database/access.test.ts`, zapis meczów `tests/database/matches.test.ts`, a pracę na dwóch komputerach `tests/database/matchSync.test.ts`, na tymczasowej bazie w pamięci (biblioteka PGlite, tylko do testów).
+`supabase/migrations/` to budowa bazy (`BAZA.md`). Aplikacja używa jej do logowania, drużyn i meczów. Uprawnienia sprawdza `tests/database/access.test.ts`, zapis meczów `tests/database/matches.test.ts`, pracę na dwóch komputerach `tests/database/matchSync.test.ts`, a zapis zmian z ekranu drużyn `tests/database/teamSync.test.ts`. Wszystkie działają na tymczasowej bazie w pamięci (biblioteka PGlite, tylko do testów).
 
-Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz, aktualizacja starszego zapisu, drużyny, menu i cała aplikacja. `tests/fixtures/match-v3.json` to wzorcowy mecz zapisany wersją 3, a `match-v4.json` wersją 4. `match-v11.json` i `teams-v1.json` pilnują zgodności obecnego formatu, a `match-v8.json`, `match-v9.json` i `match-v10.json` aktualizacji z wersji 8–10. `substitutions.test.ts` porównuje losowe sety ze zmianami z takimi samymi setami bez zmian. `tests/memoryStores.ts` to zapis w pamięci, na którym aplikacja działa bez przeglądarki. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
+Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz, aktualizacja starszego zapisu, drużyny, menu, logowanie, praca z bazą i cała aplikacja. `tests/fixtures/match-v3.json` to wzorcowy mecz zapisany wersją 3, a `match-v4.json` wersją 4. `match-v11.json` i `teams-v1.json` pilnują zgodności obecnego formatu, a `match-v8.json`, `match-v9.json` i `match-v10.json` aktualizacji z wersji 8–10. `substitutions.test.ts` porównuje losowe sety ze zmianami z takimi samymi setami bez zmian. `tests/memoryStores.ts` to zapis w pamięci, na którym aplikacja działa bez przeglądarki. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
 
 ## Jak działa silnik seta
 1. Użytkownik wykonuje operację, np. usuwa zdarzenie. `setOperations.ts` zmienia historię i zapamiętuje, jak to cofnąć.
@@ -118,14 +123,20 @@ Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, p
 Korekta rotacji jest punktem kontrolnym: od niej liczenie zaczyna się od zapisanej rotacji i zagrywającego. Dlatego zmiany przed nią nie wpływają na rotacje za nią. Punkty i korekty wyniku sumują się przez cały set.
 
 ## Obecny etap
-Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używane na laptopie. Do tego podstawowe statystyki bieżącego meczu. Analizy, zarządzanie meczami i widok mobilny są planowane na później.
+Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używane na laptopie. Do tego podstawowe statystyki bieżącego meczu. Po zalogowaniu drużyny i mecze są w bazie Supabase, a bez logowania tylko w przeglądarce (etapy 9A–10C). Baza jest na razie testowa. Następna jest lista meczów (10D), a analizy i widok mobilny są planowane na później.
 
 ## Zaimplementowane
+- Logowanie admina i statystyków e-mailem i hasłem; w menu konto, rola, źródło danych i wylogowanie. Zapamiętane konto działa bez internetu, a wygaśnięcie logowania nie przerywa rejestrowania (10.4).
+- Baza Supabase z regułami dostępu: admin widzi wszystko, statystyk tylko swoje drużyny. Uprawnień pilnuje baza, a nie sam ekran (`BAZA.md`, punkty 1 i 2).
+- Drużyny i zawodnicy z bazy po zalogowaniu: do bazy trafiają same różnice, odmowa zostawia otwarty formularz z powodem, a bez internetu widać ostatnio pobraną kopię (10.4).
+- Zapis meczu w bazie po zalogowaniu: najpierw w przeglądarce, a ok. 3 sekundy po ostatniej zmianie w bazie. Stan zapisu jest w górnym pasku. Zmiany bez internetu, także w kilku meczach, czekają na wysłanie (10.4).
+- Jeden komputer edytuje mecz: pytanie o przejęcie edycji, porównanie dwóch wersji z pobraniem odrzuconej do pliku i pytanie o mecz usunięty z bazy (10.4).
+- Wylogowanie wysyła ostatnie zmiany i uprzedza, gdy coś zostało niewysłane (10.4).
 - Menu główne z modułami; „Wstecz” w przeglądarce, odświeżanie bez utraty miejsca, film zatrzymany po wyjściu z meczu (4.3).
 - Statystyki bieżącego meczu lub jednego seta: podsumowanie, tabela każdego elementu, punkty w rotacjach i pochodzenie wyniku. Same liczby, bez procentów (11.1).
 - Nowy mecz z drużyną, datą i składem z dnia meczu oraz ekran „Dane meczu” z pytaniem przed zastąpieniem meczu (4.4).
 - Ekran drużyn i zawodników: kilka drużyn, numery i okresy osobno w każdej, archiwizacja, usuwanie pomyłek, ostrzeżenie o powtórzonym numerze i pytanie o tę samą osobę (4.2).
-- Skład meczowy: wybór aktywnych zawodników drużyny; w pierwszym meczu zaznaczonych jest 8 (4).
+- Skład meczowy: wybór aktywnych zawodników drużyny; w pierwszym meczu bez logowania zaznaczonych jest 8 (4).
 - Zapis drużyn, zawodników i przynależności osobno od meczu, a w meczu: drużyna, data, przeciwnik oraz skład z nazwami i numerami z chwili meczu (4.2, 10.1). Plik meczu pokazuje właściwe nazwiska na każdym komputerze.
 - Karty zawodników w formie koszulek z numerem i nazwą; wybrana karta jest wyróżniona (4.1).
 - Model zdarzenia: ID zawodnika (lub `team`), akcji, wyniku i rodzaju ataku; moment w nagraniu lub jego brak (10).
@@ -178,12 +189,11 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Skróty klawiszowe rejestracji zdarzeń (6).
 
 ### Dane (1, 10)
-- Automatyczny zapis poza przeglądarką: do czasu Supabase dane są na jednym komputerze i znikną po wyczyszczeniu danych przeglądarki, chyba że mecz wyeksportowano do pliku.
-- Więcej niż dwa mecze naraz: przeglądarka pamięta bieżący i jedną kopię poprzedniego, pozostałe trzeba zapisać do pliku.
-- Lista meczów, kopia zapasowa i przeniesienie danych (10D–10F) oraz link do drużyny (11A). Zasady są zatwierdzone w `BAZA.md`. Tabele drużyn, reguły (9A) i logowanie (9B), tabele meczów (10A), drużyny (10B) i zapis meczu w bazie (10C) już są.
+- Lista meczów i ich usuwanie (10D), kopia zapasowa całej bazy (10E), przeniesienie danych z przeglądarki (10F) oraz link do drużyny (11A). Zasady są zatwierdzone w `BAZA.md`.
+- Udostępnianie meczu i ukrywanie zawodnika przed oglądającymi: baza ma na to miejsce, ekranów jeszcze nie ma (11A).
+- Przypisywanie statystyków do drużyn w aplikacji: na razie w panelu Supabase.
 
 ### Późniejsze etapy (11)
-- Zarządzanie wieloma meczami.
 - Statystyki wielu meczów, wskaźniki procentowe i analizy, filtrowanie ulubionych.
 - Eksport do Google Sheets, widok danych na telefonie.
 
@@ -209,15 +219,26 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Po odświeżeniu strony film zaczyna się od początku; do miejsca pracy wraca się kliknięciem ostatniego timestampu.
 - Autor sprawdził odtwarzacz na prawdziwym filmie (24.12.2026, Opera GX). Zachowanie podczas reklam nie jest opisane.
 
+## Ograniczenia pracy z bazą
+- Do czasu listy meczów (10D) otworzyć można tylko bieżący i poprzedni mecz. Starsze zostają w bazie, ale aplikacja ich nie pokazuje.
+- Zamknięcie karty nie zwalnia meczu, więc na innym komputerze trzeba potwierdzić przejęcie edycji.
+- Komputer, któremu odebrano edycję, dowiaduje się o tym dopiero przy następnym zapisie albo po powrocie do karty.
+- Po pobraniu z bazy innej wersji meczu historia cofania jest pusta, a aplikacja jeszcze o tym nie informuje, choć wymaga tego `BAZA.md` (punkt 3).
+- Mecz z osobą lub drużyną, której nie ma w bazie, nie wyśle się. Powód widać na ekranie „Dane meczu”, a zmiany zostają w przeglądarce.
+- Plan Free nie robi kopii bazy. Do czasu 10E kopią jest eksport meczu do pliku.
+
+## Ograniczenia pracy bez logowania
+- Mecz i lista drużyn są tylko w tej przeglądarce i znikną po wyczyszczeniu jej danych, chyba że mecz wyeksportowano do pliku. Listy drużyn w pliku nie ma.
+- Przeglądarka pamięta bieżący mecz i jedną kopię poprzedniego.
+
 ## Ograniczenia ekranu drużyn
-- Lista drużyn jest tylko w przeglądarce: nie ma jej w pliku meczu i zniknie po wyczyszczeniu danych przeglądarki.
 - Zmian na tym ekranie nie cofa „Ctrl+Z”. Archiwizację można odwrócić, a trwałe usunięcie wymaga potwierdzenia.
 - Mecz bez daty pokazuje do wyboru wszystkich zawodników drużyny, także byłych, bo nie wiadomo, kiedy się odbył. Datę można wpisać na ekranie „Dane meczu”.
 
 ## Ograniczenia pliku meczu
-- Plik zawiera drużynę i zawodników tego meczu, ale nie całą listę drużyn. Zawodników drużyny nieznanej na danym komputerze nie da się tam dodać do składu. Uzupełnianie listy drużyn z pliku odłożono do przenoszenia meczów do bazy (4.4).
+- Plik zawiera drużynę i zawodników tego meczu, ale nie całą listę drużyn. Zawodników drużyny nieznanej na danym komputerze nie da się tam dodać do składu. Uzupełnianie listy drużyn z pliku odłożono do przeniesienia danych do bazy (10F, 4.4).
 - Ten sam plik z wersji 1–3 wczytany na dwóch komputerach dostanie na każdym inne ID meczu. ID zawodników będą takie same. Plik z wersji 4 zachowuje wszystkie ID.
-- Import nie łączy zmian z dwóch komputerów i nie ostrzega, że plik jest starszy niż bieżący mecz. Potwierdzenie pokazuje datę zapisu pliku.
+- Import nie łączy zmian z dwóch komputerów. Bez logowania nie ostrzega też, że plik jest starszy niż bieżący mecz; potwierdzenie pokazuje datę zapisu pliku. Po zalogowaniu inna wersja meczu z pliku nie nadpisze bazy bez pytania (10.4).
 
 ## Ograniczenia statystyk
 - Tabele pokazują tylko osoby z zapisanym zdarzeniem. Aplikacja nie wie, kto wszedł na zmianę, więc nie liczy rozegranych setów ani czasu gry.
@@ -225,6 +246,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Zagrywka ma tylko trzy wyniki, więc nie widać, jak bardzo utrudniła przyjęcie.
 
 ## Znane problemy
+- Po przejściu do innego meczu z niewysłaną zmianą poprzedni zostaje w bazie oznaczony jako edytowany, więc inny komputer niepotrzebnie pyta o przejęcie. Poprawka: pull request nr 38, czeka na scalenie.
 - Na telefonie strona jest za szeroka (historia).
 - Nagłówki kolumn historii lekko przesunięte względem wierszy.
 
@@ -247,13 +269,13 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Katalog bloku zostaje bez zmian. Aut po bloku to "Bez efektu" i "Punkt przeciwnika" (3.1.1).
 - Wyniki Obrony to "Obrona po ataku", "Asekuracja", "Freeball" i "Błąd". Nieudaną asekurację zapisujemy jako "Atak: Zablokowany", a udaną tylko po ataku "Nieskończonym", gdy piłka została po naszej stronie (3.2.2).
 - Nowy mecz wymaga naszej drużyny i daty, a przeciwnik jest opcjonalny (10.3).
-- Do czasu Supabase jest jeden bieżący mecz, a nowy nigdy nie nadpisuje go bez ostrzeżenia i możliwości zapisu do pliku (10.3).
+- Bieżący mecz jest jeden, a nowy nigdy nie nadpisuje go bez ostrzeżenia i możliwości zapisu do pliku (10.3). Po zalogowaniu zastąpiony mecz zostaje w bazie (4.4).
 - Późniejsze zmiany danych zawodnika nie zmieniają historycznych składów meczowych (10.3).
 - Data początku przynależności jest opcjonalna, okresy jednej osoby w drużynie się nie nakładają, a zmiana numeru to nowy okres (4.2).
 - Drużyny nie można zmienić po rozpoczęciu meczu, a zawodnika ze zdarzeniami lub w ustawieniu seta nie można odznaczyć w składzie (4.4).
-- Mecz trafi do bazy w całości jako dokument, a historia cofania zostanie lokalnie. Konfliktów wersji aplikacja nie rozstrzyga sama (`BAZA.md`).
+- Mecz trafia do bazy w całości jako dokument, a historia cofania zostaje lokalnie. Konfliktów wersji aplikacja nie rozstrzyga sama (`BAZA.md`).
 - Konta mają tylko admin i statystycy. Admin ma rolę globalną, statystyk jest przypisany do drużyn, a oglądający korzystają z linku do drużyny (`BAZA.md`).
-- Do czasu Supabase trwałe usuwanie jest zablokowane tylko dla danych z bieżącego meczu, a poza nim poprzedza je ostrzeżenie (4.2).
+- Bez logowania trwałe usuwanie jest zablokowane tylko dla danych z bieżącego meczu, a poza nim poprzedza je ostrzeżenie. Po zalogowaniu usuwa tylko admin, a baza blokuje usunięcie danych z jakiegokolwiek meczu (4.2).
 - Zakończony set można ponownie otworzyć i edytować (9.8).
 - "Drużyna" służy tylko akcji "Inne", np. błędom całego zespołu; zasadę można ustawić osobno dla każdego wyniku (3.1).
 - Korekta ręczna rotacji dotyczy ostatnio zapisanego lub właśnie edytowanego zdarzenia (9.4).

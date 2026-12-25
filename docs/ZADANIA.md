@@ -15,7 +15,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 3. Zapis lokalny w przeglądarce: zdarzenia, skład meczowy i wersja formatu; "Błąd rotacji" i przypisywanie zawodnika lub drużyny na poziomie wyniku. **Status:** gotowe (23.12.2026).
 4. Odtwarzacz wideo: YouTube, lokalne MP4 i timestampy. Etapy są niżej.
 5. Poprawki historii, w tym przesunięte nagłówki kolumn. Porządki w CSS bez zmian w wyglądzie: **gotowe** (23.12.2026).
-6. Supabase: logowanie, role, drużyny i mecze w bazie, link dla oglądających. Zasady są w `BAZA.md`, przygotowanie to etap 8 zmian po audycie.
+6. Supabase: logowanie, role, drużyny i mecze w bazie, link dla oglądających. Zasady są w `BAZA.md`. **Status:** w toku; gotowe są etapy 9A–10C, następny jest 10D.
 7. Analizy i statystyki. Dane w podziale na rotacje i ustawienia są już wyliczane (`src/domain/replay.ts`).
 8. Widok na telefonie, na późniejszym etapie.
 9. Układ strony: ciaśniejszy, żeby film i rejestracja mieściły się na ekranie Full HD bez przewijania. **Status:** gotowe (24.12.2026). Dalsze prace nad wyglądem na późniejszym etapie, np. mały laptop.
@@ -24,7 +24,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 ## Zadania
 
 ### Zmiany po audycie modelu danych
-- **Status:** plan zatwierdzony przez autora (24.12.2026); etapy 1–7 gotowe, etap 8 w toku
+- **Status:** gotowe (25.12.2026); plan zatwierdzony przez autora 24.12.2026. Praca z bazą to dalsze etapy, od 9
 - **Cel:** przygotować dane na wiele meczów, drużyn i Supabase, bez przebudowy działającej aplikacji.
 - **Zasady:** `KONCEPCJA.md`, punkty 3.1.1, 3.2.1, 3.2.2, 4.2, 8.1 i 10.3.
 - **W każdym etapie:** osobny pull request z testami, następny dopiero po akceptacji poprzedniego. Dotychczasowy mecz otwiera się bez utraty danych, a zasady punktacji, rotacji, libero, akcji, nagrań, korekt i cofania się nie zmieniają.
@@ -196,10 +196,10 @@ Aplikacja zawsze zapisuje najpierw lokalnie, a wysyłanie do bazy będzie dział
   1. Liczenie i testy, wersja 11 zapisu: gotowe (25.12.2026).
   2. Ekran: przycisk „Zmiana zawodnika”, pytanie po zdarzeniu osoby spoza boiska, zmiany w historii: gotowe (25.12.2026).
 - **Poza zakresem:** nowe systemy gry, kontrola przepisów, kilka ról jednej osoby w secie.
-- **Potem:** próba na całym meczu, zanim zapadnie decyzja o dalszych pracach.
+- **Potem:** próba na całym meczu, uznana przez autora za zaliczoną (25.12.2026).
 
 #### Dalsze etapy
-Plan zaakceptowany przez autora 24.12.2026, a etapy 9 i 11 zmienione 25.12.2026: oglądający korzystają z linku do drużyny zamiast kont. Nie jest zgodą na implementację: każdy etap wymaga osobnego polecenia. Zasady: `BAZA.md`.
+Plan zaakceptowany przez autora 24.12.2026, a etapy 9 i 11 zmienione 25.12.2026: oglądający korzystają z linku do drużyny zamiast kont. Nie jest zgodą na implementację: każdy etap wymaga osobnego polecenia. Zasady: `BAZA.md`. Etap 9 jest gotowy, a etap 10 w toku (10A–10C gotowe).
 
 | Etap | Zakres |
 |---|---|
@@ -220,7 +220,7 @@ Plan zaakceptowany przez autora 24.12.2026, a etapy 9 i 11 zmienione 25.12.2026:
 **9B. Logowanie w aplikacji**
 - **Status:** gotowe (25.12.2026), sprawdzone przez autora na prawdziwym koncie
 - **Zakres:** ekran logowania, zalogowane konto i rola w menu, wylogowanie, komunikaty.
-- **Zasady:** rejestrowanie działa lokalnie, także bez logowania i internetu. Drużyny i mecze zostają w przeglądarce do etapu 10.
+- **Zasady:** `KONCEPCJA.md`, punkt 10.4. Rejestrowanie działa lokalnie, także bez logowania i internetu. Drużyny i mecze zostały w przeglądarce do etapu 10.
 
 **Etap 10. Mecze i drużyny w bazie**
 
@@ -230,10 +230,12 @@ Plan zaakceptowany przez autora 25.12.2026. Zasady: `BAZA.md`, punkty 2–5. Ka�
 |---|---|---|
 | 10A | Tabele meczów i składów, zapis z numerem zmiany, kto edytuje, reguły i testy. Bez zmian w aplikacji | gotowe (25.12.2026) |
 | 10B | Po zalogowaniu drużyny i zawodnicy z bazy. Mecz korzysta z przeglądarki do 10C | gotowe (25.12.2026) |
-| 10C | Zapis meczu w tle, stan wysyłania, przejęcie edycji i konflikty. Bez listy meczów widać ostatni i poprzedni | do sprawdzenia przez autora |
+| 10C | Zapis meczu w tle, stan wysyłania, przejęcie edycji i konflikty. Bez listy meczów widać ostatni i poprzedni | gotowe (25.12.2026) |
 | 10D | Lista meczów, otwieranie, nowy mecz obok poprzednich, usuwanie przez admina | do zrobienia |
 | 10E | Kopia zapasowa do pliku i sprawdzone odtworzenie | do zrobienia |
 | 10F | Czyszczenie bazy testowej i przeniesienie prawdziwych danych, za zgodą autora | do zrobienia |
+
+Działanie gotowych części opisuje `KONCEPCJA.md`, punkt 10.4, a ograniczenia `STAN.md`.
 
 Próbę na całym meczu autor uznał za zaliczoną po zarejestrowaniu całego seta (25.12.2026). Poprawki rejestrowania robimy na bieżąco.
 
