@@ -232,8 +232,8 @@ Plan zaakceptowany przez autora 25.12.2026. Zasady: `BAZA.md`, punkty 2–5. Ka�
 | 10B | Po zalogowaniu drużyny i zawodnicy z bazy. Mecz korzysta z przeglądarki do 10C | gotowe (25.12.2026) |
 | 10C | Zapis meczu w tle, stan wysyłania, przejęcie edycji i konflikty. Listę pozostałych meczów dodał etap 10D | gotowe (25.12.2026) |
 | 10D | Lista meczów, otwieranie, nowy mecz obok poprzednich, usuwanie przez admina | gotowe (25.12.2026) |
-| 10E | Kopia zapasowa do pliku i sprawdzone odtworzenie | do zrobienia |
-| 10F | Czyszczenie bazy testowej i przeniesienie prawdziwych danych, za zgodą autora | do zrobienia |
+| 10E | Kopia zapasowa do pliku i sprawdzone odtworzenie. Najpierw funkcje bazy, potem ekran, w osobnych pull requestach | w toku: funkcje bazy do sprawdzenia |
+| 10F | Próba odtworzenia całej bazy z kopii, czyszczenie bazy testowej i przeniesienie prawdziwych danych, za zgodą autora | do zrobienia |
 
 Działanie gotowych części opisuje `KONCEPCJA.md`, punkt 10.4, a ograniczenia `STAN.md`.
 
