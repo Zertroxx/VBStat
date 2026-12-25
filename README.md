@@ -21,5 +21,6 @@ npm run build       # wersja produkcyjna
 ## Dokumentacja
 
 - [docs/KONCEPCJA.md](docs/KONCEPCJA.md): zasady działania i model danych
+- [docs/BAZA.md](docs/BAZA.md): baza danych, dostęp i zapis
 - [docs/STAN.md](docs/STAN.md): co działa, architektura, ograniczenia
 - [docs/ZADANIA.md](docs/ZADANIA.md): zadania
