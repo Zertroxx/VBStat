@@ -83,7 +83,10 @@ describe('podpowiadany zawodnik', () => {
     for (const { id } of actionTypes.filter((item) => !['serve', 'setting'].includes(item.id))) {
       expect(suggestedPlayer(id, set, replaySet(set))).toBeNull();
     }
-    const two = { ...set, roles: { [P(8)]: 'setter' as const } };
+    // Rozgrywający spoza boiska nie przeszkadza, ale dwóch w szóstce to niewiadoma.
+    const outside = { ...set, roles: { [P(8)]: 'setter' as const } };
+    expect(suggestedPlayer('setting', outside, replaySet(outside))).toBe(P(4));
+    const two = { ...set, roles: { [P(2)]: 'setter' as const } };
     expect(suggestedPlayer('setting', two, replaySet(two))).toBeNull();
   });
 });

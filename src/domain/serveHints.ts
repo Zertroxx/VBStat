@@ -20,9 +20,10 @@ function isGameEvent(entry: Rally['entries'][number]): entry is GameEvent {
 }
 
 // Kto wygrał akcję. null: nie wiadomo na pewno, bo akcja nie ma punktu, ma ich
-// kilka albo użytkownik ręcznie poprawił w niej wynik lub rotację.
+// kilka albo użytkownik ręcznie poprawił w niej wynik lub rotację. Zmiana
+// zawodnika niczego tu nie zmienia.
 function certainWinner(rally: Rally, { contexts }: SetReplay): TeamSide | null {
-  if (!rally.entries.every(isGameEvent)) {
+  if (rally.entries.some(({ kind }) => kind === 'rotation' || kind === 'score')) {
     return null;
   }
   const points = rally.entries.flatMap((entry) => contexts.get(entry.id)?.point ?? []);
@@ -54,8 +55,28 @@ export function findServeHints(
   // Ostatni nasz zagrywający i liczba odzyskanych od tego czasu zagrywek.
   // null: w historii jest luka, więc nie ma z kim porównać.
   let last: { playerId: Id; regained: number } | null = null;
+  let twiceServer = twiceServerId;
+
+  // Wchodzący przejmuje kolej zagrywki schodzącego.
+  function applySubstitutions(rally: Rally) {
+    for (const entry of rally.entries) {
+      if (entry.kind === 'substitution' && !replay.substitutionProblems.has(entry.id)) {
+        if (last?.playerId === entry.outId) {
+          last = { ...last, playerId: entry.inId };
+        }
+        if (twiceServer === entry.outId) {
+          twiceServer = entry.inId;
+        }
+      }
+    }
+  }
 
   for (const rally of replay.rallies) {
+    // Zmiany przed pierwszą akcją: nadal wiadomo, kto zaczyna set.
+    if (rally.entries.every(({ kind }) => kind === 'substitution')) {
+      applySubstitutions(rally);
+      continue;
+    }
     const serve = rally.number === 0 ? null : recordedServe(rally);
     const servingTeam = serve?.team ?? expected;
 
@@ -71,7 +92,7 @@ export function findServeHints(
       const isSamePlayer = serve.playerId === last.playerId;
       const shouldBeSame = last.regained % PLAYERS_ON_COURT === 0;
       const canBeSame =
-        serve.playerId === twiceServerId && last.regained % (PLAYERS_ON_COURT / 2) === 0;
+        serve.playerId === twiceServer && last.regained % (PLAYERS_ON_COURT / 2) === 0;
       // Rotacja poprawiona ręcznie przy tej zagrywce: użytkownik już zdecydował.
       const isCorrected = replay.contexts.get(rally.id)?.isRotationManual;
 
@@ -98,6 +119,7 @@ export function findServeHints(
       last = { ...last, regained: last.regained + 1 };
     }
     expected = winner;
+    applySubstitutions(rally);
   }
 
   return hints;

@@ -1,9 +1,10 @@
 // Podpowiedzi przy rejestrowaniu: co zwykle jest dalej, kogo zaznaczyć po wybraniu
 // rodzaju akcji i w jakiej kolejności pokazać zawodników (KONCEPCJA, punkt 6).
 import type { ActionId } from '../data/mockData';
+import type { PlayerRole } from '../data/roles';
 import type { MatchPlayer, MatchSet, Rotation, SetConfig } from '../types';
 import type { Id } from '../utils/ids';
-import { lineupPlayers, positionsInRotation } from './lineup';
+import { activePlayers, lineupPlayers, positionsInRotation } from './lineup';
 import type { SetReplay } from './replay';
 import { rolesInSet } from './roles';
 import { nextRotation, rotationAfterServe } from './rotation';
@@ -11,7 +12,7 @@ import { nextRotation, rotationAfterServe } from './rotation';
 // Kto według ustawienia zagrywa w następnej akcji. null: nie wiadomo albo
 // zagrywa przeciwnik.
 function nextServer(config: SetConfig, replay: SetReplay): Id | null {
-  const { rotation, rallies, contexts, lastServerId } = replay;
+  const { rotation, rallies, contexts, lastServerNow } = replay;
   const serverIn = (inRotation: Rotation) =>
     positionsInRotation(config, inRotation, 'us')?.court[1] ?? null;
   if (rotation === null) {
@@ -28,11 +29,11 @@ function nextServer(config: SetConfig, replay: SetReplay): Id | null {
   }
   // Bez zapisanego punktu zakładamy, że akcję wygraliśmy, skoro zagrywamy.
   if (last.servingTeam === 'us') {
-    return lastServerId ?? serverIn(rotation);
+    return lastServerNow ?? serverIn(rotation);
   }
   const next = nextRotation(rotation);
   const server = serverIn(next);
-  return server && rotationAfterServe(rotation, server, lastServerId, config.firstServe) === next
+  return server && rotationAfterServe(rotation, server, lastServerNow, config.firstServe) === next
     ? server
     : serverIn(rotation);
 }
@@ -66,18 +67,23 @@ export function suggestedAction(config: SetConfig | null, replay: SetReplay): Ac
 
 export function suggestedPlayer(
   actionId: ActionId,
-  set: Pick<MatchSet, 'config' | 'roles'>,
+  set: Pick<MatchSet, 'config' | 'roles' | 'timeline'>,
   replay: SetReplay
 ): Id | null {
-  if (!set.config) {
+  const { activeConfig } = replay; // po zmianach zawodników
+  if (!activeConfig) {
     return null;
   }
   if (actionId === 'serve') {
-    return nextServer(set.config, replay);
+    return nextServer(activeConfig, replay);
   }
   if (actionId === 'setting') {
-    const setters = Object.entries(rolesInSet(set)).filter(([, role]) => role === 'setter');
-    return setters.length === 1 ? (setters[0][0] as Id) : null;
+    // Rozgrywający, który zszedł, zachowuje rolę w secie, ale już nie gra.
+    const players = activeConfig.lineup ? activePlayers(activeConfig) : null;
+    const setters = (Object.entries(rolesInSet(set)) as [Id, PlayerRole | null][])
+      .filter(([id, role]) => role === 'setter' && (players?.includes(id) ?? true))
+      .map(([id]) => id);
+    return setters.length === 1 ? setters[0] : null;
   }
   return null;
 }

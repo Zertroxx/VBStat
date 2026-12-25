@@ -10,17 +10,26 @@ import type { Place } from './timeline';
 
 // Miejsca w akcji od najwcześniejszego. Zagrywka i przyjęcie zawsze zaczynają
 // akcję, więc przed nimi miejsca nie ma. Nie ma go też między zdarzeniem a jego
-// korektą rotacji, bo korekta dotyczy tego zdarzenia.
+// korektą rotacji, bo korekta dotyczy tego zdarzenia. Zmiany zawodników po akcji
+// należą już do następnej, więc koniec akcji jest przed nimi.
 export function rallyPlaces(rallies: Rally[], index: number): Place[] {
   const { entries } = rallies[index];
   const [first] = entries;
   const isFixedStart =
     first.kind === 'event' && (first.actionId === 'serve' || first.actionId === 'reception');
+  const lastEvent = entries.findLastIndex(isGameEvent);
+  const nextSubstitution = entries.findIndex(
+    ({ kind }, i) => kind === 'substitution' && i > lastEvent
+  );
+  const own = nextSubstitution < 0 ? entries : entries.slice(0, nextSubstitution);
   return [
-    ...entries
-      .filter((entry, i) => entry.kind !== 'rotation' && !(i === 0 && isFixedStart))
+    ...own
+      .filter(
+        ({ kind }, i) =>
+          kind !== 'rotation' && kind !== 'substitution' && !(i === 0 && isFixedStart)
+      )
       .map((entry) => entry.id),
-    rallies[index + 1]?.id ?? null,
+    entries[nextSubstitution]?.id ?? rallies[index + 1]?.id ?? null,
   ];
 }
 

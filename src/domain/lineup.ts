@@ -1,5 +1,5 @@
 // Ustawienie zawodników w strefach i skład na boisku z uwzględnieniem libero.
-import type { LiberoSetup, Lineup, Rotation, SetConfig, TeamSide } from '../types';
+import type { LiberoSetup, Lineup, Rotation, SetConfig, Substitution, TeamSide } from '../types';
 import { ROTATIONS, rotationSteps } from './rotation';
 import type { Id } from '../utils/ids';
 
@@ -85,6 +85,45 @@ export function positionsInRotation(
     return { lineup: court, court };
   }
   return { lineup, court: applyLibero(lineup, libero, servingTeam) };
+}
+
+// Dlaczego zmiany nie da się zastosować. null: wszystko w porządku.
+export type SubstitutionProblem = 'no_lineup' | 'out_not_in_lineup' | 'in_already_in_lineup';
+
+// Schodzić może każdy z szóstki, także środkowy, którego akurat zastępuje libero,
+// oraz libero. Przepisowych limitów nie sprawdzamy.
+export function findSubstitutionProblem(
+  config: SetConfig | null,
+  { outId, inId }: Pick<Substitution, 'outId' | 'inId'>
+): SubstitutionProblem | null {
+  if (!config?.lineup) {
+    return 'no_lineup';
+  }
+  const players = activePlayers(config);
+  if (!players.includes(outId)) {
+    return 'out_not_in_lineup';
+  }
+  return players.includes(inId) ? 'in_already_in_lineup' : null;
+}
+
+// Szóstka i libero, także ten, który akurat jest poza boiskiem.
+export function activePlayers({ lineup, libero }: SetConfig): Id[] {
+  return [...new Set([...(lineup ? lineupPlayers(lineup) : []), ...(libero ? [libero.playerId] : [])])];
+}
+
+// Podmienia osobę w szóstce i w parze libero. Strefy, rotacja początkowa i system
+// zostają, więc zmiana sama nie powoduje rotacji.
+export function substitute(
+  config: SetConfig,
+  { outId, inId }: Pick<Substitution, 'outId' | 'inId'>
+): SetConfig {
+  const { lineup, libero } = config;
+  const swap = (id: Id) => (id === outId ? inId : id);
+  return {
+    ...config,
+    lineup: lineup && buildLineup((zone) => swap(lineup[zone])),
+    libero: libero && { playerId: swap(libero.playerId), replaces: libero.replaces.map(swap) },
+  };
 }
 
 export function oppositeZone(zone: Rotation): Rotation {

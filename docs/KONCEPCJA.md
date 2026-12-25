@@ -662,6 +662,25 @@ Przyjmujący| pozostałe dwie osoby
 - zmiana ról nie trafia do cofania i nie zmienia wyniku, historii ani rotacji;
 - bez ustawienia w strefach role można wybrać tylko ręcznie.
 
+9.11. Zmiany zawodników
+
+Zatwierdzone przez autora 25.12.2026. Zmiana to wpis w historii: kto schodzi, kto wchodzi i w jakiej roli. Działa od swojego miejsca w historii.
+
+- wchodzący przejmuje miejsce schodzącego w ustawieniu i jego kolej zagrywki;
+- sama zmiana nigdy nie powoduje rotacji, także w środku serii zagrywek;
+- numer rotacji należy do wyjściowego ustawienia zespołu, a nie do aktualnego rozgrywającego; po podwójnej zmianie rozgrywający może więc stać w innej strefie, niż wskazuje numer;
+- podwójna zmiana to dwie kolejne zwykłe zmiany, bez akcji pomiędzy nimi;
+- powrót to zwykła zmiana: wracający zajmuje miejsce osoby, za którą wchodzi;
+- schodzić może też libero oraz środkowy, którego libero akurat zastępuje; libero zmienia się dalej z nowym środkowym, w obu systemach gry;
+- wchodzący ma rolę od razu (9.10); jedna osoba ma w secie jedną rolę;
+- dodanie, usunięcie i cofnięcie zmiany przelicza późniejsze strefy, rotacje, ostrzeżenia i podpowiedzi; nie zmienia wyniku ani przypisania zdarzeń do zawodników;
+- ręczne korekty rotacji zostają ważne, także gdy zmianę dodano wstecz;
+- zmiany się nie edytuje: usuwa się ją i dodaje od nowa;
+- zmiana, która straciła podstawę (schodzącego nie ma już w szóstce albo wchodzący już w niej jest), zostaje w historii z ostrzeżeniem, ale nie działa;
+- po zdarzeniu osoby spoza boiska aplikacja pyta, czy weszła na zmianę; pytanie jest opcjonalne i niczego nie blokuje;
+- przepisowych limitów zmian nie sprawdzamy;
+- bez ustawienia w strefach nie ma zmian, ale rejestrowanie działa.
+
 10. Dane i model przechowywania
 
 Dane powinny być przechowywane w uporządkowanej strukturze, umożliwiającej późniejsze filtrowanie, agregowanie i analizowanie statystyk.
@@ -709,7 +728,8 @@ Rodzaje wpisów w historii:
 - zdarzenie: moment w nagraniu (ID nagrania i sekunda) lub jego brak, zawodnik lub drużyna, rodzaj, wynik, rodzaj ataku, ulubione;
 - uproszczone zdarzenie przeciwnika: moment w nagraniu lub jego brak, rodzaj, ulubione;
 - korekta rotacji: ustawiona rotacja, zdarzenie, którego dotyczy, ostatni znany zagrywający;
-- korekta wyniku: drużyna, +1 lub −1.
+- korekta wyniku: drużyna, +1 lub −1;
+- zmiana zawodnika: kto schodzi, kto wchodzi, rola wchodzącego (9.11).
 
 10.2. Jedno źródło prawdy
 
@@ -719,7 +739,7 @@ Doprecyzowanie punktu 9.5: rotacja jest przypisana do każdego zdarzenia, ale ja
 
 Dla każdego zdarzenia aplikacja wylicza: set, numer akcji, rotację, drużynę zagrywającą, szóstkę w strefach, skład na boisku z libero, zdobyty punkt oraz wynik przed zdarzeniem i po nim. Te dane wystarczą do planowanych statystyk: punkty, atak, przyjęcie i zagrywka w rotacjach, skuteczność zawodników w ustawieniach oraz zestawienia zawodników na boisku.
 
-Przyszłe zmiany zawodników można dodać jako kolejny rodzaj wpisu w historii, bez zmiany istniejących.
+Zmiany zawodników są osobnym rodzajem wpisu w historii, a istniejących wpisów nie zmieniają (9.11).
 
 10.3. Plan modelu danych
 
