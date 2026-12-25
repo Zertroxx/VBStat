@@ -26,7 +26,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `domain/setOperations.ts`: wszystkie operacje na secie i cofanie.
 - `domain/matchStats.ts`: liczby do statystyk z wybranych setów.
 - `domain/roles.ts`: role w secie, wyliczone i wybrane ręcznie.
-- `domain/suggestions.ts`: podpowiadany zawodnik i kolejność koszulek.
+- `domain/suggestions.ts`: podpowiadana następna akcja, zawodnik i kolejność koszulek.
 - `domain/recordings.ts`: nagrania seta, zbiorcza lista meczu i moment w nagraniu.
 - `components/MainMenu.tsx`: menu główne.
 - `components/StatsScreen.tsx`: statystyki bieżącego meczu.
@@ -126,7 +126,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Sety: dodawanie, przełączanie, zakończenie z wynikiem rzeczywistym, ponowne otwarcie i usuwanie ostatniego pustego seta (9.8).
 - Przepisanie systemu, rotacji i ustawienia z poprzedniego seta w konfiguracji nowego (9.1).
 - System gry „5-1 Pełny” lub „5-1 Uproszczony”: wybierany w meczu, z możliwością zmiany w secie (9.9).
-- Szybsze rejestrowanie: domyślne wyniki, podpowiadany zagrywający i rozgrywający, Enter, stała lub własna kolejność koszulek.
+- Szybsze rejestrowanie: podpowiadana następna akcja, domyślne wyniki, podpowiadany zagrywający i rozgrywający, Enter, stała lub własna kolejność koszulek.
 - Role w secie: wyliczone z ustawienia, z poprawkami przy zakończeniu seta lub później (9.10). W statystykach rola pod nazwiskiem i tabela według ról (11.1).
 - Konfiguracja seta: rotacja początkowa, zagrywka lub przyjęcie, opcjonalnie ustawienie w strefach i libero (9.1, 9.6, 9.7).
 - Automatyczne rotacje, ręczna korekta "−" i "+", przeliczanie po każdej zmianie (9.3–9.5).

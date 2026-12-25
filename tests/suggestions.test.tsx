@@ -4,8 +4,8 @@ import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { actionTypes } from '../src/data/mockData';
 import { replaySet } from '../src/domain/replay';
-import { finishSet } from '../src/domain/setOperations';
-import { playerGroups, suggestedPlayer, swapPlayers } from '../src/domain/suggestions';
+import { correctScore, finishSet } from '../src/domain/setOperations';
+import { playerGroups, suggestedAction, suggestedPlayer, swapPlayers } from '../src/domain/suggestions';
 import { PLAYER_ORDER_KEY } from '../src/storage/playerOrder';
 import { loadMatch, saveMatch } from '../src/storage/matchStorage';
 import type { MatchSet, SetConfig } from '../src/types';
@@ -21,6 +21,12 @@ const server = (set: MatchSet) => suggestedPlayer('serve', set, replaySet(set));
 const regain = (set: MatchSet) => add(receive(set, 5), 4, 'attack', 'point');
 
 describe('domyślne wyniki', () => {
+  it('rodzaje akcji stoją w kolejności ustalonej przez autora', () => {
+    expect(actionTypes.map(({ label }) => label)).toEqual(
+      ['Zagrywka', 'Przyjęcie', 'Rozegranie', 'Atak', 'Obrona', 'Blok', 'Inne']
+    );
+  });
+
   it('są takie, jak ustalił autor', () => {
     const labels = Object.fromEntries(
       actionTypes.map(({ label, results, defaultResult }) => [
@@ -79,6 +85,37 @@ describe('podpowiadany zawodnik', () => {
     }
     const two = { ...set, roles: { [P(8)]: 'setter' as const } };
     expect(suggestedPlayer('setting', two, replaySet(two))).toBeNull();
+  });
+});
+
+describe('następna akcja', () => {
+  const next = (set: MatchSet) => suggestedAction(set.config, replaySet(set));
+
+  it('na początku seta zależy od pierwszej zagrywki', () => {
+    expect(next(newSet())).toBe('serve');
+    expect(next(newSet({ firstServe: 'opponent' }))).toBe('reception');
+    expect(next(correctScore(newSet({ firstServe: 'opponent' }), 'us', 1))).toBe('reception');
+    expect(next({ ...newSet(), config: null })).toBeNull();
+  });
+
+  it('po punkcie zagrywa ten, kto go zdobył', () => {
+    expect(next(serve(newSet(), 1, 'ace'))).toBe('serve');
+    expect(next(serve(newSet(), 1, 'error'))).toBe('reception');
+    expect(next(opponent(newSet(), 'opponent_error'))).toBe('serve');
+    expect(next(opponent(newSet(), 'opponent_point'))).toBe('reception');
+    // Korekta ręczna niczego nie zmienia.
+    expect(next(correctScore(serve(newSet(), 1, 'ace'), 'opponent', 1))).toBe('serve');
+  });
+
+  it('w trakcie wymiany idzie za ostatnim zdarzeniem', () => {
+    const start = receive(newSet(), 5);
+    expect(next(start)).toBe('setting');
+    expect(next(serve(newSet(), 1))).toBe('defense');
+    expect(next(add(start, 1, 'setting', 'positive'))).toBe('attack');
+    expect(next(add(start, 1, 'setting', 'situational'))).toBe('attack');
+    expect(next(add(start, 4, 'attack', 'defended'))).toBe('defense');
+    expect(next(add(start, 3, 'block', 'touch'))).toBe('defense');
+    expect(next(add(start, 5, 'defense', 'freeball'))).toBe('setting');
   });
 });
 
@@ -142,6 +179,65 @@ describe('ekran', () => {
     expect(events()).toHaveLength(1);
   });
 
+  it('przyjęcie, rozegranie i atak to dwa kliknięcia i trzy razy Enter', () => {
+    open(newSet({ ...FULL, firstServe: 'opponent' }));
+    expect(isSelected('Przyjęcie')).toBe(true);
+    click(/Michał P\./);
+    enter();
+    enter();
+    click(/Kuba M\./);
+    enter();
+    expect(events()).toMatchObject([
+      { playerId: P(5), actionId: 'reception', resultId: 'positive' },
+      { playerId: P(1), actionId: 'setting', resultId: 'positive' },
+      { playerId: P(4), actionId: 'attack', resultId: 'defended', attackTypeId: null },
+    ]);
+    expect(isSelected('Obrona')).toBe(true);
+    enter(); // bez zawodnika nic się nie zapisuje
+    expect(events()).toHaveLength(3);
+  });
+
+  it('podpowiedź można zmienić: sam wynik, zawodnika albo rodzaj akcji', () => {
+    open();
+    click('As'); // zagrywka i zagrywający zostają
+    enter();
+    expect(events()).toMatchObject([{ playerId: P(1), actionId: 'serve', resultId: 'ace' }]);
+    expect(isSelected('Zagrywka')).toBe(true);
+    click(/Tomek K\./);
+    expect(isSelected('Zagrywka')).toBe(true);
+    click('Blok');
+    enter();
+    expect(events()[1]).toMatchObject({ playerId: P(2), actionId: 'block', resultId: 'point' });
+  });
+
+  it('zgadza się po punkcie przeciwnika i po cofnięciu', () => {
+    open();
+    click('Punkt przeciwnika');
+    expect(isSelected('Przyjęcie')).toBe(true);
+    fireEvent.keyDown(window, { key: 'z', ctrlKey: true });
+    expect(isSelected('Zagrywka')).toBe(true);
+    expect(isSelected(/Marek S\./)).toBe(true);
+  });
+
+  it('przy dodawaniu wcześniej podpowiada tylko dalszy ciąg nowej akcji', () => {
+    open(serve(serve(newSet(FULL), 1, 'ace'), 1, 'ace'));
+    click('Dodaj zdarzenie do akcji 1');
+    expect(document.querySelector('.action-grid .selected')).toBeNull();
+    cleanup();
+    renderMatch();
+    fireEvent.click(document.querySelector('.insertion-gap')!);
+    expect(document.querySelector('.action-grid .selected')).toBeNull();
+    click('Zagrywka');
+    enter();
+    expect(events()).toHaveLength(2); // na razie tylko szkic
+    expect(isSelected('Obrona')).toBe(true);
+    click(/Tomek K\./);
+    click('Atak');
+    click('Punkt');
+    enter();
+    expect(document.querySelector('.action-grid .selected')).toBeNull(); // akcja skończona
+  });
+
   it('podpowiedź znika przy innej akcji, a wybór użytkownika zostaje', () => {
     open();
     click('Rozegranie');
@@ -179,9 +275,11 @@ describe('ekran', () => {
     fireEvent.pointerDown(action);
     expect(enter(action)).toBe(false);
     expect(events()).toMatchObject([{ playerId: P(2), resultId: 'positive' }]);
-    // Drugi Enter nie naciska jeszcze raz przycisku klikniętego myszą.
+    // Kolejne nie naciskają jeszcze raz przycisku klikniętego myszą: drugi zapisuje
+    // podpowiedziane rozegranie, a trzeci czeka na wybór atakującego.
     expect(enter(action)).toBe(false);
-    expect(events()).toHaveLength(1);
+    expect(enter(action)).toBe(false);
+    expect(events()).toMatchObject([{ actionId: 'reception' }, { actionId: 'setting', playerId: P(1) }]);
   });
 
   it('Enter nie działa poza ekranem meczu', () => {

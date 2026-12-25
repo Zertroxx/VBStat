@@ -398,6 +398,7 @@ Skróty filmu (ustalone 24.12.2026):
 
 Podpowiedzi przy rejestrowaniu (ustalone 25.12.2026 po próbie autora na połowie seta):
 
+- rodzaje akcji stoją w kolejności: Zagrywka, Przyjęcie, Rozegranie, Atak, Obrona, Blok, Inne; tak samo w statystykach;
 - po wyborze rodzaju akcji od razu zaznaczony jest najczęstszy wynik; wystarczy go zmienić, gdy było inaczej:
 
 Akcja| Wynik domyślny
@@ -410,7 +411,18 @@ Obrona| Obrona po ataku
 Inne| brak
 
 - bez wybranego zawodnika "Zagrywka" zaznacza osobę, która według ustawienia zagrywa w następnej akcji, a "Rozegranie" rozgrywającego; po zmianie rodzaju akcji taki wybór znika, a zawodnika wybranego ręcznie aplikacja nie zmienia;
-- przy poprawianiu zapisanego zdarzenia niczego nie podpowiada;
+- po zapisaniu zdarzenia od razu zaznaczona jest akcja, która zwykle następuje (ustalone 25.12.2026):
+
+Ostatnie zdarzenie| Podpowiedź
+Przyjęcie, Obrona| Rozegranie
+Rozegranie| Atak
+Zagrywka udana, Atak nieskończony, Blok bez punktu| Obrona
+Nasz punkt| Zagrywka
+Punkt przeciwnika| Przyjęcie
+Początek seta| Zagrywka albo Przyjęcie, zależnie od pierwszej akcji
+
+- podpowiedź nigdy nie zapisuje się sama i wygląda jak zwykły wybór; każdy jej element można zmienić jednym kliknięciem;
+- przy poprawianiu zapisanego zdarzenia i dodawaniu zdarzeń do wcześniejszego miejsca niczego nie podpowiada; wyjątkiem jest dalszy ciąg nowej akcji w szkicu;
 - Enter działa jak "Zarejestruj akcję", poza polami tekstowymi i formularzami;
 - koszulki stoją w stałej kolejności: najpierw pierwszy skład z libero, potem reszta, w obu grupach według numeru; bez ustawienia jest jedna lista według numerów;
 - "Ułóż koszulki" pozwala ustawić własną kolejność przez zamianę dwóch osób miejscami; pamięta ją przeglądarka, osobno dla każdej drużyny, a w pliku meczu jej nie ma.

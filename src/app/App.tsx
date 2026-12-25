@@ -36,7 +36,7 @@ import { archivedChoices, isTeamKnown, playersInUse } from '../domain/matchRoste
 import { endsWithDoublePoint, findPointWarnings } from '../domain/pointWarnings';
 import { replaySet } from '../domain/replay';
 import { setRoles } from '../domain/roles';
-import { playerGroups, suggestedPlayer } from '../domain/suggestions';
+import { playerGroups, suggestedAction, suggestedPlayer } from '../domain/suggestions';
 import { findServeHints } from '../domain/serveHints';
 import { rosterChoices, teamPlayers, togglePlayer } from '../domain/teams';
 import { nextRotation, previousRotation } from '../domain/rotation';
@@ -122,11 +122,12 @@ function App({ stores = browserStores }: { stores?: Stores }) {
     resetForm
   );
   const { match, setMatch, latestMatch } = storedMatch;
-  const [selectedPlayer, setSelectedPlayer] = useState<SelectedPlayer>(null);
+  const [chosenPlayer, setSelectedPlayer] = useState<SelectedPlayer>(null);
   // Zaznaczony przez aplikację, więc zmienia się razem z rodzajem akcji.
-  const [isPlayerSuggested, setIsPlayerSuggested] = useState(false);
-  const [selectedAction, setSelectedAction] = useState<ActionId | null>(null);
-  const [selectedResult, setSelectedResult] = useState<string | null>(null);
+  const [isChosenSuggested, setIsPlayerSuggested] = useState(false);
+  // null: jeszcze nie wybrano, więc panel pokazuje podpowiedź.
+  const [chosenAction, setSelectedAction] = useState<ActionId | null>(null);
+  const [chosenResult, setSelectedResult] = useState<string | null>(null);
   // Rodzaj ataku wybrany ręcznie. null: ustala go poprzednia wystawa.
   const [attackType, setAttackType] = useState<AttackTypeId | null>(null);
   const [editingEventId, setEditingEventId] = useState<Id | null>(null);
@@ -360,13 +361,37 @@ function App({ stores = browserStores }: { stores?: Stores }) {
     }
     setMatch((current) => togglePlayer(current, player));
 
-    if (selectedPlayer === player.id) {
+    if (chosenPlayer === player.id) {
       setSelectedPlayer(null);
     }
   }
 
   const choices = rosterChoices(match, teamData);
   const matchPlayers = choices.filter((player) => player.isActive);
+
+  // Zanim użytkownik wybierze rodzaj akcji, zaznaczone jest to, co zwykle następuje
+  // po ostatnim zdarzeniu. Liczymy to z historii, więc zgadza się też po cofnięciu.
+  // Przy poprawianiu i dodawaniu zdarzenia wstecz niczego nie podpowiadamy.
+  const canSuggest =
+    chosenAction === null &&
+    editingEventId === null &&
+    !isLocked &&
+    (!insertion || (hasDraft && !placeReplay.rallies.at(-1)?.hasPoint));
+  const nextAction = canSuggest ? suggestedAction(currentSet.config, placeReplay) : null;
+  const nextPlayer = nextAction && chosenPlayer === null ? findSuggestedPlayer(nextAction) : null;
+
+  const selectedAction = chosenAction ?? nextAction;
+  const selectedResult = nextAction
+    ? (actionTypes.find(({ id }) => id === nextAction)?.defaultResult ?? null)
+    : chosenResult;
+  const selectedPlayer = chosenPlayer ?? nextPlayer;
+  const isPlayerSuggested = isChosenSuggested || nextPlayer !== null;
+
+  // Tylko osoba ze składu meczowego.
+  function findSuggestedPlayer(actionId: ActionId): Id | null {
+    const playerId = suggestedPlayer(actionId, currentSet, placeReplay);
+    return matchPlayers.some(({ id }) => id === playerId) ? playerId : null;
+  }
 
   const currentAction: ActionType | undefined = actionTypes.find(
     (action) => action.id === selectedAction
@@ -389,21 +414,17 @@ function App({ stores = browserStores }: { stores?: Stores }) {
     const isTeamWrong =
       selectedPlayer === 'team' && (assignee === 'team' || getAssignee(action) === 'player');
     const player = isPlayerSuggested || isTeamWrong ? null : selectedPlayer;
-    const suggestion =
-      player === null && !isEditing ? suggestedPlayer(actionId, currentSet, placeReplay) : null;
-    const isInRoster = matchPlayers.some(({ id }) => id === suggestion);
+    const suggestion = player === null && !isEditing ? findSuggestedPlayer(actionId) : null;
 
     setSelectedAction(actionId);
     setSelectedResult(isEditing ? null : (action?.defaultResult ?? null));
-    setSelectedPlayer(isInRoster ? suggestion : player);
-    setIsPlayerSuggested(isInRoster);
+    setSelectedPlayer(suggestion ?? player);
+    setIsPlayerSuggested(suggestion !== null);
   }
 
   // Kliknięcie osoby zaznaczonej przez aplikację potwierdza ją, a nie odznacza.
   function choosePlayer(player: SelectedPlayer) {
-    if (player !== null || !isPlayerSuggested) {
-      setSelectedPlayer(player);
-    }
+    setSelectedPlayer(player === null && isPlayerSuggested ? selectedPlayer : player);
     setIsPlayerSuggested(false);
   }
 
@@ -421,6 +442,10 @@ function App({ stores = browserStores }: { stores?: Stores }) {
     const result = currentAction?.results.find((item) => item.id === resultId);
     const nextAssignee = getAssignee(currentAction, result);
 
+    // Wybór wyniku zatwierdza też podpowiedziany rodzaj akcji i zawodnika.
+    setSelectedAction(selectedAction);
+    setSelectedPlayer(selectedPlayer);
+    setIsPlayerSuggested(isPlayerSuggested);
     setSelectedResult(resultId);
 
     if (nextAssignee === 'team') {

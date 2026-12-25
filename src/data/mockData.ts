@@ -34,21 +34,10 @@ export interface AttackType {
 
 // ID trafiają do zapisanych zdarzeń, więc nie należy ich zmieniać. Etykiety można.
 // Definicje akcji i wyników: docs/KONCEPCJA.md, punkt 3.
+// Kolejność rodzajów, zgodna z przebiegiem akcji, obowiązuje w panelu i w statystykach.
 // Pole assignee ustala, czy zdarzenie dotyczy zawodnika, czy drużyny. Można je
 // podać dla całego rodzaju akcji i nadpisać przy pojedynczym wyniku.
 export const actionTypes: ActionType[] = [
-  {
-    id: 'attack',
-    label: 'Atak',
-    assignee: 'player',
-    defaultResult: 'defended',
-    results: [
-      { id: 'point', label: 'Punkt' },
-      { id: 'defended', label: 'Nieskończony' },
-      { id: 'blocked', label: 'Zablokowany' },
-      { id: 'error', label: 'Błąd' },
-    ],
-  },
   {
     id: 'serve',
     label: 'Zagrywka',
@@ -73,14 +62,27 @@ export const actionTypes: ActionType[] = [
     ],
   },
   {
-    id: 'block',
-    label: 'Blok',
+    id: 'setting',
+    label: 'Rozegranie',
     assignee: 'player',
-    defaultResult: 'point',
+    defaultResult: 'positive',
+    results: [
+      { id: 'positive', label: 'Pozytywne' },
+      { id: 'negative', label: 'Negatywne' },
+      { id: 'error', label: 'Błąd' },
+      { id: 'situational', label: 'Wystawa sytuacyjna' },
+    ],
+  },
+  {
+    id: 'attack',
+    label: 'Atak',
+    assignee: 'player',
+    defaultResult: 'defended',
     results: [
       { id: 'point', label: 'Punkt' },
-      { id: 'touch', label: 'Wyblok' },
-      { id: 'no_effect', label: 'Bez efektu' },
+      { id: 'defended', label: 'Nieskończony' },
+      { id: 'blocked', label: 'Zablokowany' },
+      { id: 'error', label: 'Błąd' },
     ],
   },
   {
@@ -96,15 +98,14 @@ export const actionTypes: ActionType[] = [
     ],
   },
   {
-    id: 'setting',
-    label: 'Rozegranie',
+    id: 'block',
+    label: 'Blok',
     assignee: 'player',
-    defaultResult: 'positive',
+    defaultResult: 'point',
     results: [
-      { id: 'positive', label: 'Pozytywne' },
-      { id: 'negative', label: 'Negatywne' },
-      { id: 'error', label: 'Błąd' },
-      { id: 'situational', label: 'Wystawa sytuacyjna' },
+      { id: 'point', label: 'Punkt' },
+      { id: 'touch', label: 'Wyblok' },
+      { id: 'no_effect', label: 'Bez efektu' },
     ],
   },
   {

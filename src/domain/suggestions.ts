@@ -1,5 +1,5 @@
-// Podpowiedzi przy rejestrowaniu: kogo zaznaczyć po wybraniu rodzaju akcji
-// i w jakiej kolejności pokazać zawodników (KONCEPCJA, punkt 6).
+// Podpowiedzi przy rejestrowaniu: co zwykle jest dalej, kogo zaznaczyć po wybraniu
+// rodzaju akcji i w jakiej kolejności pokazać zawodników (KONCEPCJA, punkt 6).
 import type { ActionId } from '../data/mockData';
 import type { MatchPlayer, MatchSet, Rotation, SetConfig } from '../types';
 import type { Id } from '../utils/ids';
@@ -35,6 +35,33 @@ function nextServer(config: SetConfig, replay: SetReplay): Id | null {
   return server && rotationAfterServe(rotation, server, lastServerId, config.firstServe) === next
     ? server
     : serverIn(rotation);
+}
+
+// Co zwykle jest po ostatnim zdarzeniu bez punktu. Po "Inne" nie wiadomo.
+const NEXT_ACTION: Record<ActionId, ActionId | null> = {
+  serve: 'defense',
+  reception: 'setting',
+  setting: 'attack',
+  attack: 'defense',
+  block: 'defense',
+  defense: 'setting',
+  other: null,
+};
+
+// Rodzaj akcji, od którego zwykle zaczyna się następne zdarzenie.
+export function suggestedAction(config: SetConfig | null, replay: SetReplay): ActionId | null {
+  const rally = replay.rallies.at(-1);
+  if (!rally || rally.number === 0) {
+    return config && (config.firstServe === 'us' ? 'serve' : 'reception');
+  }
+  const lastPoint = rally.entries
+    .flatMap(({ id }) => replay.contexts.get(id)?.point ?? [])
+    .at(-1);
+  if (lastPoint) {
+    return lastPoint === 'us' ? 'serve' : 'reception';
+  }
+  const last = rally.entries.findLast((entry) => entry.kind === 'event');
+  return last ? NEXT_ACTION[last.actionId] : null;
 }
 
 export function suggestedPlayer(
