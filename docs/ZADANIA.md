@@ -258,7 +258,7 @@ Zasady filmu i listy akcji (11B):
 - Na telefonie film oraz wybór seta, zawodnika i wyróżnionych akcji zostają u góry, a przewija się lista akcji. Nagłówek z wynikiem i przełącznik „Statystyki / Film i akcje” odjeżdżają.
 - Kliknięcie akcji przewija film, a lista zostaje w tym samym miejscu.
 - Gdy telefon jest trzymany poziomo, film nie jest przypięty.
-- Na laptopie lista akcji jest obok filmu.
+- Na laptopie film zajmuje jak najwięcej miejsca: listy meczów nie ma (wraca się przyciskiem „Mecze”), a wąska lista akcji jest obok filmu i przewija się osobno. Film rośnie razem z oknem, ale zawsze mieści się w nim w całości.
 - Filtr „Wyróżnione” działa na telefonie i laptopie i łączy się z wyborem seta i zawodnika. Pokazuje akcje oznaczone gwiazdką przy rejestrowaniu.
 
 ### Odtwarzacz wideo i timestampy
