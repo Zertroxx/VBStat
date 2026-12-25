@@ -4,13 +4,12 @@ import type { SignInResult } from '../account/accounts';
 
 interface LoginScreenProps {
   onSignIn: (email: string, password: string) => Promise<SignInResult>;
-  onMenu: () => void;
+  onMenu: (() => void) | null; // null: opublikowana aplikacja, bez pracy bez logowania
 }
 
 const PROBLEMS: Record<Exclude<SignInResult, 'ok'>, string> = {
   wrong: 'Nieprawidłowy e-mail lub hasło.',
-  offline:
-    'Nie udało się połączyć z bazą. Sprawdź internet i spróbuj ponownie. Mecz możesz rejestrować bez logowania.',
+  offline: 'Nie udało się połączyć z bazą. Sprawdź internet i spróbuj ponownie.',
   failed: 'Nie udało się zalogować. Spróbuj ponownie za chwilę.',
 };
 
@@ -36,22 +35,33 @@ function LoginScreen({ onSignIn, onMenu }: LoginScreenProps) {
     const result = await onSignIn(email.trim(), password).catch(() => 'failed' as const);
     setIsSending(false);
     if (result !== 'ok') {
-      setProblem(PROBLEMS[result]);
+      setProblem(
+        result === 'offline' && onMenu
+          ? `${PROBLEMS.offline} Mecz możesz rejestrować bez logowania.`
+          : PROBLEMS[result]
+      );
     }
   }
 
   return (
     <div className="app">
       <header className="topbar login-topbar">
-        <button className="secondary-button" onClick={onMenu}>
-          Menu
-        </button>
+        {onMenu && (
+          <button className="secondary-button" onClick={onMenu}>
+            Menu
+          </button>
+        )}
         <strong className="app-name">VBStat</strong>
       </header>
       <form className="login-form" onSubmit={submit} noValidate>
         <div>
           <h1>Zaloguj się</h1>
-          <p>Dla admina i statystyków. Mecz możesz rejestrować także bez logowania.</p>
+          <p>
+            Dla admina i statystyków.{' '}
+            {onMenu
+              ? 'Mecz możesz rejestrować także bez logowania.'
+              : 'Mecze i statystyki drużyny obejrzysz bez logowania, z linku od osoby, która je prowadzi.'}
+          </p>
         </div>
         <label>
           <span>E-mail</span>

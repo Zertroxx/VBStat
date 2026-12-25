@@ -2,7 +2,7 @@
 // Logowanie: ekrany na podstawionym koncie, a zapis i sprawdzanie logowania na
 // prawdziwej bibliotece Supabase z podstawionym internetem.
 import { createClient } from '@supabase/supabase-js';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Account, Accounts, AccountState, SignInResult } from '../src/account/accounts';
 import { ACCOUNT_KEY, createSupabaseAccounts } from '../src/account/supabaseAccounts';
@@ -59,6 +59,51 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+});
+
+describe('publiczny adres', () => {
+  const open = (accounts: Accounts) =>
+    render(
+      <App
+        allowsLocalWork={false}
+        stores={createMemoryStores().stores}
+        accounts={accounts}
+        databaseTeams={fakeRemoteTeams().remote}
+        databaseSharing={fakeRemoteSharing().remote}
+        createSync={fakeRemoteMatches().createSync}
+      />
+    );
+
+  it('bez logowania jest tylko ekran logowania, a po wylogowaniu wraca', async () => {
+    window.history.replaceState(null, '', '/#mecz');
+    const { accounts } = fakeAccounts();
+    open(accounts);
+    expect(screen.getByRole('heading', { name: 'Zaloguj się' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Menu' })).toBeNull();
+    expect(document.body.textContent).not.toContain('rejestrować');
+
+    fill('admin@przyklad.pl', 'haslo');
+    await waitFor(() => expect(menu()).toBeTruthy());
+    click('Wyloguj się');
+    await waitFor(() => expect(menu()).toBeNull());
+    expect(screen.getByRole('heading', { name: 'Zaloguj się' })).toBeTruthy();
+  });
+
+  it('wygaśnięcie logowania nie zabiera ekranu', async () => {
+    const { accounts, change } = fakeAccounts({ account: ADMIN });
+    open(accounts);
+    act(() => change({ account: null, notice: 'expired' }));
+    expect(menu()).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toContain('Logowanie wygasło');
+  });
+
+  it('bez internetu nie obiecuje pracy bez logowania', async () => {
+    open(fakeAccounts({}, 'offline').accounts);
+    fill('admin@przyklad.pl', 'haslo');
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Nie udało się połączyć z bazą. Sprawdź internet i spróbuj ponownie.'
+    );
+  });
 });
 
 describe('ekrany', () => {

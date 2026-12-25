@@ -4,6 +4,7 @@
 export const SUPABASE_URL = 'https://yrgdwxvlngdmotpgjczd.supabase.co';
 export const SUPABASE_KEY = 'sb_publishable_VtzA-6DuInR4hYx-6bJCSw_8BufA3M0';
 
-// Pod jakim adresem będzie strona dla oglądających. null: aplikacja nie jest
-// jeszcze opublikowana, więc link prowadzi do tego komputera.
-export const PUBLIC_ADDRESS: string | null = null;
+// Pod jakim adresem działa opublikowana aplikacja. Zaczynają się nim linki do
+// drużyn, także skopiowane w wersji uruchomionej na własnym komputerze. Zmiana
+// adresu psuje linki, które już rozesłano.
+export const PUBLIC_ADDRESS = 'https://vbstat.vbstat-app.workers.dev';

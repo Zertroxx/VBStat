@@ -7,6 +7,7 @@ import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Account, Accounts, AccountState } from '../src/account/accounts';
 import App from '../src/app/App';
+import { PUBLIC_ADDRESS } from '../src/database/project';
 import { createRemoteSharing } from '../src/database/remoteSharing';
 import { addMembers, addTeam } from '../src/domain/teamEdits';
 import { serializeMatch } from '../src/storage/matchFormat';
@@ -85,7 +86,9 @@ describe('link do drużyny', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     const server = await openTeams();
     await press('Utwórz link');
-    expect(address()).toBe(`${window.location.origin}/ogladaj#kod1`);
+    expect(address()).toBe(`${PUBLIC_ADDRESS}/ogladaj#kod1`);
+    const preview = screen.getByRole('link', { name: 'Zobacz jako oglądający' }) as HTMLAnchorElement;
+    expect(preview.href).toBe(`${window.location.origin}/ogladaj#kod1`);
     expect(button(/^Czerwoni/).textContent).toContain('link aktywny');
     expect(button(/^Niebiescy/).textContent).not.toContain('link');
 

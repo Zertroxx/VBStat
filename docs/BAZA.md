@@ -71,6 +71,14 @@ Okres przynależności zawodnika nie wpływa na to, co widać. Data „Od” sł
 - Film „niepubliczny” na YouTube zadziała, a „prywatny” nie.
 - Wymiana linku do drużyny nie chroni filmu: kto zna jego adres na YouTube, nadal go obejrzy.
 
+### Publikacja
+- Adres: https://vbstat.vbstat-app.workers.dev (Cloudflare Workers, plan Free, same pliki strony bez kodu na serwerze). Podgląd dla oglądających: `/ogladaj#kod`.
+- **Scalenie do `main` od razu publikuje nową wersję** (decyzja autora, 25.12.2026). Inne gałęzie nie mają publicznych podglądów, bo niesprawdzona wersja łączyłaby się z prawdziwą bazą.
+- Zmiana wymagająca bazy: najpierw migracja, potem scalenie ekranu, który z niej korzysta.
+- Konfiguracja jest w `wrangler.jsonc`, a nagłówki stron (blokada wyszukiwarek i osadzania na obcych stronach) w `public/_headers`.
+- Adresu nie wolno zmieniać bez potrzeby: rozesłane linki przestałyby działać. Jest zapisany w `PUBLIC_ADDRESS` (`src/database/project.ts`).
+- Wersja uruchomiona przez `npm run dev` korzysta z tej samej bazy, a dodatkowo pozwala pracować bez logowania.
+
 ## 2. Tabele
 
 | Tabela | Co zawiera |

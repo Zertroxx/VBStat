@@ -13,8 +13,7 @@ interface TeamLinkPanelProps {
   controls: SharingControls;
 }
 
-const linkAddress = (code: string) =>
-  `${PUBLIC_ADDRESS ?? window.location.origin}/ogladaj#${code}`;
+const linkAddress = (code: string, origin = PUBLIC_ADDRESS) => `${origin}/ogladaj#${code}`;
 
 const dayOf = (moment: string) => new Date(moment).toLocaleDateString('sv'); // "2026-12-28"
 
@@ -228,8 +227,14 @@ function LinkField({
         <button className="primary-button" disabled={!address} onClick={() => void copy()}>
           Kopiuj link
         </button>
-        {address && (
-          <a className="secondary-button" href={address} target="_blank" rel="noreferrer">
+        {/* Ta sama wersja aplikacji, więc na własnym komputerze widać jeszcze nieopublikowane zmiany. */}
+        {answer?.code && (
+          <a
+            className="secondary-button"
+            href={linkAddress(answer.code, window.location.origin)}
+            target="_blank"
+            rel="noreferrer"
+          >
             Zobacz jako oglądający
           </a>
         )}
@@ -237,12 +242,6 @@ function LinkField({
       {answer?.problem && (
         <p className="team-problem" role="alert">
           {answer.problem}
-        </p>
-      )}
-      {PUBLIC_ADDRESS === null && (
-        <p className="team-hint">
-          Aplikacja nie jest jeszcze opublikowana, więc ten adres nie zadziała u innych. Nie wysyłaj
-          go jeszcze.
         </p>
       )}
     </>

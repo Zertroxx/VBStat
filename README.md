@@ -9,6 +9,10 @@ npm install
 npm run dev
 ```
 
+## Publikacja
+
+Scalenie do `main` publikuje aplikację na Cloudflare Workers ([docs/BAZA.md](docs/BAZA.md), punkt 1, „Publikacja”).
+
 ## Sprawdzanie
 
 ```

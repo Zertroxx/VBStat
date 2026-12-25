@@ -1,0 +1,12 @@
+// Publikacja na Cloudflare Workers: same pliki strony z katalogu dist, bez kodu
+// na serwerze (docs/BAZA.md, punkt 1, „Publikacja”).
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "vbstat",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist"
+  }
+}

@@ -793,7 +793,8 @@ Zatwierdzone przez autora 25.12.2026 i wdrożone w etapach 9A–10C. Tu jest dzi
 Logowanie:
 
 - logują się tylko admin i statystycy, e-mailem i hasłem; konta zakłada admin poza aplikacją;
-- logowanie jest dodatkiem: bez niego i bez internetu rejestrowanie działa tak jak dotąd;
+- pod publicznym adresem trzeba się raz zalogować; potem brak internetu i wygaśnięcie logowania nie przerywają rejestrowania;
+- w wersji uruchomionej na własnym komputerze logowanie jest dodatkiem: bez niego i bez internetu rejestrowanie działa tak jak dotąd;
 - po zalogowaniu widać dane z bazy, a bez logowania tylko dane tej przeglądarki; nie mieszają się, a dane sprzed logowania wracają po wylogowaniu;
 - aplikacja pamięta logowanie po zamknięciu przeglądarki, a jego wygaśnięcie nie przerywa rejestrowania;
 - wylogowanie najpierw wysyła ostatnie zmiany; gdy się nie uda, aplikacja uprzedza, a zmiany czekają w przeglądarce na następne logowanie.
@@ -844,7 +845,7 @@ Zatwierdzona przez autora 25.12.2026 (etap 10E). Zabezpieczenie na wyjątkowe sy
 
 10.7. Udostępnianie do oglądania
 
-Zatwierdzone przez autora 25.12.2026 (etap 11). Zasady dostępu są w "docs/BAZA.md", punkt 1. Publiczny adres powstanie w następnym kroku.
+Zatwierdzone przez autora 25.12.2026 (etap 11). Zasady dostępu są w "docs/BAZA.md", punkt 1. Publikację opisuje ten sam punkt.
 
 - link tworzy, kopiuje, wymienia i wyłącza admin na ekranie drużyn, dla każdej drużyny osobno; wymiana i wyłączenie wymagają potwierdzenia;
 - obok linku widać, ile meczów drużyny jest przez niego widocznych, i można podać zakres dat;
