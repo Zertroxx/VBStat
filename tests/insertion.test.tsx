@@ -337,7 +337,7 @@ describe('aplikacja', () => {
 
   it('wstawia całą akcję ze szkicu jednym krokiem cofania', () => {
     open();
-    click('＋ Wstaw akcję między 1 a 2');
+    click('Nowa akcja między akcją 1 a 2');
     player(2);
     click('Atak');
     click('Punkt');
@@ -365,7 +365,7 @@ describe('aplikacja', () => {
 
   it('Ctrl+Z w szkicu usuwa ostatnie zdarzenie szkicu, a nie zapisane', () => {
     open();
-    click('＋ Wstaw akcję przed akcją 1');
+    click('Nowa akcja przed akcją 1');
     click('Punkt przeciwnika');
     expect(button('Cofnij ostatnie')).toBeTruthy();
     undoKey();
@@ -375,11 +375,11 @@ describe('aplikacja', () => {
 
   it('przed porzuceniem szkicu pyta o zgodę', () => {
     open();
-    click('＋ Wstaw akcję między 2 a 3');
+    click('Nowa akcja między akcją 2 a 3');
     click('Anuluj'); // pusty szkic znika bez pytania
     expect(window.confirm).not.toHaveBeenCalled();
 
-    click('＋ Wstaw akcję między 2 a 3');
+    click('Nowa akcja między akcją 2 a 3');
     click('Błąd przeciwnika');
     vi.mocked(window.confirm).mockReturnValue(false);
     click('Anuluj');
@@ -393,9 +393,9 @@ describe('aplikacja', () => {
   it('w zakończonym secie działa po ponownym otwarciu', () => {
     open(finishSet(match3(), { us: 25, opponent: 20 }));
     expect(button('Dodaj zdarzenie do akcji 1').disabled).toBe(true);
-    expect(screen.queryByText(/Wstaw akcję/)).toBeNull();
+    expect(screen.queryByText(/Nowa akcja/)).toBeNull();
     click(/Otwórz.*ponownie/);
     expect(button('Dodaj zdarzenie do akcji 1').disabled).toBe(false);
-    expect(screen.getAllByText(/Wstaw akcję/)).toHaveLength(3);
+    expect(screen.getAllByText(/Nowa akcja/)).toHaveLength(3);
   });
 });

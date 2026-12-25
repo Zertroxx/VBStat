@@ -3,18 +3,22 @@ import { rallyPlaces } from '../domain/insertion';
 import type { PointWarning } from '../domain/pointWarnings';
 import type { Rally, SetReplay } from '../domain/replay';
 import type { ServeHint } from '../domain/serveHints';
+import { isGameEvent, isSubstitution } from '../domain/timeline';
 import type { Place } from '../domain/timeline';
-import type { GameEvent, Recording, TimelineEntry, VideoMark } from '../types';
+import type { GameEvent, Recording, Substitution, TimelineEntry, VideoMark } from '../types';
 import { describeEvent, describeServeHint, formatPoints, formatScore } from '../utils/eventDisplay';
 import CorrectionRow from './CorrectionRow';
 import EventRow from './EventRow';
+import SubstitutionRow from './SubstitutionRow';
 import type { Id } from '../utils/ids';
 import { PlayerNamesContext } from '../utils/playerNames';
 
-// Trwające dodawanie: zdarzenia do wybranej akcji albo całej nowej akcji.
+// Trwające dodawanie: zdarzenia do wybranej akcji, całej nowej akcji albo zmiany
+// zawodnika (na końcu historii miejscem jest null).
 export type Insertion =
   | { kind: 'event'; rallyId: Id; place: Place }
-  | { kind: 'rally'; place: Place; draft: GameEvent[] };
+  | { kind: 'rally'; place: Place; draft: GameEvent[] }
+  | { kind: 'substitution'; place: Place };
 
 interface EventHistoryProps {
   replay: SetReplay;
@@ -25,9 +29,11 @@ interface EventHistoryProps {
   insertion: Insertion | null;
   draftReplay: SetReplay | null; // set razem ze szkicem nowej akcji
   isLocked: boolean; // set zakończony, bez konfiguracji albo trwa szkic akcji
+  canSubstitute: boolean; // podano ustawienie w strefach
   onInsertEvent: (rallyId: Id) => void;
   onChoosePlace: (place: Place) => void;
   onInsertRally: (place: Place) => void;
+  onInsertSubstitution: (place: Place) => void;
   onEditEvent: (event: GameEvent) => void;
   onDeleteEntry: (entryId: Id) => void;
   onDeleteRally: (rallyId: Id) => void;
@@ -38,6 +44,16 @@ interface EventHistoryProps {
 // Czy wynik zmienił się w tej akcji. Jeśli nie, na belce jest szary.
 function changesScore(rally: Rally): boolean {
   return rally.hasPoint || rally.entries.some((entry) => entry.kind === 'score');
+}
+
+// Zmiany po ostatnim zdarzeniu akcji dotyczą już następnej, więc pokazujemy je
+// między akcjami, a resztę wpisów w środku.
+function splitEntries({ entries }: Rally) {
+  const lastEvent = entries.findLastIndex(isGameEvent);
+  return {
+    inside: entries.filter((entry, index) => index <= lastEvent || !isSubstitution(entry)),
+    after: entries.slice(lastEvent + 1).filter(isSubstitution),
+  };
 }
 
 // Historia seta: zdarzenia i korekty pogrupowane w akcje, które można zwijać.
@@ -51,9 +67,11 @@ function EventHistory({
   insertion,
   draftReplay,
   isLocked,
+  canSubstitute,
   onInsertEvent,
   onChoosePlace,
   onInsertRally,
+  onInsertSubstitution,
   onEditEvent,
   onDeleteEntry,
   onDeleteRally,
@@ -64,7 +82,7 @@ function EventHistory({
   // Klucz to ID akcji, wartość true oznacza akcję zwiniętą.
   const [collapsedActions, setCollapsedActions] = useState<Record<Id, boolean>>({});
 
-  const { rallies, contexts, rotationChanges } = replay;
+  const { rallies, contexts, rotationChanges, substitutionProblems } = replay;
 
   function entryLabel(entry: TimelineEntry): string {
     if (entry.kind === 'event') {
@@ -77,10 +95,10 @@ function EventHistory({
   }
 
   // Przyciski z miejscami, w które można dodać zdarzenie do wybranej akcji.
-  function placeButton(rally: Rally, place: Place) {
-    const index = rally.entries.findIndex(({ id }) => id === place);
-    const previous = rally.entries[index - 1];
-    const next = rally.entries[index];
+  function placeButton(entries: TimelineEntry[], place: Place) {
+    const index = entries.findIndex(({ id }) => id === place);
+    const previous = entries[index - 1];
+    const next = entries[index];
     const label = !next
       ? 'Na końcu akcji'
       : previous
@@ -99,8 +117,23 @@ function EventHistory({
     );
   }
 
-  // Miejsce między akcjami: przycisk albo szkic wstawianej tam akcji.
-  function rallyGap(place: Place, label: string) {
+  function substitutionRow(entry: Substitution) {
+    return (
+      <SubstitutionRow
+        key={entry.id}
+        entry={entry}
+        problem={substitutionProblems.get(entry.id)}
+        isLocked={isLocked}
+        onDelete={onDeleteEntry}
+      />
+    );
+  }
+
+  // Miejsce między akcjami: przyciski albo szkic wstawianej tam akcji.
+  function rallyGap(place: Place, where: string) {
+    if (insertion?.kind === 'substitution' && insertion.place === place) {
+      return <p className="insertion-place selected">▸ Tu trafi zmiana zawodnika</p>;
+    }
     if (insertion?.kind === 'rally' && insertion.place === place) {
       return (
         <div className="action-group draft">
@@ -132,9 +165,24 @@ function EventHistory({
       );
     }
     return insertion || isLocked ? null : (
-      <button className="insertion-gap" onClick={() => onInsertRally(place)}>
-        ＋ {label}
-      </button>
+      <div className="insertion-gaps">
+        <button
+          className="insertion-gap"
+          aria-label={`Nowa akcja ${where}`}
+          onClick={() => onInsertRally(place)}
+        >
+          ＋ Nowa akcja
+        </button>
+        {canSubstitute && (
+          <button
+            className="insertion-gap"
+            aria-label={`Zmiana zawodnika ${where}`}
+            onClick={() => onInsertSubstitution(place)}
+          >
+            ＋ Zmiana zawodnika
+          </button>
+        )}
+      </div>
     );
   }
 
@@ -167,6 +215,7 @@ function EventHistory({
             .map((rally, index) => {
               const next = rallies[index + 1];
               const isTarget = insertion?.kind === 'event' && insertion.rallyId === rally.id;
+              const { inside, after } = splitEntries(rally);
               const places = isTarget ? rallyPlaces(rallies, index) : [];
 
               return (
@@ -175,9 +224,11 @@ function EventHistory({
                     rallyGap(
                       next.id,
                       rally.number === 0
-                        ? `Wstaw akcję przed akcją ${next.number}`
-                        : `Wstaw akcję między ${rally.number} a ${next.number}`
+                        ? `przed akcją ${next.number}`
+                        : `między akcją ${rally.number} a ${next.number}`
                     )}
+                  {after.toReversed().map(substitutionRow)}
+                  {inside.length > 0 && (
                   <div className={`action-group ${isTarget ? 'target' : ''}`}>
                     <div className="action-group-header">
                       <button
@@ -217,7 +268,7 @@ function EventHistory({
                             </span>
                           ))}
                         <span className="rally-count">
-                          Liczba wpisów: {rally.entries.length}
+                          Liczba wpisów: {inside.length}
                           {collapsedActions[rally.id] ? '  + ' : '  − '}
                         </span>
                       </button>
@@ -248,8 +299,8 @@ function EventHistory({
 
                     {!collapsedActions[rally.id] && (
                       <div className="action-group-events">
-                        {isTarget && placeButton(rally, places.at(-1)!)}
-                        {rally.entries.toReversed().map((entry) => (
+                        {isTarget && placeButton(inside, places.at(-1)!)}
+                        {inside.toReversed().map((entry) => (
                           <Fragment key={entry.id}>
                             {entry.kind === 'event' || entry.kind === 'opponent' ? (
                               <EventRow
@@ -263,6 +314,8 @@ function EventHistory({
                                 onToggleFavorite={onToggleFavorite}
                                 onShowMoment={onShowMoment}
                               />
+                            ) : entry.kind === 'substitution' ? (
+                              substitutionRow(entry)
                             ) : (
                               <CorrectionRow
                                 entry={entry}
@@ -273,15 +326,16 @@ function EventHistory({
                                 onDelete={onDeleteEntry}
                               />
                             )}
-                            {isTarget && places.includes(entry.id) && placeButton(rally, entry.id)}
+                            {isTarget && places.includes(entry.id) && placeButton(inside, entry.id)}
                           </Fragment>
                         ))}
                       </div>
                     )}
                   </div>
+                  )}
                   {index === 0 &&
                     rally.number > 0 &&
-                    rallyGap(rally.id, `Wstaw akcję przed akcją ${rally.number}`)}
+                    rallyGap(rally.id, `przed akcją ${rally.number}`)}
                 </Fragment>
               );
             })

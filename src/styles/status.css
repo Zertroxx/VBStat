@@ -48,8 +48,19 @@
 
 /* Opis nad boiskiem, np. "Na boisku: ostatnia akcja" */
 .court-label {
-  margin: 8px 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  margin: 6px 0 0;
   color: #9eacbf;
+  font-size: 12px;
+}
+
+/* Przycisk „Zmiana zawodnika” obok opisu */
+.court-label .secondary-button {
+  padding: 4px 10px;
   font-size: 12px;
 }
 

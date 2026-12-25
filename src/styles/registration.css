@@ -281,3 +281,78 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+/* --- Zmiana zawodnika --- */
+
+.action-panel .court-choices {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.substitution-form small {
+  margin-right: 3px;
+  color: #8fa7c4;
+}
+
+/* Środkowy albo libero, który akurat czeka poza boiskiem */
+.waiting-player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  color: #9eacbf;
+  font-size: 12px;
+}
+
+.waiting-player .choice-button {
+  min-width: 98px;
+  padding-inline: 12px;
+}
+
+/* Pytanie po zdarzeniu osoby spoza boiska */
+.substitution-prompt {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid #58a6ff;
+  border-radius: 8px;
+  background: #1d3148;
+  font-size: 13px;
+}
+
+.prompt-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.prompt-choices label {
+  display: flex;
+  flex: 1 1 165px;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: #cfe0f5;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.prompt-choices select {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 6px;
+  border: 1px solid #40516a;
+  border-radius: 6px;
+  background: #202d3f;
+  color: #ffffff;
+}
+
+.prompt-choices .choice-button {
+  flex-shrink: 0;
+  padding-inline: 12px;
+}
+
+.substitution-prompt small {
+  color: #a9b6c8;
+  font-size: 11px;
+}

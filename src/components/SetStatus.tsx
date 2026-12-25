@@ -18,6 +18,7 @@ interface SetStatusProps {
   onPreviousRotation: () => void;
   onNextRotation: () => void;
   onUndo: () => void;
+  onSubstitute: (() => void) | null; // null: teraz nie można dodać zmiany
 }
 
 const COURT_ORDER: Rotation[] = [4, 3, 2, 5, 6, 1];
@@ -37,6 +38,7 @@ function SetStatus({
   onPreviousRotation,
   onNextRotation,
   onUndo,
+  onSubstitute,
 }: SetStatusProps) {
   const playerName = useContext(PlayerNamesContext);
   const { automaticScore, corrections, score } = replay;
@@ -98,13 +100,20 @@ function SetStatus({
       )}
 
       {court && (
-        <p className="court-label">
-          {placeLabel
-            ? `Na boisku: ${placeLabel}`
-            : replay.contexts.size > 0
-              ? 'Na boisku: ostatnia akcja'
-              : 'Na boisku: początek seta'}
-        </p>
+        <div className="court-label">
+          <span>
+            {placeLabel
+              ? `Na boisku: ${placeLabel}`
+              : replay.contexts.size > 0
+                ? 'Na boisku: ostatnia akcja'
+                : 'Na boisku: początek seta'}
+          </span>
+          {onSubstitute && (
+            <button className="secondary-button" onClick={onSubstitute}>
+              Zmiana zawodnika
+            </button>
+          )}
+        </div>
       )}
 
       {court && (

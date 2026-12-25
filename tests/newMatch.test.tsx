@@ -302,7 +302,7 @@ describe('dane meczu', () => {
     const player = await playerReady();
     act(() => player.playVideo());
     player.time = 77;
-    click(/Wstaw akcję przed akcją 1/);
+    click(/Nowa akcja przed akcją 1/);
     click(/Marek S\./);
     click('Zagrywka');
     click('Udana');

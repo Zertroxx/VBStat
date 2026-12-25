@@ -15,6 +15,8 @@ import RosterSetup from '../components/RosterSetup';
 import SetBar from '../components/SetBar';
 import EventTimeEditor from '../components/EventTimeEditor';
 import SetStatus from '../components/SetStatus';
+import SubstitutionForm from '../components/SubstitutionForm';
+import SubstitutionPrompt from '../components/SubstitutionPrompt';
 import StatsScreen from '../components/StatsScreen';
 import TeamsScreen from '../components/TeamsScreen';
 import TopBar from '../components/TopBar';
@@ -38,11 +40,15 @@ import { replaySet } from '../domain/replay';
 import { setRoles } from '../domain/roles';
 import { playerGroups, suggestedAction, suggestedPlayer } from '../domain/suggestions';
 import { findServeHints } from '../domain/serveHints';
+import { findSubstitutionQuestion } from '../domain/substitutions';
 import { rosterChoices, teamPlayers, togglePlayer } from '../domain/teams';
+import { isSubstitution } from '../domain/timeline';
+import type { Place } from '../domain/timeline';
 import { nextRotation, previousRotation } from '../domain/rotation';
 import {
   addEvent,
   addSet,
+  addSubstitution,
   canAddSet,
   canRemoveSet,
   configureSet,
@@ -76,6 +82,7 @@ import type {
   Recording,
   Rotation,
   SelectedPlayer,
+  Substitution,
   TeamData,
   VideoMark,
 } from '../types';
@@ -144,6 +151,9 @@ function App({ stores = browserStores }: { stores?: Stores }) {
   // Dodawanie we wcześniejsze miejsce. null: zwykła rejestracja lub edycja.
   const [insertion, setInsertion] = useState<Insertion | null>(null);
 
+  // Osoby, przy których na pytanie o zmianę padła odpowiedź „Nie”: set i zawodnik.
+  const [dismissedPrompts, setDismissedPrompts] = useState<string[]>([]);
+
   const currentSet =
     match.sets.find((set) => set.id === match.currentSetId) ?? match.sets[0];
 
@@ -175,6 +185,17 @@ function App({ stores = browserStores }: { stores?: Stores }) {
   // i ustawienie.
   const placeSet = insertion ? setAtPlace(currentSet, insertion.place, draft) : currentSet;
   const placeReplay = insertion ? replaySet(placeSet) : replay;
+
+  // Libero po zmianach zawodników, w miejscu, które pokazuje panel.
+  const liberoId =
+    (editingEventId === null ? placeReplay : replaySet(setAtPlace(currentSet, editingEventId)))
+      .activeConfig?.libero?.playerId ?? null;
+  const question =
+    isLocked || insertion || editingEventId !== null
+      ? null
+      : findSubstitutionQuestion(currentSet, replay, (playerId) =>
+          dismissedPrompts.includes(`${currentSet.id}:${playerId}`)
+        );
 
   // Ctrl+Z (na Macu Cmd+Z) cofa ostatnią operację w bieżącym secie.
   // W polach tekstowych zostaje zwykłe cofanie pisania.
@@ -341,6 +362,14 @@ function App({ stores = browserStores }: { stores?: Stores }) {
     }
   }
 
+  // Zmiana zawodnika w podanym miejscu. Wybrana rola jest jego rolą w całym secie.
+  function saveSubstitution(place: Place, substitution: Omit<Substitution, 'kind' | 'id'>) {
+    changeSet((set) => {
+      const next = addSubstitution(set, place, substitution);
+      return next === set ? set : setRoles(next, { [substitution.inId]: substitution.role });
+    });
+  }
+
   function insertDraft() {
     if (insertion?.kind === 'rally') {
       const { place } = insertion;
@@ -487,10 +516,15 @@ function App({ stores = browserStores }: { stores?: Stores }) {
   // Usuwa z historii zdarzenie albo ręczną korektę.
   function deleteEntry(entryId: Id) {
     const isEvent = replay.contexts.has(entryId);
+    const removesSubstitution = currentSet.timeline.some(
+      (entry) => entry.id === entryId && isSubstitution(entry)
+    );
     const confirmed = window.confirm(
       isEvent
         ? 'Czy na pewno chcesz usunąć to zdarzenie?'
-        : 'Czy na pewno chcesz usunąć tę korektę?'
+        : removesSubstitution
+          ? 'Czy na pewno chcesz usunąć tę zmianę? Późniejsze ustawienie i podpowiedzi się przeliczą, a wynik i zdarzenia zostaną.'
+          : 'Czy na pewno chcesz usunąć tę korektę?'
     );
 
     if (!confirmed) {
@@ -636,7 +670,9 @@ function App({ stores = browserStores }: { stores?: Stores }) {
     return plan && targetRally ? describeInsertion(plan, targetRally.number) : null;
   }
 
-  function describeInsertionPanel(target: Insertion): PanelInsertion {
+  function describeInsertionPanel(
+    target: Exclude<Insertion, { kind: 'substitution' }>
+  ): PanelInsertion {
     if (target.kind === 'event') {
       const number = targetRally?.number ?? 0;
       const note =
@@ -699,6 +735,18 @@ function App({ stores = browserStores }: { stores?: Stores }) {
         ? { label: `Wstaw akcję (zdarzenia: ${draft.length})`, run: insertDraft }
         : null,
     };
+  }
+
+  // Od kiedy zadziała zmiana dodawana w wybranym miejscu.
+  function describeSubstitutionPlace(place: Place): string {
+    const next = replay.rallies.find(({ id }) => id === place);
+    const last = placeReplay.rallies.at(-1);
+    const start = next
+      ? `Zadziała od akcji ${next.number}.`
+      : last && last.number > 0 && !last.hasPoint
+        ? 'W ostatniej akcji nie ma punktu, więc zmiana zadziała już od następnego zdarzenia.'
+        : 'Zadziała od następnej akcji.';
+    return `${start} Rotacja zostaje: P${placeReplay.rotation}.`;
   }
 
   // Zapisuje nowe zdarzenie albo zmiany w edytowanym, a potem czyści formularz.
@@ -876,6 +924,8 @@ function App({ stores = browserStores }: { stores?: Stores }) {
                   setInsertion((current) => (current ? { ...current, place } : null))
                 }
                 onInsertRally={(place) => startInsertion({ kind: 'rally', place, draft: [] })}
+                canSubstitute={currentSet.config?.lineup != null}
+                onInsertSubstitution={(place) => startInsertion({ kind: 'substitution', place })}
                 onEditEvent={editEvent}
                 onDeleteEntry={deleteEntry}
                 onDeleteRally={deleteRally}
@@ -891,8 +941,13 @@ function App({ stores = browserStores }: { stores?: Stores }) {
                 <SetStatus
                   replay={placeReplay}
                   rotation={editedContext?.rotation ?? placeReplay.rotation}
-                  court={editedContext?.court ?? placeReplay.court}
-                  liberoId={currentSet.config?.libero?.playerId ?? null}
+                  // Formularz zmiany ma własne boisko.
+                  court={
+                    insertion?.kind === 'substitution'
+                      ? null
+                      : (editedContext?.court ?? placeReplay.court)
+                  }
+                  liberoId={liberoId}
                   placeLabel={
                     editingEventId !== null
                       ? 'edytowane zdarzenie'
@@ -907,7 +962,46 @@ function App({ stores = browserStores }: { stores?: Stores }) {
                   onPreviousRotation={() => changeRotation(previousRotation)}
                   onNextRotation={() => changeRotation(nextRotation)}
                   onUndo={undo}
+                  onSubstitute={
+                    isLocked || insertion || editingEventId !== null
+                      ? null
+                      : () => startInsertion({ kind: 'substitution', place: null })
+                  }
                 />
+              }
+              substitutionPrompt={
+                question && (
+                  <SubstitutionPrompt
+                    key={`${question.playerId}:${question.rallyId}`}
+                    set={currentSet}
+                    question={question}
+                    onSave={(substitution) => saveSubstitution(question.rallyId, substitution)}
+                    onDismiss={() =>
+                      setDismissedPrompts((current) => [
+                        ...current,
+                        `${currentSet.id}:${question.playerId}`,
+                      ])
+                    }
+                  />
+                )
+              }
+              substitutionForm={
+                insertion?.kind === 'substitution' && (
+                  <SubstitutionForm
+                    key={currentSet.timeline.length}
+                    set={currentSet}
+                    replay={placeReplay}
+                    players={matchPlayers}
+                    description={describeSubstitutionPlace(insertion.place)}
+                    onSave={(substitution, addNext) => {
+                      saveSubstitution(insertion.place, substitution);
+                      if (!addNext) {
+                        resetForm();
+                      }
+                    }}
+                    onCancel={resetForm}
+                  />
+                )
               }
               lockedMessage={
                 isFinished
@@ -938,7 +1032,14 @@ function App({ stores = browserStores }: { stores?: Stores }) {
               currentAction={currentAction}
               assignee={assignee}
               isActive={isMatchVisible}
-              playerGroups={playerGroups(matchPlayers, currentSet.config, savedOrder.order)}
+              playerGroups={playerGroups(
+                matchPlayers,
+                currentSet.config,
+                savedOrder.order,
+                placeSet.timeline
+                  .filter(isSubstitution)
+                  .filter(({ id }) => !placeReplay.substitutionProblems.has(id))
+              )}
               isOrderCustom={savedOrder.order.length > 0}
               onChangeOrder={changeOrder}
               selectedPlayer={selectedPlayer}
@@ -949,7 +1050,11 @@ function App({ stores = browserStores }: { stores?: Stores }) {
                 selectedAction === 'attack' ? previewAttackType(placeSet, editingEventId) : null
               }
               isEditing={editingEventId !== null}
-              insertion={insertion && describeInsertionPanel(insertion)}
+              insertion={
+                insertion && insertion.kind !== 'substitution'
+                  ? describeInsertionPanel(insertion)
+                  : null
+              }
               onSelectPlayer={choosePlayer}
               onChooseAction={chooseAction}
               onSelectResult={chooseResult}
@@ -968,7 +1073,7 @@ function App({ stores = browserStores }: { stores?: Stores }) {
     screens.screen === 'details' || screens.screen === 'newMatch' 
       ? storedMatch.loadPrevious()
       : null;
-  const question = pending && (
+  const replaceQuestion = pending && (
     <ReplaceMatch
       pending={pending}
       current={match}
@@ -1004,7 +1109,7 @@ function App({ stores = browserStores }: { stores?: Stores }) {
             previous={previousMatch}
             canReplace={storedMatch.canSave}
             notice={screens.screen === 'details' && noticeBar}
-            question={pending?.kind !== 'new' && question}
+            question={pending?.kind !== 'new' && replaceQuestion}
             onSave={(changes) => setMatch((current) => ({ ...current, ...changes }))}
             onNewMatch={() => screens.open('newMatch')}
             onExport={() => exportMatch(match)}
@@ -1022,7 +1127,7 @@ function App({ stores = browserStores }: { stores?: Stores }) {
             current={match}
             data={teamData}
             notice={screens.screen === 'newMatch' && noticeBar}
-            question={pending?.kind === 'new' && question}
+            question={pending?.kind === 'new' && replaceQuestion}
             onStart={startMatch}
             onCancel={() => {
               setNewMatchKey(newMatchKey + 1);

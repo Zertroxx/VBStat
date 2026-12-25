@@ -12,6 +12,8 @@ import PlayerOrder from './PlayerOrder';
 interface ActionPanelProps {
   isActive: boolean; // widać ekran meczu, więc działa Enter
   status: ReactNode; // wynik, rotacja i cofanie
+  substitutionPrompt: ReactNode; // pytanie o zmianę zawodnika
+  substitutionForm: ReactNode; // zastępuje rejestrację na czas dodawania zmiany
   lockedMessage: string | null; // dlaczego nie można teraz rejestrować zdarzeń
   editedOpponentType: OpponentEventType | null; // edytowane zdarzenie uproszczone
   timeEditor: ReactNode; // czas edytowanego zdarzenia
@@ -55,6 +57,8 @@ const OPPONENT_EVENTS: OpponentEventType[] = ['opponent_point', 'opponent_error'
 function ActionPanel({
   isActive,
   status,
+  substitutionPrompt,
+  substitutionForm,
   lockedMessage,
   editedOpponentType,
   timeEditor,
@@ -85,7 +89,8 @@ function ActionPanel({
   const players = playerGroups.flat();
   const canOrder = !lockedMessage && !isEditing && !insertion && players.length > 1;
   const showsOrder = isOrdering && canOrder;
-  const showsForm = !lockedMessage && editedOpponentType === null && !showsOrder;
+  const showsForm =
+    !substitutionForm && !lockedMessage && editedOpponentType === null && !showsOrder;
   const canRegister =
     showsForm &&
     selectedPlayer !== null &&
@@ -100,9 +105,19 @@ function ActionPanel({
     return canRegister;
   });
 
+  if (substitutionForm) {
+    return (
+      <section className="action-panel">
+        {status}
+        {substitutionForm}
+      </section>
+    );
+  }
+
   return (
     <section className="action-panel">
       {status}
+      {substitutionPrompt}
 
       {insertion?.banner}
 
