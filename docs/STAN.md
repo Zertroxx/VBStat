@@ -57,6 +57,9 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `components/YouTubePlayer.tsx`: osadzony film YouTube.
 - `components/VideoPlaceholder.tsx`: puste miejsce, gdy set nie ma nagrania.
 - `components/RecordingList.tsx`: nagrania seta i zbiorcza lista meczu.
+- `components/TeamLinkPanel.tsx`: link dla oglądających na ekranie drużyn.
+- `app/useSharing.ts`, `database/remoteSharing.ts`: linki, udostępnione mecze i ukryci zawodnicy w bazie.
+- `domain/sharing.ts`: podpowiedź, które mecze widać przez link. O dostępie decyduje baza.
 - `components/EventHistory.tsx`: historia i zwijanie akcji.
 - `components/EventRow.tsx`: jeden wiersz historii z przyciskami.
 - `components/EventTime.tsx`: czas zdarzenia, który po kliknięciu pokazuje moment w nagraniu.
@@ -199,8 +202,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Skróty klawiszowe rejestracji zdarzeń (6).
 
 ### Dane (1, 10)
-- Link do drużyny (11A). Baza jest przygotowana (tabela linków i odczyt przez link), a ekranów i publicznego adresu jeszcze nie ma. Zasady są w `BAZA.md`.
-- Udostępnianie meczu i ukrywanie zawodnika przed oglądającymi: baza ma na to miejsce, ekranów jeszcze nie ma (11A).
+- Strona dla oglądających i publiczny adres (11A). Link można już utworzyć, ale nie ma jeszcze strony, którą otwiera. Zasady są w `BAZA.md`.
 - Przypisywanie statystyków do drużyn w aplikacji: na razie w panelu Supabase.
 
 ### Późniejsze etapy (11)

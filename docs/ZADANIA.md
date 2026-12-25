@@ -246,10 +246,10 @@ Plan, decyzje i projekt wyglądu zaakceptowane przez autora 25.12.2026. Projekt:
 | Krok | Zakres | Status |
 |---|---|---|
 | 1 | Projekt wyglądu, razem z 11B | gotowe (25.12.2026) |
-| 2 | Tabela linków, odczyt przez link i testy dostępu. Bez zmian w aplikacji | do sprawdzenia |
-| 3 | Ekrany admina i statystyka: link, udostępnianie meczu, ukrywanie zawodnika | do zrobienia |
-| 4 | Strona oglądającego: mecze i statystyki, na telefonie i laptopie | do zrobienia |
-| 5 | Publikacja na Cloudflare Workers, blokada wyszukiwarek, tytuł i język strony | do zrobienia |
+| 2 | Tabela linków, odczyt przez link i testy dostępu. Bez zmian w aplikacji | gotowe (25.12.2026) |
+| 3 | Ekrany admina i statystyka: link, udostępnianie meczu, ukrywanie zawodnika | do sprawdzenia przez autora |
+| 4 | Strona oglądającego: mecze i statystyki, na telefonie i laptopie. Do tego przycisk „Zobacz jako oglądający” przy linku | do zrobienia |
+| 5 | Publikacja na Cloudflare Workers, blokada wyszukiwarek, tytuł i język strony, publiczny adres w `PUBLIC_ADDRESS` (`src/database/project.ts`) | do zrobienia |
 | 6 | Próba na drużynie testowej i rozesłanie linków | do zrobienia |
 | 11B | Film i lista akcji | do zrobienia |
 

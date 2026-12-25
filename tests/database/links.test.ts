@@ -1,6 +1,7 @@
 // Link do drużyny: kto nim zarządza i co przez niego widać (docs/BAZA.md, punkty 1 i 6).
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { computeStats } from '../../src/domain/matchStats';
+import { hiddenReason } from '../../src/domain/sharing';
 import { readMatch, serializeMatch } from '../../src/storage/matchFormat';
 import type { Match } from '../../src/types';
 import { newId } from '../../src/utils/ids';
@@ -226,6 +227,28 @@ describe('które mecze widać przez link', () => {
     expect(await visible(code)).toEqual([after, last, MATCH.id, first]);
     await setLink(`starts_on = null, ends_on = '2026-08-31'`);
     expect(await visible(code)).toEqual([before]);
+  });
+
+  it('podpowiedź na liście meczów zgadza się z bazą', async () => {
+    const code = await newLink();
+    const dates = [null, '2026-08-31', '2026-09-01', '2027-05-31', '2027-06-01'];
+    const ids = new Map<string | null, Id>();
+    for (const date of dates) {
+      ids.set(date, await addMatch({ date }));
+    }
+    for (const [from, to] of [
+      [null, null],
+      ['2026-09-01', null],
+      [null, '2027-05-31'],
+      ['2026-09-01', '2027-05-31'],
+    ]) {
+      await db.as(ADMIN, 'update public.team_links set starts_on = $1, ends_on = $2', [from, to]);
+      const seen = await visible(code);
+      const link = { teamId: REDS, isActive: true, createdAt: '', from, to };
+      for (const date of dates) {
+        expect(hiddenReason(date, link) === null).toBe(seen.includes(ids.get(date)!));
+      }
+    }
   });
 
   it('lista ma wyniki zakończonych setów i stan seta w toku', async () => {

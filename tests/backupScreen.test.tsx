@@ -16,6 +16,7 @@ import { countPart } from '../src/utils/backupText';
 import { newId } from '../src/utils/ids';
 import { fakeRemoteBackup } from './fakeRemoteBackup';
 import { fakeRemoteMatches } from './fakeRemoteMatches';
+import { fakeRemoteSharing } from './fakeRemoteSharing';
 import { fakeRemoteTeams } from './fakeRemoteTeams';
 import { installFakeYouTube } from './fakeYouTube';
 import { matchOf, newSet, serve } from './helpers';
@@ -110,6 +111,7 @@ async function open(
       stores={memory.stores}
       accounts={accounts}
       databaseTeams={teams.remote}
+        databaseSharing={fakeRemoteSharing().remote}
       databaseBackup={backup.remote}
       createSync={matches.createSync}
     />,

@@ -55,6 +55,15 @@
   }
 }
 
+/* Link nad zawodnikami, a lista drużyn obok obu części */
+.teams-layout.with-link {
+  grid-template-rows: auto 1fr;
+}
+
+.teams-layout.with-link > .team-list {
+  grid-row: 1 / span 2;
+}
+
 .team-panel {
   padding: 14px 16px;
   border: 1px solid #303640;
@@ -607,7 +616,7 @@
 }
 
 .match-list .team-table {
-  min-width: 860px;
+  min-width: 1080px;
   font-size: 14px;
 }
 
@@ -645,4 +654,88 @@
 .match-dialog .team-buttons button {
   min-height: 42px;
   font-size: 14px;
+}
+
+/* --- Link dla oglądających i udostępnianie --- */
+
+.team-link {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.team-link .team-heading {
+  margin: 0;
+}
+
+.team-link > .primary-button {
+  align-self: flex-start;
+}
+
+.team-link .team-hint {
+  font-size: 13px;
+}
+
+.team-badge {
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #1b3450;
+  color: #a9d0ff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.team-link-address {
+  display: flex;
+  gap: 8px;
+}
+
+.team-link-address input {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid #4a5f7c;
+  border-radius: 7px;
+  background: #101822;
+  color: #edf0f5;
+  font-size: 14px;
+}
+
+.team-link-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.team-link-range .team-hint {
+  flex: 1 1 260px;
+  margin-left: 6px;
+}
+
+.team-table .player-hidden {
+  margin-left: 10px;
+  color: #ffc98a;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.team-option .team-problem {
+  margin-top: 8px;
+}
+
+.match-sharing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.match-sharing input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: #58a6ff;
 }

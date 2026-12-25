@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import type { SharingControls } from '../app/useSharing';
 import {
   addTeam,
   changePlayer,
@@ -17,6 +18,7 @@ import { countPlayers, formatPeriod } from '../utils/teamText';
 import AddPlayers from './AddPlayers';
 import PlayerForm from './PlayerForm';
 import RemovalBox from './RemovalBox';
+import TeamLinkPanel from './TeamLinkPanel';
 
 const GROUPS: { id: MemberGroup; label: string; empty: string }[] = [
   { id: 'current', label: 'Obecni', empty: 'Nikogo nie ma teraz w tej drużynie.' },
@@ -34,6 +36,7 @@ interface TeamsScreenProps {
   isShared?: boolean;
   canManage?: boolean; // tworzenie i usuwanie, tylko dla admina
   isReadOnly?: boolean; // np. bez internetu: widać, ale nie da się zmienić
+  sharing?: SharingControls | null; // link i ukrywanie zawodników; null: dane tej przeglądarki
   // Zapis w bazie trwa, a wynik false zostawia otwarty formularz.
   onChange: (data: TeamData) => void | Promise<boolean>;
   onMenu: () => void;
@@ -51,6 +54,7 @@ function TeamsScreen({
   isShared = false,
   canManage = true,
   isReadOnly = false,
+  sharing = null,
   onChange,
   onMenu,
 }: TeamsScreenProps) {
@@ -82,6 +86,12 @@ function TeamsScreen({
   const listedTeams = data.teams.filter(
     ({ id, isArchived }) => !isArchived || showArchived || id === team.id
   );
+
+  const hasLink = (id: Id) =>
+    sharing?.sharing?.links.some(({ teamId, isActive }) => teamId === id && isActive) === true;
+  const isHidden = (id: Id) => sharing?.sharing?.hiddenPlayers.includes(id) === true;
+  // Przy otwartym formularzu zawodnika link tylko by przeszkadzał.
+  const isLinkVisible = sharing !== null && canManage && view.kind === 'list';
 
   // Numery, które w tej chwili lub później ma więcej niż jedna osoba.
   const repeated = new Map<number, Set<string>>();
@@ -275,7 +285,11 @@ function TeamsScreen({
       )}
 
       {canEdit && (
-        <main className={`teams-layout ${edited || view.kind === 'add' ? 'with-form' : ''}`}>
+        <main
+          className={`teams-layout ${edited || view.kind === 'add' ? 'with-form' : ''} ${
+            isLinkVisible ? 'with-link' : ''
+          }`}
+        >
           <section className="team-panel team-list" aria-label="Lista drużyn">
             <h2>Drużyny</h2>
             {listedTeams.map((item) => (
@@ -292,6 +306,7 @@ function TeamsScreen({
                       .length
                   )}
                   {item.isArchived && ' · archiwum'}
+                  {hasLink(item.id) && ' · link aktywny'}
                 </span>
               </button>
             ))}
@@ -314,6 +329,8 @@ function TeamsScreen({
               </button>
             )}
           </section>
+
+          {isLinkVisible && <TeamLinkPanel key={team.id} team={team} controls={sharing} />}
 
           {view.kind === 'add' ? (
             <AddPlayers
@@ -461,7 +478,12 @@ function TeamsScreen({
                     {shownMembers.map(({ player, shown }) => (
                       <tr key={player.id} className={player.id === edited?.player.id ? 'selected' : ''}>
                         <td>{shown.number}</td>
-                        <th scope="row">{player.name}</th>
+                        <th scope="row">
+                          {player.name}
+                          {isHidden(player.id) && (
+                            <small className="player-hidden">ukryty przed oglądającymi</small>
+                          )}
+                        </th>
                         <td>{formatPeriod(shown)}</td>
                         {!edited && (
                           <td>
@@ -509,6 +531,12 @@ function TeamsScreen({
               match={match}
               previousMatch={loadPreviousMatch()}
               canRemove={canManage}
+              isHidden={sharing?.sharing ? isHidden(edited.player.id) : null}
+              onSetHidden={
+                sharing && canManage && !sharing.isBusy
+                  ? (next) => sharing.setHidden(edited.player.id, next)
+                  : null
+              }
               isReadOnly={isReadOnly}
               onEdit={() => {
                 hasChanges.current = true;

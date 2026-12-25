@@ -842,6 +842,17 @@ Zatwierdzona przez autora 25.12.2026 (etap 10E). Zabezpieczenie na wyjątkowe sy
 - plik z uszkodzonym meczem jest odrzucany w całości;
 - gdy w przeglądarce są drużyny, których nie ma w bazie, ten sam ekran proponuje je przenieść (etap 10F); po przeniesieniu propozycja znika.
 
+10.7. Udostępnianie do oglądania
+
+Zatwierdzone przez autora 25.12.2026 (etap 11). Zasady dostępu są w "docs/BAZA.md", punkt 1. Strona dla oglądających i publiczny adres powstaną w następnych krokach.
+
+- link tworzy, kopiuje, wymienia i wyłącza admin na ekranie drużyn, dla każdej drużyny osobno; wymiana i wyłączenie wymagają potwierdzenia;
+- obok linku widać, ile meczów drużyny jest przez niego widocznych, i można podać zakres dat;
+- mecz udostępnia admin albo statystyk na ekranie "Przegląd meczów"; mecz, którego nie ma jeszcze w bazie, trzeba najpierw wysłać;
+- gdy udostępnionego meczu nie widać przez link, lista mówi dlaczego: drużyna nie ma linku, mecz nie ma daty albo jest poza zakresem;
+- zawodnika ukrywa i przywraca admin w jego edycji; statystyk widzi, że jest ukryty;
+- wszystkie te zmiany wymagają internetu i działają od razu.
+
 11. Przyszłe kierunki rozwoju
 
 Poniższe funkcje są pomysłami na kolejne etapy projektu, a nie wymaganiami do natychmiastowej implementacji. Wyjątkiem jest obsługa nagrań (11.4): YouTube, timestampy oraz eksport i import meczu są już wdrożone, a lokalne pliki MP4 odłożono na później.

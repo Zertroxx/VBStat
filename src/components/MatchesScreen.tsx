@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import type { ListConnection } from '../app/useMatchList';
+import type { SharingControls } from '../app/useSharing';
 import type { MatchEntry, Outcome } from '../database/matchSync';
 import { matchTitle } from '../storage/matchFile';
+import { hiddenReason } from '../domain/sharing';
+import type { HiddenReason } from '../domain/sharing';
 import { formatDate } from '../utils/eventDisplay';
 import type { Id } from '../utils/ids';
 import { describeListedSets, entryStatus, sortEntries } from '../utils/matchListText';
@@ -17,9 +20,16 @@ const CONNECTION_NOTES: Partial<Record<ListConnection, string>> = {
     'Logowanie wygasło, więc widać tylko mecze zapisane w tej przeglądarce. Zaloguj się ponownie, żeby zobaczyć pozostałe.',
 };
 
+const HIDDEN_NOTES: Record<HiddenReason, string> = {
+  noLink: 'Niewidoczny: drużyna nie ma linku',
+  noDate: 'Niewidoczny: brak daty',
+  outOfRange: 'Niewidoczny: poza zakresem linku',
+};
+
 interface MatchesScreenProps {
   entries: MatchEntry[];
   connection: ListConnection;
+  sharing: SharingControls;
   canRemove: boolean; // tylko admin
   canStart: boolean; // jest drużyna, dla której można rozpocząć mecz
   notice: ReactNode;
@@ -37,6 +47,7 @@ interface MatchesScreenProps {
 function MatchesScreen({
   entries,
   connection,
+  sharing,
   canRemove,
   canStart,
   notice,
@@ -61,6 +72,41 @@ function MatchesScreen({
   const teamId = teams.some(({ id }) => id === chosenTeamId) ? chosenTeamId : null;
   const shown = sortEntries(entries.filter(({ team }) => teamId === null || team.id === teamId));
   const note = CONNECTION_NOTES[connection];
+  // Czy mecz jest udostępniony. undefined: nie ma go jeszcze w bazie.
+  const sharedState = (id: Id) => sharing.sharing?.matches.find((match) => match.id === id);
+  const sharedCount = shown.filter(({ id }) => sharedState(id)?.isShared).length;
+
+  function sharingCell(entry: MatchEntry) {
+    const state = sharedState(entry.id);
+    if (!sharing.sharing || !state) {
+      return <small>{sharing.sharing ? 'Po wysłaniu do bazy' : '–'}</small>;
+    }
+    const link = sharing.sharing.links.find(({ teamId: id }) => id === state.teamId);
+    const reason = state.isShared ? hiddenReason(state.date, link) : null;
+    const isInProgress = entry.sets.some(({ status }) => status !== 'finished');
+    return (
+      <label className="match-sharing">
+        <input
+          type="checkbox"
+          checked={state.isShared}
+          disabled={isBusy || sharing.isBusy}
+          aria-label={`Udostępnij: ${matchTitle(entry)}`}
+          onChange={(e) => {
+            const isShared = e.target.checked;
+            void run(() => sharing.setShared(entry.id, isShared));
+          }}
+        />
+        <span>
+          {state.isShared ? 'Udostępniony' : 'Udostępnij'}
+          {reason ? (
+            <small className="waiting">{HIDDEN_NOTES[reason]}</small>
+          ) : (
+            state.isShared && isInProgress && <small>Poprawki widoczne po odświeżeniu</small>
+          )}
+        </span>
+      </label>
+    );
+  }
 
   async function run(action: () => Promise<string | null>) {
     setIsBusy(true);
@@ -185,7 +231,10 @@ function MatchesScreen({
                 ))}
               </div>
             )}
-            <span className="team-hint">Mecze: {shown.length}</span>
+            <span className="team-hint">
+              Mecze: {shown.length}
+              {sharing.sharing && `, udostępnione: ${sharedCount}`}
+            </span>
           </div>
           <div className="team-panel match-list">
             <table className="team-table">
@@ -194,6 +243,7 @@ function MatchesScreen({
                   <th scope="col">Data</th>
                   <th scope="col">Mecz</th>
                   <th scope="col">Sety</th>
+                  <th scope="col">Dla oglądających</th>
                   <th scope="col">Ostatnia zmiana</th>
                   <th scope="col" aria-label="Działania" />
                 </tr>
@@ -224,6 +274,7 @@ function MatchesScreen({
                           scores
                         )}
                       </td>
+                      <td>{sharingCell(entry)}</td>
                       <td>
                         {describeMoment(entry.changedAt)}
                         {status && <small className="waiting">{status}</small>}

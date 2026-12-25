@@ -14,6 +14,7 @@ import type { Id } from '../src/utils/ids';
 import { describeListedSets } from '../src/utils/matchListText';
 import { describeMoment, describeSets } from '../src/utils/matchText';
 import { fakeRemoteMatches } from './fakeRemoteMatches';
+import { fakeRemoteSharing } from './fakeRemoteSharing';
 import { fakeRemoteTeams } from './fakeRemoteTeams';
 import { installFakeYouTube } from './fakeYouTube';
 import { matchOf, newSet, serve } from './helpers';
@@ -98,6 +99,7 @@ async function open(teams: TeamData = DATA, prepare?: (server: Server) => void) 
         stores={memory.stores}
         accounts={users.accounts}
         databaseTeams={fakeRemoteTeams(teams).remote}
+        databaseSharing={fakeRemoteSharing().remote}
         createSync={matches.createSync}
       />,
       { wrapper: StrictMode }
