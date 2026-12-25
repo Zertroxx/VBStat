@@ -21,5 +21,7 @@ export default defineConfig({
     // Remove this `apply` property to enable devtools for build as well
     apply: 'serve',
   },
+  // Dwie strony: aplikacja i podgląd dla oglądających (/ogladaj).
+  build: { rolldownOptions: { input: ['index.html', 'ogladaj.html'] } },
   plugins: [react(), reloadWholePage],
 })

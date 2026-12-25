@@ -228,6 +228,11 @@ function LinkField({
         <button className="primary-button" disabled={!address} onClick={() => void copy()}>
           Kopiuj link
         </button>
+        {address && (
+          <a className="secondary-button" href={address} target="_blank" rel="noreferrer">
+            Zobacz jako oglądający
+          </a>
+        )}
       </div>
       {answer?.problem && (
         <p className="team-problem" role="alert">
