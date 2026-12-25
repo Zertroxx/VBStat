@@ -83,6 +83,7 @@ Okres przynależności zawodnika nie wpływa na to, co widać. Data „Od” sł
 - **Rotacje, punkty i wynik** nadal liczy tylko `domain/replay.ts`. Tabela zdarzeń jest kopią do odczytu, którą da się w każdej chwili odtworzyć z dokumentów, także dla starych meczów.
 - **Skład meczu** baza uzupełnia z dokumentu w tym samym zapisie, więc nie może się z nim rozjechać. Nazwy i numery pozostają z dnia meczu, a statystyki z wielu meczów łączy ID zawodnika.
 - **Pilnuje baza, nie tylko aplikacja:** okresy jednej osoby w drużynie nie nakładają się, a zawodnika lub drużyny z jakimkolwiek meczem nie da się usunąć.
+- **Lista meczów** to widok `match_list` do samego odczytu: dane meczu, stan i wyniki setów oraz kto edytuje, bez dokumentu. Obowiązują w nim te same reguły dostępu co w tabeli meczów. Wyniku seta w toku nie ma, bo liczy go tylko aplikacja.
 
 ### Budowa bazy w repozytorium
 - Bazę opisują pliki w `supabase/migrations/`, wykonywane po kolei. Pliku już wykonanego w projekcie Supabase nie zmieniamy: poprawka to nowy plik.

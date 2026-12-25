@@ -242,6 +242,67 @@ describe('dostęp', () => {
   });
 });
 
+describe('lista meczów', () => {
+  const list = (user: Id) =>
+    db.as(user, 'select *, played_on::text as day from public.match_list order by played_on');
+
+  it('ma dane meczu i wyniki setów, ale bez dokumentu', async () => {
+    await save(STATS, MATCH);
+    const [row] = await list(STATS);
+    expect(row).toMatchObject({
+      id: MATCH.id,
+      team_id: REDS,
+      team_name: MATCH.team.name,
+      day: MATCH.date,
+      opponent: MATCH.opponent,
+      sets: MATCH.sets.map(({ status, officialScore }) => ({ status, officialScore })),
+      revision: 1,
+      is_shared: false,
+      editor_id: HOME,
+      editor_user: STATS,
+    });
+    expect(row).not.toHaveProperty('document');
+    // Zmiana drużyny lub meczu od razu widoczna, a nazwa drużyny zostaje z dnia meczu.
+    await db.owner(`update public.teams set name = 'Nowa nazwa' where id = $1`, [REDS]);
+    await save(STATS, renamed('A'), 1);
+    expect((await list(STATS))[0]).toMatchObject({
+      opponent: 'A', revision: 2, team_name: MATCH.team.name,
+    });
+  });
+
+  it('mecz bez daty, przeciwnika i setów też jest na liście', async () => {
+    await save(STATS, { ...MATCH, date: null, opponent: null, sets: [] });
+    expect(await list(STATS)).toMatchObject([{ day: null, opponent: null, sets: [] }]);
+  });
+
+  it('każdy widzi tylko mecze swoich drużyn, a admin wszystkie', async () => {
+    const blue: Match = {
+      ...MATCH, id: newId(), date: '2026-12-21', team: { id: BLUES, name: 'Niebiescy' }, players: [],
+    };
+    await save(STATS, MATCH);
+    await save(OTHER_STATS, blue);
+    const ids = async (user: Id) => (await list(user)).map(({ id }) => id);
+    expect(await ids(STATS)).toEqual([MATCH.id]);
+    expect(await ids(OTHER_STATS)).toEqual([blue.id]);
+    expect(await ids(ADMIN)).toEqual([MATCH.id, blue.id]);
+    const noTeams = newId();
+    await db.owner('insert into auth.users (id) values ($1)', [noTeams]);
+    expect(await ids(noTeams)).toEqual([]);
+    await expect(db.anonymous('select * from public.match_list')).rejects.toThrow(DENIED);
+  });
+
+  it('jest tylko do odczytu, także dla admina', async () => {
+    await save(STATS, MATCH);
+    for (const change of [
+      'delete from public.match_list',
+      'update public.match_list set is_shared = true',
+      `insert into public.match_list (id) values ('${newId()}')`,
+    ]) {
+      await expect(db.as(ADMIN, change)).rejects.toThrow(DENIED);
+    }
+  });
+});
+
 describe('powiązania', () => {
   const stranger = { id: STRANGER, name: 'Obcy', number: 7, isActive: true };
 
