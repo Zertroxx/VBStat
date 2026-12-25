@@ -15,7 +15,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 3. Zapis lokalny w przeglądarce: zdarzenia, skład meczowy i wersja formatu; "Błąd rotacji" i przypisywanie zawodnika lub drużyny na poziomie wyniku. **Status:** gotowe (23.12.2026).
 4. Odtwarzacz wideo: YouTube, lokalne MP4 i timestampy. Etapy są niżej.
 5. Poprawki historii, w tym przesunięte nagłówki kolumn. Porządki w CSS bez zmian w wyglądzie: **gotowe** (23.12.2026).
-6. Supabase: logowanie, role, drużyny i mecze w bazie, link dla oglądających. Zasady są w `BAZA.md`. **Status:** w toku; gotowe są etapy 9A–10C, następny jest 10D.
+6. Supabase: logowanie, role, drużyny i mecze w bazie, link dla oglądających. Zasady są w `BAZA.md`. **Status:** w toku; gotowe są etapy 9A–10D, następny jest 10E.
 7. Analizy i statystyki. Dane w podziale na rotacje i ustawienia są już wyliczane (`src/domain/replay.ts`).
 8. Widok na telefonie, na późniejszym etapie.
 9. Układ strony: ciaśniejszy, żeby film i rejestracja mieściły się na ekranie Full HD bez przewijania. **Status:** gotowe (24.12.2026). Dalsze prace nad wyglądem na późniejszym etapie, np. mały laptop.
@@ -199,7 +199,7 @@ Aplikacja zawsze zapisuje najpierw lokalnie, a wysyłanie do bazy będzie dział
 - **Potem:** próba na całym meczu, uznana przez autora za zaliczoną (25.12.2026).
 
 #### Dalsze etapy
-Plan zaakceptowany przez autora 24.12.2026, a etapy 9 i 11 zmienione 25.12.2026: oglądający korzystają z linku do drużyny zamiast kont. Nie jest zgodą na implementację: każdy etap wymaga osobnego polecenia. Zasady: `BAZA.md`. Etap 9 jest gotowy, a etap 10 w toku (10A–10C gotowe).
+Plan zaakceptowany przez autora 24.12.2026, a etapy 9 i 11 zmienione 25.12.2026: oglądający korzystają z linku do drużyny zamiast kont. Nie jest zgodą na implementację: każdy etap wymaga osobnego polecenia. Zasady: `BAZA.md`. Etap 9 jest gotowy, a etap 10 w toku (10A–10D gotowe).
 
 | Etap | Zakres |
 |---|---|
@@ -230,8 +230,8 @@ Plan zaakceptowany przez autora 25.12.2026. Zasady: `BAZA.md`, punkty 2–5. Ka�
 |---|---|---|
 | 10A | Tabele meczów i składów, zapis z numerem zmiany, kto edytuje, reguły i testy. Bez zmian w aplikacji | gotowe (25.12.2026) |
 | 10B | Po zalogowaniu drużyny i zawodnicy z bazy. Mecz korzysta z przeglądarki do 10C | gotowe (25.12.2026) |
-| 10C | Zapis meczu w tle, stan wysyłania, przejęcie edycji i konflikty. Bez listy meczów widać ostatni i poprzedni | gotowe (25.12.2026) |
-| 10D | Lista meczów, otwieranie, nowy mecz obok poprzednich, usuwanie przez admina | do sprawdzenia przez autora |
+| 10C | Zapis meczu w tle, stan wysyłania, przejęcie edycji i konflikty. Listę pozostałych meczów dodał etap 10D | gotowe (25.12.2026) |
+| 10D | Lista meczów, otwieranie, nowy mecz obok poprzednich, usuwanie przez admina | gotowe (25.12.2026) |
 | 10E | Kopia zapasowa do pliku i sprawdzone odtworzenie | do zrobienia |
 | 10F | Czyszczenie bazy testowej i przeniesienie prawdziwych danych, za zgodą autora | do zrobienia |
 
