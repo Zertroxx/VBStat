@@ -218,7 +218,7 @@ Plan zaakceptowany przez autora 24.12.2026, a etapy 9 i 11 zmienione 25.12.2026:
 - **Gotowe, gdy:** testy przechodzą, migracja jest wykonana w projekcie Supabase, rejestracja jest wyłączona, a konto autora jest adminem.
 
 **9B. Logowanie w aplikacji**
-- **Status:** do sprawdzenia przez autora (projekt wyglądu zaakceptowany 25.12.2026)
+- **Status:** gotowe (25.12.2026), sprawdzone przez autora na prawdziwym koncie
 - **Zakres:** ekran logowania, zalogowane konto i rola w menu, wylogowanie, komunikaty.
 - **Zasady:** rejestrowanie działa lokalnie, także bez logowania i internetu. Drużyny i mecze zostają w przeglądarce do etapu 10.
 
