@@ -62,6 +62,37 @@ describe('zapis', () => {
   });
 });
 
+describe('lista i usuwanie', () => {
+  it('lista pobiera same nagłówki', async () => {
+    const team = newId();
+    const { remote, requests } = connect(() =>
+      json([{ id: ID, team_id: team, team_name: 'A', played_on: null, opponent: 'B', sets: [], editor_id: EDITOR, updated_at: 'x' }])
+    );
+    expect(await remote.list()).toEqual({
+      kind: 'ok',
+      matches: [{ id: ID, team: { id: team, name: 'A' }, date: null, opponent: 'B', sets: [], editorId: EDITOR, updatedAt: 'x' }],
+    });
+    expect(requests[0].path).toBe(
+      'match_list?select=id,team_id,team_name,played_on,opponent,sets,editor_id,updated_at'
+    );
+    expect(await connect(noInternet).remote.list()).toEqual({ kind: 'offline' });
+  });
+
+  it('usunięcie sprawdza, czy baza naprawdę usunęła mecz', async () => {
+    const { remote, requests } = connect(() => json([{ id: ID }]));
+    expect(await remote.remove(ID)).toEqual({ kind: 'ok' });
+    expect(requests).toMatchObject([{ method: 'DELETE', path: `matches?id=eq.${ID}&select=id` }]);
+    expect(await connect(() => json([])).remote.remove(ID)).toEqual({ kind: 'missing' });
+    expect(await connect(noInternet).remote.remove(ID)).toEqual({ kind: 'offline' });
+    expect(await connect(refusal('42501', 403)).remote.remove(ID)).toMatchObject({ kind: 'failed' });
+    // Bez uprawnień baza nie zgłasza błędu, tylko niczego nie usuwa.
+    let asked = 0;
+    const row = { revision: 1, editor_id: null, editor_user: null, updated_at: 'x' };
+    const denied = connect(() => json((asked += 1) === 1 ? [] : [row]));
+    expect(await denied.remote.remove(ID)).toMatchObject({ kind: 'failed' });
+  });
+});
+
 describe('odczyt i edycja', () => {
   const row = { document: JSON.parse(TEXT) as unknown, revision: 2, updated_at: '2026-12-25T12:00:00Z' };
 

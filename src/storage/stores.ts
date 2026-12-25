@@ -10,6 +10,7 @@ export interface LoadedMatch {
   match: Match | null; // null: brak zapisu albo nie da się go odczytać
   canSave: boolean; // false: zapis zniszczyłby dane, których nie rozumiemy
   notice: string | null; // komunikat dla użytkownika
+  isRemoved?: boolean; // bieżący mecz usunięto, więc nie ma teraz żadnego
 }
 
 export interface LoadedTeams {

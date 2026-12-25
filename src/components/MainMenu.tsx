@@ -10,7 +10,9 @@ interface MainMenuProps {
   teamStatus: string;
   accountBar: ReactNode;
   notice: string | null;
+  matchListStatus: string | null; // null: bez logowania nie ma listy meczów
   onOpenMatch: () => void;
+  onOpenMatches: () => void;
   onOpenTeams: () => void;
   onOpenStats: () => void;
 }
@@ -47,7 +49,9 @@ function MainMenu({
   teamStatus,
   accountBar,
   notice,
+  matchListStatus,
   onOpenMatch,
+  onOpenMatches,
   onOpenTeams,
   onOpenStats,
 }: MainMenuProps) {
@@ -83,6 +87,15 @@ function MainMenu({
             }
             onOpen={onOpenMatch}
           />
+          {matchListStatus !== null && (
+            <Tile
+              title="Przegląd meczów"
+              description="Wszystkie mecze, ich wyniki i nowy mecz."
+              status={matchListStatus}
+              icon={<path d="M5 8h22M5 16h22M5 24h14" />}
+              onOpen={onOpenMatches}
+            />
+          )}
           <Tile
             title="Drużyny i zawodnicy"
             description="Składy drużyn, numery i okresy gry."

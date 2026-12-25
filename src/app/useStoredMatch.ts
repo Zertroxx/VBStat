@@ -29,14 +29,16 @@ export function useStoredMatch(
 
   // Wczytuje nowszy stan z innej karty, żeby ta nie nadpisała go starszym.
   const notifyExternalChange = useEffectEvent(onExternalChange);
+  const createEmpty = useEffectEvent(createFirst);
   useEffect(
     () =>
       store.subscribe((update) => {
         setCanSave(update.canSave);
         setNotice(update.notice);
-        if (update.match) {
-          setMatch(update.match);
-          notifyExternalChange(update.match, update.match.id !== latestMatch.current.id);
+        const next = update.isRemoved ? createEmpty() : update.match;
+        if (next) {
+          setMatch(next);
+          notifyExternalChange(next, next.id !== latestMatch.current.id);
         }
       }),
     [store]

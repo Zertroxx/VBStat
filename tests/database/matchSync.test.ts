@@ -3,7 +3,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMatchSync } from '../../src/database/matchSync';
 import type { MatchSync } from '../../src/database/matchSync';
-import type { RemoteMatches } from '../../src/database/remoteMatches';
+import type { ListedMatch, RemoteMatches } from '../../src/database/remoteMatches';
 import { isEmptyMatch } from '../../src/domain/setOperations';
 import { readMatch, serializeMatch } from '../../src/storage/matchFormat';
 import type { Match } from '../../src/types';
@@ -141,6 +141,23 @@ function computer(user: Id = STATS, storage = memoryStorage()) {
     },
     async release(id, editor) {
       await ask('select public.release_match($1, $2)', [id, editor]);
+    },
+    async list() {
+      type ListRow = { id: Id; team_id: Id; team_name: string; day: string | null; opponent: string | null; sets: ListedMatch['sets']; editor_id: string | null; updated_at: Date };
+      const answer = await ask<ListRow>('select *, played_on::text as day from public.match_list', []);
+      return answer.kind !== 'ok'
+        ? answer
+        : {
+            kind: 'ok',
+            matches: answer.rows.map((row) => ({
+              id: row.id, team: { id: row.team_id, name: row.team_name }, date: row.day, opponent: row.opponent,
+              sets: row.sets, editorId: row.editor_id, updatedAt: String(row.updated_at),
+            })),
+          };
+    },
+    async remove(id) {
+      const answer = await ask<{ id: Id }>('delete from public.matches where id = $1 returning id', [id]);
+      return answer.kind !== 'ok' ? answer : answer.rows[0] ? { kind: 'ok' } : { kind: 'missing' };
     },
   };
 
@@ -481,4 +498,144 @@ it('mecz odczytany z bazy i zapisany ponownie jest tym samym tekstem', async () 
   other.sync.store.save(match);
   other.sync.store.save(JSON.parse(serializeMatch(match)).match as Match);
   expect(other.status()).toBe('saved');
+});
+
+describe('lista meczów', () => {
+  const always = () => true;
+  const second = { ...edited('drugi'), id: newId() };
+  const listed = async (pc: ReturnType<typeof computer>) => {
+    const answer = await pc.sync.list();
+    return pc.sync.entries(answer.kind === 'ok' ? answer.matches : null);
+  };
+  const rowOf = async (pc: ReturnType<typeof computer>, id: Id) =>
+    (await listed(pc)).find((entry) => entry.id === id);
+  const held = async (id: Id) =>
+    (await owner('select id, editor_id from public.matches')).find((row) => row.id === id)?.editor_id;
+
+  async function twoMatches(user: Id = ADMIN) {
+    const pc = computer(user);
+    await pc.start();
+    pc.begin(MATCH);
+    await until(pc.sync, 'saved');
+    pc.begin(second);
+    pc.sync.open();
+    await until(pc.sync, 'saved');
+    await vi.waitFor(() => expect(pc.sync.getState().waiting).toEqual([]));
+    await idle();
+    return pc;
+  }
+
+  it('łączy mecze z bazy z niewysłanymi zmianami', async () => {
+    const pc = await twoMatches();
+    expect(await rowOf(pc, second.id)).toMatchObject({ isCurrent: true, isPending: false, isElsewhere: false });
+    expect(await rowOf(pc, MATCH.id)).toMatchObject({ isCurrent: false, isPending: false, date: MATCH.date });
+    pc.net.isOffline = true;
+    pc.sync.store.save({ ...second, opponent: 'poprawiony' });
+    pc.net.isOffline = false;
+    expect(await rowOf(pc, second.id)).toMatchObject({ opponent: 'poprawiony', isPending: true });
+    // Inny komputer widzi, że mecz jest otwarty gdzie indziej.
+    const other = computer(STATS);
+    expect(await rowOf(other, second.id)).toMatchObject({ isElsewhere: true, isCurrent: false });
+  });
+
+  it('otwarcie zajmuje wybrany mecz, a zwalnia poprzedni', async () => {
+    const pc = await twoMatches();
+    pc.sync.close();
+    expect(await pc.sync.choose(MATCH.id, always)).toEqual({ kind: 'ok' });
+    pc.sync.open();
+    await idle();
+    expect(pc.current()?.id).toBe(MATCH.id);
+    expect(pc.shown.at(-1)?.id).toBe(MATCH.id);
+    expect(pc.status()).toBe('saved');
+    expect(await held(MATCH.id)).not.toBeNull();
+    expect(await held(second.id)).toBeNull();
+  });
+
+  it('niewysłana zmiana wysyła się po otwarciu innego meczu i nie zostawia go zajętego', async () => {
+    const pc = await twoMatches();
+    pc.sync.store.save({ ...second, opponent: 'ostatnia zmiana' });
+    pc.sync.close();
+    await pc.sync.choose(MATCH.id, always);
+    pc.sync.open();
+    await vi.waitFor(async () => {
+      expect((await rowOf(pc, second.id))?.opponent).toBe('ostatnia zmiana');
+      expect(await held(second.id)).toBeNull();
+    });
+    expect(await held(MATCH.id)).not.toBeNull();
+  });
+
+  it('własna kopia ma historię cofania i otwiera się bez internetu', async () => {
+    const pc = await twoMatches();
+    pc.net.isOffline = true;
+    expect(await pc.sync.choose(MATCH.id, always)).toEqual({ kind: 'ok' });
+    expect(pc.current()).toEqual(MATCH);
+  });
+
+  it('własna kopia dostaje po otwarciu nowszą wersję z bazy', async () => {
+    const pc = await twoMatches();
+    const other = computer(STATS);
+    await other.start();
+    await other.sync.choose(MATCH.id, always);
+    other.sync.open();
+    await idle();
+    other.sync.store.save({ ...other.current()!, opponent: 'nowszy' });
+    await until(other.sync, 'saved');
+    other.sync.close();
+    await idle();
+    await pc.sync.choose(MATCH.id, always);
+    await vi.waitFor(() => expect(pc.current()?.opponent).toBe('nowszy'));
+    expect(pc.status()).toBe('saved');
+  });
+
+  it('meczu spoza przeglądarki nie otworzy bez internetu ani po rezygnacji', async () => {
+    await twoMatches();
+    const other = computer(STATS);
+    await other.start();
+    const before = other.current()?.id;
+    const missingId = before === MATCH.id ? second.id : MATCH.id;
+    expect(await other.sync.choose(missingId, () => false)).toEqual({ kind: 'ok' });
+    expect(other.current()?.id).toBe(before);
+    other.net.isOffline = true;
+    expect(await other.sync.choose(missingId, always)).toMatchObject({ kind: 'problem' });
+    expect(other.current()?.id).toBe(before);
+    expect((await listed(other)).map(({ id }) => id)).toEqual([before]);
+  });
+
+  it('usunięcie bieżącego meczu zostawia aplikację bez meczu, a inny zostaje', async () => {
+    const pc = await twoMatches();
+    pc.sync.store.save({ ...second, opponent: 'niewysłane' });
+    expect(await pc.sync.remove(second.id)).toEqual({ kind: 'ok' });
+    expect(pc.current()).toBeNull();
+    expect(pc.shown.at(-1)).toBeNull();
+    expect(pc.status()).toBe('none');
+    // Spóźniony zapis z ekranu nie przywraca meczu.
+    pc.sync.store.save(second);
+    await idle();
+    expect((await owner('select id from public.matches')).map(({ id }) => id)).toEqual([MATCH.id]);
+    expect((await listed(pc)).map(({ id }) => id)).toEqual([MATCH.id]);
+  });
+
+  it('usunięcie bez internetu albo bez uprawnień niczego nie zmienia', async () => {
+    const pc = await twoMatches();
+    pc.net.isOffline = true;
+    expect(await pc.sync.remove(second.id)).toMatchObject({ kind: 'problem' });
+    expect(pc.current()?.id).toBe(second.id);
+  });
+
+  it('mecz usunięty na innym komputerze zostaje na liście tylko jako bieżący', async () => {
+    const pc = await twoMatches();
+    await owner('delete from public.matches');
+    expect((await listed(pc)).map(({ id }) => id)).toEqual([second.id]);
+    pc.sync.open();
+    await idle();
+    expect(await rowOf(pc, second.id)).toMatchObject({ question: 'missing' });
+  });
+
+  it('do pliku trafia wersja z niewysłanymi zmianami, a bez nich ta z bazy', async () => {
+    const pc = await twoMatches();
+    expect(await pc.sync.read(MATCH.id)).toMatchObject({ kind: 'ok', match: withoutUndo(MATCH) });
+    pc.net.isOffline = true;
+    pc.sync.store.save({ ...second, opponent: 'niewysłane' });
+    expect(await pc.sync.read(second.id)).toMatchObject({ match: { opponent: 'niewysłane' } });
+  });
 });

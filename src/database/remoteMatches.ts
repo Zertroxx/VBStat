@@ -1,6 +1,7 @@
 // Mecze w bazie: pojedyncze pytania i odpowiedzi. Kiedy je wysyłać, decyduje
 // matchSync.ts, a zasad zapisu pilnuje baza (docs/BAZA.md, punkt 3).
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Score, SetStatus } from '../types';
 import type { Id } from '../utils/ids';
 import { getClient } from './client';
 
@@ -20,7 +21,19 @@ export interface RemoteMatch {
   updatedAt: string;
 }
 
+// Mecz na liście: bez historii, a wynik seta dopiero po jego zakończeniu.
+export interface ListedMatch {
+  id: Id;
+  team: { id: Id; name: string };
+  date: string | null;
+  opponent: string | null;
+  sets: { status: SetStatus; officialScore: Score | null }[];
+  editorId: string | null;
+  updatedAt: string;
+}
+
 export interface RemoteMatches {
+  list(): Promise<{ kind: 'ok'; matches: ListedMatch[] } | Refusal>;
   findLatest(): Promise<{ kind: 'ok'; match: RemoteMatch } | Refusal>; // ostatnio zmieniony
   readHeader(id: Id): Promise<{ kind: 'ok'; header: MatchHeader } | Refusal>;
   load(id: Id): Promise<{ kind: 'ok'; match: RemoteMatch } | Refusal>;
@@ -32,6 +45,7 @@ export interface RemoteMatches {
   ): Promise<{ kind: 'ok'; revision: number } | { kind: 'conflict' } | { kind: 'locked' } | Refusal>;
   claim(id: Id, editor: string, takeOver: boolean): Promise<{ kind: 'ok' } | { kind: 'locked' } | Refusal>;
   release(id: Id, editor: string): Promise<void>;
+  remove(id: Id): Promise<{ kind: 'ok' } | Refusal>; // tylko admin
 }
 
 const PROBLEMS: Record<string, string> = {
@@ -51,6 +65,17 @@ function refuse(error: { code?: string }, status: number): Refusal {
     kind: 'failed',
     text: PROBLEMS[error.code ?? ''] ?? 'Baza nie przyjęła zapisu. Aplikacja spróbuje ponownie.',
   };
+}
+
+interface ListRow {
+  id: Id;
+  team_id: Id;
+  team_name: string;
+  played_on: string | null;
+  opponent: string | null;
+  sets: ListedMatch['sets'];
+  editor_id: string | null;
+  updated_at: string;
 }
 
 interface MatchRow {
@@ -83,6 +108,27 @@ export function createRemoteMatches(connect: () => SupabaseClient = getClient): 
   }
 
   return {
+    async list() {
+      const { data, error, status } = await connect()
+        .from('match_list')
+        .select('id,team_id,team_name,played_on,opponent,sets,editor_id,updated_at')
+        .retry(false);
+      return error
+        ? refuse(error, status)
+        : {
+            kind: 'ok',
+            matches: (data as ListRow[]).map((row) => ({
+              id: row.id,
+              team: { id: row.team_id, name: row.team_name },
+              date: row.played_on,
+              opponent: row.opponent,
+              sets: row.sets,
+              editorId: row.editor_id,
+              updatedAt: row.updated_at,
+            })),
+          };
+    },
+
     findLatest: () => readOne(null),
     load: (id) => readOne(id),
 
@@ -137,6 +183,21 @@ export function createRemoteMatches(connect: () => SupabaseClient = getClient): 
 
     async release(id, editor) {
       await connect().rpc('release_match', { match_id: id, editor });
+    },
+
+    async remove(id) {
+      const refused = { kind: 'failed', text: 'Baza nie pozwoliła usunąć tego meczu.' } as const;
+      const { data, error, status } = await table().delete().eq('id', id).select('id');
+      if (error) {
+        return status === 0 ? { kind: 'offline' } : refused;
+      }
+      if (data.length > 0) {
+        return { kind: 'ok' };
+      }
+      // Reguły bazy pomijają cudze wiersze bez błędu. Trzeba więc sprawdzić, czy
+      // meczu już nie było, czy nie wolno go usunąć.
+      const header = await this.readHeader(id);
+      return header.kind === 'ok' ? refused : header;
     },
   };
 }

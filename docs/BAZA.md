@@ -1,6 +1,6 @@
 # VBStat: baza danych, dostęp i zapis
 
-Zasady zatwierdzone przez autora 24.12.2026 jako podstawa pracy z Supabase, z dostępem zmienionym 25.12.2026. **Po zalogowaniu aplikacja używa bazy do drużyn i meczów (etapy 9–10C).** Bez logowania wszystko jest tylko w przeglądarce. Tabele i reguły dostępu są w projekcie Supabase i w `supabase/migrations/`. Etapy są w `ZADANIA.md`, a zasady siatkarskie w `KONCEPCJA.md`.
+Zasady zatwierdzone przez autora 24.12.2026 jako podstawa pracy z Supabase, z dostępem zmienionym 25.12.2026. **Po zalogowaniu aplikacja używa bazy do drużyn i meczów (etapy 9–10D).** Bez logowania wszystko jest tylko w przeglądarce. Tabele i reguły dostępu są w projekcie Supabase i w `supabase/migrations/`. Etapy są w `ZADANIA.md`, a zasady siatkarskie w `KONCEPCJA.md`.
 
 ## 1. Role i dostęp
 
@@ -99,7 +99,8 @@ Okres przynależności zawodnika nie wpływa na to, co widać. Data „Od” sł
 - Drużyna „TEST” nie chroni przed błędem w budowie bazy. Gdy aplikacja będzie w użyciu, można założyć drugi darmowy projekt do prób.
 
 ### Usuwanie
-- Mecz usuwa na stałe tylko admin, po potwierdzeniu i propozycji zapisania go do pliku (etap 10).
+- Mecz usuwa na stałe tylko admin, z listy meczów, po potwierdzeniu i propozycji zapisania go do pliku. Wymaga to internetu.
+- Mecz otwarty na innym komputerze też można usunąć, po ostrzeżeniu. Blokada przeszkadzałaby, bo zamknięcie karty nie zwalnia meczu.
 - Kolejność: najpierw mecze, potem drużyna i zawodnicy.
 - Plan Free nie robi kopii, więc usunięcia nie da się cofnąć bez własnej kopii.
 
@@ -114,10 +115,11 @@ Okres przynależności zawodnika nie wpływa na to, co widać. Data „Od” sł
 - **Odrzucona wersja meczu** przy konflikcie sama pobiera się do pliku. Decyzję można odłożyć, ale do tego czasu tego meczu nie da się rejestrować.
 - **Plik ze starszą wersją meczu** nie nadpisze bazy: aplikacja zapyta, która wersja ma zostać.
 - **Mecz usunięty z bazy** nie wraca sam. Można go świadomie zapisać ponownie.
-- **Nowy komputer** zaczyna od meczu, który ostatnio zmieniono. Pozostałe pokaże lista meczów (10D).
+- **Nowy komputer** zaczyna od meczu, który ostatnio zmieniono. Pozostałe są na liście meczów.
 - **Wygaśnięcie logowania** niczego nie przerywa. Zmiany czekają w przeglądarce na ponowne zalogowanie.
 - **Po wylogowaniu** w przeglądarce zostają tylko niewysłane mecze tej osoby. Nie widać ich, dopóki się nie zaloguje.
 - **Podgląd meczu edytowanego przez kogoś innego** to na razie tylko statystyki.
+- **Otwarcie meczu z listy** używa kopii z tej przeglądarki, jeśli jest, a potem sprawdza, czy w bazie nie ma nowszej wersji. Pozostałe mecze pobiera. Same statystyki nie zajmują meczu.
 - **Mecze bez internetu:** dostępny jest ostatnio otwarty mecz i te, które czekają na wysłanie. Pozostałe wracają razem z połączeniem.
 - **Najpierw lokalnie.** Każda zmiana trafia od razu do przeglądarki, a dopiero potem do bazy. Aplikacja pokazuje, czy coś czeka na wysłanie.
 - **Brak internetu** nie przerywa rejestrowania. Zmiany zostają w przeglądarce i są wysyłane po powrocie połączenia.

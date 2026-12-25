@@ -2,11 +2,12 @@
 // działa "Wstecz" w przeglądarce, a odświeżenie zostawia użytkownika na miejscu.
 import { useEffect, useState } from 'react';
 
-export type Screen = 'menu' | 'match' | 'details' | 'newMatch' | 'teams' | 'stats' | 'login';
+export type Screen = 'menu' | 'match' | 'matches' | 'details' | 'newMatch' | 'teams' | 'stats' | 'login';
 
 const HASHES: Record<Screen, string> = {
   menu: '',
   match: '#mecz',
+  matches: '#mecze',
   details: '#dane-meczu',
   newMatch: '#nowy-mecz',
   teams: '#druzyny',

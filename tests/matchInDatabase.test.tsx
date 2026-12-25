@@ -11,6 +11,7 @@ import { readMatch, serializeMatch } from '../src/storage/matchFormat';
 import type { Match, TeamData } from '../src/types';
 import { newId } from '../src/utils/ids';
 import type { Id } from '../src/utils/ids';
+import { describeListedSets } from '../src/utils/matchListText';
 import { describeMoment, describeSets } from '../src/utils/matchText';
 import { fakeRemoteMatches } from './fakeRemoteMatches';
 import { fakeRemoteTeams } from './fakeRemoteTeams';
@@ -320,6 +321,191 @@ describe('pliki i wylogowanie', () => {
     act(() => set({ account: USER, notice: null }));
     await eventually(() => expect(timeline(stored(server))).toBe(2));
   });
+});
+
+describe('przegląd meczów', () => {
+  const OTHER: Match = { ...MATCH, id: newId(), opponent: 'Zieloni', date: '2026-12-13' };
+  const UNDATED: Match = { ...MATCH, id: newId(), opponent: null, date: null };
+  const rows = () => screen.queryAllByRole('row').slice(1).map((row) => row.textContent ?? '');
+
+  // Bieżący jest MATCH, bo zmieniono go ostatnio.
+  async function openList(prepare?: (server: Server) => void) {
+    const result = await open(DATA, (server) => {
+      put(server, OTHER);
+      put(server, UNDATED);
+      put(server, MATCH);
+      server.rows.get(OTHER.id)!.updatedAt = '2026-12-14T10:00:00Z';
+      server.rows.get(UNDATED.id)!.updatedAt = '2026-12-15T10:00:00Z';
+      prepare?.(server);
+    });
+    click(/Przegląd meczów.*Mecze z bazy/);
+    await settle();
+    return result;
+  }
+
+  it('bez logowania nie ma listy, także z adresu', async () => {
+    const { set } = await open();
+    act(() => set({ account: null, notice: 'signedOut' }));
+    expect(screen.queryByRole('button', { name: /Przegląd meczów/ })).toBeNull();
+    window.history.replaceState(null, '', '/#mecze');
+    act(() => void window.dispatchEvent(new PopStateEvent('popstate')));
+    expect(screen.getByRole('heading', { name: 'Co chcesz zrobić?' })).toBeTruthy();
+  });
+
+  it('mecz bez daty jest pierwszy, a bieżący wyróżniony', async () => {
+    await openList();
+    expect(rows()).toHaveLength(3);
+    expect(rows()[0]).toContain('bez daty');
+    expect(rows()[1]).toContain('Testowa – AZSBieżący mecz');
+    expect(rows()[1]).toContain('w toku');
+    expect(rows()[2]).toContain('13.12.2026Testowa – Zieloni');
+    expect(document.querySelectorAll('tr.selected')).toHaveLength(1);
+  });
+
+  it('otwiera wybrany mecz, a poprzedni zostaje na liście', async () => {
+    const { server } = await openList();
+    click(/^Otwórz: Testowa – Zieloni/);
+    await eventually(() => expect(badge()).toBe('Zapisano w bazie'));
+    expect(window.location.hash).toBe('#mecz');
+    expect(screen.getByRole('button', { name: 'Dane meczu' })).toBeTruthy();
+    await register();
+    await eventually(() => expect(timeline(stored(server, OTHER.id))).toBe(2));
+    expect(timeline(stored(server))).toBe(1);
+    click('Menu');
+    click(/Przegląd meczów/);
+    await settle();
+    expect(rows()[2]).toContain('Bieżący mecz');
+  });
+
+  it('statystyki z listy nie zajmują meczu', async () => {
+    const { server } = await openList();
+    click(/^Statystyki: Testowa – Zieloni/);
+    await settle();
+    expect(window.location.hash).toBe('#statystyki');
+    expect(server.rows.get(OTHER.id)?.editor).toBeNull();
+  });
+
+  it('mecz otwarty gdzie indziej jest oznaczony, a po otwarciu pyta o przejęcie', async () => {
+    await openList((server) => {
+      server.rows.get(OTHER.id)!.editor = newId();
+    });
+    expect(rows()[2]).toContain('Otwarty na innym komputerze');
+    click(/^Otwórz: Testowa – Zieloni/);
+    await eventually(() => expect(button('Przejmij edycję')).toBeTruthy());
+  });
+
+  it('usuwa po potwierdzeniu, z możliwością zapisu do pliku', async () => {
+    const { server } = await openList();
+    click(/^Usuń: Testowa – Zieloni/);
+    click('Nie usuwaj');
+    expect(server.rows.size).toBe(3);
+    click(/^Usuń: Testowa – Zieloni/);
+    click('Zapisz do pliku');
+    await eventually(() => expect(files[0]).toContain('Zieloni'));
+    await settle(0);
+    click('Usuń mecz na stałe');
+    await eventually(() => expect(rows()).toHaveLength(2));
+    expect(server.rows.has(OTHER.id)).toBe(false);
+    expect(screen.getByRole('status').textContent).toContain('Usunięto mecz: Testowa – Zieloni');
+  });
+
+  it('po usunięciu bieżącego meczu można rozpocząć nowy, a usunięty nie wraca', async () => {
+    const { server } = await openList();
+    click(/^Usuń: Testowa – AZS/);
+    click('Usuń mecz na stałe');
+    await eventually(() => expect(rows()).toHaveLength(2));
+    await settle();
+    expect(server.rows.has(MATCH.id)).toBe(false);
+    click('Menu');
+    expect(button(/Rejestrowanie meczu.*Rozpocznij nowy mecz/)).toBeTruthy();
+    expect(button(/Statystyki meczu/).disabled).toBe(true);
+  });
+
+  it('nieudane usunięcie zostawia mecz i podaje powód', async () => {
+    const { server } = await openList();
+    click(/^Usuń: Testowa – Zieloni/);
+    server.isOffline = true;
+    click('Usuń mecz na stałe');
+    await eventually(() => expect(screen.getByRole('alert').textContent).toContain('Brak internetu'));
+    expect(server.rows.size).toBe(3);
+  });
+
+  it('statystyk nie widzi usuwania', async () => {
+    const { set } = await openList();
+    act(() => set({ account: { ...USER, role: { isAdmin: false, teams: [TEAM] } }, notice: null }));
+    expect(rows()).toHaveLength(3);
+    expect(screen.queryByRole('button', { name: /^Usuń/ })).toBeNull();
+  });
+
+  it('bez internetu pokazuje mecze z przeglądarki, a po powrocie wszystkie', async () => {
+    const { server } = await openList();
+    server.isOffline = true;
+    act(() => void window.dispatchEvent(new Event('offline')));
+    await eventually(() => expect(rows()).toHaveLength(1));
+    expect(screen.getByText(/Nie ma połączenia z bazą/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Usuń/ })).toBeNull();
+    server.isOffline = false;
+    click('Spróbuj ponownie');
+    await eventually(() => expect(rows()).toHaveLength(3));
+  });
+
+  it('pusta lista proponuje pierwszy mecz, a „Anuluj” do niej wraca', async () => {
+    await open();
+    click(/Przegląd meczów/);
+    await settle();
+    expect(screen.getByRole('heading', { name: 'Nie ma jeszcze żadnego meczu' })).toBeTruthy();
+    click('Nowy mecz');
+    click('Anuluj');
+    expect(window.location.hash).toBe('#mecze');
+  });
+
+  it('nowy mecz nie pyta o zastąpienie, a poprzedni zostaje w bazie', async () => {
+    const { server } = await openList();
+    click('Nowy mecz');
+    fireEvent.change(screen.getByLabelText(/^Data/), { target: { value: '2027-01-08' } });
+    fireEvent.submit(document.querySelector('form.new-match')!);
+    await eventually(() => expect(server.rows.size).toBe(4));
+    expect(window.location.hash).toBe('#mecz');
+    expect(screen.getByText(/Poprzedni jest na liście/)).toBeTruthy();
+    click('Dane meczu');
+    expect(screen.queryByText('Poprzedni mecz')).toBeNull();
+  });
+
+  it('przed otwarciem innego meczu pyta o niezapisany szkic akcji', async () => {
+    const { server } = await openList();
+    click(/^Otwórz: Testowa – AZS/);
+    await settle();
+    fireEvent.click(screen.getAllByRole('button', { name: /^Nowa akcja/ })[0]);
+    await register();
+    expect(screen.getByText(/Zdarzenia w szkicu: 1/)).toBeTruthy();
+    const goToList = async () => {
+      click('Menu');
+      click(/Przegląd meczów/);
+      await settle();
+    };
+    await goToList();
+    click(/^Otwórz: Testowa – Zieloni/);
+    click('Wróć do szkicu');
+    expect(window.location.hash).toBe('#mecz');
+    expect(screen.getByText(/Zdarzenia w szkicu: 1/)).toBeTruthy();
+    await goToList();
+    click(/^Otwórz: Testowa – Zieloni/);
+    click('Porzuć szkic i otwórz mecz');
+    await eventually(() => expect(window.location.hash).toBe('#mecz'));
+    await settle();
+    expect(screen.queryByText(/Zdarzenia w szkicu/)).toBeNull();
+    expect(timeline(stored(server))).toBe(1);
+  });
+});
+
+it('wyniki setów na liście', () => {
+  const set = (us: number, opponent: number) =>
+    ({ status: 'finished', officialScore: { us, opponent } }) as const;
+  const open = { status: 'in_progress', officialScore: null } as const;
+  expect(describeListedSets([set(25, 21), set(22, 25), open])).toEqual({ result: '1:1', scores: '25:21, 22:25, w toku' });
+  expect(describeListedSets([open])).toEqual({ result: null, scores: 'w toku' });
+  // Ponownie otwarty set ma wpisany wynik, ale jeszcze się nie liczy.
+  expect(describeListedSets([{ ...set(25, 21), status: 'in_progress' }]).result).toBeNull();
 });
 
 it('opisy wersji', () => {

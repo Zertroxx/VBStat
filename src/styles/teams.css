@@ -553,3 +553,96 @@
 .first-team p {
   margin: 0 0 14px;
 }
+
+/* --- Lista meczów --- */
+
+/* Pytanie zamiast listy: usunięcie meczu albo porzucenie szkicu */
+.match-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(640px, 100%);
+  margin: 28px auto 0;
+  padding: 20px;
+  font-size: 15px;
+}
+
+.match-dialog h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.match-dialog p {
+  margin: 0;
+}
+
+.match-list-note {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.match-list-note .secondary-button {
+  flex-shrink: 0;
+}
+
+.match-list-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.match-list-bar .team-groups {
+  margin: 0;
+}
+
+.match-list-bar .team-hint {
+  margin-left: auto;
+}
+
+.match-list {
+  overflow-x: auto;
+}
+
+.match-list .team-table {
+  min-width: 860px;
+  font-size: 14px;
+}
+
+.match-list .team-table td,
+.match-list .team-table tbody th {
+  height: 56px;
+}
+
+.match-list .team-table tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+.match-list small {
+  display: block;
+  margin-top: 3px;
+  color: #b7c4d6;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.match-list small.current {
+  color: #a9d0ff;
+}
+
+.match-list .waiting {
+  color: #ffc98a;
+}
+
+.match-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.match-dialog .team-buttons button {
+  min-height: 42px;
+  font-size: 14px;
+}
