@@ -1,0 +1,332 @@
+// @vitest-environment jsdom
+// Mecz w bazie na ekranach: pierwszy mecz, stan zapisu, przejęcie edycji, dwie
+// wersje, wygaśnięcie logowania i wylogowanie.
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { StrictMode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Account, Accounts, AccountState } from '../src/account/accounts';
+import App from '../src/app/App';
+import { addMembers, addTeam } from '../src/domain/teamEdits';
+import { readMatch, serializeMatch } from '../src/storage/matchFormat';
+import type { Match, TeamData } from '../src/types';
+import { newId } from '../src/utils/ids';
+import type { Id } from '../src/utils/ids';
+import { describeMoment, describeSets } from '../src/utils/matchText';
+import { fakeRemoteMatches } from './fakeRemoteMatches';
+import { fakeRemoteTeams } from './fakeRemoteTeams';
+import { installFakeYouTube } from './fakeYouTube';
+import { matchOf, newSet, serve } from './helpers';
+import { createMemoryStores } from './memoryStores';
+
+const TEAM = newId();
+const PLAYERS = Array.from({ length: 7 }, (_, index) => ({ playerId: newId(), name: `Zawodnik ${index + 1}`, number: index + 1 }));
+const DATA: TeamData = addMembers(addTeam({ teams: [], players: [], memberships: [] }, TEAM, 'Testowa'), TEAM, PLAYERS, null);
+const USER: Account = { id: 'a', email: 'a@przyklad.pl', role: { isAdmin: true, teams: [] } };
+
+// Mecz drużyny z bazy z jednym zdarzeniem.
+const MATCH: Match = { ...matchOf([serve(newSet(), 1)], [1, 2, 3, 4, 5, 6]), team: { id: TEAM, name: 'Testowa' }, date: '2026-12-20', opponent: 'AZS' };
+
+function fakeAccounts() {
+  let state: AccountState = { account: USER, notice: null };
+  const listeners = new Set<() => void>();
+  const set = (next: AccountState) => {
+    state = next;
+    listeners.forEach((onChange) => onChange());
+  };
+  const accounts: Accounts = {
+    getState: () => state,
+    subscribe: (onChange) => {
+      listeners.add(onChange);
+      return () => listeners.delete(onChange);
+    },
+    signIn: async () => {
+      set({ account: USER, notice: null });
+      return 'ok';
+    },
+    signOut: () => set({ account: null, notice: 'signedOut' }),
+    dismissNotice: () => state.notice && set({ ...state, notice: null }),
+  };
+  return { accounts, set };
+}
+
+const button = (name: string | RegExp) => screen.getByRole('button', { name }) as HTMLButtonElement;
+const click = (name: string | RegExp) => fireEvent.click(button(name));
+const badge = () => document.querySelector('.sync-badge')?.textContent ?? '';
+const settle = (time = 40) => act(async () => void (await new Promise((resolve) => setTimeout(resolve, time))));
+const eventually = (check: () => void) => waitFor(check, { timeout: 3000 });
+
+type Server = ReturnType<typeof fakeRemoteMatches>['server'];
+const stored = (server: Server, id: Id = MATCH.id) => {
+  const result = readMatch(server.rows.get(id)?.text ?? '');
+  return result.kind === 'match' ? result.match : null;
+};
+function put(server: Server, match: Match, editor: string | null = null, revision = 1) {
+  server.rows.set(match.id, { text: serializeMatch(match), revision, editor, updatedAt: new Date().toISOString() });
+}
+
+let files: string[];
+
+beforeEach(() => {
+  localStorage.clear();
+  sessionStorage.clear();
+  window.history.replaceState(null, '', '/');
+  installFakeYouTube();
+  vi.spyOn(window, 'confirm').mockReturnValue(true);
+  files = [];
+  URL.createObjectURL = vi.fn((blob: Blob) => {
+    void blob.text().then((text) => files.push(text));
+    return 'blob:x';
+  });
+  URL.revokeObjectURL = vi.fn();
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+});
+afterEach(async () => {
+  cleanup();
+  await settle(0);
+  vi.restoreAllMocks();
+});
+
+async function open(teams: TeamData = DATA, prepare?: (server: Server) => void) {
+  const matches = fakeRemoteMatches();
+  prepare?.(matches.server);
+  const users = fakeAccounts();
+  const memory = createMemoryStores();
+  const show = () =>
+    render(
+      <App
+        stores={memory.stores}
+        accounts={users.accounts}
+        databaseTeams={fakeRemoteTeams(teams).remote}
+        createSync={matches.createSync}
+      />,
+      { wrapper: StrictMode }
+    );
+  show();
+  await settle();
+  return { server: matches.server, ...users, memory, show };
+}
+
+// Najkrótsze zdarzenie: jeden przycisk.
+async function register() {
+  click('Błąd przeciwnika');
+  await settle(0);
+}
+const timeline = (match: Match | null) => match?.sets[0].timeline.length;
+
+describe('pierwszy mecz', () => {
+  it('bez drużyny nie da się go rozpocząć', async () => {
+    await open({ teams: [], players: [], memberships: [] });
+    expect(button(/Rejestrowanie meczu.*Najpierw dodaj drużynę/).disabled).toBe(true);
+    expect(button(/Statystyki meczu.*Nie ma jeszcze meczu/).disabled).toBe(true);
+    expect(button(/Drużyny i zawodnicy.*Dodaj pierwszą drużynę/).className).toContain('main');
+  });
+
+  it('nowy mecz ma zawodników z bazy, trafia do niej i nie rusza meczu z przeglądarki', async () => {
+    const { server, memory } = await open();
+    click(/Rejestrowanie meczu.*Rozpocznij nowy mecz/);
+    fireEvent.change(screen.getByLabelText(/^Data/), { target: { value: '2027-01-08' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /Zawodnik 1/ }));
+    fireEvent.submit(document.querySelector('form.new-match')!);
+    await eventually(() => expect(badge()).toBe('Zapisano w bazie'));
+    const [row] = [...server.rows.values()];
+    const result = readMatch(row.text);
+    expect(result.kind === 'match' && result.match).toMatchObject({
+      team: { id: TEAM },
+      date: '2027-01-08',
+      players: [{ name: 'Zawodnik 1' }],
+    });
+    expect(memory.saved.match?.team.name ?? 'Moja drużyna').toBe('Moja drużyna');
+  });
+
+  it('na nowym komputerze pokazuje ostatnio zmieniony mecz z bazy', async () => {
+    await open(DATA, (server) => put(server, MATCH));
+    expect(button(/Rejestrowanie meczu.*Testowa – AZS, set 1/)).toBeTruthy();
+    click(/Rejestrowanie meczu/);
+    await settle();
+    expect(badge()).toBe('Zapisano w bazie');
+  });
+});
+
+describe('rejestrowanie', () => {
+  it('zmiany wysyłają się same, a bez internetu czekają', async () => {
+    const { server } = await open(DATA, (server) => put(server, MATCH));
+    click(/Rejestrowanie meczu/);
+    await settle();
+    await register();
+    await eventually(() => expect(badge()).toBe('Zapisano w bazie'));
+    expect(timeline(stored(server))).toBe(2);
+
+    server.isOffline = true;
+    act(() => void window.dispatchEvent(new Event('offline')));
+    await register();
+    await eventually(() => expect(badge()).toBe('Czeka na internet'));
+    expect(timeline(stored(server))).toBe(2);
+    server.isOffline = false;
+    act(() => void window.dispatchEvent(new Event('online')));
+    await eventually(() => expect(badge()).toBe('Zapisano w bazie'));
+    expect(timeline(stored(server))).toBe(3);
+  });
+
+  it('powód odmowy widać w danych meczu', async () => {
+    const { server } = await open(DATA, (server) => put(server, MATCH));
+    click(/Rejestrowanie meczu/);
+    await settle();
+    server.problem = 'W składzie jest obca osoba.';
+    await register();
+    await eventually(() => expect(badge()).toContain('Nie wysłano'));
+    click('Dane meczu');
+    expect(screen.getByRole('alert').textContent).toContain('W składzie jest obca osoba.');
+  });
+
+  it('wygaśnięcie logowania nie przerywa rejestrowania, a po zalogowaniu zmiany się wysyłają', async () => {
+    const { server, set } = await open(DATA, (server) => put(server, MATCH));
+    click(/Rejestrowanie meczu/);
+    await settle();
+    act(() => set({ account: null, notice: 'expired' }));
+    await register();
+    await settle();
+    expect(badge()).toBe('Zaloguj się, żeby wysłać');
+    expect(timeline(stored(server))).toBe(1);
+    click('Menu');
+    expect(screen.getByRole('status').textContent).toContain('Logowanie wygasło');
+    expect(button(/Testowa – AZS/)).toBeTruthy();
+    click('Zaloguj się');
+    fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'a' } });
+    fireEvent.change(screen.getByLabelText('Hasło'), { target: { value: 'b' } });
+    click('Zaloguj się');
+    await eventually(() => expect(timeline(stored(server))).toBe(2));
+  });
+});
+
+describe('dwa komputery', () => {
+  it('mecz otwarty gdzie indziej pyta o przejęcie, zanim da się rejestrować', async () => {
+    const { server } = await open(DATA, (server) => put(server, MATCH, 'inna'));
+    click(/Rejestrowanie meczu/);
+    await screen.findByRole('alertdialog', { name: /otwarty na innym komputerze/ });
+    expect(screen.queryByRole('button', { name: 'Błąd przeciwnika' })).toBeNull();
+    click('Zobacz statystyki');
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    click('Menu');
+    click(/Rejestrowanie meczu/);
+    click('Przejmij edycję');
+    await eventually(() => expect(button('Błąd przeciwnika')).toBeTruthy());
+    await register();
+    await eventually(() => expect(timeline(stored(server))).toBe(2));
+  });
+
+  async function conflict() {
+    const app = await open(DATA, (server) => put(server, MATCH));
+    click(/Rejestrowanie meczu/);
+    await settle();
+    app.server.isOffline = true;
+    await register();
+    await eventually(() => expect(badge()).toBe('Czeka na internet'));
+    put(app.server, { ...MATCH, opponent: 'Z innego komputera' }, 'inna', 5);
+    app.server.isOffline = false;
+    act(() => void window.dispatchEvent(new Event('online')));
+    await screen.findByRole('alertdialog', { name: /dwie różne wersje/ });
+    return app;
+  }
+  const row = (name: string) =>
+    within(screen.getByRole('row', { name: new RegExp(`^${name}`) })).getAllByRole('cell').map((cell) => cell.textContent);
+
+  it('dwie wersje: porównuje je, a „później” niczego nie zmienia', async () => {
+    const { server } = await conflict();
+    expect(row('Zdarzenia')).toEqual(['1', '2']);
+    click('Zdecyduj później');
+    await settle();
+    expect(stored(server)?.opponent).toBe('Z innego komputera');
+    click(/Rejestrowanie meczu/);
+    expect(screen.getByRole('alertdialog')).toBeTruthy();
+    expect(files).toEqual([]);
+  });
+
+  it('dwie wersje: zostaje ta z bazy, a własna pobiera się do pliku', async () => {
+    await conflict();
+    click('Zostaw wersję z bazy');
+    await eventually(() => expect(badge()).toBe('Zapisano w bazie'));
+    expect(screen.getByText('Testowa – Z innego komputera')).toBeTruthy();
+    expect(files).toHaveLength(1);
+    expect(timeline((JSON.parse(files[0]) as { match: Match }).match)).toBe(2);
+  });
+
+  it('dwie wersje: zostaje własna, a ta z bazy pobiera się do pliku', async () => {
+    const { server } = await conflict();
+    click('Zapisz wersję z przeglądarki');
+    await eventually(() => expect(badge()).toBe('Zapisano w bazie'));
+    expect(stored(server)).toMatchObject({ opponent: 'AZS' });
+    expect(timeline(stored(server))).toBe(2);
+    expect((JSON.parse(files[0]) as { match: Match }).match.opponent).toBe('Z innego komputera');
+  });
+
+  it('mecz usunięty z bazy można zapisać ponownie', async () => {
+    const { server } = await open(DATA, (server) => put(server, MATCH));
+    click(/Rejestrowanie meczu/);
+    await settle();
+    server.rows.clear();
+    await register();
+    await screen.findByRole('alertdialog', { name: /nie ma już w bazie/ });
+    click('Zapisz go w bazie ponownie');
+    await eventually(() => expect(timeline(stored(server))).toBe(2));
+  });
+});
+
+describe('pliki i wylogowanie', () => {
+  it('starsza kopia tego samego meczu z pliku nie nadpisuje bazy bez pytania', async () => {
+    const { server } = await open(DATA, (server) => put(server, MATCH));
+    click(/Rejestrowanie meczu/);
+    await settle();
+    await register();
+    await eventually(() => expect(badge()).toBe('Zapisano w bazie'));
+    click('Dane meczu');
+    const file = new File([serializeMatch(MATCH)], 'stary.json');
+    fireEvent.change(screen.getByLabelText('Plik z meczem'), { target: { files: [file] } });
+    await screen.findByText(/To ten sam mecz/);
+    click('Wczytaj mecz');
+    await screen.findByRole('alertdialog', { name: /dwie różne wersje/ });
+    expect(timeline(stored(server))).toBe(2);
+    expect(files).toHaveLength(1);
+  });
+
+  it('wylogowanie wysyła ostatnie zmiany i zwalnia mecz', async () => {
+    const { server } = await open(DATA, (server) => put(server, MATCH));
+    click(/Rejestrowanie meczu/);
+    await settle();
+    await register();
+    click('Menu');
+    click('Wyloguj się');
+    await eventually(() => expect(screen.getByRole('status').textContent).toContain('Wylogowano'));
+    expect(window.confirm).not.toHaveBeenCalled();
+    expect(timeline(stored(server))).toBe(2);
+    expect(server.rows.get(MATCH.id)?.editor).toBeNull();
+    expect(Object.keys(localStorage).filter((key) => key.startsWith('vbstat:database:'))).toEqual([]);
+    expect(button(/Bieżący mecz: Moja drużyna, set 1/)).toBeTruthy();
+  });
+
+  it('wylogowanie bez internetu uprzedza i zachowuje zmiany do następnego razu', async () => {
+    const { server, set } = await open(DATA, (server) => put(server, MATCH));
+    click(/Rejestrowanie meczu/);
+    await settle();
+    server.isOffline = true;
+    await register();
+    click('Menu');
+    vi.mocked(window.confirm).mockReturnValueOnce(false);
+    click('Wyloguj się');
+    await settle();
+    expect(screen.getByText('a@przyklad.pl')).toBeTruthy(); // anulowano
+    click('Wyloguj się');
+    await eventually(() => expect(screen.getByRole('status').textContent).toContain('Wylogowano'));
+    server.isOffline = false;
+    act(() => set({ account: USER, notice: null }));
+    await eventually(() => expect(timeline(stored(server))).toBe(2));
+  });
+});
+
+it('opisy wersji', () => {
+  expect(describeSets(MATCH)).toBe('0:0 w toku');
+  const today = new Date();
+  today.setHours(9, 5);
+  expect(describeMoment(today.toISOString())).toBe('dziś, 9:05');
+  expect(describeMoment('2020-02-03T12:30:00')).toBe('03.02.2020, 12:30');
+  expect(describeMoment('x')).toBe('nieznana');
+});

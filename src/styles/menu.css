@@ -77,3 +77,17 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* Moduł, którego nie da się jeszcze otworzyć */
+.menu-tile:disabled,
+.menu-tile:disabled:hover {
+  border-color: #2d3a4d;
+  background: #171d27;
+  color: #b4c0d0;
+  cursor: default;
+}
+
+.menu-tile:disabled span,
+.menu-tile:disabled .menu-status {
+  color: #9aa8bb;
+}

@@ -51,7 +51,7 @@ function RosterSetup({
           </p>
           {!isTeamKnown && (
             <p className="section-description">
-              Drużyny z tego meczu nie ma na liście w tej przeglądarce, więc do składu nie można
+              Drużyny z tego meczu nie ma na liście drużyn, więc do składu nie można
               dodać nowych osób. Zapisane zdarzenia i zawodnicy działają normalnie.
             </p>
           )}

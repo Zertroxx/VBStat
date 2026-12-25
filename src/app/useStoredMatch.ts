@@ -7,7 +7,8 @@ import type { Match } from '../types';
 export function useStoredMatch(
   store: MatchStore,
   createFirst: () => Match, // gdy nie ma czego odczytać
-  onExternalChange: () => void // mecz zmienił się w innej karcie
+  // Mecz zmienił się w innej karcie albo w bazie. isOther: to inny mecz niż dotąd.
+  onExternalChange: (next: Match, isOther: boolean) => void
 ) {
   const [loaded] = useState(() => store.load());
   const [canSave, setCanSave] = useState(loaded.canSave);
@@ -35,7 +36,7 @@ export function useStoredMatch(
         setNotice(update.notice);
         if (update.match) {
           setMatch(update.match);
-          notifyExternalChange();
+          notifyExternalChange(update.match, update.match.id !== latestMatch.current.id);
         }
       }),
     [store]

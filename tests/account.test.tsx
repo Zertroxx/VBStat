@@ -2,13 +2,14 @@
 // Logowanie: ekrany na podstawionym koncie, a zapis i sprawdzanie logowania na
 // prawdziwej bibliotece Supabase z podstawionym internetem.
 import { createClient } from '@supabase/supabase-js';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Account, Accounts, AccountState, SignInResult } from '../src/account/accounts';
 import { ACCOUNT_KEY, createSupabaseAccounts } from '../src/account/supabaseAccounts';
 import App from '../src/app/App';
 import { TAB_KEY } from '../src/app/useScreen';
 import { SESSION_KEY } from '../src/database/client';
+import { fakeRemoteMatches } from './fakeRemoteMatches';
 import { fakeRemoteTeams } from './fakeRemoteTeams';
 import { createMemoryStores } from './memoryStores';
 
@@ -66,6 +67,7 @@ describe('ekrany', () => {
         stores={createMemoryStores().stores}
         accounts={accounts}
         databaseTeams={fakeRemoteTeams().remote}
+        createSync={fakeRemoteMatches().createSync}
       />
     );
 
@@ -80,10 +82,10 @@ describe('ekrany', () => {
     expect(signIn).toHaveBeenCalledWith('admin@przyklad.pl', ' tajne ');
     expect(screen.getByText('admin@przyklad.pl')).toBeTruthy();
     expect(screen.getByText('Admin')).toBeTruthy();
-    expect(screen.getByText(/mecz na razie tylko w tej przeglądarce/)).toBeTruthy();
+    expect(screen.getByText('Dane z bazy')).toBeTruthy();
 
     click('Wyloguj się');
-    expect(screen.getByRole('status').textContent).toContain('Wylogowano');
+    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Wylogowano'));
     click(/Rejestrowanie meczu/);
     click('Menu');
     expect(screen.queryByRole('status')).toBeNull();
@@ -129,17 +131,6 @@ describe('ekrany', () => {
     open(fakeAccounts({ account: { ...ADMIN, role: value } }).accounts);
     expect(screen.getByText(role)).toBeTruthy();
     expect(screen.queryByRole('status')?.textContent ?? '').toContain(notice ?? '');
-  });
-
-  it('wygaśnięcie nie przerywa rejestrowania i czeka w menu', () => {
-    const { accounts, change } = fakeAccounts({ account: ADMIN });
-    open(accounts);
-    click(/Rejestrowanie meczu/);
-    act(() => change({ account: null, notice: 'expired' }));
-    expect(screen.getByRole('button', { name: 'Dane meczu' })).toBeTruthy();
-    expect(screen.queryByText(/Logowanie wygasło/)).toBeNull();
-    click('Menu');
-    expect(screen.getByRole('status').textContent).toContain('Logowanie wygasło');
   });
 
   it('odświeżenie ekranu logowania po zalogowaniu pokazuje menu', () => {
