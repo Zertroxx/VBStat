@@ -39,7 +39,8 @@ import type {
 // Wersja 7: robocza, z osobnym rodzajem obrony. Wersja 8: nowe wyniki Obrony.
 // Wersja 9: system gry w meczu i w konfiguracji seta.
 // Wersja 10: role zawodników wybrane w secie.
-export const FORMAT_VERSION = 10;
+// Wersja 11: zmiany zawodników w historii.
+export const FORMAT_VERSION = 11;
 
 type JsonObject = Record<string, unknown>;
 
@@ -287,6 +288,8 @@ const migrations: Record<number, (match: JsonObject) => JsonObject> = {
       ? match.sets.map((set) => (isObject(set) ? { roles: {}, ...set } : set))
       : match.sets,
   }),
+  // Doszedł tylko nowy rodzaj wpisu, więc starszy mecz się nie zmienia.
+  10: (match) => match,
 };
 
 function isTeam(value: unknown): value is TeamSide {
@@ -298,7 +301,11 @@ function isGameSystem(value: unknown): value is GameSystem {
 }
 
 function isRoleEntry([id, role]: [string, unknown]): boolean {
-  return isId(id) && (role === null || playerRoles.some((item) => item.id === role));
+  return isId(id) && isRoleOrNull(role);
+}
+
+function isRoleOrNull(value: unknown): boolean {
+  return value === null || playerRoles.some(({ id }) => id === value);
 }
 
 function isIdOrNull(value: unknown): value is Id | null {
@@ -370,6 +377,8 @@ function isEntry(value: unknown): value is TimelineEntry {
         isIdOrNull(value.eventId) &&
         isIdOrNull(value.lastServerId)
       );
+    case 'substitution':
+      return isId(value.outId) && isId(value.inId) && isRoleOrNull(value.role);
     case 'score':
       return isTeam(value.team) && (value.delta === 1 || value.delta === -1);
     default:

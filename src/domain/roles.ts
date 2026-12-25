@@ -1,12 +1,12 @@
 // Role w secie: wyliczone z ustawienia i systemu gry oraz wybrane ręcznie
 // (KONCEPCJA, punkt 9.10). Zapisujemy tylko te, które różnią się od wyliczonych.
 import type { PlayerRole } from '../data/roles';
-import type { MatchSet, Rotation, SetConfig } from '../types';
+import type { MatchSet, Rotation, SetConfig, TimelineEntry } from '../types';
 import type { Id } from '../utils/ids';
 import { OPPOSITE_ZONES, oppositeZone } from './lineup';
 import { ROTATIONS } from './rotation';
 
-type RoleSource = Pick<MatchSet, 'config' | 'roles'>;
+type RoleSource = Pick<MatchSet, 'config' | 'roles' | 'timeline'>;
 
 export type RoleChoices = Record<Id, PlayerRole | null>; // null: bez roli
 
@@ -29,7 +29,11 @@ export function rolesWithMiddles(config: SetConfig, middles: Id[]): Record<Id, P
   );
 }
 
-export function automaticRoles(config: SetConfig | null): Record<Id, PlayerRole> {
+// Role pierwszego składu z ustawienia, a wchodzących ze zmian zawodników.
+export function automaticRoles(
+  config: SetConfig | null,
+  timeline: TimelineEntry[] = []
+): Record<Id, PlayerRole> {
   if (!config?.lineup) {
     return {};
   }
@@ -41,6 +45,11 @@ export function automaticRoles(config: SetConfig | null): Record<Id, PlayerRole>
     [lineup[startRotation]]: 'setter',
     [lineup[oppositeZone(startRotation)]]: 'opposite',
     ...(libero ? { [libero.playerId]: 'libero' } : {}),
+    ...Object.fromEntries(
+      timeline.flatMap((entry) =>
+        entry.kind === 'substitution' && entry.role ? [[entry.inId, entry.role]] : []
+      )
+    ),
   };
 }
 
@@ -50,17 +59,19 @@ export function possibleMiddles(config: SetConfig | null): [Id, Id][] {
   return config ? sidePairs(config).filter((pair) => pair.every((id) => !known[id])) : [];
 }
 
-export function rolesInSet({ config, roles }: RoleSource): RoleChoices {
-  return { ...automaticRoles(config), ...roles };
+export function rolesInSet({ config, roles, timeline }: RoleSource): RoleChoices {
+  return { ...automaticRoles(config, timeline), ...roles };
 }
 
 // Osoby, którym można nadać rolę: szóstka, libero spoza niej i pozostali, którzy
-// mają zdarzenia w tym secie.
+// weszli na zmianę albo mają zdarzenia w tym secie.
 export function peopleInSet({ config, timeline }: MatchSet) {
   const counts = new Map<Id, number>();
   for (const entry of timeline) {
     if (entry.kind === 'event' && entry.playerId !== 'team') {
       counts.set(entry.playerId, (counts.get(entry.playerId) ?? 0) + 1);
+    } else if (entry.kind === 'substitution') {
+      counts.set(entry.inId, counts.get(entry.inId) ?? 0);
     }
   }
 
@@ -81,7 +92,7 @@ export function peopleInSet({ config, timeline }: MatchSet) {
 
 // Nie trafia do cofania i działa też w zakończonym secie, tak jak nagrania.
 export function setRoles(set: MatchSet, choices: RoleChoices): MatchSet {
-  const automatic = automaticRoles(set.config);
+  const automatic = automaticRoles(set.config, set.timeline);
   const roles = Object.fromEntries(
     Object.entries({ ...set.roles, ...choices }).filter(
       ([id, role]) => role !== (automatic[id as Id] ?? null)

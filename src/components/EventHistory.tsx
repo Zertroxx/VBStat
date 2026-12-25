@@ -70,6 +70,9 @@ function EventHistory({
     if (entry.kind === 'event') {
       return describeEvent(entry, playerName).action;
     }
+    if (entry.kind === 'substitution') {
+      return 'Zmiana';
+    }
     return entry.kind === 'opponent' ? describeEvent(entry, playerName).result : 'Korekta';
   }
 

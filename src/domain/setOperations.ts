@@ -10,13 +10,15 @@ import type {
   Score,
   SetConfig,
   SetState,
+  Substitution,
   TeamSide,
   TimelineEntry,
   UndoStep,
   VideoMark,
   VolleyballEvent,
 } from '../types';
-import { findConfigProblem } from './lineup';
+import { setAtPlace } from './insertion';
+import { findConfigProblem, findSubstitutionProblem } from './lineup';
 import { DEFAULT_GAME_SYSTEM } from '../data/gameSystems';
 import type { AttackTypeId } from '../data/mockData';
 import { replaySet } from './replay';
@@ -141,6 +143,22 @@ export function insertEvents(
     : set;
 }
 
+// Zmiana zawodnika w podanym miejscu: przed akcją o tym ID albo (null) na końcu.
+// Podwójna zmiana to dwie takie operacje. Zdarzeń i wyniku nie rusza.
+export function addSubstitution(
+  set: MatchSet,
+  place: Place,
+  substitution: Omit<Substitution, 'kind' | 'id'>
+): MatchSet {
+  const timeline = insertAt(set.timeline, place, [
+    { kind: 'substitution', id: newId(), ...substitution },
+  ]);
+  const { activeConfig } = replaySet(setAtPlace(set, place));
+  return isOpen(set) && timeline && !findSubstitutionProblem(activeConfig, substitution)
+    ? apply(set, 'zmiana zawodnika', { timeline })
+    : set;
+}
+
 function replaceEntry(
   set: MatchSet,
   entryId: Id,
@@ -206,14 +224,19 @@ export function toggleFavorite(set: MatchSet, eventId: Id): MatchSet {
   }));
 }
 
-// Usuwa zdarzenie albo korektę. Korekta rotacji zostaje, gdy znika zdarzenie,
+// Usuwa zdarzenie, korektę albo zmianę zawodnika. Korekta rotacji zostaje, gdy znika zdarzenie,
 // przy którym ją wykonano: to osobna operacja i działa dalej od swojego miejsca.
 export function removeEntry(set: MatchSet, entryId: Id): MatchSet {
   const entry = set.timeline.find((item) => item.id === entryId);
   if (!isOpen(set) || !entry) {
     return set;
   }
-  return apply(set, isGameEvent(entry) ? 'usunięcie zdarzenia' : 'usunięcie korekty', {
+  const label = isGameEvent(entry)
+    ? 'usunięcie zdarzenia'
+    : entry.kind === 'substitution'
+      ? 'usunięcie zmiany'
+      : 'usunięcie korekty';
+  return apply(set, label, {
     timeline: set.timeline.filter((item) => item.id !== entryId),
   });
 }
@@ -246,7 +269,8 @@ export function planRallyRemoval(set: MatchSet, rallyId: Id): RallyRemoval | nul
   return {
     rallyNumber: rally.number,
     eventIds,
-    correctionCount: rally.entries.length - eventIds.length,
+    correctionCount: rally.entries.filter(({ kind }) => kind === 'rotation' || kind === 'score')
+      .length,
     merge: isMerged ? { next: next.number, previous: previous.number } : null,
   };
 }
@@ -303,7 +327,9 @@ export function correctRotation(
 
   // Jeśli za ostatnim zdarzeniem jest korekta po usuniętym zdarzeniu, nowa
   // korekta poprawia ją, a nie to zdarzenie.
-  const last = set.timeline.findLast((entry) => entry.kind !== 'score');
+  const last = set.timeline.findLast(
+    (entry) => entry.kind !== 'score' && entry.kind !== 'substitution'
+  );
   const lastEvent = set.timeline.findLast(isGameEvent);
   const targetId = last?.kind === 'rotation' ? last.eventId : last?.id;
 
@@ -425,12 +451,15 @@ export function removeSet(match: Match, setId: Id): Match {
   return { ...match, sets, currentSetId: sets[sets.length - 1].id };
 }
 
-// Zawodników z ustawienia lub libero nie można usunąć ze składu meczowego.
+// Zawodników z ustawienia, libero i zmian nie można usunąć ze składu meczowego.
 export function playersInLineups(match: Match): Set<Id> {
   return new Set(
-    match.sets.flatMap(({ config }) => [
+    match.sets.flatMap(({ config, timeline }) => [
       ...Object.values(config?.lineup ?? {}),
       ...(config?.libero ? [config.libero.playerId] : []),
+      ...timeline.flatMap((entry) =>
+        entry.kind === 'substitution' ? [entry.outId, entry.inId] : []
+      ),
     ])
   );
 }

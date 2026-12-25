@@ -101,8 +101,18 @@ export interface ScoreCorrection {
   delta: 1 | -1;
 }
 
+// Zmiana zawodnika. Działa od swojego miejsca w historii: wchodzący przejmuje
+// miejsce schodzącego w ustawieniu i jego kolej zagrywki (KONCEPCJA, punkt 9.11).
+export interface Substitution {
+  kind: 'substitution';
+  id: Id;
+  outId: Id;
+  inId: Id;
+  role: PlayerRole | null; // rola wchodzącego; null: bez roli
+}
+
 export type GameEvent = VolleyballEvent | OpponentEvent;
-export type TimelineEntry = GameEvent | RotationCorrection | ScoreCorrection;
+export type TimelineEntry = GameEvent | RotationCorrection | ScoreCorrection | Substitution;
 
 // --- Drużyny i zawodnicy (KONCEPCJA, punkt 4.2) ---
 

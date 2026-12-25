@@ -10,12 +10,12 @@ export function isGameEvent(entry: TimelineEntry): entry is GameEvent {
   return entry.kind === 'event' || entry.kind === 'opponent';
 }
 
-// Wstawia zdarzenia w podane miejsce. null: takiego miejsca już nie ma.
+// Wstawia wpisy w podane miejsce. null: takiego miejsca już nie ma.
 export function insertAt(
   timeline: TimelineEntry[],
   place: Place,
-  events: GameEvent[]
+  entries: TimelineEntry[]
 ): TimelineEntry[] | null {
   const index = place === null ? timeline.length : timeline.findIndex(({ id }) => id === place);
-  return index < 0 ? null : timeline.toSpliced(index, 0, ...events);
+  return index < 0 ? null : timeline.toSpliced(index, 0, ...entries);
 }

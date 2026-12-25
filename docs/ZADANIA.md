@@ -189,7 +189,14 @@ Aplikacja zawsze zapisuje najpierw lokalnie, a wysyłanie do bazy będzie dział
 - **Poza zakresem:** samoczynny zapis. Klawiszy dla zawodników i akcji nie robimy (decyzja autora, 25.12.2026).
 
 **8D. Zmiany zawodników**
-- **Status:** odłożone przez autora (25.12.2026) do próby na jednym całym meczu
+- **Status:** w trakcie (projekt zaakceptowany 25.12.2026)
+- **Cel:** poprawne podpowiedzi, strefy i rotacje, gdy ktoś wejdzie na zmianę. Próba autora na prawdziwym secie pokazała, że bez tego podpowiedzi trzeba poprawiać ręcznie.
+- **Zasady:** `KONCEPCJA.md`, punkt 9.11.
+- **Zakres, w dwóch pull requestach:**
+  1. Liczenie i testy, wersja 11 zapisu. Do sprawdzenia przez autora: dotychczasowe mecze wyglądają tak samo.
+  2. Ekran: przycisk „Zmiana zawodnika”, pytanie po zdarzeniu osoby spoza boiska, zmiany w historii.
+- **Poza zakresem:** nowe systemy gry, kontrola przepisów, kilka ról jednej osoby w secie.
+- **Potem:** próba na całym meczu, zanim zapadnie decyzja o dalszych pracach.
 
 #### Dalsze etapy
 Plan zaakceptowany przez autora 24.12.2026. Nie jest zgodą na implementację: każdy etap wymaga osobnego polecenia. Zasady: `BAZA.md`.

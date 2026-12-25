@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Oddzielenie zapisu od aplikacji (docs/ZADANIA.md, etap 8B) i zgodność danych.
-// match-v10.json i teams-v1.json zapisała wersja sprzed tej zmiany.
+// match-v11.json i teams-v1.json zapisała wersja sprzed tej zmiany.
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,7 +12,7 @@ import { PREVIOUS_KEY, STORAGE_KEY } from '../src/storage/matchStorage';
 import { TEAMS_KEY } from '../src/storage/teamStorage';
 import type { Match } from '../src/types';
 import { installFakeYouTube } from './fakeYouTube';
-import matchText from './fixtures/match-v10.json?raw';
+import matchText from './fixtures/match-v11.json?raw';
 import teamsText from './fixtures/teams-v1.json?raw';
 import { matchOf, newSet, renderMatch, serve } from './helpers';
 import { createMemoryStores } from './memoryStores';

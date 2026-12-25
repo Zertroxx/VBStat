@@ -12,7 +12,7 @@ import { readMatch, serializeMatch } from '../src/storage/matchFormat';
 import { loadMatch, saveMatch, STORAGE_KEY } from '../src/storage/matchStorage';
 import type { MatchSet, Rotation, SetConfig, TeamSide } from '../src/types';
 import textV8 from './fixtures/match-v8.json?raw';
-import currentText from './fixtures/match-v10.json?raw';
+import currentText from './fixtures/match-v11.json?raw';
 import { add, config, contexts, LIBERO, matchOf, newMatch, newSet, opponent, P, receive, renderMatch, serve } from './helpers';
 
 // Szóstka z helpers.ts stoi w strefach 1–6. Rozgrywający 1, atakujący 4.

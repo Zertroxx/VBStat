@@ -7,12 +7,20 @@ import type {
   MatchSet,
   Rotation,
   Score,
+  SetConfig,
   TeamSide,
   TimelineEntry,
 } from '../types';
 import type { AttackTypeId } from '../data/mockData';
 import { automaticAttackType } from './attackType';
-import { lineupPlayers, positionsInRotation } from './lineup';
+import {
+  activePlayers,
+  findSubstitutionProblem,
+  lineupPlayers,
+  positionsInRotation,
+  substitute,
+} from './lineup';
+import type { SubstitutionProblem } from './lineup';
 import { rotationAfterServe } from './rotation';
 import { addPoints, pointFor, sumScores } from './scoring';
 import type { Id } from '../utils/ids';
@@ -61,6 +69,13 @@ export interface SetReplay {
   rotationChanges: RotationChange[];
   rotation: Rotation | null;
   lastServerId: Id | null;
+  // Kto zajmuje teraz miejsce ostatniego zagrywającego. Ktoś inny niż lastServerId,
+  // gdy tamten zszedł po swojej zagrywce.
+  lastServerNow: Id | null;
+  // Konfiguracja po zmianach zawodników: kto teraz tworzy szóstkę i kto jest libero.
+  activeConfig: SetConfig | null;
+  // Zmiany, których nie zastosowano, np. bo schodzącego nie ma już w szóstce.
+  substitutionProblems: Map<Id, SubstitutionProblem>;
   court: Lineup | null;
   automaticScore: Score;
   corrections: Score;
@@ -103,15 +118,25 @@ export function replaySet(set: Pick<MatchSet, 'id' | 'config' | 'timeline'>): Se
 
   let rotation: Rotation | null = config?.startRotation ?? null;
   let lastServerId: Id | null = null;
+  let lastServerNow: Id | null = null;
+  let activeConfig = config;
+  // Skład z chwili zdarzenia, bo korekta rotacji może stać dopiero za zmianą.
+  const configAt = new Map<Id, SetConfig | null>();
+  const replacements = new Map<Id, Id>(); // kto zszedł → kto wszedł za niego
+  const substitutionProblems: SetReplay['substitutionProblems'] = new Map();
   let lastPoint: TeamSide | null = null;
   let automaticScore: Score = { us: 0, opponent: 0 };
   let corrections: Score = { us: 0, opponent: 0 };
 
   // Szóstka i skład na boisku w danej rotacji.
-  function positions(inRotation: Rotation | null, servingTeam: TeamSide | null) {
+  function positions(
+    inRotation: Rotation | null,
+    servingTeam: TeamSide | null,
+    players = activeConfig
+  ) {
     const result =
-      config && inRotation !== null
-        ? positionsInRotation(config, inRotation, servingTeam ?? config.firstServe)
+      players && inRotation !== null
+        ? positionsInRotation(players, inRotation, servingTeam ?? players.firstServe)
         : null;
     return result ?? { lineup: null, court: null };
   }
@@ -124,6 +149,21 @@ export function replaySet(set: Pick<MatchSet, 'id' | 'config' | 'timeline'>): Se
       return court[1] === event.playerId ? null : 'server_not_in_zone_1';
     }
     return lineupPlayers(court).includes(event.playerId) ? null : 'player_off_court';
+  }
+
+  // Zagrywający z korekty rotacji mógł zejść w zmianie dodanej później.
+  function findServerNow(savedId: Id | null): Id | null {
+    if (savedId === lastServerId || savedId === null) {
+      return savedId && lastServerNow;
+    }
+    const players = activeConfig ? activePlayers(activeConfig) : [];
+    const checked = new Set<Id>();
+    let id: Id | undefined = savedId;
+    while (id && !players.includes(id) && !checked.has(id)) {
+      checked.add(id);
+      id = replacements.get(id);
+    }
+    return id && players.includes(id) ? id : savedId;
   }
 
   let court = positions(rotation, config?.firstServe ?? null).court;
@@ -153,7 +193,7 @@ export function replaySet(set: Pick<MatchSet, 'id' | 'config' | 'timeline'>): Se
           const next = rotationAfterServe(
             rotation,
             entry.playerId,
-            lastServerId,
+            lastServerNow,
             config.firstServe
           );
           if (next !== rotation) {
@@ -167,6 +207,7 @@ export function replaySet(set: Pick<MatchSet, 'id' | 'config' | 'timeline'>): Se
           rotation = next;
         }
         lastServerId = entry.playerId;
+        lastServerNow = entry.playerId;
       }
 
       const point = pointFor(entry);
@@ -179,6 +220,7 @@ export function replaySet(set: Pick<MatchSet, 'id' | 'config' | 'timeline'>): Se
 
       const current = positions(rotation, rally.servingTeam);
       court = current.court;
+      configAt.set(entry.id, activeConfig);
       contexts.set(entry.id, {
         setId: set.id,
         rallyNumber: rally.number,
@@ -211,6 +253,18 @@ export function replaySet(set: Pick<MatchSet, 'id' | 'config' | 'timeline'>): Se
 
       if (entry.kind === 'score') {
         corrections = addPoints(corrections, entry.team, entry.delta);
+      } else if (entry.kind === 'substitution') {
+        const problem = findSubstitutionProblem(activeConfig, entry);
+        if (problem || !activeConfig) {
+          substitutionProblems.set(entry.id, problem ?? 'no_lineup');
+        } else {
+          activeConfig = substitute(activeConfig, entry);
+          replacements.set(entry.outId, entry.inId);
+          if (lastServerNow === entry.outId) {
+            lastServerNow = entry.inId;
+          }
+          court = positions(rotation, rally.servingTeam).court;
+        }
       } else {
         // Punkt kontrolny: dalej liczymy od zapisanej rotacji i zagrywającego,
         // niezależnie od tego, co wynikało z wcześniejszych zdarzeń.
@@ -223,6 +277,7 @@ export function replaySet(set: Pick<MatchSet, 'id' | 'config' | 'timeline'>): Se
           });
         }
         rotation = entry.rotation;
+        lastServerNow = findServerNow(entry.lastServerId);
         lastServerId = entry.lastServerId;
 
         // Korekta obejmuje też zdarzenie, przy którym ją wykonano.
@@ -230,18 +285,18 @@ export function replaySet(set: Pick<MatchSet, 'id' | 'config' | 'timeline'>): Se
           entry.eventId === null ? undefined : contexts.get(entry.eventId);
         const servingTeam =
           corrected?.servingTeam ?? rally.servingTeam ?? config?.firstServe ?? null;
-        const current = positions(rotation, servingTeam);
-        court = current.court;
+        court = positions(rotation, servingTeam).court;
 
         if (corrected) {
           const event = set.timeline.find((item) => item.id === entry.eventId) as GameEvent;
+          const current = positions(rotation, servingTeam, configAt.get(event.id));
           contexts.set(event.id, {
             ...corrected,
             ...current,
             rotation,
             isRotationManual: true,
             lastServerId,
-            issue: findIssue(event, court),
+            issue: findIssue(event, current.court),
           });
         }
       }
@@ -257,6 +312,9 @@ export function replaySet(set: Pick<MatchSet, 'id' | 'config' | 'timeline'>): Se
     rotationChanges,
     rotation,
     lastServerId,
+    lastServerNow,
+    activeConfig,
+    substitutionProblems,
     court,
     automaticScore,
     corrections,
