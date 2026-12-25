@@ -206,7 +206,7 @@ Plan zaakceptowany przez autora 24.12.2026, a etapy 9 i 11 zmienione 25.12.2026:
 | 9 | Konta admina i statystyków (e-mail i hasło, bez rejestracji), pierwszy admin, tabele drużyn i zawodników, testy uprawnień w bazie |
 | 10 | Mecze w bazie z kontrolą wersji od pierwszego zapisu, lista meczów, usuwanie meczów, kopia zapasowa z odtworzeniem, a dopiero po niej przeniesienie danych |
 | 11A | Link do drużyny: tworzenie, wymiana, wyłączanie i zakres dat; udostępnianie meczów; podgląd meczów i statystyk, wygodny na telefonie; ukrywanie zawodnika. Publikacja techniczna może być wcześniej, gdy logowanie i zabezpieczenia są gotowe. Linki rozsyłamy dopiero po testach dostępu |
-| 11B | Nagrania z klikanymi czasami dla oglądających, włączane osobno dla drużyny |
+| 11B | Film i lista akcji z klikanymi czasami dla oglądających, włączane osobno dla drużyny. Robione zaraz po 11A |
 | 12 | Statystyki i analizy. Najpierw wspólnie ustalone definicje i wzory, potem tabela zdarzeń do analiz |
 
 **9A. Baza i uprawnienia**
@@ -238,6 +238,28 @@ Plan zaakceptowany przez autora 25.12.2026. Zasady: `BAZA.md`, punkty 2–5. Ka�
 Działanie gotowych części opisuje `KONCEPCJA.md`, punkt 10.4, a ograniczenia `STAN.md`.
 
 Próbę na całym meczu autor uznał za zaliczoną po zarejestrowaniu całego seta (25.12.2026). Poprawki rejestrowania robimy na bieżąco.
+
+**Etap 11. Udostępnienie do oglądania**
+
+Plan, decyzje i projekt wyglądu zaakceptowane przez autora 25.12.2026. Projekt: https://claude.ai/artifact/Ax3dfCUkaARGRDxBwEuJZR. Zasady: `BAZA.md`, punkt 1.
+
+| Krok | Zakres | Status |
+|---|---|---|
+| 1 | Projekt wyglądu, razem z 11B | gotowe (25.12.2026) |
+| 2 | Tabela linków, odczyt przez link i testy dostępu. Bez zmian w aplikacji | do sprawdzenia |
+| 3 | Ekrany admina i statystyka: link, udostępnianie meczu, ukrywanie zawodnika | do zrobienia |
+| 4 | Strona oglądającego: mecze i statystyki, na telefonie i laptopie | do zrobienia |
+| 5 | Publikacja na Cloudflare Workers, blokada wyszukiwarek, tytuł i język strony | do zrobienia |
+| 6 | Próba na drużynie testowej i rozesłanie linków | do zrobienia |
+| 11B | Film i lista akcji | do zrobienia |
+
+Zasady filmu i listy akcji (11B):
+
+- Na telefonie film oraz wybór seta, zawodnika i wyróżnionych akcji zostają u góry, a przewija się lista akcji. Nagłówek z wynikiem i przełącznik „Statystyki / Film i akcje” odjeżdżają.
+- Kliknięcie akcji przewija film, a lista zostaje w tym samym miejscu.
+- Gdy telefon jest trzymany poziomo, film nie jest przypięty.
+- Na laptopie film zajmuje jak najwięcej miejsca: listy meczów nie ma (wraca się przyciskiem „Mecze”), a wąska lista akcji jest obok filmu i przewija się osobno. Film rośnie razem z oknem, ale zawsze mieści się w nim w całości.
+- Filtr „Wyróżnione” działa na telefonie i laptopie i łączy się z wyborem seta i zawodnika. Pokazuje akcje oznaczone gwiazdką przy rejestrowaniu.
 
 ### Odtwarzacz wideo i timestampy
 - **Status:** gotowe (24.12.2026), oprócz lokalnych MP4 odłożonych na później

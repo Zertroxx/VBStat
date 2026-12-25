@@ -33,7 +33,7 @@ Statystyk poprawia i usuwa zbędne okresy, ale ostatniego okresu osoby w drużyn
 - Aplikacja pamięta logowanie po zamknięciu przeglądarki. Brak internetu to nie wylogowanie.
 - Wylogowanie dotyczy tylko tej przeglądarki i nie usuwa z niej meczów ani drużyn.
 - Zapomnianym hasłem zajmuje się admin w panelu Supabase. Aplikacja go nie odzyskuje.
-- Przed publikacją (po etapie 10) trzeba zdecydować, co widzi osoba bez konta i linku. Propozycja: tylko ekran logowania.
+- Pod publicznym adresem osoba bez linku i logowania widzi tylko ekran logowania. Praca bez logowania zostaje w wersji uruchamianej na własnym komputerze (decyzja autora, 25.12.2026).
 - **Pierwszy admin** jest ustawiany raz, ręcznie, przez autora w panelu Supabase, dla wskazanego konta. Aplikacja nie ma takiej funkcji, a pierwsza zalogowana osoba nie zostaje adminem automatycznie. Kolejnych adminów nadaje admin, a ostatniego nie da się usunąć.
 - Klucz publiczny bazy jest widoczny w aplikacji (`src/database/project.ts`). Klucza tajnego nie wolno umieszczać w kodzie. Danych chronią reguły w bazie (RLS), a nie ukrycie strony lub przycisków.
 
@@ -45,6 +45,9 @@ Statystyk poprawia i usuwa zbędne okresy, ale ostatniego okresu osoby w drużyn
 - Osoba z dwóch drużyn dostaje dwa linki.
 - Link daje tylko odczyt. Bez poprawnego kodu baza nie zwraca niczego, także listy drużyn.
 - Strona jest oznaczona tak, żeby wyszukiwarki jej nie pokazywały.
+- Podgląd to osobna, lekka strona. Kod jest w adresie po znaku `#`, więc przeglądarka nie wysyła go do serwera strony.
+- Zły, wyłączony i zastąpiony kod dają tę samą odpowiedź.
+- Kod widzi tylko admin. Statystyk widzi zakres dat, żeby wiedzieć, których udostępnionych meczów link nie obejmuje.
 
 Przez link widać mecz, gdy:
 
@@ -52,16 +55,19 @@ Przez link widać mecz, gdy:
 2. jest udostępniony;
 3. jego data mieści się w zakresie linku, razem z pierwszym i ostatnim dniem. Gdy link ma zakres, mecz bez daty nie jest widoczny.
 
+Mecz w toku też można udostępnić. Późniejsze poprawki oglądający widzą po odświeżeniu.
+
 Okres przynależności zawodnika nie wpływa na to, co widać. Data „Od” służy tylko do składu.
 
 ### Dane zawodników
 - Zapisujemy tylko nazwę i numer, bez dat urodzenia, kontaktów i innych danych. Zalecane są ksywki lub same imiona.
 - Drużyna powinna wiedzieć o statystykach i zgadzać się na ich udostępnienie. Osób niepełnoletnich w drużynach nie ma i nie będzie.
-- Na prośbę zawodnika admin ukrywa go przed oglądającymi, także w starych meczach. Baza nie wysyła wtedy jego nazwy, a zapisany mecz się nie zmienia.
+- Na prośbę zawodnika admin ukrywa go przed oglądającymi, także w starych meczach. Baza nie wysyła wtedy jego nazwy i numeru, a zapisany mecz się nie zmienia. Oglądający widzą wiersz „Zawodnik ukryty” z jego liczbami, więc koledzy mogą się domyślić, kto to.
 
 ### Nagrania
-- W pierwszym wdrożeniu oglądający nie widzą nagrań, a baza nie wysyła im linków do filmów.
-- Później (etap 11B) nagrania z klikanymi czasami będzie można włączyć osobno dla każdej drużyny.
+- W pierwszym wdrożeniu (11A) oglądający widzą same statystyki. Film i lista akcji z klikanymi czasami dochodzą w etapie 11B i włącza się je osobno dla każdej drużyny.
+- Dopóki nagrania są wyłączone, baza nie wysyła linków do filmów, czasów ani wyróżnień. Adresu usuniętego nagrania nie wysyła nigdy.
+- Przebieg akcji jest wysyłany zawsze, bo z niego strona liczy statystyki. Osoba techniczna może go więc odczytać.
 - Film „niepubliczny” na YouTube zadziała, a „prywatny” nie.
 - Wymiana linku do drużyny nie chroni filmu: kto zna jego adres na YouTube, nadal go obejrzy.
 
@@ -76,13 +82,17 @@ Okres przynależności zawodnika nie wpływa na to, co widać. Data „Od” sł
 | Skład meczu | mecz, zawodnik, nazwa i numer z dnia meczu, czy w składzie |
 | Konta | konto, czy admin |
 | Dostęp statystyków | konto, drużyna |
-| Linki do drużyn | drużyna, kod, czy aktywny, opcjonalnie od i do |
+| Linki do drużyn (`team_links`) | drużyna, kod, czy aktywny, opcjonalnie od i do, czy pokazywać nagrania |
 
 - **Dokument meczu** ma tę samą budowę co plik meczu: stałe ID, kolejność wpisów na liście, wersję formatu i wersję reguł. Nie zawiera historii cofania.
 - **Tabela zdarzeń do analiz** powstanie w etapie 12, po ustaleniu wzorów. Jeden wiersz to jedno zagranie z kontekstem: mecz, set, zawodnik, rola, rodzaj akcji, wynik, rotacja, kto zagrywał, stan punktowy, punkt i czas nagrania. Baza filtruje i sumuje wiersze, a aplikacja liczy z nich procenty i wskaźniki.
 - **Rotacje, punkty i wynik** nadal liczy tylko `domain/replay.ts`. Tabela zdarzeń jest kopią do odczytu, którą da się w każdej chwili odtworzyć z dokumentów, także dla starych meczów.
 - **Skład meczu** baza uzupełnia z dokumentu w tym samym zapisie, więc nie może się z nim rozjechać. Nazwy i numery pozostają z dnia meczu, a statystyki z wielu meczów łączy ID zawodnika.
 - **Pilnuje baza, nie tylko aplikacja:** okresy jednej osoby w drużynie nie nakładają się, a zawodnika lub drużyny z jakimkolwiek meczem nie da się usunąć.
+- **Odczyt przez link** dają tylko funkcje `shared_team` (nazwa drużyny i lista meczów) i `shared_match` (jeden mecz). Osoba z linkiem nie ma dostępu do żadnej tabeli.
+- **Oczyszczony mecz:** funkcja `private.viewer_document` wymienia pola meczu i seta z nazwy. Nowe pole nie wyjdzie więc przez przypadek, ale po zmianie formatu zapisu trzeba ją uzupełnić nową migracją. Przypomni o tym test.
+- **Oznaczenie wersji** (`version`) zmienia się przy każdej zmianie widocznej przez link. Niezmienionego meczu baza nie wysyła ponownie.
+- **Linkiem zarządzają** funkcje `team_link_code`, `renew_team_link` i `disable_team_link`, tylko dla admina.
 - **Lista meczów** to widok `match_list` do samego odczytu: dane meczu, stan i wyniki setów oraz kto edytuje, bez dokumentu. Obowiązują w nim te same reguły dostępu co w tabeli meczów. Wyniku seta w toku nie ma, bo liczy go tylko aplikacja.
 
 ### Budowa bazy w repozytorium
@@ -165,7 +175,7 @@ Zasady odtwarzania (zatwierdzone przez autora 25.12.2026):
 - **Okres gry** wpisany od nowa z tymi samymi danymi liczy się jako ten sam, a nakładający się na inny okres tej osoby w drużynie jest różnicą.
 - **Wszystko albo nic.** Błąd w trakcie cofa całe odtworzenie.
 - **Numer zmiany** odtworzonego meczu jest wyższy niż każdy wcześniejszy, żeby stara wersja z innej przeglądarki nie nadpisała go bez pytania.
-- **Kont, adresów e-mail i roli admina** w kopii nie ma. Przypisanie statystyka wraca tylko wtedy, gdy jego konto istnieje. Nie ma też informacji, kto zmieniał mecz ostatnio.
+- **Kont, adresów e-mail i roli admina** w kopii nie ma. Przypisanie statystyka wraca tylko wtedy, gdy jego konto istnieje. Nie ma też informacji, kto zmieniał mecz ostatnio, ani linków do drużyn, bo plik dawałby działający dostęp. Po odtworzeniu tworzy się nowe linki.
 - **W bazie** robią to funkcje `export_backup` i `restore_backup`, dostępne tylko dla admina. Druga bez zgody na zapis (`apply`) tylko sprawdza, co by się stało. Kopia ma własny numer wersji (`backupVersion`). Nowa tabela lub kolumna z danymi musi trafić także do kopii.
 
 ## 6. Testy uprawnień
@@ -186,5 +196,5 @@ Testy sprawdzają bezpośrednio bazę, z pominięciem interfejsu. Przypadki dozw
 - Zmiany są wysyłane zbiorczo po krótkiej przerwie w pracy, a nie po każdym kliknięciu, i tylko wtedy, gdy coś się zmieniło.
 - Lista meczów pobiera same nagłówki. Cały mecz pobieramy po otwarciu i ponownie tylko wtedy, gdy zmienił się jego numer zmiany.
 - W bazie nie ma filmów ani historii cofania. Mecz z 720 zdarzeniami zajmuje bez niej ok. 0,15 MB.
-- Projekt z małym ruchem przez 7 dni może zostać wstrzymany. Wznawia go admin w panelu Supabase, a rejestrowanie działa w tym czasie lokalnie. Linki do drużyn wtedy nie działają.
+- Projekt z małym ruchem przez 7 dni może zostać wstrzymany. Wznawia go admin w panelu Supabase, a rejestrowanie działa w tym czasie lokalnie. Linki do drużyn wtedy nie działają, a oglądający widzą „Chwilowo niedostępne”. Automatycznego podtrzymywania na razie nie ma.
 - Limity planu Free sprawdzone 25.12.2026: 500 MB bazy i 5 GB transferu miesięcznie. Przed etapem 9 trzeba je sprawdzić ponownie, bo mogą się zmienić.
