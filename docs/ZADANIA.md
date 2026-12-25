@@ -204,10 +204,23 @@ Plan zaakceptowany przez autora 24.12.2026, a etapy 9 i 11 zmienione 25.12.2026:
 | Etap | Zakres |
 |---|---|
 | 9 | Konta admina i statystyków (e-mail i hasło, bez rejestracji), pierwszy admin, tabele drużyn i zawodników, testy uprawnień w bazie |
-| 10 | Mecze w bazie z kontrolą wersji od pierwszego zapisu, lista meczów, kopia zapasowa z odtworzeniem, a dopiero po niej przeniesienie danych |
+| 10 | Mecze w bazie z kontrolą wersji od pierwszego zapisu, lista meczów, usuwanie meczów, kopia zapasowa z odtworzeniem, a dopiero po niej przeniesienie danych |
 | 11A | Link do drużyny: tworzenie, wymiana, wyłączanie i zakres dat; udostępnianie meczów; podgląd meczów i statystyk, wygodny na telefonie; ukrywanie zawodnika. Publikacja techniczna może być wcześniej, gdy logowanie i zabezpieczenia są gotowe. Linki rozsyłamy dopiero po testach dostępu |
 | 11B | Nagrania z klikanymi czasami dla oglądających, włączane osobno dla drużyny |
-| 12 | Statystyki i analizy. Najpierw wspólnie ustalone definicje i wzory |
+| 12 | Statystyki i analizy. Najpierw wspólnie ustalone definicje i wzory, potem tabela zdarzeń do analiz |
+
+**9A. Baza i uprawnienia**
+- **Status:** do sprawdzenia przez autora
+- **Cel:** drużyny, zawodnicy i dostęp w bazie, zanim aplikacja zacznie się z nią łączyć.
+- **Zasady:** `BAZA.md`, punkty 1, 2 i 6.
+- **Zakres:** tabele drużyn, zawodników, przynależności, kont i dostępu statystyków; reguły; testy uprawnień.
+- **Poza zakresem:** zmiany w aplikacji, tabela meczów (10), linki do drużyn (11A), tabela zdarzeń (12).
+- **Gotowe, gdy:** testy przechodzą, migracja jest wykonana w projekcie Supabase, rejestracja jest wyłączona, a konto autora jest adminem.
+
+**9B. Logowanie w aplikacji**
+- **Status:** do zrobienia, na osobne polecenie
+- **Zakres:** ekran logowania i wylogowanie; najpierw projekt wyglądu do akceptacji.
+- **Zasady:** rejestrowanie działa lokalnie, także bez logowania i internetu. Drużyny i mecze zostają w przeglądarce do etapu 10.
 
 ### Odtwarzacz wideo i timestampy
 - **Status:** gotowe (24.12.2026), oprócz lokalnych MP4 odłożonych na później

@@ -1,6 +1,6 @@
 # VBStat: baza danych, dostęp i zapis
 
-Zasady zatwierdzone przez autora 24.12.2026 jako podstawa pracy z Supabase, z dostępem zmienionym 25.12.2026. **Aplikacja nie łączy się jeszcze z bazą.** Etapy są w `ZADANIA.md`, a zasady siatkarskie w `KONCEPCJA.md`.
+Zasady zatwierdzone przez autora 24.12.2026 jako podstawa pracy z Supabase, z dostępem zmienionym 25.12.2026. **Aplikacja nie łączy się jeszcze z bazą.** Tabele drużyn i reguły dostępu są przygotowane w `supabase/migrations/` (etap 9A). Etapy są w `ZADANIA.md`, a zasady siatkarskie w `KONCEPCJA.md`.
 
 ## 1. Role i dostęp
 
@@ -18,10 +18,12 @@ Admin ma rolę globalną, w całej aplikacji. Statystyk ma dostęp tylko do dru�
 | Zmienić nazwę zawodnika lub go zarchiwizować | tak | tylko gdy należy wyłącznie do jego drużyn | nie | nie |
 | Ukryć zawodnika przed oglądającymi | tak | nie | nie | nie |
 | Tworzyć i archiwizować drużyny | tak | nie | nie | nie |
-| Usuwać na stałe | tak, jeśli nic na to nie wskazuje | nie | nie | nie |
+| Usuwać na stałe, także mecze | tak, jeśli nic na to nie wskazuje | nie | nie | nie |
 | Przypisywać statystyków do drużyn | tak | nie | nie | nie |
 
-Nazwa i archiwizacja zawodnika są wspólne dla wszystkich drużyn. Dlatego osobę, która należy też do drużyny spoza dostępu statystyka, zmienia tylko admin.
+Nazwa i archiwizacja zawodnika są wspólne dla wszystkich drużyn. Dlatego osobę, która należy lub należała też do drużyny spoza dostępu statystyka, zmienia tylko admin.
+
+Statystyk poprawia i usuwa zbędne okresy, ale ostatniego okresu osoby w drużynie nie usunie. Odejście z drużyny to data końca. Istniejącą osobę z drużyny, do której nie ma dostępu, przypisuje admin, bo statystyk jej nie widzi.
 
 ### Logowanie
 - Konta mają tylko admin i statystycy: e-mail i hasło. Logowania przez Google nie ma.
@@ -72,10 +74,27 @@ Okres przynależności zawodnika nie wpływa na to, co widać. Data „Od” sł
 | Linki do drużyn | drużyna, kod, czy aktywny, opcjonalnie od i do |
 
 - **Dokument meczu** ma tę samą budowę co plik meczu: stałe ID, kolejność wpisów na liście, wersję formatu i wersję reguł. Nie zawiera historii cofania.
-- **Późniejsze analizy SQL:** dokument jest zapisany jako dane, które baza potrafi czytać (JSONB). Każde zdarzenie ma stałe ID, set i miejsce na liście, więc zdarzenia można później wydzielić do osobnej tabeli, także dla starych meczów.
-- **Rotacje, punkty i wynik** nadal liczy `domain/replay.ts`. Ewentualna tabela statystyk będzie tylko kopią do odczytu, którą da się w każdej chwili odtworzyć z dokumentów.
+- **Tabela zdarzeń do analiz** powstanie w etapie 12, po ustaleniu wzorów. Jeden wiersz to jedno zagranie z kontekstem: mecz, set, zawodnik, rola, rodzaj akcji, wynik, rotacja, kto zagrywał, stan punktowy, punkt i czas nagrania. Baza filtruje i sumuje wiersze, a aplikacja liczy z nich procenty i wskaźniki.
+- **Rotacje, punkty i wynik** nadal liczy tylko `domain/replay.ts`. Tabela zdarzeń jest kopią do odczytu, którą da się w każdej chwili odtworzyć z dokumentów, także dla starych meczów.
 - **Skład meczu** baza uzupełnia z dokumentu w tym samym zapisie, więc nie może się z nim rozjechać. Nazwy i numery pozostają z dnia meczu, a statystyki z wielu meczów łączy ID zawodnika.
 - **Pilnuje baza, nie tylko aplikacja:** okresy jednej osoby w drużynie nie nakładają się, a zawodnika lub drużyny z jakimkolwiek meczem nie da się usunąć.
+
+### Budowa bazy w repozytorium
+- Bazę opisują pliki w `supabase/migrations/`, wykonywane po kolei. Pliku już wykonanego w projekcie Supabase nie zmieniamy: poprawka to nowy plik.
+- Zmianę w projekcie Supabase wykonujemy dopiero po scaleniu pull requestu i za zgodą autora.
+- Nowe tabele i funkcje są domyślnie zamknięte. Każda migracja sama nadaje uprawnienia i włącza reguły.
+- Konto w tabeli kont powstaje samo po założeniu go w panelu i nie daje uprawnień. Adres e-mail zostaje tylko w systemie logowania.
+
+### Dane testowe
+- Do przeniesienia danych w etapie 10 cała baza jest testowa. Przed przeniesieniem prawdziwych danych czyścimy ją.
+- Później ręczne próby robimy w drużynie „TEST”, z wymyślonymi zawodnikami. Prawdziwych osób tam nie dodajemy, bo statystyki łączy ID zawodnika.
+- Testy automatyczne działają na tymczasowej bazie w pamięci komputera i nie łączą się z projektem Supabase.
+- Drużyna „TEST” nie chroni przed błędem w budowie bazy. Gdy aplikacja będzie w użyciu, można założyć drugi darmowy projekt do prób.
+
+### Usuwanie
+- Mecz usuwa na stałe tylko admin, po potwierdzeniu i propozycji zapisania go do pliku (etap 10).
+- Kolejność: najpierw mecze, potem drużyna i zawodnicy.
+- Plan Free nie robi kopii, więc usunięcia nie da się cofnąć bez własnej kopii.
 
 ## 3. Zapis i konflikty
 
