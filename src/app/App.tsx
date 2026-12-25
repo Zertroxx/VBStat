@@ -1,6 +1,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import type { Accounts } from '../account/accounts';
 import { supabaseAccounts } from '../account/supabaseAccounts';
+import LoginScreen from '../components/LoginScreen';
 import { createMatchSync } from '../database/matchSync';
 import type { MatchSync } from '../database/matchSync';
 import { supabaseBackup } from '../database/remoteBackup';
@@ -26,6 +27,7 @@ function App({
   databaseBackup = supabaseBackup,
   databaseSharing = supabaseSharing,
   createSync = syncWithSupabase,
+  allowsLocalWork = import.meta.env.DEV,
 }: {
   stores?: Stores;
   accounts?: Accounts;
@@ -33,6 +35,8 @@ function App({
   databaseBackup?: RemoteBackup;
   databaseSharing?: RemoteSharing;
   createSync?: (userId: string) => MatchSync;
+  // Praca bez logowania. Tylko w wersji z `npm run dev`, a nie pod publicznym adresem.
+  allowsLocalWork?: boolean;
 }) {
   const accountState = useSyncExternalStore(accounts.subscribe, accounts.getState);
   const { account, notice } = accountState;
@@ -42,6 +46,15 @@ function App({
   const nextUserId = account ? account.id : notice === 'signedOut' ? null : userId;
   if (nextUserId !== userId) {
     setUserId(nextUserId);
+  }
+
+  if (nextUserId === null && !allowsLocalWork) {
+    return (
+      <LoginScreen
+        onSignIn={(email, password) => accounts.signIn(email, password)}
+        onMenu={null}
+      />
+    );
   }
 
   return (

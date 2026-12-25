@@ -204,7 +204,7 @@ Moduł rejestrowania zdarzeń z nagrania oraz ekran drużyn i zawodników, używ
 - Skróty klawiszowe rejestracji zdarzeń (6).
 
 ### Dane (1, 10)
-- Publiczny adres (11A). Strona dla oglądających już jest, ale działa tylko na komputerze, na którym uruchomiono aplikację. Zasady są w `BAZA.md`.
+- Rozesłanie linków do drużyn (11A, krok 6), po próbie na drużynie testowej. Zasady są w `BAZA.md`.
 - Przypisywanie statystyków do drużyn w aplikacji: na razie w panelu Supabase.
 
 ### Późniejsze etapy (11)
