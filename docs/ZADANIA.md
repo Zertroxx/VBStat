@@ -230,7 +230,7 @@ Plan zaakceptowany przez autora 25.12.2026. Zasady: `BAZA.md`, punkty 2–5. Ka�
 |---|---|---|
 | 10A | Tabele meczów i składów, zapis z numerem zmiany, kto edytuje, reguły i testy. Bez zmian w aplikacji | gotowe (25.12.2026) |
 | 10B | Po zalogowaniu drużyny i zawodnicy z bazy. Mecz korzysta z przeglądarki do 10C | gotowe (25.12.2026) |
-| 10C | Zapis meczu w tle, stan wysyłania, przejęcie edycji i konflikty. Bez listy meczów widać ostatni i poprzedni | do sprawdzenia przez autora |
+| 10C | Zapis meczu w tle, stan wysyłania, przejęcie edycji i konflikty. Bez listy meczów widać ostatni i poprzedni | gotowe (25.12.2026) |
 | 10D | Lista meczów, otwieranie, nowy mecz obok poprzednich, usuwanie przez admina | do zrobienia |
 | 10E | Kopia zapasowa do pliku i sprawdzone odtworzenie | do zrobienia |
 | 10F | Czyszczenie bazy testowej i przeniesienie prawdziwych danych, za zgodą autora | do zrobienia |
