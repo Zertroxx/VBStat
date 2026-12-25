@@ -10,6 +10,7 @@ import App from '../src/app/App';
 import { TAB_KEY } from '../src/app/useScreen';
 import { SESSION_KEY } from '../src/database/client';
 import { fakeRemoteMatches } from './fakeRemoteMatches';
+import { fakeRemoteSharing } from './fakeRemoteSharing';
 import { fakeRemoteTeams } from './fakeRemoteTeams';
 import { createMemoryStores } from './memoryStores';
 
@@ -67,6 +68,7 @@ describe('ekrany', () => {
         stores={createMemoryStores().stores}
         accounts={accounts}
         databaseTeams={fakeRemoteTeams().remote}
+        databaseSharing={fakeRemoteSharing().remote}
         createSync={fakeRemoteMatches().createSync}
       />
     );

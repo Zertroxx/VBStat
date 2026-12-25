@@ -12,6 +12,7 @@ import type { StoredTeamData } from '../src/domain/teamSync';
 import type { TeamData } from '../src/types';
 import { newId } from '../src/utils/ids';
 import { fakeRemoteMatches } from './fakeRemoteMatches';
+import { fakeRemoteSharing } from './fakeRemoteSharing';
 import { fakeRemoteTeams } from './fakeRemoteTeams';
 import { createMemoryStores } from './memoryStores';
 
@@ -67,7 +68,7 @@ describe('ekrany', () => {
     prepare?.(fake.server);
     const users = fakeAccounts(user);
     const memory = createMemoryStores();
-    render(<App stores={memory.stores} accounts={users.accounts} databaseTeams={fake.remote} createSync={fakeRemoteMatches().createSync} />, { wrapper: StrictMode });
+    render(<App stores={memory.stores} accounts={users.accounts} databaseTeams={fake.remote} databaseSharing={fakeRemoteSharing().remote} createSync={fakeRemoteMatches().createSync} />, { wrapper: StrictMode });
     await settle();
     return { ...fake, ...users, memory };
   }

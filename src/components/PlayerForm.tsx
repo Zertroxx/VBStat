@@ -29,6 +29,8 @@ interface PlayerFormProps {
   match: Match;
   previousMatch: Match | null; // kopia poprzedniego meczu w przeglądarce
   canRemove: boolean;
+  isHidden: boolean | null; // przed oglądającymi; null: nie dotyczy albo nie wiadomo
+  onSetHidden: ((isHidden: boolean) => Promise<string | null>) | null; // null: nie wolno
   isReadOnly: boolean; // formularz zostaje otwarty, ale nie da się zapisać
   onEdit: () => void; // są niezapisane zmiany
   onSave: (data: TeamData) => void;
@@ -46,6 +48,8 @@ function PlayerForm({
   match,
   previousMatch,
   canRemove,
+  isHidden,
+  onSetHidden,
   isReadOnly,
   onEdit,
   onSave,
@@ -65,6 +69,7 @@ function PlayerForm({
   );
   const [problem, setProblem] = useState<string | null>(null);
   const [isRemoving, setIsRemoving] = useState(false);
+  const [hidingProblem, setHidingProblem] = useState<string | null>(null);
 
   // null: któryś numer jest nieprawidłowy.
   const periods: Period[] | null = rows.every((row) => parseNumber(row.number) !== null)
@@ -217,6 +222,38 @@ function PlayerForm({
           </button>
         </div>
       </form>
+
+      {isHidden !== null && (
+        <div className="team-option">
+          <div>
+            <h3>{isHidden ? 'Ukryty przed oglądającymi' : 'Widoczny dla oglądających'}</h3>
+            <p className="team-hint">
+              {isHidden
+                ? 'Oglądający widzą „Zawodnik ukryty” bez numeru, we wszystkich drużynach i meczach. Ty i statystycy nadal widzicie nazwę.'
+                : 'Po ukryciu oglądający zobaczą „Zawodnik ukryty” bez numeru, we wszystkich drużynach i także w starych meczach. Liczby zostaną, więc koledzy mogą się domyślić, kto to.'}
+              {!canRemove && ' Zmienia to admin.'}
+            </p>
+            {hidingProblem && (
+              <p className="team-problem" role="alert">
+                {hidingProblem}
+              </p>
+            )}
+          </div>
+          {canRemove && (
+            <button
+              type="button"
+              className="secondary-button"
+              disabled={isReadOnly || onSetHidden === null}
+              onClick={() => {
+                setHidingProblem(null);
+                void onSetHidden?.(!isHidden).then(setHidingProblem);
+              }}
+            >
+              {isHidden ? 'Pokaż' : 'Ukryj'}
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="team-option">
         <p className="team-hint">

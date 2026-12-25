@@ -83,6 +83,7 @@ import { exportMatch, readMatchFile } from '../storage/matchFile';
 import type { Accounts, AccountState } from '../account/accounts';
 import type { MatchSync } from '../database/matchSync';
 import type { RemoteBackup } from '../database/remoteBackup';
+import type { RemoteSharing } from '../database/remoteSharing';
 import type { RemoteTeams } from '../database/remoteTeams';
 import { addTeam } from '../domain/teamEdits';
 import type { Stores } from '../storage/stores';
@@ -118,6 +119,7 @@ import { parseYouTubeLink } from '../video/youtubeLink';
 import { usePointAlerts } from './usePointAlerts';
 import { useMatchList } from './useMatchList';
 import { useRemoteTeams } from './useRemoteTeams';
+import { useSharing } from './useSharing';
 import { useScreen } from './useScreen';
 import type { Screen } from './useScreen';
 import { useStoredMatch } from './useStoredMatch';
@@ -147,6 +149,7 @@ interface WorkspaceProps {
   accountState: AccountState;
   databaseTeams: RemoteTeams;
   databaseBackup: RemoteBackup;
+  databaseSharing: RemoteSharing;
   createSync: (userId: string) => MatchSync;
 }
 
@@ -159,6 +162,7 @@ function Workspace({
   accountState,
   databaseTeams,
   databaseBackup,
+  databaseSharing,
   createSync,
 }: WorkspaceProps) {
   // Mecz, który zastąpi bieżący, jeśli użytkownik się zgodzi.
@@ -248,6 +252,13 @@ function Workspace({
   const [isAnswering, setIsAnswering] = useState(false);
   const isListVisible = screens.screen === 'matches' && sync !== null;
   const matchList = useMatchList(sync, syncState, isListVisible || isBackupVisible, isSignedIn);
+
+  // Udostępniać można tylko to, co jest w bazie, więc po wysłaniu meczu pyta ponownie.
+  const sharing = useSharing(
+    databaseSharing,
+    isSignedIn && userId !== null && (isListVisible || screens.screen === 'teams'),
+    `${syncState?.status}:${syncState?.waiting.length}`
+  );
 
   const isMatchOpen = screens.screen === 'match' && hasMatch;
   useEffect(() => {
@@ -1406,6 +1417,7 @@ function Workspace({
         <MatchesScreen
           entries={matchList.entries}
           connection={matchList.connection}
+          sharing={sharing}
           canRemove={isAdmin}
           canStart={teamData.teams.some(({ isArchived }) => !isArchived)}
           notice={noticeBar}
@@ -1526,6 +1538,7 @@ function Workspace({
               isShared
               canManage={isAdmin}
               isReadOnly={!remoteTeams.canChange}
+              sharing={sharing}
               onChange={remoteTeams.change}
               onMenu={() => screens.open('menu')}
             />
