@@ -15,9 +15,9 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 3. Zapis lokalny w przeglądarce: zdarzenia, skład meczowy i wersja formatu; "Błąd rotacji" i przypisywanie zawodnika lub drużyny na poziomie wyniku. **Status:** gotowe (23.12.2026).
 4. Odtwarzacz wideo: YouTube, lokalne MP4 i timestampy. Etapy są niżej.
 5. Poprawki historii, w tym przesunięte nagłówki kolumn. Porządki w CSS bez zmian w wyglądzie: **gotowe** (23.12.2026).
-6. Supabase: logowanie, role, drużyny i mecze w bazie, link dla oglądających. Zasady są w `BAZA.md`. **Status:** w toku; gotowe są etapy 9A–10F, następny jest 11A.
-7. Analizy i statystyki. Dane w podziale na rotacje i ustawienia są już wyliczane (`src/domain/replay.ts`).
-8. Widok na telefonie, na późniejszym etapie.
+6. Supabase: logowanie, role, drużyny i mecze w bazie, link dla oglądających. Zasady są w `BAZA.md`. **Status:** gotowe (25.12.2026), etapy 9–11.
+7. Analizy i statystyki (etap 12, następny). Dane w podziale na rotacje i ustawienia są już wyliczane (`src/domain/replay.ts`).
+8. Widok na telefonie. Strona dla oglądających: **gotowe** (25.12.2026, etap 11). Sama aplikacja (rejestrowanie, drużyny) jest na laptopa.
 9. Układ strony: ciaśniejszy, żeby film i rejestracja mieściły się na ekranie Full HD bez przewijania. **Status:** gotowe (24.12.2026). Dalsze prace nad wyglądem na późniejszym etapie, np. mały laptop.
 10. Zmiany po audycie modelu danych, w tym drużyny i zawodnicy. Szczegóły niżej. Po nich Supabase (6) i analizy (7).
 
@@ -199,7 +199,7 @@ Aplikacja zawsze zapisuje najpierw lokalnie, a wysyłanie do bazy będzie dział
 - **Potem:** próba na całym meczu, uznana przez autora za zaliczoną (25.12.2026).
 
 #### Dalsze etapy
-Plan zaakceptowany przez autora 24.12.2026, a etapy 9 i 11 zmienione 25.12.2026: oglądający korzystają z linku do drużyny zamiast kont. Nie jest zgodą na implementację: każdy etap wymaga osobnego polecenia. Zasady: `BAZA.md`. Etapy 9 i 10 są gotowe.
+Plan zaakceptowany przez autora 24.12.2026, a etapy 9 i 11 zmienione 25.12.2026: oglądający korzystają z linku do drużyny zamiast kont. Nie jest zgodą na implementację: każdy etap wymaga osobnego polecenia. Zasady: `BAZA.md`. Etapy 9, 10 i 11 są gotowe, następny jest 12.
 
 | Etap | Zakres |
 |---|---|
@@ -251,7 +251,11 @@ Plan, decyzje i projekt wyglądu zaakceptowane przez autora 25.12.2026. Projekt:
 | 4 | Strona oglądającego: mecze i statystyki, na telefonie i laptopie. Do tego przycisk „Zobacz jako oglądający” przy linku | gotowe (25.12.2026) |
 | 5 | Publikacja na Cloudflare Workers, blokada wyszukiwarek, tytuł i język strony, publiczny adres | gotowe (25.12.2026), sprawdzone przez autora na prawdziwym telefonie |
 | 6 | Próba na drużynie testowej i rozesłanie linków | próba gotowa (25.12.2026); linki do prawdziwych drużyn odłożone przez autora, aż będzie czym się podzielić |
-| 11B | Film i lista akcji | do sprawdzenia przez autora |
+| 11B | Film i lista akcji | gotowe (25.12.2026); zostało sprawdzenie filmu na prawdziwym telefonie |
+
+Każdy krok to osobny pull request (nr 46–50). Działanie opisuje `KONCEPCJA.md`, punkt 10.7.
+
+Przed wysłaniem linków do prawdziwych drużyn: uprzedzić zawodników, utworzyć link i udostępnić wybrane mecze.
 
 Zasady filmu i listy akcji (11B):
 

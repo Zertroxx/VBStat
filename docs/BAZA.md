@@ -1,6 +1,6 @@
 # VBStat: baza danych, dostęp i zapis
 
-Zasady zatwierdzone przez autora 24.12.2026 jako podstawa pracy z Supabase, z dostępem zmienionym 25.12.2026. **Po zalogowaniu aplikacja używa bazy do drużyn i meczów (etapy 9–10F).** Bez logowania wszystko jest tylko w przeglądarce. Tabele i reguły dostępu są w projekcie Supabase i w `supabase/migrations/`. Etapy są w `ZADANIA.md`, a zasady siatkarskie w `KONCEPCJA.md`.
+Zasady zatwierdzone przez autora 24.12.2026 jako podstawa pracy z Supabase, z dostępem zmienionym 25.12.2026. **Po zalogowaniu aplikacja używa bazy do drużyn i meczów (etapy 9–10F), a oglądający czytają ją przez link (etap 11).** Bez logowania wszystko jest tylko w przeglądarce, i to wyłącznie w wersji uruchomionej na własnym komputerze. Tabele i reguły dostępu są w projekcie Supabase i w `supabase/migrations/`. Etapy są w `ZADANIA.md`, a zasady siatkarskie w `KONCEPCJA.md`.
 
 ## 1. Role i dostęp
 
@@ -27,9 +27,9 @@ Statystyk poprawia i usuwa zbędne okresy, ale ostatniego okresu osoby w drużyn
 
 ### Logowanie
 - Konta mają tylko admin i statystycy: e-mail i hasło. Logowania przez Google nie ma.
-- Konta zakłada ręcznie admin w panelu Supabase. Rejestracja jest wyłączona.
+- Konta zakłada ręcznie admin w panelu Supabase. Rejestracja jest wyłączona (sprawdzone 25.12.2026).
 - Samo konto nie daje żadnych uprawnień, dopóki admin nie przypisze mu drużyny.
-- Logowanie jest dodatkiem: mecz można rejestrować bez niego i bez internetu, a jego wygaśnięcie niczego nie przerywa. Informacja czeka w menu.
+- Pod publicznym adresem trzeba się raz zalogować. Potem brak internetu i wygaśnięcie logowania nie przerywają rejestrowania, a informacja czeka w menu.
 - Aplikacja pamięta logowanie po zamknięciu przeglądarki. Brak internetu to nie wylogowanie.
 - Wylogowanie dotyczy tylko tej przeglądarki i nie usuwa z niej meczów ani drużyn.
 - Zapomnianym hasłem zajmuje się admin w panelu Supabase. Aplikacja go nie odzyskuje.
@@ -65,7 +65,7 @@ Okres przynależności zawodnika nie wpływa na to, co widać. Data „Od” sł
 - Na prośbę zawodnika admin ukrywa go przed oglądającymi, także w starych meczach. Baza nie wysyła wtedy jego nazwy i numeru, a zapisany mecz się nie zmienia. Oglądający widzą wiersz „Zawodnik ukryty” z jego liczbami, więc koledzy mogą się domyślić, kto to.
 
 ### Nagrania
-- W pierwszym wdrożeniu (11A) oglądający widzą same statystyki. Film i lista akcji z klikanymi czasami dochodzą w etapie 11B i włącza się je osobno dla każdej drużyny.
+- Film i listę akcji z klikanymi czasami włącza admin osobno dla każdej drużyny. Na początku są wyłączone i oglądający widzą same statystyki.
 - Dopóki nagrania są wyłączone, baza nie wysyła linków do filmów, czasów ani wyróżnień. Adresu usuniętego nagrania nie wysyła nigdy.
 - Przebieg akcji jest wysyłany zawsze, bo z niego strona liczy statystyki. Osoba techniczna może go więc odczytać.
 - Film „niepubliczny” na YouTube zadziała, a „prywatny” nie.
@@ -111,10 +111,10 @@ Okres przynależności zawodnika nie wpływa na to, co widać. Data „Od” sł
 - Konto w tabeli kont powstaje samo po założeniu go w panelu i nie daje uprawnień. Adres e-mail zostaje tylko w systemie logowania.
 
 ### Dane testowe
-- Do przeniesienia danych w etapie 10 cała baza jest testowa. Przed przeniesieniem prawdziwych danych czyścimy ją.
-- Później ręczne próby robimy w drużynie „TEST”, z wymyślonymi zawodnikami. Prawdziwych osób tam nie dodajemy, bo statystyki łączy ID zawodnika.
+- W bazie są prawdziwe składy TSunami i Kremówek, przeniesione w etapie 10F, bez meczów.
+- Ręczne próby robimy tylko w drużynie „TESTOWA DRUŻYNA”, z wymyślonymi zawodnikami. Prawdziwych osób tam nie dodajemy, bo statystyki łączy ID zawodnika.
 - Testy automatyczne działają na tymczasowej bazie w pamięci komputera i nie łączą się z projektem Supabase.
-- Drużyna „TEST” nie chroni przed błędem w budowie bazy. Gdy aplikacja będzie w użyciu, można założyć drugi darmowy projekt do prób.
+- Drużyna testowa nie chroni przed błędem w budowie bazy. W razie potrzeby można założyć drugi darmowy projekt do prób.
 
 ### Usuwanie
 - Mecz usuwa na stałe tylko admin, z listy meczów, po potwierdzeniu i propozycji zapisania go do pliku. Wymaga to internetu.
@@ -205,4 +205,5 @@ Testy sprawdzają bezpośrednio bazę, z pominięciem interfejsu. Przypadki dozw
 - Lista meczów pobiera same nagłówki. Cały mecz pobieramy po otwarciu i ponownie tylko wtedy, gdy zmienił się jego numer zmiany.
 - W bazie nie ma filmów ani historii cofania. Mecz z 720 zdarzeniami zajmuje bez niej ok. 0,15 MB.
 - Projekt z małym ruchem przez 7 dni może zostać wstrzymany. Wznawia go admin w panelu Supabase, a rejestrowanie działa w tym czasie lokalnie. Linki do drużyn wtedy nie działają, a oglądający widzą „Chwilowo niedostępne”. Automatycznego podtrzymywania na razie nie ma.
-- Limity planu Free sprawdzone 25.12.2026: 500 MB bazy i 5 GB transferu miesięcznie. Przed etapem 9 trzeba je sprawdzić ponownie, bo mogą się zmienić.
+- Limity planu Free sprawdzone 25.12.2026: 500 MB bazy i 5 GB transferu miesięcznie. Mogą się zmienić, więc warto je sprawdzać przy większych zmianach.
+- Publikacja na Cloudflare Workers jest darmowa: wysyłane są tylko gotowe pliki strony. Film leci prosto z YouTube.

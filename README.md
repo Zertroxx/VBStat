@@ -2,6 +2,8 @@
 
 Aplikacja webowa do zapisywania i analizowania statystyk siatkarskich własnej drużyny na podstawie nagrań meczów.
 
+Działa pod adresem https://vbstat.vbstat-app.workers.dev. Konta mają admin i statystycy, a drużyna ogląda mecze przez link.
+
 ## Uruchomienie
 
 ```
