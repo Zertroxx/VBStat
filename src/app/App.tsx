@@ -36,6 +36,7 @@ import { archivedChoices, isTeamKnown, playersInUse } from '../domain/matchRoste
 import { endsWithDoublePoint, findPointWarnings } from '../domain/pointWarnings';
 import { replaySet } from '../domain/replay';
 import { setRoles } from '../domain/roles';
+import { playerGroups, suggestedPlayer } from '../domain/suggestions';
 import { findServeHints } from '../domain/serveHints';
 import { rosterChoices, teamPlayers, togglePlayer } from '../domain/teams';
 import { nextRotation, previousRotation } from '../domain/rotation';
@@ -122,11 +123,19 @@ function App({ stores = browserStores }: { stores?: Stores }) {
   );
   const { match, setMatch, latestMatch } = storedMatch;
   const [selectedPlayer, setSelectedPlayer] = useState<SelectedPlayer>(null);
+  // Zaznaczony przez aplikację, więc zmienia się razem z rodzajem akcji.
+  const [isPlayerSuggested, setIsPlayerSuggested] = useState(false);
   const [selectedAction, setSelectedAction] = useState<ActionId | null>(null);
   const [selectedResult, setSelectedResult] = useState<string | null>(null);
   // Rodzaj ataku wybrany ręcznie. null: ustala go poprzednia wystawa.
   const [attackType, setAttackType] = useState<AttackTypeId | null>(null);
   const [editingEventId, setEditingEventId] = useState<Id | null>(null);
+  // Własna kolejność koszulek, osobna dla każdej drużyny.
+  const teamId = match.team.id;
+  const [savedOrder, setSavedOrder] = useState({ teamId, order: stores.playerOrder.load(teamId) });
+  if (savedOrder.teamId !== teamId) {
+    setSavedOrder({ teamId, order: stores.playerOrder.load(teamId) });
+  }
   // Nowy czas edytowanego zdarzenia, zapisywany dopiero z całą edycją.
   // undefined: bez zmiany, null: usunięcie czasu.
   const [timeChange, setTimeChange] = useState<VideoMark | null | undefined>(undefined);
@@ -370,20 +379,40 @@ function App({ stores = browserStores }: { stores?: Stores }) {
   // Komu można przypisać zdarzenie przy obecnym wyborze akcji i wyniku.
   const assignee = getAssignee(currentAction, currentResult);
 
-  // Zmiana rodzaju akcji czyści wybrany wcześniej wynik.
-  // Czyści też "Drużynę", jeśli nowa akcja wymaga konkretnego zawodnika.
+  // Zmiana rodzaju akcji zaznacza najczęstszy wynik, a bez wybranego zawodnika
+  // także tego, kto według ustawienia zagrywa albo rozgrywa. Przy poprawianiu
+  // zapisanego zdarzenia niczego nie podpowiada, żeby nie zmienić danych po cichu.
+  // Czyści "Drużynę", jeśli nowa akcja wymaga konkretnego zawodnika.
   function chooseAction(actionId: ActionId) {
     const action = actionTypes.find((item) => item.id === actionId);
+    const isEditing = editingEventId !== null;
+    const isTeamWrong =
+      selectedPlayer === 'team' && (assignee === 'team' || getAssignee(action) === 'player');
+    const player = isPlayerSuggested || isTeamWrong ? null : selectedPlayer;
+    const suggestion =
+      player === null && !isEditing ? suggestedPlayer(actionId, currentSet, placeReplay) : null;
+    const isInRoster = matchPlayers.some(({ id }) => id === suggestion);
 
     setSelectedAction(actionId);
-    setSelectedResult(null);
+    setSelectedResult(isEditing ? null : (action?.defaultResult ?? null));
+    setSelectedPlayer(isInRoster ? suggestion : player);
+    setIsPlayerSuggested(isInRoster);
+  }
 
-    if (
-      selectedPlayer === 'team' &&
-      (assignee === 'team' || getAssignee(action) === 'player')
-    ) {
-      setSelectedPlayer(null);
+  // Kliknięcie osoby zaznaczonej przez aplikację potwierdza ją, a nie odznacza.
+  function choosePlayer(player: SelectedPlayer) {
+    if (player !== null || !isPlayerSuggested) {
+      setSelectedPlayer(player);
     }
+    setIsPlayerSuggested(false);
+  }
+
+  // Zapamiętuje też miejsca osób, których nie ma w dzisiejszym składzie.
+  function changeOrder(shown: Id[]) {
+    const missing = savedOrder.order.filter((id) => !shown.includes(id));
+    const order = shown.length > 0 ? [...shown, ...missing] : [];
+    stores.playerOrder.save(teamId, order);
+    setSavedOrder({ teamId, order });
   }
 
   // Wynik dotyczący całej drużyny (np. "Błąd rotacji") sam wybiera "Drużynę".
@@ -409,6 +438,7 @@ function App({ stores = browserStores }: { stores?: Stores }) {
   function resetForm() {
     setEditingEventId(null);
     setSelectedPlayer(null);
+    setIsPlayerSuggested(false);
     setSelectedAction(null);
     setSelectedResult(null);
     setAttackType(null);
@@ -882,7 +912,10 @@ function App({ stores = browserStores }: { stores?: Stores }) {
               onOpponentEvent={registerOpponentEvent}
               currentAction={currentAction}
               assignee={assignee}
-              matchPlayers={matchPlayers}
+              isActive={isMatchVisible}
+              playerGroups={playerGroups(matchPlayers, currentSet.config, savedOrder.order)}
+              isOrderCustom={savedOrder.order.length > 0}
+              onChangeOrder={changeOrder}
               selectedPlayer={selectedPlayer}
               selectedAction={selectedAction}
               selectedResult={selectedResult}
@@ -892,7 +925,7 @@ function App({ stores = browserStores }: { stores?: Stores }) {
               }
               isEditing={editingEventId !== null}
               insertion={insertion && describeInsertionPanel(insertion)}
-              onSelectPlayer={setSelectedPlayer}
+              onSelectPlayer={choosePlayer}
               onChooseAction={chooseAction}
               onSelectResult={chooseResult}
               onSelectAttackType={setAttackType}

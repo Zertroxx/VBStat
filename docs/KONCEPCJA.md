@@ -384,7 +384,7 @@ Założenia:
 - po zapisaniu zdarzenia formularz powinien się resetować;
 - użytkownik powinien móc szybko wybrać kolejnego zawodnika i kolejne zdarzenie;
 - obsługa powinna być możliwa zarówno myszą, jak i klawiaturą;
-- docelowo mają być dostępne skróty klawiszowe, np. wybór pierwszego zawodnika klawiszem "1";
+- docelowo mają być dostępne kolejne skróty klawiszowe, np. wybór pierwszego zawodnika klawiszem "1";
 - użytkownik powinien móc szybko cofnąć ostatnie błędne zdarzenie za pomocą "Ctrl+Z".
 
 Cofanie działa osobno w każdym secie i obejmuje każdą operację: zdarzenia, edycję, usuwanie, wyróżnienie, korekty ręczne, konfigurację, zakończenie i ponowne otwarcie. Pamiętanych jest ostatnich 100 operacji, także po ponownym uruchomieniu aplikacji. Cofanie nie obejmuje nagrań, składu meczowego ani dodawania i usuwania setów.
@@ -396,7 +396,26 @@ Skróty filmu (ustalone 24.12.2026):
 - przecinek i kropka: 1 sekunda w tył i w przód;
 - nie działają podczas pisania ani w listach wyboru.
 
-Skróty rejestracji zdarzeń zostaną ustalone później.
+Podpowiedzi przy rejestrowaniu (ustalone 25.12.2026 po próbie autora na połowie seta):
+
+- po wyborze rodzaju akcji od razu zaznaczony jest najczęstszy wynik; wystarczy go zmienić, gdy było inaczej:
+
+Akcja| Wynik domyślny
+Przyjęcie| Pozytywne
+Rozegranie| Pozytywne
+Atak| Nieskończony
+Zagrywka| Udana
+Blok| Punkt
+Obrona| Obrona po ataku
+Inne| brak
+
+- bez wybranego zawodnika "Zagrywka" zaznacza osobę, która według ustawienia zagrywa w następnej akcji, a "Rozegranie" rozgrywającego; po zmianie rodzaju akcji taki wybór znika, a zawodnika wybranego ręcznie aplikacja nie zmienia;
+- przy poprawianiu zapisanego zdarzenia niczego nie podpowiada;
+- Enter działa jak "Zarejestruj akcję", poza polami tekstowymi i formularzami;
+- koszulki stoją w stałej kolejności: najpierw pierwszy skład z libero, potem reszta, w obu grupach według numeru; bez ustawienia jest jedna lista według numerów;
+- "Ułóż koszulki" pozwala ustawić własną kolejność przez zamianę dwóch osób miejscami; pamięta ją przeglądarka, osobno dla każdej drużyny, a w pliku meczu jej nie ma.
+
+Pozostałe skróty rejestracji zdarzeń zostaną ustalone później.
 
 7. Historia zdarzeń i poprawianie błędów
 

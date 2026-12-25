@@ -22,6 +22,7 @@ export interface ActionType {
   label: string;
   assignee: Assignee; // zasada domyślna dla wszystkich wyników tej akcji
   results: ActionResult[];
+  defaultResult?: string; // zaznaczony od razu po wybraniu akcji
 }
 
 export type AttackTypeId = 'after_set' | 'situational';
@@ -40,6 +41,7 @@ export const actionTypes: ActionType[] = [
     id: 'attack',
     label: 'Atak',
     assignee: 'player',
+    defaultResult: 'defended',
     results: [
       { id: 'point', label: 'Punkt' },
       { id: 'defended', label: 'Nieskończony' },
@@ -51,6 +53,7 @@ export const actionTypes: ActionType[] = [
     id: 'serve',
     label: 'Zagrywka',
     assignee: 'player',
+    defaultResult: 'in_play',
     results: [
       { id: 'ace', label: 'As' },
       { id: 'in_play', label: 'Udana' },
@@ -61,6 +64,7 @@ export const actionTypes: ActionType[] = [
     id: 'reception',
     label: 'Przyjęcie',
     assignee: 'player',
+    defaultResult: 'positive',
     results: [
       { id: 'perfect', label: 'Perfekcyjne' },
       { id: 'positive', label: 'Pozytywne' },
@@ -72,6 +76,7 @@ export const actionTypes: ActionType[] = [
     id: 'block',
     label: 'Blok',
     assignee: 'player',
+    defaultResult: 'point',
     results: [
       { id: 'point', label: 'Punkt' },
       { id: 'touch', label: 'Wyblok' },
@@ -82,6 +87,7 @@ export const actionTypes: ActionType[] = [
     id: 'defense',
     label: 'Obrona',
     assignee: 'player',
+    defaultResult: 'after_attack',
     results: [
       { id: 'after_attack', label: 'Obrona po ataku' },
       { id: 'cover', label: 'Asekuracja' },
@@ -93,6 +99,7 @@ export const actionTypes: ActionType[] = [
     id: 'setting',
     label: 'Rozegranie',
     assignee: 'player',
+    defaultResult: 'positive',
     results: [
       { id: 'positive', label: 'Pozytywne' },
       { id: 'negative', label: 'Negatywne' },

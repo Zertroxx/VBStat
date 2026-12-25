@@ -43,6 +43,7 @@ export function createMemoryStores(initial: { match?: Match; teams?: TeamData } 
       },
       subscribe: () => () => {},
     },
+    playerOrder: { load: () => [], save() {} },
   };
 
   return {

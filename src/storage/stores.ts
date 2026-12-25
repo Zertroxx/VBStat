@@ -4,6 +4,7 @@
 // Zapis jest zawsze lokalny i natychmiastowy, więc rejestrowanie nigdy nie czeka
 // na internet. Wysyłanie do bazy będzie działać za nim (docs/BAZA.md, punkt 3).
 import type { Match, TeamData } from '../types';
+import type { Id } from '../utils/ids';
 
 export interface LoadedMatch {
   match: Match | null; // null: brak zapisu albo nie da się go odczytać
@@ -37,7 +38,15 @@ export interface TeamStore {
   subscribe(onChange: (loaded: LoadedTeams) => void): () => void;
 }
 
+// Własna kolejność koszulek. Pusta lista: domyślna. To wygoda, a nie dane, więc
+// nieudany zapis niczego nie blokuje.
+export interface PlayerOrderStore {
+  load(teamId: Id): Id[];
+  save(teamId: Id, order: Id[]): void;
+}
+
 export interface Stores {
   matches: MatchStore;
   teams: TeamStore;
+  playerOrder: PlayerOrderStore;
 }
