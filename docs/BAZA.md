@@ -1,6 +1,6 @@
 # VBStat: baza danych, dostęp i zapis
 
-Zasady zatwierdzone przez autora 24.12.2026 jako podstawa pracy z Supabase, z dostępem zmienionym 25.12.2026. **Aplikacja nie łączy się jeszcze z bazą.** Tabele drużyn i reguły dostępu są przygotowane w `supabase/migrations/` (etap 9A). Etapy są w `ZADANIA.md`, a zasady siatkarskie w `KONCEPCJA.md`.
+Zasady zatwierdzone przez autora 24.12.2026 jako podstawa pracy z Supabase, z dostępem zmienionym 25.12.2026. **Aplikacja używa bazy tylko do logowania.** Mecze i drużyny są w przeglądarce do etapu 10. Tabele drużyn i reguły dostępu są w projekcie Supabase i w `supabase/migrations/` (etap 9A). Etapy są w `ZADANIA.md`, a zasady siatkarskie w `KONCEPCJA.md`.
 
 ## 1. Role i dostęp
 
@@ -29,8 +29,13 @@ Statystyk poprawia i usuwa zbędne okresy, ale ostatniego okresu osoby w drużyn
 - Konta mają tylko admin i statystycy: e-mail i hasło. Logowania przez Google nie ma.
 - Konta zakłada ręcznie admin w panelu Supabase. Rejestracja jest wyłączona.
 - Samo konto nie daje żadnych uprawnień, dopóki admin nie przypisze mu drużyny.
+- Logowanie jest dodatkiem: mecz można rejestrować bez niego i bez internetu, a jego wygaśnięcie niczego nie przerywa. Informacja czeka w menu.
+- Aplikacja pamięta logowanie po zamknięciu przeglądarki. Brak internetu to nie wylogowanie.
+- Wylogowanie dotyczy tylko tej przeglądarki i nie usuwa z niej meczów ani drużyn.
+- Zapomnianym hasłem zajmuje się admin w panelu Supabase. Aplikacja go nie odzyskuje.
+- Przed publikacją (po etapie 10) trzeba zdecydować, co widzi osoba bez konta i linku. Propozycja: tylko ekran logowania.
 - **Pierwszy admin** jest ustawiany raz, ręcznie, przez autora w panelu Supabase, dla wskazanego konta. Aplikacja nie ma takiej funkcji, a pierwsza zalogowana osoba nie zostaje adminem automatycznie. Kolejnych adminów nadaje admin, a ostatniego nie da się usunąć.
-- Klucz publiczny bazy jest widoczny w aplikacji. Danych chronią reguły w bazie (RLS), a nie ukrycie strony lub przycisków.
+- Klucz publiczny bazy jest widoczny w aplikacji (`src/account/supabaseProject.ts`). Klucza tajnego nie wolno umieszczać w kodzie. Danych chronią reguły w bazie (RLS), a nie ukrycie strony lub przycisków.
 
 ### Link do drużyny
 - Drużyna ma najwyżej jeden aktywny link z długim, losowym kodem. Nie da się go odgadnąć ani wyliczyć z ID drużyny.

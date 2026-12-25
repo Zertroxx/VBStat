@@ -7,6 +7,8 @@ interface MainMenuProps {
   match: Match;
   setNumber: number;
   teamCount: number;
+  accountBar: ReactNode;
+  notice: string | null;
   onOpenMatch: () => void;
   onOpenTeams: () => void;
   onOpenStats: () => void;
@@ -39,6 +41,8 @@ function MainMenu({
   match,
   setNumber,
   teamCount,
+  accountBar,
+  notice,
   onOpenMatch,
   onOpenTeams,
   onOpenStats,
@@ -49,7 +53,13 @@ function MainMenu({
     <div className="app main-menu">
       <header className="topbar">
         <strong className="app-name">VBStat</strong>
+        {accountBar}
       </header>
+      {notice && (
+        <p className="account-notice" role="status">
+          {notice}
+        </p>
+      )}
       <main>
         <h1>Co chcesz zrobić?</h1>
         <div className="menu-tiles">

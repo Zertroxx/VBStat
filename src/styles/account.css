@@ -1,0 +1,127 @@
+/* Logowanie i zalogowane konto */
+
+/* Prawa strona paska w menu */
+.account-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px 20px;
+  margin-left: auto;
+  color: #a9b6c8;
+  font-size: 14px;
+}
+
+/* E-mail, a pod nim rola */
+.account-name {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: right;
+}
+
+.account-name strong {
+  color: #edf0f5;
+  font-weight: 400;
+}
+
+/* Np. „Wylogowano” */
+.account-notice {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid #35465c;
+  border-radius: 8px;
+  background: #202d3f;
+  color: #dce6f3;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.login-topbar {
+  justify-content: flex-start;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: min(440px, 100%);
+  margin: 28px auto 0;
+  padding: 28px;
+  border: 1px solid #2d3a4d;
+  border-radius: 14px;
+  background: #1c2635;
+}
+
+.login-form h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+}
+
+.login-form p {
+  margin: 0;
+  color: #a9b6c8;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.login-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #c3d0e0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.login-form input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid #40516a;
+  border-radius: 8px;
+  background: #10151c;
+  color: #edf0f5;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+/* Pole hasła i przycisk „Pokaż” obok siebie */
+.login-password {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 8px;
+}
+
+.login-password label {
+  grid-column: 1 / -1;
+}
+
+.login-submit {
+  min-height: 46px;
+  border: none;
+  border-radius: 8px;
+  background: #1f6fb8;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.login-submit:hover {
+  background: #2a7ecb;
+}
+
+.login-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.login-form .login-problem {
+  padding: 12px 14px;
+  border: 1px solid #8a6a2c;
+  border-radius: 8px;
+  background: #3a2f18;
+  color: #f3dfb5;
+  font-size: 15px;
+}
