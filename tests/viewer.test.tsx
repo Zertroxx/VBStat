@@ -195,6 +195,7 @@ describe('statystyki zaawansowane', () => {
     fake.server.hiddenPlayers = [P(1)];
     await open(fake);
     await press(NAME);
+    await press('Zawodnik');
     expect(playersList().at(-1)).toBe('Zawodnik ukryty');
     expect(playersList().filter((text) => /ukryty|^0/.test(text))).toHaveLength(1);
   });

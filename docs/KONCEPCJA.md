@@ -892,6 +892,10 @@ Osobny moduł w menu, dla wybranych meczów jednej drużyny. Trzy widoki: zawodn
 Wygląd zaakceptowany przez autora 26.12.2026:
 
 - sekcje: Podsumowanie, Zagrywka, Przyjęcie, Rozegranie, Atak, Obrona i Blok; widać jedną naraz, tak samo w każdym z trzech widoków;
+- widoki są w kolejności: Drużyna (domyślna), Zawodnik, Porównanie;
+- Podsumowanie ma kartę każdego elementu z najważniejszymi liczbami i przejściem do jego zakładki; + i − na karcie to punkty zdobyte i stracone; w widoku drużyny karta wskazuje osobę z największą liczbą (nie procentem, żeby nie wygrywała jedna udana próba), a w widoku zawodnika podaje wynik całej drużyny; porównanie w Podsumowaniu ma kolumny z każdego elementu i wyróżnia najlepszy wynik (projekt: https://claude.ai/artifact/NoRvyNXZZFw375W8aqARfa);
+- kliknięcie strefy na boisku pokazuje wszystkich, którzy z niej atakowali, zgodnie z wybranym przyjęciem i rotacją; kolejność zależy od tego, co pokazują kolory;
+- numer zawodnika przy nazwisku ma znak #, np. "#4 Bartek";
 - w każdej sekcji jest legenda "Jak to liczymy" z jej wzorami; można ją ukryć;
 - domyślnie liczą się wszystkie mecze drużyny; można wybrać pojedyncze, ostatnie 5 albo zakres dat; otwarcie z menu wraca do wszystkich, a otwarcie przy meczu wybiera tylko jego;
 - meczów, których nie udało się pobrać, statystyki nie obejmują, a ekran mówi, których;

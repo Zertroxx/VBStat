@@ -70,7 +70,10 @@ function FilmView({ matches, hiddenPlayers, start }: FilmViewProps) {
     id === 'team' || hiddenPlayers.includes(id)
       ? null
       : (players.find((player) => player.id === id)?.number ?? null);
-  const label = (id: Id | 'team') => [numberOf(id), nameOf(id)].filter((part) => part !== null).join(' ');
+  const label = (id: Id | 'team') => {
+    const number = numberOf(id);
+    return number === null ? nameOf(id) : `#${number} ${nameOf(id)}`;
+  };
   const personLabel = (id: NonNullable<PersonFilter>) => (id === 'ours' ? OURS : label(id));
 
   // Osoby z zapisaną akcją, według numeru. Ukryte i drużyna na końcu.

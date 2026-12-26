@@ -61,18 +61,29 @@ describe('bez logowania: bieżący mecz', () => {
     return attack(set, 'error', 'negative', 3);
   }
 
-  it('pokazuje mecz bez wyboru meczów i zaczyna od podsumowania zawodnika', () => {
+  it('pokazuje mecz bez wyboru meczów i zaczyna od podsumowania drużyny', () => {
     open(countedSet());
     expect(window.location.hash).toBe('#statystyki-zaawansowane');
     expect(screen.queryByRole('button', { name: /^Mecze:/ })).toBeNull();
     expect(screen.getByText(/– AZS, 20\.12\.2026/)).toBeTruthy();
     expect(button('Podsumowanie').getAttribute('aria-pressed')).toBe('true');
+    expect(
+      region('Wskaźniki').getByRole('heading', { name: 'Cała drużyna' })
+    ).toBeTruthy();
+    const views = [...button('Drużyna').parentElement!.querySelectorAll('button')];
+    expect(views.slice(0, 3).map((item) => item.textContent)).toEqual([
+      'Drużyna',
+      'Zawodnik',
+      'Porównanie',
+    ]);
+    click('Zawodnik');
     fireEvent.change(screen.getByLabelText('Zawodnik'), { target: { value: P(1) } });
     expect([tile('Zdobyte'), tile('Breakpoint'), tile('Ratio')]).toEqual(['1', '1', '+1']);
   });
 
   it('sekcja ataku: procenty z liczbami i atak po przyjęciu', () => {
     open(countedSet());
+    click('Zawodnik');
     click('Atak');
     fireEvent.change(screen.getByLabelText('Zawodnik'), { target: { value: P(4) } });
     expect(tile('Skuteczność')).toBe('50%1/2');
@@ -104,10 +115,62 @@ describe('bez logowania: bieżący mecz', () => {
     expect(tile('Side-out')).toBe('33%1/3');
     expect(tile('Własna zagrywka')).toBe('100%1/1');
     expect(row('Rotacje', 'P1')).toEqual(['33%1/3', '100%1/1']);
-    expect(row('Skąd punkty', 'Atak')).toEqual(['1', '2']);
     expect(legend()).toContain('akcje wygrane przy zagrywce przeciwnika');
     click('Przyjęcie');
     expect(tile('Side-out po złym')).toBe('0%0/1');
+  });
+
+  it('podsumowanie drużyny: karty z liderem i przejście do zakładki', () => {
+    open(countedSet());
+    const card = (name: string) => screen.getByRole('region', { name: `Podsumowanie: ${name}` });
+    const title = (place: number) => `#${startingPlayers[place - 1].number} ${startingPlayers[place - 1].name}`;
+    expect(card('Atak').textContent).toBe(
+      `Atak ›+1−2Skuteczność33%1/3Efektywność-33%Stracone2Najwięcej punktów: ${title(4)} (1)`.replace('-', '−')
+    );
+    expect(card('Zagrywka').textContent).toContain(`Najwięcej asów: ${title(1)} (1)`);
+    expect(card('Blok').textContent).toContain('bez bloków');
+    expect(card('Blok').textContent).not.toContain('Najwięcej');
+    click('Otwórz zakładkę Atak');
+    expect(button('Atak').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('podsumowanie zawodnika porównuje go z całą drużyną', () => {
+    open(countedSet());
+    click('Zawodnik');
+    fireEvent.change(screen.getByLabelText('Zawodnik'), { target: { value: P(4) } });
+    const text = screen.getByRole('region', { name: 'Podsumowanie: Atak' }).textContent;
+    expect(text).toContain('50%1/2');
+    expect(text).toContain('Cała drużyna: 33%');
+  });
+
+  it('porównanie w podsumowaniu: kolumny z każdego elementu i najlepszy wynik', () => {
+    open(countedSet());
+    click('Porównanie');
+    const heads = texts(region('Porównanie zawodników').getAllByRole('columnheader'));
+    expect(heads.slice(5)).toEqual(['Asy', 'Przyj. pozyt.', 'Asysty', 'Skut. ataku', 'Obrony', 'Bloki']);
+    const best = [...document.querySelectorAll('td.best')].map(({ textContent }) => textContent);
+    expect(best).toContain('50%1/2');
+  });
+
+  it('kliknięta strefa porównuje zawodników, także przy wybranym przyjęciu', () => {
+    open(countedSet());
+    click('Atak');
+    const zones = () => screen.getByRole('region', { name: 'Strefy ataku' }).querySelectorAll('button');
+    expect(screen.queryByRole('region', { name: 'Porównanie w strefie' })).toBeNull();
+    const used = [...zones()].filter((zone) => !zone.disabled);
+    expect(used.length).toBeGreaterThan(0);
+    const attempts = used.map((zone) => {
+      fireEvent.click(zone);
+      const team = row('Porównanie w strefie', 'Cała drużyna');
+      expect(zone.textContent).toContain(`próby ${team[0]}`);
+      return Number(team[0]);
+    });
+    // Trzeci atak nie ma znanej strefy.
+    expect(screen.getByText(/Ataki w nieznanej strefie: 1\./)).toBeTruthy();
+    expect(attempts.reduce((sum, count) => sum + count, 0)).toBe(2);
+    click('Po złym przyjęciu');
+    click('Zamknij');
+    expect(screen.queryByRole('region', { name: 'Porównanie w strefie' })).toBeNull();
   });
 
   it('porównanie: sortowanie, rola i przejście do zawodnika', () => {
@@ -116,7 +179,7 @@ describe('bez logowania: bieżący mecz', () => {
     click('Atak');
     const title = (place: number) => {
       const { number, name } = startingPlayers[place - 1];
-      return `${number} ${name}`;
+      return `#${number} ${name}`;
     };
     // Miejsca na liście, w kolejności wierszy, bez wiersza drużyny.
     const places = () =>

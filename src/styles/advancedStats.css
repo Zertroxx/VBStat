@@ -291,8 +291,38 @@
 /* Atak po przyjęciu, a obok boisko ze strefami */
 .adv-attack {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+}
+
+.adv-zone {
+  border-color: #ffd45e;
+}
+
+.adv-zone .secondary-button {
+  margin-left: auto;
+}
+
+.adv-zone .stats-table td,
+.adv-zone .stats-table th {
+  padding-inline: 6px;
+}
+
+/* Szeroko: tabele z lewej, boisko z prawej. Wąsko porównanie jest zaraz pod boiskiem. */
+.adv-layout > main {
+  container-type: inline-size;
+}
+
+@container (min-width: 850px) {
+  .adv-attack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+  }
+
+  .adv-attack > [aria-label='Strefy ataku'] {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
 }
 
 .adv-attack .stats-table tr.selected {
@@ -322,15 +352,40 @@
 }
 
 .adv-map li {
+  background: color-mix(in srgb, #2e7dcd calc(var(--strength) * 62%), #17202c);
+}
+
+/* Klika się całą strefę */
+.adv-map button {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border: 2px solid transparent;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   gap: 4px;
   min-height: 100px;
-  padding: 9px 6px;
-  background: color-mix(in srgb, #2e7dcd calc(var(--strength) * 62%), #17202c);
+  padding: 7px 4px;
   text-align: center;
+}
+
+.adv-map button:not(:disabled):hover {
+  border-color: #a9d0ff;
+}
+
+.adv-map button[aria-pressed='true'],
+.adv-map button[aria-pressed='true']:not(:disabled):hover {
+  border-color: #ffd45e;
+}
+
+.adv-map button:disabled {
+  cursor: default;
 }
 
 /* Stracone punkty i ujemna efektywność */
@@ -477,4 +532,146 @@
   margin: 0;
   color: #cfe0f5;
   font-size: 17px;
+}
+
+/* Podsumowanie: karta na każdy element gry */
+.adv-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 12px;
+}
+
+.adv-cards > section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.adv-cards header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.adv-cards h3 {
+  margin: 0 auto 0 0;
+  font-size: 16px;
+}
+
+.adv-cards h3 button {
+  min-height: 34px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #a9d0ff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.adv-cards h3 button:hover {
+  text-decoration: underline;
+}
+
+.adv-cards .won {
+  color: #a9d0ff;
+}
+
+.adv-cards .lost {
+  color: #ffb877;
+}
+
+.adv-cards section > div {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.adv-cards dl {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.adv-cards dl:not(.adv-card-main) {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-auto-rows: minmax(32px, auto);
+  align-items: center;
+  gap: 0 8px;
+}
+
+.adv-cards dl > div {
+  display: contents;
+}
+
+.adv-cards dt {
+  color: #b7c4d6;
+  font-size: 13px;
+}
+
+.adv-cards dd {
+  margin: 0;
+  min-width: 30px;
+  font-size: 17px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.adv-cards .adv-card-main dd {
+  font-size: 34px;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.adv-cards small {
+  display: block;
+  min-height: 17px;
+  color: #a9b6c8;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.adv-cards .stat-pick {
+  display: block;
+  min-width: 44px;
+  min-height: 32px;
+  margin: 0 -7px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
+}
+
+.adv-cards dl > div .stat-pick {
+  margin-left: 0;
+}
+
+.adv-cards .stat-pick:hover {
+  border-color: #55769d;
+}
+
+.adv-cards .stat-pick.chosen {
+  border-color: #ffd45e;
+  background: #3a3621;
+}
+
+.adv-cards p {
+  margin: auto 0 0;
+  padding-top: 9px;
+  border-top: 1px solid #2b394c;
+  color: #cfe0f5;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.adv-cards p span {
+  color: #a9b6c8;
+}
+
+/* Najlepszy wynik w kolumnie */
+.adv-layout .stats-table td.best {
+  color: #ffd45e;
+  font-weight: 700;
 }

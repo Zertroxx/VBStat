@@ -181,6 +181,10 @@ export const sections: Section[] = [
       { name: 'Breakpoint', text: 'punkty zdobyte w akcjach, w których zagrywała nasza drużyna' },
       { name: 'Stracone', text: 'błędy we wszystkich elementach + zablokowane ataki' },
       { name: 'Ratio', text: 'zdobyte − stracone' },
+      {
+        name: 'Karty elementów',
+        text: '+ i − to punkty zdobyte i stracone w tym elemencie. Wzory pozostałych liczb są w legendzie jego zakładki.',
+      },
     ],
     teamRules: [
       {
@@ -342,6 +346,126 @@ export const sections: Section[] = [
     ],
   },
 ];
+
+// Ten sam wskaźnik poza swoją sekcją, więc z niepowtarzalnym ID i pełniejszą nazwą.
+function borrow(sectionId: SectionId, metricId: string, label?: string): Metric {
+  const metric = sections
+    .find(({ id }) => id === sectionId)!
+    .metrics.find(({ id }) => id === metricId)!;
+  return { ...metric, id: `${sectionId}.${metricId}`, label: label ?? metric.label };
+}
+
+const countOf = (actionId: ActionId, resultId: string, label: string, tone?: Tone): Metric => ({
+  ...result(actionId, resultId, label, tone),
+  id: `${actionId}.${resultId}.count`,
+});
+
+// Karta jednego elementu w podsumowaniu: główna liczba, poboczne i to, w czym
+// wskazujemy najlepszą osobę. Najlepszą wybiera liczba, a nie procent z kilku prób.
+export interface SummaryCard {
+  id: Exclude<SectionId, 'summary'>;
+  label: string;
+  none: string; // gdy nie było żadnej takiej akcji
+  main: Metric;
+  note?: Metric; // pod główną liczbą zamiast działania
+  rest: Metric[];
+  leader: { label: string; metric: Metric };
+}
+
+const positiveReceptions: NumberMetric = {
+  kind: 'number',
+  id: 'reception.positive.count',
+  label: 'Pozytywne',
+  value: ({ results: { reception } }) => reception.perfect + reception.positive,
+};
+const lostAttacks: NumberMetric = {
+  kind: 'number',
+  id: 'attack.lost',
+  label: 'Stracone',
+  value: (line) => allAttacks(line).lost,
+  film: { action: 'attack', resultIds: ['error', 'blocked'] },
+};
+
+export const summaryCards: SummaryCard[] = [
+  {
+    id: 'serve',
+    label: labelOf('serve'),
+    none: 'bez zagrywek',
+    main: borrow('serve', 'won'),
+    rest: [countOf('serve', 'ace', 'Asy'), countOf('serve', 'error', 'Błędy')],
+    leader: { label: 'Najwięcej asów', metric: countOf('serve', 'ace', 'Asy') },
+  },
+  {
+    id: 'reception',
+    label: labelOf('reception'),
+    none: 'bez przyjęć',
+    main: borrow('reception', 'positive'),
+    rest: [borrow('reception', 'perfect'), countOf('reception', 'error', 'Błędy')],
+    leader: { label: 'Najwięcej pozytywnych', metric: positiveReceptions },
+  },
+  {
+    id: 'setting',
+    label: labelOf('setting'),
+    none: 'bez wystaw',
+    main: { ...borrow('setting', 'assists'), tone: undefined } as Metric,
+    note: borrow('setting', 'all'),
+    rest: [borrow('setting', 'accuracy'), countOf('setting', 'error', 'Błędy')],
+    leader: { label: 'Najwięcej asyst', metric: borrow('setting', 'assists') },
+  },
+  {
+    id: 'attack',
+    label: labelOf('attack'),
+    none: 'bez ataków',
+    main: borrow('attack', 'kill'),
+    rest: [borrow('attack', 'efficiency'), lostAttacks],
+    leader: { label: 'Najwięcej punktów', metric: borrow('attack', 'point') },
+  },
+  {
+    id: 'defense',
+    label: labelOf('defense'),
+    none: 'bez obron',
+    main: borrow('defense', 'after_attack', 'Obrony po ataku'),
+    rest: [borrow('defense', 'cover'), countOf('defense', 'error', 'Błędy')],
+    leader: { label: 'Najwięcej obron', metric: borrow('defense', 'after_attack') },
+  },
+  {
+    id: 'block',
+    label: labelOf('block'),
+    none: 'bez bloków',
+    main: borrow('block', 'point', 'Punkty blokiem'),
+    rest: [borrow('block', 'touch')],
+    leader: { label: 'Najwięcej punktów', metric: borrow('block', 'point') },
+  },
+];
+
+// Kolumny porównania zawodników. W podsumowaniu po jednej lub dwie z każdego elementu.
+const summaryColumns: Metric[] = [
+  ...sections[0].metrics,
+  countOf('serve', 'ace', 'Asy'),
+  borrow('reception', 'positive', 'Przyj. pozyt.'),
+  { ...borrow('setting', 'assists'), tone: undefined } as Metric,
+  borrow('attack', 'kill', 'Skut. ataku'),
+  borrow('defense', 'after_attack', 'Obrony'),
+  { ...borrow('block', 'point', 'Bloki'), tone: undefined } as Metric,
+];
+
+export const compareColumns = ({ id, metrics }: Section): Metric[] =>
+  id === 'summary' ? summaryColumns : metrics;
+
+// Wskaźnik pokazywany w sekcji, także pożyczony z innej. Pełne nazwy są na kartach.
+export function findMetric(sectionId: SectionId, metricId: string): Metric | undefined {
+  const own = sections.find(({ id }) => id === sectionId)?.metrics ?? [];
+  const borrowed =
+    sectionId === 'summary' ? summaryCards.flatMap(({ main, rest }) => [main, ...rest]) : [];
+  return [...own, ...borrowed].find(({ id }) => id === metricId);
+}
+
+// Nazwa liczby na pasku i dla czytnika ekranu. Pożyczona potrzebuje nazwy elementu.
+export function metricTitle(sectionId: SectionId, metricId: string): string {
+  const source = metricId.includes('.') ? metricId.split('.')[0] : sectionId;
+  const section = sections.find(({ id }) => id === source)!;
+  return `${section.label}, ${findMetric(sectionId, metricId)?.label}`;
+}
 
 // Wskaźniki całej drużyny, których nie ma żaden zawodnik.
 export function teamRatios(sectionId: SectionId, stats: AdvancedStats): { label: string; ratio: Ratio }[] {
