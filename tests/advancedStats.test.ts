@@ -74,7 +74,7 @@ describe('liczenie całych akcji', () => {
     expect(player(stats, 3).attacks.bad_reception).toEqual({ attempts: 1, points: 0, lost: 0 });
   });
 
-  it('BP, wygrane zagrywki i asysty', () => {
+  it('breakpointy, wygrane zagrywki i asysty', () => {
     expect([player(stats, 1).breakPoints, player(stats, 4).breakPoints]).toEqual([1, 1]);
     expect(stats.team.breakPoints).toBe(2);
     expect(servesWon(player(stats, 1))).toEqual({ count: 2, attempts: 3 });
@@ -107,7 +107,7 @@ describe('grupa ataku', () => {
     expect(attempts(compute(set))).toMatchObject({ unknown: 1, counter: 0 });
   });
 
-  it('po naszym punkcie bez zapisanej zagrywki to kontratak i BP', () => {
+  it('po naszym punkcie bez zapisanej zagrywki to kontratak i breakpoint', () => {
     const stats = compute(add(add(receive(newSet()), 4, 'attack', 'point'), 3, 'attack', 'point'));
     expect(attempts(stats)).toMatchObject({ good_reception: 1, counter: 1 });
     expect([stats.team.breakPoints, stats.extraPoints]).toEqual([1, 1]);

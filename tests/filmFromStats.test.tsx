@@ -135,7 +135,7 @@ describe('w aplikacji', () => {
   it('różnic i liczb z całej akcji nie da się zaznaczyć', () => {
     open(withFilm(richSet()));
     click('Drużyna');
-    expect(screen.queryByRole('button', { name: /^Zaznacz: (Ratio|BP)/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Zaznacz: (Ratio|Breakpoint)/ })).toBeNull();
     click('Atak');
     expect(screen.queryByRole('button', { name: /^Zaznacz: Efektywność/ })).toBeNull();
   });

@@ -166,7 +166,7 @@ export const sections: Section[] = [
     label: 'Podsumowanie',
     metrics: [
       { kind: 'number', id: 'won', label: 'Zdobyte', value: ({ points }) => points.us, tone: 'won', film: { action: 'won', resultIds: [] } },
-      { kind: 'number', id: 'break', label: 'BP', value: (line) => line.breakPoints, tone: 'won' },
+      { kind: 'number', id: 'break', label: 'Breakpoint', value: (line) => line.breakPoints, tone: 'won' },
       { kind: 'number', id: 'lost', label: 'Stracone', value: ({ points }) => points.opponent, tone: 'lost', film: { action: 'lost', resultIds: [] } },
       {
         kind: 'number',
@@ -178,7 +178,7 @@ export const sections: Section[] = [
     ],
     rules: [
       { name: 'Zdobyte', text: 'punkty z ataku + asy + punkty blokiem' },
-      { name: 'BP', text: 'punkty zdobyte w akcjach, w których zagrywała nasza drużyna' },
+      { name: 'Breakpoint', text: 'punkty zdobyte w akcjach, w których zagrywała nasza drużyna' },
       { name: 'Stracone', text: 'błędy we wszystkich elementach + zablokowane ataki' },
       { name: 'Ratio', text: 'zdobyte − stracone' },
     ],
