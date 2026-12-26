@@ -888,6 +888,13 @@ Statystyki zaawansowane (wskaźniki i zasady zatwierdzone przez autora 26.12.202
 
 Osobny moduł w menu, dla wybranych meczów jednej drużyny. Trzy widoki: zawodnik (otwiera się pierwszy), porównanie zawodników i drużyna. Bez logowania działa dla bieżącego meczu z przeglądarki. Wskaźniki są wzorowane na protokole TAURON Ligi mężczyzn. Oglądający z linkiem zobaczą ten moduł w ostatnim kroku, po sprawdzeniu przez autora.
 
+Wygląd zaakceptowany przez autora 26.12.2026:
+
+- sekcje: Podsumowanie, Zagrywka, Przyjęcie, Rozegranie, Atak, Obrona i Blok; widać jedną naraz, tak samo w każdym z trzech widoków;
+- w każdej sekcji jest legenda "Jak to liczymy" z jej wzorami; można ją ukryć;
+- admin i statystyk otwierają moduł z menu albo przyciskiem przy meczu w "Przeglądzie meczów";
+- oglądający ma pod linkiem dwie zakładki: "Mecze" (pierwsza) i "Statystyki zaawansowane" ze wszystkich udostępnionych meczów; przycisk "Statystyki zaawansowane tego meczu" otwiera drugą zakładkę z wybranym tylko tym meczem; ukryty zawodnik jest w niej bez nazwiska i numeru.
+
 Wskaźnik zawodnika| Wzór
 Punkty zdobyte| punkty z ataku + asy + punkty blokiem
 Punkty przy własnej zagrywce (BP)| jw., tylko w akcjach, w których zagrywa nasza drużyna
@@ -913,7 +920,10 @@ Side-out po złym przyjęciu| akcje wygrane po przyjęciu negatywnym / wszystkie
 
 - side-out i własną zagrywkę pokazujemy też w każdej rotacji;
 - procent widać od pierwszej próby, zawsze z liczbami, np. "100% (1/1)"; przy zerze prób jest kreska;
-- akcja bez punktu i korekty ręczne nie wchodzą do side-outu ani własnej zagrywki, a ekran pokazuje, ile ich było.
+- akcja bez punktu i korekty ręczne nie wchodzą do side-outu ani własnej zagrywki, a ekran pokazuje, ile ich było;
+- przy podwójnym punkcie w akcji o jej wygraniu decyduje pierwszy, a liczbę kolejnych ekran pokazuje osobno;
+- zdarzenia po punkcie w tej samej akcji należą już do następnej wymiany, której początku nie zapisano: zagrywa w niej zdobywca punktu;
+- set bez żadnej akcji nie jest rozegrany.
 
 Atak po przyjęciu. Każdy atak należy do jednej grupy:
 
@@ -927,7 +937,7 @@ Strefa ataku. Miejsce w ustawieniu mówi tylko, czy zawodnik jest z przodu, czy 
 
 - z przodu: przyjmujący 4, środkowy 3, atakujący 2, rozgrywający 2; z tyłu: przyjmujący 6, atakujący 1;
 - wyjątek: gdy przyjmujemy, a atakujący stoi w strefie 4 (rozgrywający w strefie 1), atakujący atakuje z 4, a przyjmujący z przodu z 2, przez całą akcję i w każdej akcji aż do przejścia; przy naszej zagrywce atakujący atakuje z 2;
-- do potwierdzenia: wyjątek można wyłączyć wyborem "Atakujący przy przyjęciu w P1": "zostaje na lewej" (domyślnie) albo "przebiega na prawą"; wybiera się go tak jak system gry (9.9): w meczu, z możliwością zmiany w secie, a nie przy każdej akcji;
+- wyjątek można wyłączyć wyborem "Atakujący przy przyjęciu w P1": "zostaje na lewej" (domyślnie) albo "przebiega na prawą"; wybiera się go tak jak system gry (9.9): w meczu, z możliwością zmiany w secie, a nie przy każdej akcji;
 - strefę pojedynczego ataku można zmienić ręcznie; wybór ma być mały i nie może dodawać kliknięć do zwykłej rejestracji, a ręczna zmiana nie zależy od późniejszych przeliczeń;
 - libero, środkowy z tyłu, rozgrywający z tyłu oraz atak bez ustawienia lub roli mają strefę "Nieznana"; ich liczba stoi obok boiska;
 - heatmapa pokazuje punkty, stracone, próby, skuteczność albo efektywność w strefach, z filtrem zawodnika, rotacji i ataku po przyjęciu; na początek tylko atak.
