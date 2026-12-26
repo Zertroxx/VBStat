@@ -1,0 +1,288 @@
+/* Statystyki zaawansowane */
+
+/* Drużyna i mecze, z których liczymy */
+.adv-source,
+.adv-filters,
+.adv-source label,
+.adv-heading,
+.adv-heading > div,
+.adv-heading label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adv-source,
+.adv-filters {
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  margin-bottom: 10px;
+}
+
+.adv-source label,
+.adv-heading label {
+  color: #b7c4d6;
+  font-size: 14px;
+}
+
+.adv-source select,
+.adv-heading select {
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid #40516a;
+  border-radius: 8px;
+  background: #202d3f;
+  color: #ffffff;
+  font-size: 14px;
+}
+
+.adv-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.adv-choices .choice-button {
+  padding: 4px 14px;
+}
+
+/* Rodzaje akcji: jedna sekcja naraz */
+.adv-sections {
+  margin-bottom: 12px;
+  padding: 8px;
+  border-radius: 12px;
+  background: #191e26;
+}
+
+/* Liczby, a obok legenda. Na wąskim ekranie legenda jest pod spodem. */
+.adv-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.adv-layout > main {
+  display: flex;
+  flex: 999 1 600px;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.adv-layout > .adv-legend {
+  flex: 1 1 290px;
+  border-color: #35465c;
+  background: #15202e;
+}
+
+/* Kto, jego role i wybór innej osoby */
+.adv-heading {
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-bottom: 10px;
+}
+
+.adv-heading h2 {
+  font-size: 20px;
+}
+
+.adv-heading > span {
+  color: #a9b6c8;
+  font-size: 14px;
+}
+
+.adv-heading > div,
+.adv-heading > label {
+  gap: 6px;
+  margin-left: auto;
+}
+
+.adv-heading .choice-button {
+  min-width: 38px;
+}
+
+/* Najważniejsze wskaźniki sekcji */
+.adv-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.adv-tiles > div {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #202d3f;
+}
+
+.adv-tiles dt {
+  color: #b7c4d6;
+  font-size: 13px;
+}
+
+.adv-tiles dd {
+  margin: 4px 0 0;
+}
+
+.adv-tiles strong {
+  display: block;
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+}
+
+.adv-tiles small {
+  display: block;
+  min-height: 17px;
+  margin-top: 2px;
+  color: #a9b6c8;
+  font-size: 13px;
+}
+
+/* Liczby pod procentem i data pod przeciwnikiem */
+.adv-layout .stats-table {
+  margin-top: 6px;
+}
+
+.adv-layout .stats-table th,
+.adv-layout .stats-table td {
+  white-space: nowrap;
+}
+
+.adv-layout .stats-table small {
+  display: block;
+  line-height: 1.2;
+  color: #a9b6c8;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.adv-layout .stats-table button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.adv-layout .stats-table button:hover {
+  text-decoration: underline;
+}
+
+/* „Jak to liczymy” */
+.adv-legend > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.adv-legend h2 {
+  font-size: 17px;
+}
+
+.adv-legend .link-button {
+  margin: 0;
+}
+
+.adv-legend dl {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin: 12px 0 0;
+}
+
+.adv-legend dt {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.adv-legend dd {
+  margin: 3px 0 0;
+  color: #c3cedd;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.adv-legend > p {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid #35465c;
+  color: #a9b6c8;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Wybór meczów */
+.stat-picker {
+  max-width: 720px;
+  margin-bottom: 12px;
+  border-color: #58a6ff;
+}
+
+.stat-picker-quick,
+.stat-picker-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.stat-picker-quick .choice-button {
+  padding: 4px 14px;
+}
+
+.stat-picker-quick label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #b7c4d6;
+  font-size: 13px;
+}
+
+.stat-picker-quick input {
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid #4a5f7c;
+  border-radius: 7px;
+  background: #101822;
+  color: #edf0f5;
+  color-scheme: dark;
+}
+
+/* Długa lista przewija się sama, więc przycisk „Pokaż” jest zawsze blisko */
+.stat-picker-list {
+  max-height: 336px;
+  margin: 10px 0;
+  overflow-y: auto;
+}
+
+.stat-picker-list label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 4px;
+  border-bottom: 1px solid #2b394c;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.stat-picker-list input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #58a6ff;
+}
+
+.stat-picker-list small {
+  display: block;
+  color: #a9b6c8;
+  font-size: 12px;
+}
+
+.stat-picker-result {
+  margin-left: auto;
+  color: #b7c4d6;
+}
