@@ -1,12 +1,14 @@
 import { Fragment, useMemo, useRef, useState } from 'react';
 import { actionTypes } from '../data/mockData';
 import { filmSets, inScope, matchesFilter, specialFilters } from '../domain/filmFilter';
+import type { SettingFilter } from '../domain/settingSpread';
 import type { ActionFilter, FilmFilter, FilmSet, PersonFilter } from '../domain/filmFilter';
 import type { GameEvent, Match } from '../types';
 import { describeEvent, formatActions, formatDate, formatScore, formatTime } from '../utils/eventDisplay';
 import type { Id } from '../utils/ids';
 import { playerNames } from '../utils/playerNames';
 import { isWatchable } from '../utils/film';
+import { settingTitle } from '../utils/statSections';
 import type { VideoController } from '../video/videoController';
 import SetChart from './SetChart';
 import YouTubePlayer from './YouTubePlayer';
@@ -41,6 +43,8 @@ function FilmView({ matches, hiddenPlayers, start }: FilmViewProps) {
   const [person, setPerson] = useState<PersonFilter>(start?.person ?? null);
   const [action, setAction] = useState<ActionFilter>(start?.action ?? null);
   const [resultIds, setResultIds] = useState<string[]>(start?.resultIds ?? []);
+  // Pochodzi tylko z rozkładu wystaw. Można go zdjąć, ale nie ustawić.
+  const [setting, setSetting] = useState<SettingFilter | null>(start?.setting ?? null);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [playedId, setPlayedId] = useState<Id | null>(null);
   // Akcja pokazana z wykresu: podświetlona na liście, ale film jej nie gra.
@@ -102,6 +106,7 @@ function FilmView({ matches, hiddenPlayers, start }: FilmViewProps) {
               person,
               action,
               resultIds,
+              setting,
             })
         );
         return events.length > 0 ? [{ rally, events }] : [];
@@ -115,6 +120,8 @@ function FilmView({ matches, hiddenPlayers, start }: FilmViewProps) {
     .filter(({ id }) => resultIds.includes(id))
     .map((item) => item.label)
     .join(' + ');
+  const settingLabel =
+    setting && settingTitle(setting, setting.playerId === null ? 'każdego' : label(setting.playerId));
   // Do „Poprzedniej” i „Następnej”: tylko akcje z listy, które mają film.
   const listed = shown.flatMap(({ rallies, recordings }) =>
     rallies.flatMap(({ events }) => events.map((event) => ({ event, recordings })))
@@ -204,6 +211,7 @@ function FilmView({ matches, hiddenPlayers, start }: FilmViewProps) {
     specialFilters.find(({ id }) => id === action)?.label,
     actionTypes.find(({ id }) => id === action)?.label,
     resultLabel,
+    settingLabel,
     onlyFavorites && 'Wyróżnione',
   ].filter(Boolean);
 
@@ -334,6 +342,7 @@ function FilmView({ matches, hiddenPlayers, start }: FilmViewProps) {
               onChange={(e) => {
                 setAction((e.target.value || null) as ActionFilter);
                 setResultIds([]);
+                setSetting(null);
               }}
             >
               <option value="">Każdy rodzaj akcji</option>
@@ -363,6 +372,15 @@ function FilmView({ matches, hiddenPlayers, start }: FilmViewProps) {
                 </option>
               ))}
             </select>
+            {settingLabel && (
+              <button
+                className="choice-button selected film-setting"
+                aria-label={`Usuń filtr: ${settingLabel}`}
+                onClick={() => setSetting(null)}
+              >
+                {settingLabel} <span aria-hidden="true">✕</span>
+              </button>
+            )}
             <button
               className={`choice-button ${onlyFavorites ? 'selected' : ''}`}
               aria-pressed={onlyFavorites}
@@ -380,6 +398,7 @@ function FilmView({ matches, hiddenPlayers, start }: FilmViewProps) {
                 setPerson(null);
                 setAction(null);
                 setResultIds([]);
+                setSetting(null);
                 setOnlyFavorites(false);
               }}
             >

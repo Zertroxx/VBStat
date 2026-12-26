@@ -27,6 +27,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `domain/setOperations.ts`: wszystkie operacje na secie i cofanie.
 - `domain/matchStats.ts`: liczby do statystyk z wybranych setów.
 - `domain/advancedStats.ts`: liczby do statystyk zaawansowanych z wybranych meczów.
+- `domain/settingSpread.ts`: rozkład wystaw, czyli które wystawy należą do danej liczby.
 - `domain/statFormulas.ts`: wzory, procenty i średnie statystyk zaawansowanych.
 - `utils/statSections.ts`: sekcje statystyk zaawansowanych, ich wskaźniki i legendy.
 - `app/useStatMatches.ts`: pobieranie pełnych meczów do statystyk zaawansowanych.
@@ -161,7 +162,7 @@ Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na
 - Wylogowanie wysyła ostatnie zmiany i uprzedza, gdy coś zostało niewysłane (10.4).
 - Menu główne z modułami; „Wstecz” w przeglądarce, odświeżanie bez utraty miejsca, film zatrzymany po wyjściu z meczu (4.3).
 - Statystyki bieżącego meczu lub jednego seta: podsumowanie, tabela każdego elementu, punkty w rotacjach i pochodzenie wyniku. Same liczby, bez procentów (11.1).
-- Statystyki zaawansowane: zawodnik, porównanie i drużyna w sekcjach według rodzaju akcji, z legendą wzorów; wiele meczów, suma i średnie, atak po przyjęciu, strefy ataku na boisku z porównaniem zawodników w klikniętej strefie, karty elementów w podsumowaniu, side-out w rotacjach (11.1).
+- Statystyki zaawansowane: zawodnik, porównanie i drużyna w sekcjach według rodzaju akcji, z legendą wzorów; wiele meczów, suma i średnie, atak po przyjęciu, strefy ataku na boisku z porównaniem zawodników w klikniętej strefie, karty elementów w podsumowaniu, rozkład wystaw (do kogo, w jakiej sytuacji i rotacji), side-out w rotacjach (11.1).
 - Strefa ataku: automatyczna z roli i ustawienia, z ręczną zmianą przy zapisie i wyborem strony atakującego przy przyjęciu w P1 (11.1).
 - Nowy mecz z drużyną, datą i składem z dnia meczu oraz ekran „Dane meczu” z pytaniem przed zastąpieniem meczu (4.4).
 - Ekran drużyn i zawodników: kilka drużyn, numery i okresy osobno w każdej, archiwizacja, usuwanie pomyłek, ostrzeżenie o powtórzonym numerze i pytanie o tę samą osobę (4.2).
@@ -286,6 +287,7 @@ Dotyczy tylko wersji uruchomionej na własnym komputerze (`npm run dev`).
 - Tabele pokazują tylko osoby z zapisanym zdarzeniem. W statystykach zaawansowanych są też osoby, które grały bez zapisanego zdarzenia, oraz liczba rozegranych setów. Dokładnego czasu gry nie da się policzyć.
 - Punkty z seta bez konfiguracji nie mają rotacji i trafiają do wiersza „Nieznana”.
 - Zagrywka ma tylko trzy wyniki, więc nie widać, jak bardzo utrudniła przyjęcie.
+- Rozkład wystaw obejmuje tylko wystawy, po których zaraz zapisano nasz atak. W jednym meczu na rotację i sytuację przypada zwykle po kilka wystaw, więc udział w rotacjach nabiera sensu dopiero przy kilku meczach.
 
 Czego nie da się policzyć z zapisywanych danych (26.12.2026). Na razie niczego z tej listy nie dopisujemy do rejestrowania, żeby go nie spowalniać:
 - skuteczność bloku: „Bez efektu” nie odróżnia bloku ominiętego od autu po bloku;

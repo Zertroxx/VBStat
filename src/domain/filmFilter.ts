@@ -7,6 +7,8 @@ import { rallyParts } from './advancedStats';
 import type { RallyPart } from './advancedStats';
 import { replaySet } from './replay';
 import type { SetReplay } from './replay';
+import { matchesSetting } from './settingSpread';
+import type { SettingFilter } from './settingSpread';
 
 // To, czego nie widać po samym rodzaju i wyniku.
 export const specialFilters = [
@@ -29,15 +31,22 @@ export interface FilmFilter {
   person: PersonFilter;
   action: ActionFilter;
   resultIds: string[]; // puste: każdy wynik
+  setting?: SettingFilter | null; // tylko wystawy z rozkładu; null: bez tego ograniczenia
 }
 
 export function matchesFilter(
   event: GameEvent,
   { replay, parts }: Pick<FilmSet, 'replay' | 'parts'>,
-  { person, action, resultIds }: Pick<FilmFilter, 'person' | 'action' | 'resultIds'>
+  { person, action, resultIds, setting }: Omit<FilmFilter, 'scopeId'>
 ): boolean {
   if (person !== null) {
     if (event.kind !== 'event' || (person !== 'ours' && event.playerId !== person)) {
+      return false;
+    }
+  }
+  if (setting) {
+    const target = parts.get(event.id)?.settingTarget;
+    if (!target || !matchesSetting(target, setting)) {
       return false;
     }
   }

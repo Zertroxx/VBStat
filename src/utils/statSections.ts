@@ -21,6 +21,7 @@ import {
   settingAccuracy,
 } from '../domain/statFormulas';
 import type { StatMode } from '../domain/statFormulas';
+import type { SettingFilter, SettingSituation } from '../domain/settingSpread';
 
 type Tone = 'won' | 'lost';
 
@@ -261,7 +262,17 @@ export const sections: Section[] = [
       { name: 'Dokładność', text: 'pozytywne / (pozytywne + negatywne + błędy)' },
       {
         name: 'Sytuacyjne',
-        text: 'wystawy trudnych lub przypadkowych piłek. Nie liczą się do dokładności.',
+        text: 'wystawy trudnych lub przypadkowych piłek. Nie liczą się do dokładności. W rozkładzie są też w swojej sytuacji, np. po złym przyjęciu, dlatego liczby na przyciskach nie sumują się do „Wszystkie”.',
+      },
+      { name: 'Do kogo poszła wystawa', text: 'do osoby, która zaatakowała zaraz po niej' },
+      { name: 'Udział', text: 'wystawy do zawodnika / wszystkie wystawy, po których był atak' },
+      {
+        name: 'Skut. ataku',
+        text: 'punkty / ataki, ten sam wzór co w „Ataku”. Tutaj liczą się ataki po wystawie, a w „Ataku” także te bez zapisanej wystawy.',
+      },
+      {
+        name: 'Po dobrym i złym przyjęciu, kontratak',
+        text: 'ten sam podział co w „Ataku”: pierwszy atak po przyjęciu albo każdy późniejszy i ataki przy naszej zagrywce',
       },
     ],
   },
@@ -489,6 +500,25 @@ export const attackPhases: { id: AttackPhase; label: string }[] = [
   { id: 'counter', label: 'Kontratak' },
   { id: 'unknown', label: 'Bez zapisanego przyjęcia' }, // tylko gdy są takie ataki
 ];
+
+export const settingSituations: { id: SettingSituation; label: string }[] = [
+  ...attackPhases,
+  { id: 'situational', label: 'Sytuacyjne' },
+];
+
+// Np. "do #4 Bartek, P4, po złym przyjęciu".
+export function settingTitle(
+  { situation, rotation }: SettingFilter,
+  target: string // do kogo
+): string {
+  return [
+    `do ${target}`,
+    rotation !== 'any' && (rotation === null ? 'nieznana rotacja' : `P${rotation}`),
+    settingSituations.find(({ id }) => id === situation)?.label.toLowerCase(),
+  ]
+    .filter(Boolean)
+    .join(', ');
+}
 
 export const statModes: { id: StatMode; label: string; rule: string }[] = [
   { id: 'total', label: 'Suma', rule: 'Pozostałe liczby to suma z wybranych meczów.' },

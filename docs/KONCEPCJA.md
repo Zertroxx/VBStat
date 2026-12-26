@@ -951,6 +951,16 @@ Strefa ataku. Miejsce w ustawieniu mówi tylko, czy zawodnik jest z przodu, czy 
 - libero, środkowy z tyłu, rozgrywający z tyłu oraz atak bez ustawienia lub roli mają strefę "Nieznana"; ich liczba stoi obok boiska;
 - heatmapa pokazuje punkty, stracone, próby, skuteczność albo efektywność w strefach, z filtrem zawodnika, rotacji i ataku po przyjęciu (kliknięcie wiersza tabeli); na początek tylko atak.
 
+Rozkład wystaw (zasady i projekt zaakceptowane przez autora 26.12.2026: https://claude.ai/artifact/GLJKBokPDgL1QThU3bNZk2). Sekcja "Rozegranie", widoki "Drużyna" (wszystkie wystawy) i "Zawodnik" (tylko jego):
+
+- wystawa poszła do osoby, która zaatakowała zaraz po niej; nie wymaga to żadnego dodatkowego klikania i działa też dla starszych meczów;
+- pierwsza tabela pokazuje, do kogo idą piłki: wystawy, udział, asysty i skuteczność ataku; druga udział w każdej rotacji, z zawodnikami w wierszach i P1-P6 w kolumnach, żeby przy większym składzie przewijać w dół, a nie w bok;
+- obie tabele zmienia wybór sytuacji: wszystkie, po dobrym przyjęciu, po złym przyjęciu, kontratak (ten sam podział co w ataku) i sytuacyjne;
+- wystawa sytuacyjna wlicza się do rozkładu i jest też w swojej sytuacji, np. po złym przyjęciu, więc liczby na przyciskach nie sumują się do "Wszystkie";
+- skuteczność ma ten sam wzór co w ataku, ale obejmuje tylko ataki po wystawie; pod tabelą drużyny jest liczba ataków bez zapisanej wystawy i skuteczność razem z nimi, zawsze równa tej z zakładki "Atak";
+- wystawy bez zapisanego ataku i błędy rozegrania są poza rozkładem, a ich liczby są pod tabelą;
+- liczbę wystaw można zaznaczyć i obejrzeć (11.4); na filmie ten wybór jest osobnym filtrem, który można zdjąć.
+
 Wiele meczów. Do wyboru są trzy układy:
 
 - suma, średnia na mecz i średnia na set;
