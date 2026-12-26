@@ -5,7 +5,7 @@ import type { Rotation } from '../types';
 import type { Id } from './ids';
 import type { AttackPhase } from '../domain/advancedStats';
 import type { FilmFilter } from '../domain/filmFilter';
-import { sections } from './statSections';
+import { findMetric } from './statSections';
 import type { SectionId, ZoneMetric } from './statSections';
 
 export type StatView = 'player' | 'compare' | 'team';
@@ -30,6 +30,7 @@ export interface StatViewState {
   attackPhase: AttackPhase | null;
   attackRotation: Rotation | null;
   zoneMetric: ZoneMetric;
+  zone: Rotation | null; // kliknięta strefa: porównanie zawodników
   chosen: StatChoice | null;
 }
 
@@ -44,14 +45,13 @@ export const FIRST_VIEW: StatViewState = {
   attackPhase: null,
   attackRotation: null,
   zoneMetric: 'points',
+  zone: null,
   chosen: null,
 };
 
 // Czego dotyczy zaznaczona liczba, zapisane jako filtr ekranu filmu.
 export function choiceFilter({ metricId, playerId, matchId }: StatChoice, sectionId: SectionId): FilmFilter | null {
-  const film = sections
-    .find(({ id }) => id === sectionId)
-    ?.metrics.find(({ id }) => id === metricId)?.film;
+  const film = findMetric(sectionId, metricId)?.film;
   if (!film) {
     return null;
   }

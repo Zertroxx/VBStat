@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import type { ReactNode } from 'react';
-import { actionTypes } from '../data/mockData';
 import { playerRoles, roleLabel } from '../data/roles';
 import type { PlayerRole } from '../data/roles';
 import { computeAdvancedStats } from '../domain/advancedStats';
@@ -14,8 +13,10 @@ import { isWatchable } from '../utils/film';
 import type { Id } from '../utils/ids';
 import {
   attackPhases,
+  compareColumns,
   filmCount,
   metricOrder,
+  metricTitle,
   sections,
   showAttackEfficiency,
   showMetric,
@@ -28,6 +29,8 @@ import type { Metric, Section, Shown } from '../utils/statSections';
 import { choiceFilter } from '../utils/statView';
 import type { StatChoice, StatView, StatViewState } from '../utils/statView';
 import AttackMap from './AttackMap';
+import SummaryCards from './SummaryCards';
+import ZoneComparison from './ZoneComparison';
 
 const VIEWS: { id: StatView; label: string }[] = [
   { id: 'team', label: 'Drużyna' },
@@ -59,7 +62,7 @@ function findPlayers(matches: Match[], stats: AdvancedStats, hidden: Id[]): Play
     .toSorted((a, b) => a.number - b.number || a.name.localeCompare(b.name, 'pl'));
 }
 
-const playerTitle = ({ number, name }: PlayerInfo) => (number === NO_NUMBER ? name : `${number} ${name}`);
+const playerTitle = ({ number, name }: PlayerInfo) => (number === NO_NUMBER ? name : `#${number} ${name}`);
 
 function Choices<T extends string>({
   label,
@@ -109,14 +112,20 @@ function PickButton({ pick, children }: { pick: Pick; children: ReactNode }) {
   );
 }
 
-function ValueCell({ text, detail, tone, pick = null }: Shown & { pick?: Pick | null }) {
+function ValueCell({
+  text,
+  detail,
+  tone,
+  pick = null,
+  isBest = false,
+}: Shown & { pick?: Pick | null; isBest?: boolean }) {
   const content = (
     <>
       {text}
       {detail && <small>{detail}</small>}
     </>
   );
-  return <td className={tone}>{pick ? <PickButton pick={pick}>{content}</PickButton> : content}</td>;
+  return <td className={isBest ? 'best' : tone}>{pick ? <PickButton pick={pick}>{content}</PickButton> : content}</td>;
 }
 
 function Tiles({ items }: { items: (Shown & { label: string; pick?: Pick | null })[] }) {
@@ -238,41 +247,6 @@ function AttackPhases({
   );
 }
 
-function PointSources({ line, mode }: { line: AdvancedLine; mode: StatMode }) {
-  return (
-    <section className="team-panel" aria-label="Skąd punkty">
-      <h2>Skąd punkty</h2>
-      <div className="stats-scroll">
-        <table className="stats-table">
-          <thead>
-            <tr>
-              <th scope="col">Element</th>
-              <th scope="col">Zdobyte</th>
-              <th scope="col">Stracone</th>
-            </tr>
-          </thead>
-          <tbody>
-            {actionTypes.map(({ id, label }) => {
-              const { us, opponent } = actionPoints(line, id);
-              return (
-                <tr key={id}>
-                  <th scope="row">{label}</th>
-                  <td className={us > 0 ? 'won' : 'none'}>
-                    {us > 0 ? showNumber(us, mode, line) : '–'}
-                  </td>
-                  <td className={opponent > 0 ? 'lost' : 'none'}>
-                    {opponent > 0 ? showNumber(opponent, mode, line) : '–'}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
-}
-
 function RotationRatios({ stats }: { stats: AdvancedStats }) {
   const { us, opponent } = stats.corrections;
   const omitted = [
@@ -380,7 +354,8 @@ function AdvancedStatsView({
     change({ sorting: { metricId, isAscending } });
   }
 
-  const sortMetric = metrics.find(({ id }) => id === sorting?.metricId);
+  const columns = compareColumns(section);
+  const sortMetric = columns.find(({ id }) => id === sorting?.metricId);
   const rows = players
     .map((info) => ({ info, line: stats.players.get(info.id)! }))
     .filter((row) => role === null || row.line.roles.includes(role));
@@ -393,6 +368,27 @@ function AdvancedStatsView({
       return sorting!.isAscending ? first - second : second - first;
     });
   }
+
+  // Najlepszy wynik w kolumnie podsumowania. Przy straconych punktach nie ma czego chwalić.
+  const best = new Map(
+    sectionId === 'summary'
+      ? columns
+          .filter(({ id }) => id !== 'lost')
+          .map(({ id }, index, list) => [
+            id,
+            Math.max(0, ...rows.map((row) => metricOrder(list[index], row.line, mode) ?? 0)),
+          ])
+      : []
+  );
+  const isBest = (metric: Metric, metricLine: AdvancedLine) => {
+    const highest = best.get(metric.id) ?? 0;
+    return highest > 0 && metricOrder(metric, metricLine, mode) === highest;
+  };
+  const people = players.map((info) => ({
+    id: info.id,
+    title: playerTitle(info),
+    line: stats.players.get(info.id)!,
+  }));
 
   function pickOf(
     metric: Metric,
@@ -415,7 +411,7 @@ function AdvancedStatsView({
       chosen.matchId === choice.matchId;
     const place = match ? `, ${match.opponent ?? 'Bez przeciwnika'}` : '';
     return {
-      name: `Zaznacz: ${metric.label}, ${owner ? playerTitle(owner) : 'cała drużyna'}${place}, ${showMetric(metric, metricLine, mode).text}`,
+      name: `Zaznacz: ${metric.id.includes('.') ? metricTitle(sectionId, metric.id) : metric.label}, ${owner ? playerTitle(owner) : 'cała drużyna'}${place}, ${showMetric(metric, metricLine, mode).text}`,
       isChosen,
       onPick: () => change({ chosen: isChosen ? null : choice }),
     };
@@ -423,6 +419,13 @@ function AdvancedStatsView({
 
   const owner = view === 'team' ? null : player;
   const pickHint = 'Kliknij liczbę, żeby ją zaznaczyć. Film otworzy dopiero przycisk na dole.';
+
+  // Punkty spoza kart elementów, np. błąd rotacji.
+  function otherPoints(metricId: string): string {
+    const { us, opponent } = actionPoints(line, 'other');
+    const count = metricId === 'won' ? us : metricId === 'lost' ? opponent : 0;
+    return count > 0 ? `w tym inne: ${showNumber(count, mode, line)}` : '';
+  }
 
   const details = (
     <>
@@ -468,14 +471,15 @@ function AdvancedStatsView({
         {onFilm && <p className="team-hint">{pickHint}</p>}
         <Tiles
           items={[
-            ...(view === 'team'
-              ? teamRatios(sectionId, stats).map(({ label, ratio }) => ({ label, ...showRatio(ratio) }))
-              : []),
             ...metrics.map((metric) => ({
               label: metric.label,
               ...showMetric(metric, line, mode),
+              ...(sectionId === 'summary' ? { detail: otherPoints(metric.id) } : {}),
               pick: pickOf(metric, line, owner, null),
             })),
+            ...(view === 'team'
+              ? teamRatios(sectionId, stats).map(({ label, ratio }) => ({ label, ...showRatio(ratio) }))
+              : []),
           ]}
         />
       </section>
@@ -487,10 +491,33 @@ function AdvancedStatsView({
             chosen={state.attackPhase}
             onChoose={(phase) => change({ attackPhase: phase })}
           />
-          <AttackMap line={line} state={state} onChange={change} />
+          <AttackMap line={line} team={stats.team} state={state} onChange={change} />
+          {state.zone !== null && (
+            <ZoneComparison
+              zone={state.zone}
+              people={people}
+              team={stats.team}
+              playerId={owner?.id ?? null}
+              state={state}
+              onClose={() => change({ zone: null })}
+            />
+          )}
         </div>
       )}
-      {sectionId === 'summary' && <PointSources line={line} mode={mode} />}
+      {sectionId === 'summary' && (
+        <SummaryCards
+          line={line}
+          team={stats.team}
+          people={people}
+          isTeam={view === 'team'}
+          mode={mode}
+          renderValue={(metric, content) => {
+            const pick = pickOf(metric, line, owner, null);
+            return pick ? <PickButton pick={pick}>{content}</PickButton> : content;
+          }}
+          onOpen={(id) => change({ sectionId: id, sorting: null })}
+        />
+      )}
       {sectionId === 'summary' && view === 'team' && <RotationRatios stats={stats} />}
       <section className="team-panel" aria-label="Mecz po meczu">
         <h2>Mecz po meczu</h2>
@@ -556,6 +583,7 @@ function AdvancedStatsView({
       </div>
       <p className="team-hint">
         Kliknij nagłówek kolumny, żeby posortować, albo zawodnika, żeby zobaczyć jego szczegóły.
+        {sectionId === 'summary' && ' Najlepszy wynik w kolumnie jest wyróżniony.'}
         {onFilm && ` ${pickHint}`}
       </p>
       <div className="stats-scroll">
@@ -563,7 +591,7 @@ function AdvancedStatsView({
           <thead>
             <tr>
               <th scope="col">Zawodnik</th>
-              {metrics.map(({ id, label }) => {
+              {columns.map(({ id, label }) => {
                 const isSorted = sorting?.metricId === id;
                 const direction = sorting?.isAscending ? 'ascending' : 'descending';
                 return (
@@ -588,11 +616,12 @@ function AdvancedStatsView({
                   </button>
                   <small>{playerLine.roles.map(roleLabel).join(', ')}</small>
                 </th>
-                {metrics.map((metric) => (
+                {columns.map((metric) => (
                   <ValueCell
                     key={metric.id}
                     {...showMetric(metric, playerLine, mode)}
                     pick={pickOf(metric, playerLine, info, null)}
+                    isBest={isBest(metric, playerLine)}
                   />
                 ))}
               </tr>
@@ -601,7 +630,7 @@ function AdvancedStatsView({
           <tfoot>
             <tr>
               <th scope="row">Cała drużyna</th>
-              {metrics.map((metric) => (
+              {columns.map((metric) => (
                 <ValueCell
                   key={metric.id}
                   {...showMetric(metric, stats.team, mode)}
@@ -625,7 +654,7 @@ function AdvancedStatsView({
     <section className="stat-bar" aria-label="Zaznaczona liczba">
       <p role="status">
         <strong>
-          {section.label}, {metrics.find(({ id }) => id === state.chosen?.metricId)?.label}:{' '}
+          {metricTitle(sectionId, state.chosen.metricId)}:{' '}
           {chosenPlayer ? playerTitle(chosenPlayer) : 'cała drużyna'}
         </strong>
         <span>

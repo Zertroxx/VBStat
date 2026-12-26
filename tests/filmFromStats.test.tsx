@@ -8,7 +8,7 @@ import { filmSets, findEvents } from '../src/domain/filmFilter';
 import { saveMatch } from '../src/storage/matchStorage';
 import type { GameEvent, Match, MatchSet } from '../src/types';
 import type { Id } from '../src/utils/ids';
-import { filmCount, sections } from '../src/utils/statSections';
+import { compareColumns, filmCount, sections, summaryCards } from '../src/utils/statSections';
 import { choiceFilter } from '../src/utils/statView';
 import type { SharedReader } from '../src/viewer/sharedReader';
 import TeamStats from '../src/viewer/TeamStats';
@@ -74,7 +74,10 @@ it('lista akcji ma tyle pozycji, ile wynosi każda liczba, którą można zaznac
     const stats = computeAdvancedStats([...chosen]);
     for (const [playerId, line] of [[null, stats.team] as const, ...stats.players]) {
       for (const section of sections) {
-        for (const metric of section.metrics.filter(({ film }) => film)) {
+        const borrowed =
+          section.id === 'summary' ? summaryCards.flatMap(({ main, rest }) => [main, ...rest]) : [];
+        const shown = [...section.metrics, ...borrowed, ...compareColumns(section)];
+        for (const metric of shown.filter(({ film }) => film)) {
           const filter = choiceFilter({ metricId: metric.id, playerId, matchId }, section.id)!;
           expect(findEvents(sets, filter), `${section.id}.${metric.id}.${playerId}`).toHaveLength(
             filmCount(metric, line)

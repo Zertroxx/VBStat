@@ -275,7 +275,7 @@ function MatchStatsView({ match, isVisible = true, viewer = null }: MatchStatsVi
                   {rows.map(({ id, line, number, name, details }) => (
                     <tr key={id}>
                       <th scope="row">
-                        {!isByRole && <span className="stats-number">{number}</span>}
+                        {!isByRole && <span className="stats-number">{number !== undefined && `#${number}`}</span>}
                         <span className="stats-name">
                           {name}
                           {details.length > 0 && (

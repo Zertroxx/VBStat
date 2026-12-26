@@ -227,7 +227,7 @@ describe('ekran', () => {
     click(/Statystyki podstawowe/);
     const table = () => within(screen.getByRole('region', { name: 'Zawodnicy' }));
     const names = () => table().getAllByRole('rowheader').map((item) => item.textContent);
-    expect(names()).toEqual(expect.arrayContaining(['16Marek S.Rozgrywający', '9Michał P.Przyjmujący', 'Drużyna', 'Razem']));
+    expect(names()).toEqual(expect.arrayContaining(['#16Marek S.Rozgrywający', '#9Michał P.Przyjmujący', 'Drużyna', 'Razem']));
     click('Role');
     expect(names()).toEqual([
       'RozgrywającyMarek S.', 'PrzyjmującyMichał P.', expect.stringMatching(/^Bez roli/), 'Drużyna', 'Razem',
