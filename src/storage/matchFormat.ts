@@ -40,7 +40,8 @@ import type {
 // Wersja 9: system gry w meczu i w konfiguracji seta.
 // Wersja 10: role zawodników wybrane w secie.
 // Wersja 11: zmiany zawodników w historii.
-export const FORMAT_VERSION = 11;
+// Wersja 12: strefa ataku wybrana ręcznie i strona atakującego przy przyjęciu w P1.
+export const FORMAT_VERSION = 12;
 
 type JsonObject = Record<string, unknown>;
 
@@ -290,6 +291,8 @@ const migrations: Record<number, (match: JsonObject) => JsonObject> = {
   }),
   // Doszedł tylko nowy rodzaj wpisu, więc starszy mecz się nie zmienia.
   10: (match) => match,
+  // Nowe pola są opcjonalne: bez nich strefy są automatyczne, a atakujący zostaje na lewej.
+  11: (match) => match,
 };
 
 function isTeam(value: unknown): value is TeamSide {
@@ -298,6 +301,10 @@ function isTeam(value: unknown): value is TeamSide {
 
 function isGameSystem(value: unknown): value is GameSystem {
   return gameSystems.some(({ id }) => id === value);
+}
+
+function isFlag(value: unknown): boolean {
+  return value === undefined || typeof value === 'boolean';
 }
 
 function isRoleEntry([id, role]: [string, unknown]): boolean {
@@ -363,6 +370,7 @@ function isEntry(value: unknown): value is TimelineEntry {
         typeof value.actionId === 'string' &&
         typeof value.resultId === 'string' &&
         (typeof value.attackTypeId === 'string' || value.attackTypeId === null) &&
+        (value.attackZone === undefined || isRotation(value.attackZone)) &&
         typeof value.isFavorite === 'boolean'
       );
     case 'opponent':
@@ -391,7 +399,8 @@ function isConfig(value: unknown): value is SetConfig {
     !isObject(value) ||
     !isGameSystem(value.gameSystem) ||
     !isRotation(value.startRotation) ||
-    !isTeam(value.firstServe)
+    !isTeam(value.firstServe) ||
+    !isFlag(value.oppositeRunsRight)
   ) {
     return false;
   }
@@ -524,8 +533,18 @@ export function readMatch(raw: string): ReadResult {
   // Brak systemu znaczy wtedy to samo co w wersji 8 i nie jest uszkodzeniem.
   match = withGameSystems(match);
 
-  const { id, rulesVersion, team, date, opponent, gameSystem, players, sets, currentSetId } =
-    match;
+  const {
+    id,
+    rulesVersion,
+    team,
+    date,
+    opponent,
+    gameSystem,
+    oppositeRunsRight,
+    players,
+    sets,
+    currentSetId,
+  } = match;
   if (!Array.isArray(players) || !Array.isArray(sets)) {
     return { kind: 'unreadable' };
   }
@@ -558,6 +577,7 @@ export function readMatch(raw: string): ReadResult {
       date: dateOk ? date : null,
       opponent: opponentOk ? opponent : null,
       gameSystem: systemOk ? gameSystem : DEFAULT_GAME_SYSTEM,
+      ...(oppositeRunsRight === true && { oppositeRunsRight }),
       players: validPlayers,
       sets: validSets,
       currentSetId: validSets.some((set) => set.id === currentSetId)

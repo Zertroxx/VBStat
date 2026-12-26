@@ -1,7 +1,7 @@
 // Jedyne miejsce ze wzorami statystyk zaawansowanych (KONCEPCJA, punkt 11.1).
 import type { ActionId } from '../data/mockData';
 import type { Score } from '../types';
-import type { AdvancedLine, AttackCount, Ratio } from './advancedStats';
+import type { AdvancedLine, AttackCount, AttackRecord, Ratio } from './advancedStats';
 import { countAction } from './matchStats';
 import { scoringRules } from './scoring';
 
@@ -42,6 +42,14 @@ export function allAttacks({ attacks }: Pick<AdvancedLine, 'attacks'>): AttackCo
     points: sum.points + count.points,
     lost: sum.lost + count.lost,
   }));
+}
+
+export function countAttacks(attacks: AttackRecord[]): AttackCount {
+  return {
+    attempts: attacks.length,
+    points: attacks.filter(({ outcome }) => outcome === 'us').length,
+    lost: attacks.filter(({ outcome }) => outcome === 'opponent').length,
+  };
 }
 
 // Te same wzory dla wszystkich ataków i dla ataków po danym przyjęciu.

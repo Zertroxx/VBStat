@@ -12,6 +12,9 @@ export const OPPOSITE_ZONES: [Rotation, Rotation][] = [
   [3, 6],
 ];
 
+// Strefy w takim układzie, jak wyglądają na boisku (siatka u góry).
+export const COURT_ORDER: Rotation[] = [4, 3, 2, 5, 6, 1];
+
 export function lineupPlayers(lineup: Lineup): Id[] {
   return ROTATIONS.map((zone) => lineup[zone]);
 }

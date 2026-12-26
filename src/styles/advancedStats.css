@@ -26,7 +26,8 @@
 }
 
 .adv-source select,
-.adv-heading select {
+.adv-heading select,
+.adv-map-filters select {
   min-height: 38px;
   padding: 6px 10px;
   border: 1px solid #40516a;
@@ -285,4 +286,69 @@
 .stat-picker-result {
   margin-left: auto;
   color: #b7c4d6;
+}
+
+/* Atak po przyjęciu, a obok boisko ze strefami */
+.adv-attack {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: 12px;
+}
+
+.adv-attack .stats-table tr.selected {
+  background: #23466a;
+}
+
+.adv-map-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+.adv-attack .net-label {
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+
+.adv-map {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  margin: 0 0 8px;
+  padding: 2px;
+  background: #55769d;
+  list-style: none;
+}
+
+.adv-map li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 100px;
+  padding: 9px 6px;
+  background: color-mix(in srgb, #2e7dcd calc(var(--strength) * 62%), #17202c);
+  text-align: center;
+}
+
+/* Stracone punkty i ujemna efektywność */
+.adv-map li.bad {
+  background: color-mix(in srgb, #b8691c calc(var(--strength) * 70%), #17202c);
+}
+
+.adv-map span {
+  color: #dce6f3;
+  font-size: 12px;
+}
+
+.adv-map strong {
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.adv-map small {
+  color: #edf0f5;
+  font-size: 12px;
 }

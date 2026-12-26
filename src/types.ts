@@ -35,6 +35,7 @@ export interface SetConfig {
   firstServe: TeamSide; // 'us': zaczynamy zagrywką, 'opponent': przyjęciem
   lineup: Lineup | null; // null: ustawienia nie podano
   libero: LiberoSetup | null;
+  oppositeRunsRight?: boolean; // jak w Match, ale dla tego seta
 }
 
 // --- Nagrania ---
@@ -70,6 +71,8 @@ export interface VolleyballEvent {
   // Rodzaj ataku wybrany ręcznie. null: rodzaj automatyczny, wyliczany
   // w domain/replay.ts, albo zdarzenie, które nie jest atakiem.
   attackTypeId: AttackTypeId | null;
+  // Strefa ataku wybrana ręcznie. Bez niej: automatyczna (domain/attackZone.ts).
+  attackZone?: Rotation;
   isFavorite: boolean;
 }
 
@@ -191,6 +194,9 @@ export interface Match {
   date: string | null; // "2026-12-24"; null: nieuzupełniona
   opponent: string | null;
   gameSystem: GameSystem; // podpowiedź dla setów, które dopiero skonfigurujemy
+  // Rozgrywający w strefie 1 i przyjmujemy: atakujący od razu przebiega na prawą.
+  // Bez tego atakuje z lewej aż do przejścia. Też podpowiedź dla nowych setów.
+  oppositeRunsRight?: boolean;
   players: MatchPlayer[];
   sets: MatchSet[];
   currentSetId: Id;

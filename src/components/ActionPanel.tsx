@@ -2,10 +2,11 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { actionTypes, attackTypes } from '../data/mockData';
 import type { ActionId, ActionType, Assignee, AttackTypeId } from '../data/mockData';
-import type { MatchPlayer, OpponentEventType, SelectedPlayer } from '../types';
+import type { MatchPlayer, OpponentEventType, Rotation, SelectedPlayer } from '../types';
 import { opponentEventLabels } from '../utils/eventDisplay';
 import type { Id } from '../utils/ids';
 import { useEnterKey } from '../utils/useEnterKey';
+import AttackZonePicker from './AttackZonePicker';
 import PlayerGrid from './PlayerGrid';
 import PlayerOrder from './PlayerOrder';
 
@@ -31,12 +32,15 @@ interface ActionPanelProps {
   selectedResult: string | null;
   attackType: AttackTypeId | null; // wybrany ręcznie; null: automatyczny
   automaticAttackType: AttackTypeId | null;
+  attackZone: Rotation | null; // wybrana ręcznie; null: automatyczna
+  automaticAttackZone: Rotation | null; // null: nieznana
   isEditing: boolean;
   insertion: PanelInsertion | null; // dodawanie we wcześniejsze miejsce
   onSelectPlayer: (player: SelectedPlayer) => void;
   onChooseAction: (actionId: ActionId) => void;
   onSelectResult: (resultId: string) => void;
   onSelectAttackType: (type: AttackTypeId | null) => void;
+  onSelectAttackZone: (zone: Rotation | null) => void;
   onRegister: () => void;
   onCancelEdit: () => void;
 }
@@ -76,12 +80,15 @@ function ActionPanel({
   selectedResult,
   attackType,
   automaticAttackType,
+  attackZone,
+  automaticAttackZone,
   isEditing,
   insertion,
   onSelectPlayer,
   onChooseAction,
   onSelectResult,
   onSelectAttackType,
+  onSelectAttackZone,
   onRegister,
   onCancelEdit,
 }: ActionPanelProps) {
@@ -214,6 +221,11 @@ function ActionPanel({
                       {type.label}
                     </button>
                   ))}
+                  <AttackZonePicker
+                    chosen={attackZone}
+                    automatic={automaticAttackZone}
+                    onChoose={onSelectAttackZone}
+                  />
                 </div>
               </div>
             )}

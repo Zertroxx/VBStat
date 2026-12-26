@@ -5,6 +5,7 @@ import { describeMatch, matchTitle } from '../storage/matchFile';
 import type { Match, TeamData } from '../types';
 import { DATE_LIMITS, formatPeriod } from '../utils/teamText';
 import GameSystemPicker from './GameSystemPicker';
+import OppositeSidePicker from './OppositeSidePicker';
 
 interface MatchDetailsProps {
   match: Match;
@@ -14,7 +15,7 @@ interface MatchDetailsProps {
   canReplace: boolean; // false: przeglądarka nie zapisuje zmian
   notice: ReactNode;
   question: ReactNode; // pytanie przed zastąpieniem meczu, zamiast formularzy
-  onSave: (changes: Pick<Match, 'date' | 'opponent' | 'gameSystem'>) => void;
+  onSave: (changes: Pick<Match, 'date' | 'opponent' | 'gameSystem' | 'oppositeRunsRight'>) => void;
   onNewMatch: () => void;
   onExport: () => void;
   onImport: (file: File) => void;
@@ -46,12 +47,14 @@ function MatchDetails({
     date?: string;
     opponent?: string;
     gameSystem?: Match['gameSystem'];
+    runsRight?: boolean;
   }>({});
   const [isSaved, setIsSaved] = useState(false);
 
   const date = changes.date ?? match.date ?? '';
   const opponent = changes.opponent ?? match.opponent ?? '';
   const gameSystem = changes.gameSystem ?? match.gameSystem;
+  const runsRight = changes.runsRight ?? match.oppositeRunsRight ?? false;
   const mismatches = date ? rosterMismatches(match, data, date) : [];
   const outside = mismatches.filter(({ numberThen }) => numberThen === null);
   const renumbered = mismatches.filter(({ numberThen }) => numberThen !== null);
@@ -63,7 +66,12 @@ function MatchDetails({
 
   function save(e: FormEvent) {
     e.preventDefault();
-    onSave({ date: date || null, opponent: opponent.trim() || null, gameSystem });
+    onSave({
+      date: date || null,
+      opponent: opponent.trim() || null,
+      gameSystem,
+      oppositeRunsRight: runsRight || undefined,
+    });
     setChanges({});
     setIsSaved(true);
   }
@@ -128,10 +136,17 @@ function MatchDetails({
                 onChange={(value) => change({ gameSystem: value })}
               />
             </div>
+            <div className="team-field">
+              Atakujący przy przyjęciu w P1
+              <OppositeSidePicker
+                value={runsRight}
+                onChange={(value) => change({ runsRight: value })}
+              />
+            </div>
             {match.sets.some(({ config }) => config) && (
               <p className="team-hint">
-                Zmiana dotyczy setów, które dopiero skonfigurujesz. System skonfigurowanego seta
-                zmienisz w jego konfiguracji.
+                Zmiana dotyczy setów, które dopiero skonfigurujesz. System i stronę
+                atakującego w skonfigurowanym secie zmienisz w jego konfiguracji.
               </p>
             )}
 

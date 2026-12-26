@@ -123,6 +123,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `data/startingTeam.ts`: drużyna początkowa; z niej pochodzą też nazwiska w meczach z wersji 1–4.
 - `data/roles.ts`: role zawodników i ich ID.
 - `data/gameSystems.ts`: systemy gry i ich ID.
+- `domain/attackZone.ts`: strefa ataku z roli i miejsca na boisku.
 - `data/mockData.ts`: katalog akcji, wyników i rodzajów ataku z ich ID.
 - `data/legacyPlayerIds.ts`: stałe ID zawodników dla meczów z wersji 1–3. Tej tabeli nie wolno zmieniać.
 - `styles/index.css`: podstawy całej strony (czcionka, tło, marginesy).
@@ -141,7 +142,7 @@ Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, p
 Korekta rotacji jest punktem kontrolnym: od niej liczenie zaczyna się od zapisanej rotacji i zagrywającego. Dlatego zmiany przed nią nie wpływają na rotacje za nią. Punkty i korekty wyniku sumują się przez cały set.
 
 ## Obecny etap
-Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na laptopie admin i statystycy rejestrują mecze z nagrań, prowadzą drużyny i oglądają podstawowe statystyki, a dane są w bazie Supabase. Oglądający, także na telefonie, widzą udostępnione mecze przez link do drużyny, bez konta. W bazie są prawdziwe drużyny, jeszcze bez meczów i działających linków, oraz osobna drużyna testowa do prób. Następny jest etap 12: statystyki zaawansowane. Definicje i wzory są ustalone (11.1), projekt wyglądu jest zaakceptowany (https://claude.ai/artifact/A8xbS2A5A39WtvqboGKvbv), a liczenie i ekran gotowe. Następny krok to strefy ataku.
+Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na laptopie admin i statystycy rejestrują mecze z nagrań, prowadzą drużyny i oglądają podstawowe statystyki, a dane są w bazie Supabase. Oglądający, także na telefonie, widzą udostępnione mecze przez link do drużyny, bez konta. W bazie są prawdziwe drużyny, jeszcze bez meczów i działających linków, oraz osobna drużyna testowa do prób. Następny jest etap 12: statystyki zaawansowane. Definicje i wzory są ustalone (11.1), projekt wyglądu jest zaakceptowany (https://claude.ai/artifact/A8xbS2A5A39WtvqboGKvbv), a liczenie, ekran i strefy ataku gotowe. Następny krok to strona dla oglądających.
 
 ## Zaimplementowane
 - Publiczny adres (Cloudflare Workers): scalenie do `main` samo publikuje nową wersję. Bez logowania widać tylko ekran logowania, a wyszukiwarki dostają informację, żeby strony nie pokazywać (`BAZA.md`, punkt 1).
@@ -157,7 +158,8 @@ Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na
 - Wylogowanie wysyła ostatnie zmiany i uprzedza, gdy coś zostało niewysłane (10.4).
 - Menu główne z modułami; „Wstecz” w przeglądarce, odświeżanie bez utraty miejsca, film zatrzymany po wyjściu z meczu (4.3).
 - Statystyki bieżącego meczu lub jednego seta: podsumowanie, tabela każdego elementu, punkty w rotacjach i pochodzenie wyniku. Same liczby, bez procentów (11.1).
-- Statystyki zaawansowane: zawodnik, porównanie i drużyna w sekcjach według rodzaju akcji, z legendą wzorów; wiele meczów, suma i średnie, atak po przyjęciu, side-out w rotacjach (11.1).
+- Statystyki zaawansowane: zawodnik, porównanie i drużyna w sekcjach według rodzaju akcji, z legendą wzorów; wiele meczów, suma i średnie, atak po przyjęciu, strefy ataku na boisku, side-out w rotacjach (11.1).
+- Strefa ataku: automatyczna z roli i ustawienia, z ręczną zmianą przy zapisie i wyborem strony atakującego przy przyjęciu w P1 (11.1).
 - Nowy mecz z drużyną, datą i składem z dnia meczu oraz ekran „Dane meczu” z pytaniem przed zastąpieniem meczu (4.4).
 - Ekran drużyn i zawodników: kilka drużyn, numery i okresy osobno w każdej, archiwizacja, usuwanie pomyłek, ostrzeżenie o powtórzonym numerze i pytanie o tę samą osobę (4.2).
 - Skład meczowy: wybór aktywnych zawodników drużyny; w pierwszym meczu bez logowania zaznaczonych jest 8 (4).
@@ -217,7 +219,7 @@ Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na
 - Przypisywanie statystyków do drużyn w aplikacji: na razie w panelu Supabase.
 
 ### Późniejsze etapy (11)
-- Strefy ataku z heatmapą i statystyki zaawansowane dla oglądających (11.1), filtrowanie ulubionych w samej aplikacji (oglądający mają filtr wyróżnionych).
+- Statystyki zaawansowane dla oglądających (11.1), filtrowanie ulubionych w samej aplikacji (oglądający mają filtr wyróżnionych).
 - Eksport do Google Sheets.
 
 ### Świadomie odłożone

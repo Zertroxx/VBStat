@@ -32,6 +32,10 @@ function EventRow({
 }: EventRowProps) {
   const playerName = useContext(PlayerNamesContext);
   const display = describeEvent(event, playerName, context?.attackType);
+  const zone =
+    event.kind === 'event' && event.attackZone
+      ? `. Strefa ataku ustalona: ${event.attackZone}`
+      : '';
 
   return (
     <div
@@ -67,8 +71,8 @@ function EventRow({
         title={
           context?.attackType
             ? event.kind === 'event' && event.attackTypeId
-              ? 'Rodzaj ataku ustalony: nie zmienia się po zmianie wystawy'
-              : 'Rodzaj ataku automatyczny: zależy od poprzedniej wystawy'
+              ? `Rodzaj ataku ustalony: nie zmienia się po zmianie wystawy${zone}`
+              : `Rodzaj ataku automatyczny: zależy od poprzedniej wystawy${zone}`
             : undefined
         }
       >
