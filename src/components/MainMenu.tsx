@@ -16,6 +16,7 @@ interface MainMenuProps {
   onOpenMatches: () => void;
   onOpenTeams: () => void;
   onOpenStats: () => void;
+  onOpenAdvancedStats: () => void;
   onOpenBackup: () => void;
 }
 
@@ -57,6 +58,7 @@ function MainMenu({
   onOpenMatches,
   onOpenTeams,
   onOpenStats,
+  onOpenAdvancedStats,
   onOpenBackup,
 }: MainMenuProps) {
   return (
@@ -115,6 +117,20 @@ function MainMenu({
             isDisabled={!match}
             icon={<path d="M5 27h22M8 27V17M14 27V9M20 27v-7M26 27V13" />}
             onOpen={onOpenStats}
+          />
+          <Tile
+            title="Statystyki zaawansowane"
+            description="Procenty, porównanie zawodników i wiele meczów."
+            status={
+              matchListStatus !== null
+                ? 'Mecze z bazy'
+                : match
+                  ? `Bieżący mecz: ${describeMatch(match)}`
+                  : 'Nie ma jeszcze meczu'
+            }
+            isDisabled={matchListStatus === null && !match}
+            icon={<path d="M4 24l7-8 6 5 11-13M21 8h7v7" />}
+            onOpen={onOpenAdvancedStats}
           />
         </div>
         {backupStatus !== null && (

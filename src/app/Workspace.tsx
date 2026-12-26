@@ -24,6 +24,7 @@ import EventTimeEditor from '../components/EventTimeEditor';
 import SetStatus from '../components/SetStatus';
 import SubstitutionForm from '../components/SubstitutionForm';
 import SubstitutionPrompt from '../components/SubstitutionPrompt';
+import AdvancedStatsScreen from '../components/AdvancedStatsScreen';
 import StatsScreen from '../components/StatsScreen';
 import TeamsScreen from '../components/TeamsScreen';
 import SyncBadge from '../components/SyncBadge';
@@ -81,7 +82,7 @@ import {
 import { readLastBackup } from '../storage/backupFile';
 import { exportMatch, readMatchFile } from '../storage/matchFile';
 import type { Accounts, AccountState } from '../account/accounts';
-import type { MatchSync } from '../database/matchSync';
+import type { MatchEntry, MatchSync } from '../database/matchSync';
 import type { RemoteBackup } from '../database/remoteBackup';
 import type { RemoteSharing } from '../database/remoteSharing';
 import type { RemoteTeams } from '../database/remoteTeams';
@@ -138,6 +139,20 @@ function createFirstMatch(data: TeamData): Match {
 // zapisuje i nie widać go na ekranach.
 const NO_TEAM = { id: newId(), name: '' };
 
+// Mecz z tej przeglądarki w postaci wiersza listy: bez logowania jest tylko jeden.
+const browserEntry = ({ id, team, date, opponent, sets }: Match): MatchEntry => ({
+  id,
+  team,
+  date,
+  opponent,
+  sets,
+  changedAt: '',
+  isCurrent: true,
+  isPending: false,
+  isElsewhere: false,
+  question: null,
+});
+
 const NO_TEAMS: TeamData = { teams: [], players: [], memberships: [] };
 const NO_SUBSCRIPTION = () => () => {};
 const SIGN_OUT_LIMIT = 4000; // tyle najwyżej czekamy na wysłanie zmian
@@ -177,6 +192,13 @@ function Workspace({
   const [afterDraft, setAfterDraft] = useState<{ label: string; run: () => void } | null>(null);
   // Skąd otwarto formularz nowego meczu, żeby „Anuluj” tam wróciło.
   const [newMatchFrom, setNewMatchFrom] = useState<Screen>('details');
+
+  // Przy którym meczu otwarto statystyki zaawansowane. null: wszystkie mecze.
+  // key zmienia się razem z wyborem, żeby ekran zaczął od nowa.
+  const [advancedStart, setAdvancedStart] = useState<{ key: number; matchId: Id | null }>({
+    key: 0,
+    matchId: null,
+  });
 
   const screens = useScreen();
   // Po pobraniu meczu z bazy użytkownik mógł już wyjść z listy.
@@ -251,7 +273,13 @@ function Workspace({
     (!hasMatch && ['match', 'details', 'stats'].includes(screens.screen));
   const [isAnswering, setIsAnswering] = useState(false);
   const isListVisible = screens.screen === 'matches' && sync !== null;
-  const matchList = useMatchList(sync, syncState, isListVisible || isBackupVisible, isSignedIn);
+  const isAdvancedVisible = screens.screen === 'advancedStats';
+  const matchList = useMatchList(
+    sync,
+    syncState,
+    isListVisible || isBackupVisible || isAdvancedVisible,
+    isSignedIn
+  );
 
   // Udostępniać można tylko to, co jest w bazie, więc po wysłaniu meczu pyta ponownie.
   const sharing = useSharing(
@@ -1393,6 +1421,12 @@ function Workspace({
           onOpenTeams={() => openFromMenu('teams')}
           backupStatus={canBackUp ? describeLastBackup(readLastBackup()) : null}
           onOpenStats={() => openFromMenu('stats')}
+          onOpenAdvancedStats={() => {
+            if (advancedStart.matchId !== null) {
+              setAdvancedStart({ key: advancedStart.key + 1, matchId: null });
+            }
+            openFromMenu('advancedStats');
+          }}
           onOpenBackup={() => openFromMenu('backup')}
         />
       )}
@@ -1424,6 +1458,10 @@ function Workspace({
           warning={draftWarning}
           onOpen={(id) => openFromList(id, 'match', 'Porzuć szkic i otwórz mecz')}
           onStats={(id) => openFromList(id, 'stats', 'Porzuć szkic i pokaż statystyki')}
+          onAdvancedStats={(id) => {
+            setAdvancedStart({ key: advancedStart.key + 1, matchId: id });
+            screens.open('advancedStats');
+          }}
           onExport={exportListed}
           onRemove={async (id) => {
             const outcome = await sync.remove(id);
@@ -1511,6 +1549,19 @@ function Workspace({
           key={matchKey}
           match={match}
           isVisible={screens.screen === 'stats' && hasMatch}
+          onMenu={() => screens.open('menu')}
+        />
+      )}
+      {screens.wasOpened('advancedStats') && (
+        <AdvancedStatsScreen
+          key={`advanced:${advancedStart.key}`}
+          entries={sync ? matchList.entries : [browserEntry(match)]}
+          connection={sync ? matchList.connection : 'ready'}
+          match={hasMatch ? match : null}
+          read={sync?.read ?? null}
+          startMatchId={advancedStart.matchId}
+          isVisible={isAdvancedVisible}
+          onRetry={matchList.reload}
           onMenu={() => screens.open('menu')}
         />
       )}

@@ -273,8 +273,8 @@ Wskaźniki i zasady zatwierdzone przez autora 26.12.2026: `KONCEPCJA.md`, punkt 
 |---|---|---|
 | 1 | Definicje, wzory i ograniczenia w dokumentacji. „Statystyki meczu” zmieniają nazwę na „Statystyki podstawowe” | gotowe (26.12.2026) |
 | 2 | Projekt wyglądu statystyk zaawansowanych i wyboru strefy ataku. Wybór strefy ma być mały i nie może zasłaniać ani przesuwać przycisków rejestracji. Projekt: https://claude.ai/artifact/A8xbS2A5A39WtvqboGKvbv | gotowe (26.12.2026) |
-| 3 | Liczenie z testami, bez ekranu i bez stref ataku (krok 5) | w toku |
-| 4 | Ekran: zawodnik, porównanie, drużyna, wiele meczów | do zrobienia |
+| 3 | Liczenie z testami, bez ekranu i bez stref ataku (krok 5) | gotowe (26.12.2026) |
+| 4 | Ekran: zawodnik, porównanie, drużyna, wiele meczów | w toku |
 | 5 | Strefa ataku i heatmapa, nowa wersja formatu zapisu | do zrobienia |
 | 6 | Strona dla oglądających: zakładki „Mecze” i „Statystyki zaawansowane”, z migracją bazy | do zrobienia |
 

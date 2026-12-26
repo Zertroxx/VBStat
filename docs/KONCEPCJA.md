@@ -299,7 +299,7 @@ Statystyki i dostęp:
 
 Zatwierdzone przez autora 24.12.2026. Każdy moduł ma własny ekran, żeby opcje nie tłoczyły się w jednym miejscu.
 
-- menu pokazuje po jednym kafelku na działający moduł; obecnie "Rejestrowanie meczu", "Drużyny i zawodnicy", "Statystyki podstawowe" oraz, po zalogowaniu, "Przegląd meczów" (10.5), a później "Statystyki zaawansowane" (11.1);
+- menu pokazuje po jednym kafelku na działający moduł; obecnie "Rejestrowanie meczu", "Drużyny i zawodnicy", "Statystyki podstawowe", "Statystyki zaawansowane" (11.1) oraz, po zalogowaniu, "Przegląd meczów" (10.5);
 - modułów, których jeszcze nie ma, menu nie pokazuje;
 - górny pasek menu pokazuje, skąd są dane (z bazy czy tylko z tej przeglądarki), zalogowane konto z rolą oraz przycisk logowania lub wylogowania (10.4);
 - z każdego ekranu wraca się przyciskiem "Menu"; na ekranie meczu nie ma stałego paska modułów, bo miejsce zajmują film i panel;
@@ -884,7 +884,7 @@ Statystyki podstawowe, czyli szybki podgląd bieżącego meczu (zatwierdzone prz
 - korekty ręczne wyniku nie trafiają do zawodników ani rotacji; są pokazane osobno;
 - same liczby; procenty i analizy są w statystykach zaawansowanych.
 
-Statystyki zaawansowane (wskaźniki i zasady zatwierdzone przez autora 26.12.2026, jeszcze bez kodu):
+Statystyki zaawansowane (wskaźniki i zasady zatwierdzone przez autora 26.12.2026; wdrożone bez stref ataku i bez strony dla oglądających):
 
 Osobny moduł w menu, dla wybranych meczów jednej drużyny. Trzy widoki: zawodnik (otwiera się pierwszy), porównanie zawodników i drużyna. Bez logowania działa dla bieżącego meczu z przeglądarki. Wskaźniki są wzorowane na protokole TAURON Ligi mężczyzn. Oglądający z linkiem zobaczą ten moduł w ostatnim kroku, po sprawdzeniu przez autora.
 
@@ -892,6 +892,8 @@ Wygląd zaakceptowany przez autora 26.12.2026:
 
 - sekcje: Podsumowanie, Zagrywka, Przyjęcie, Rozegranie, Atak, Obrona i Blok; widać jedną naraz, tak samo w każdym z trzech widoków;
 - w każdej sekcji jest legenda "Jak to liczymy" z jej wzorami; można ją ukryć;
+- domyślnie liczą się wszystkie mecze drużyny; można wybrać pojedyncze, ostatnie 5 albo zakres dat; otwarcie z menu wraca do wszystkich, a otwarcie przy meczu wybiera tylko jego;
+- meczów, których nie udało się pobrać, statystyki nie obejmują, a ekran mówi, których;
 - admin i statystyk otwierają moduł z menu albo przyciskiem przy meczu w "Przeglądzie meczów";
 - oglądający ma pod linkiem dwie zakładki: "Mecze" (pierwsza) i "Statystyki zaawansowane" ze wszystkich udostępnionych meczów; przycisk "Statystyki zaawansowane tego meczu" otwiera drugą zakładkę z wybranym tylko tym meczem; ukryty zawodnik jest w niej bez nazwiska i numeru.
 

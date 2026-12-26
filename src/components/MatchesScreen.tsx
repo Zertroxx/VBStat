@@ -36,6 +36,7 @@ interface MatchesScreenProps {
   warning: ReactNode; // pytanie o szkic, zamiast listy
   onOpen: (id: Id) => Promise<string | null>; // tekst problemu albo null
   onStats: (id: Id) => Promise<string | null>;
+  onAdvancedStats: (id: Id) => void;
   onExport: (id: Id) => Promise<string | null>;
   onRemove: (id: Id) => Promise<Outcome>;
   onNew: () => void;
@@ -54,6 +55,7 @@ function MatchesScreen({
   warning,
   onOpen,
   onStats,
+  onAdvancedStats,
   onExport,
   onRemove,
   onNew,
@@ -296,6 +298,14 @@ function MatchesScreen({
                             onClick={() => void run(() => onStats(entry.id))}
                           >
                             Statystyki
+                          </button>
+                          <button
+                            className="secondary-button"
+                            disabled={isBusy}
+                            aria-label={`Statystyki zaawansowane: ${title}`}
+                            onClick={() => onAdvancedStats(entry.id)}
+                          >
+                            Zaawansowane
                           </button>
                           {canRemove && connection === 'ready' && (
                             <button
