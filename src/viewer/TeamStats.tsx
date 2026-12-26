@@ -16,11 +16,12 @@ interface TeamStatsProps {
   startMatchId: Id | null; // otwarto przy tym meczu; null: wszystkie
   state: StatViewState;
   onChange: (state: StatViewState) => void;
+  showsRecordings: boolean;
   onReload: () => void;
 }
 
 // Statystyki zaawansowane z udostępnionych meczów.
-function TeamStats({ reader, code, items, startMatchId, state, onChange, onReload }: TeamStatsProps) {
+function TeamStats({ reader, code, items, startMatchId, state, onChange, showsRecordings, onReload }: TeamStatsProps) {
   const [chosenIds, setChosenIds] = useState<Id[] | null>(startMatchId ? [startMatchId] : null);
   const [hidden, setHidden] = useState<ReadonlyMap<Id, Id[]>>(new Map());
 
@@ -55,6 +56,7 @@ function TeamStats({ reader, code, items, startMatchId, state, onChange, onReloa
       loaded={loaded}
       state={state}
       hiddenPlayers={hiddenPlayers}
+      canWatch={showsRecordings}
       onPick={setChosenIds}
       onRetry={onReload}
       onChange={onChange}

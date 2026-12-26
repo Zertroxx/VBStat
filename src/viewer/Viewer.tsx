@@ -143,6 +143,7 @@ function Viewer({ reader = sharedReader }: { reader?: SharedReader }) {
             startMatchId={chosen?.id ?? null}
             state={viewState}
             onChange={setViewState}
+            showsRecordings={showsRecordings}
             onReload={reload}
           />
         </main>
@@ -291,7 +292,7 @@ function MatchPage({
       {answer === null ? (
         <p role="status">Pobieranie statystyk…</p>
       ) : answer.kind === 'ok' && isFilm && canWatch ? (
-        <FilmView match={answer.value.match} hiddenPlayers={answer.value.hiddenPlayers} />
+        <FilmView matches={[answer.value.match]} hiddenPlayers={answer.value.hiddenPlayers} />
       ) : answer.kind === 'ok' ? (
         <>
           {/* Z filmem wykres jest na ekranie filmu. */}

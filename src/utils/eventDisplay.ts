@@ -31,6 +31,12 @@ export function formatPoints(count: number): string {
   return `${count} ${count < 5 ? 'punkty' : 'punktów'}`;
 }
 
+// 1 akcja, 3 akcje, 12 akcji, 22 akcje.
+export function formatActions(count: number): string {
+  const isFew = count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14);
+  return `${count} ${count === 1 ? 'akcja' : isFew ? 'akcje' : 'akcji'}`;
+}
+
 // Data "2026-12-24" jako 24.12.2026.
 export function formatDate(date: string): string {
   return date.split('-').reverse().join('.');

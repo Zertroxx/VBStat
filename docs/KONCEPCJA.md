@@ -1011,6 +1011,8 @@ Film i akcje oraz przebieg seta (zasady zaakceptowane przez autora 26.12.2026; p
 - akcje nie odtwarzają się same po kolei, bo nie wiadomo, kiedy akcja się kończy;
 - wykres pokazuje przewagę po każdej zmianie wyniku, serie od 4 punktów i ręczne korekty; jest zwijany, a przeglądarka pamięta wybór;
 - kliknięcie kropki na wykresie tylko podświetla akcję na liście i nie rusza filmu;
+- w statystykach zaawansowanych kliknięcie liczby tylko ją zaznacza; film otwiera osobny przycisk "Zobacz akcje" na pasku u dołu, żeby nie dało się przejść przez przypadek; "Wstecz" i "Wróć do statystyk" zachowują zaznaczenie;
+- lista ma dokładnie te akcje, z których składa się liczba, a przy procencie te z licznika; nie da się zaznaczyć Ratio i efektywności (są różnicą) ani BP, asyst i akcji wygranych (zależą od całej akcji, a nie od rodzaju i wyniku);
 - bez filmu albo bez zgody na nagrania wykres i najdłuższe serie są przy statystykach podstawowych.
 
 Przenoszenie meczu między komputerami:

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import type { ReactNode } from 'react';
 import { actionTypes } from '../data/mockData';
 import { playerRoles, roleLabel } from '../data/roles';
 import type { PlayerRole } from '../data/roles';
@@ -7,10 +8,13 @@ import type { AdvancedLine, AdvancedStats, AttackPhase } from '../domain/advance
 import { actionPoints, allAttacks, attackKill } from '../domain/statFormulas';
 import type { StatMode } from '../domain/statFormulas';
 import type { Match } from '../types';
-import { formatDate } from '../utils/eventDisplay';
+import { filmSets, findEvents } from '../domain/filmFilter';
+import { formatActions, formatDate } from '../utils/eventDisplay';
+import { isWatchable } from '../utils/film';
 import type { Id } from '../utils/ids';
 import {
   attackPhases,
+  filmCount,
   metricOrder,
   sections,
   showAttackEfficiency,
@@ -21,7 +25,8 @@ import {
   teamRatios,
 } from '../utils/statSections';
 import type { Metric, Section, Shown } from '../utils/statSections';
-import type { StatView, StatViewState } from '../utils/statView';
+import { choiceFilter } from '../utils/statView';
+import type { StatChoice, StatView, StatViewState } from '../utils/statView';
 import AttackMap from './AttackMap';
 
 const VIEWS: { id: StatView; label: string }[] = [
@@ -83,27 +88,54 @@ function Choices<T extends string>({
   );
 }
 
-function ValueCell({ text, detail, tone }: Shown) {
+// Zaznaczanie liczby do obejrzenia na filmie. null: tej liczby nie da się wybrać.
+interface Pick {
+  name: string;
+  isChosen: boolean;
+  onPick: () => void;
+}
+
+// Samo zaznaczenie niczego nie otwiera, więc przypadkowe kliknięcie nic nie psuje.
+function PickButton({ pick, children }: { pick: Pick; children: ReactNode }) {
   return (
-    <td className={tone}>
-      {text}
-      {detail && <small>{detail}</small>}
-    </td>
+    <button
+      className={`stat-pick ${pick.isChosen ? 'chosen' : ''}`}
+      aria-pressed={pick.isChosen}
+      aria-label={pick.name}
+      onClick={pick.onPick}
+    >
+      {children}
+    </button>
   );
 }
 
-function Tiles({ items }: { items: (Shown & { label: string })[] }) {
+function ValueCell({ text, detail, tone, pick = null }: Shown & { pick?: Pick | null }) {
+  const content = (
+    <>
+      {text}
+      {detail && <small>{detail}</small>}
+    </>
+  );
+  return <td className={tone}>{pick ? <PickButton pick={pick}>{content}</PickButton> : content}</td>;
+}
+
+function Tiles({ items }: { items: (Shown & { label: string; pick?: Pick | null })[] }) {
   return (
     <dl className="adv-tiles">
-      {items.map(({ label, text, detail, tone }) => (
-        <div key={label}>
-          <dt>{label}</dt>
-          <dd>
+      {items.map(({ label, text, detail, tone, pick }) => {
+        const content = (
+          <>
             <strong className={tone}>{text}</strong>
             <small>{detail}</small>
-          </dd>
-        </div>
-      ))}
+          </>
+        );
+        return (
+          <div key={label} className={pick ? (pick.isChosen ? 'pickable chosen' : 'pickable') : ''}>
+            <dt>{label}</dt>
+            <dd>{pick ? <PickButton pick={pick}>{content}</PickButton> : content}</dd>
+          </div>
+        );
+      })}
     </dl>
   );
 }
@@ -293,19 +325,38 @@ interface AdvancedStatsViewProps {
   matches: Match[]; // od najnowszego
   state: StatViewState;
   hiddenPlayers?: Id[];
+  onFilm: (() => void) | null; // null: nie ma czego oglądać
   onChange: (state: StatViewState) => void;
 }
 
 // Statystyki zaawansowane z podanych meczów jednej drużyny. Tylko pokazuje.
-function AdvancedStatsView({ matches, state, hiddenPlayers = [], onChange }: AdvancedStatsViewProps) {
+function AdvancedStatsView({
+  matches,
+  state,
+  hiddenPlayers = [],
+  onFilm,
+  onChange,
+}: AdvancedStatsViewProps) {
   const { view, sectionId, mode, playerId, role, sorting, isLegendOpen } = state;
-  const change = (changes: Partial<StatViewState>) => onChange({ ...state, ...changes });
+  // Inny widok, sekcja albo osoba to inne liczby, więc zaznaczenie znika.
+  const change = (changes: Partial<StatViewState>) =>
+    onChange({
+      ...state,
+      ...('view' in changes || 'sectionId' in changes || 'playerId' in changes
+        ? { chosen: null }
+        : {}),
+      ...changes,
+    });
 
   const stats = useMemo(() => computeAdvancedStats(matches), [matches]);
   const byMatch = useMemo(
     () => matches.map((match) => ({ match, stats: computeAdvancedStats([match]) })),
     [matches]
   );
+
+  const filter = state.chosen && onFilm ? choiceFilter(state.chosen, sectionId) : null;
+  const allSets = useMemo(() => filmSets(matches), [matches]);
+  const found = filter ? findEvents(allSets, filter) : [];
 
   const section = sections.find(({ id }) => id === sectionId)!;
   const { metrics } = section;
@@ -342,6 +393,36 @@ function AdvancedStatsView({ matches, state, hiddenPlayers = [], onChange }: Adv
       return sorting!.isAscending ? first - second : second - first;
     });
   }
+
+  function pickOf(
+    metric: Metric,
+    metricLine: AdvancedLine,
+    owner: PlayerInfo | null, // null: cała drużyna
+    match: Match | null
+  ): Pick | null {
+    if (!onFilm || filmCount(metric, metricLine) === 0) {
+      return null;
+    }
+    const choice: StatChoice = {
+      metricId: metric.id,
+      playerId: owner?.id ?? null,
+      matchId: match?.id ?? null,
+    };
+    const { chosen } = state;
+    const isChosen =
+      chosen?.metricId === choice.metricId &&
+      chosen.playerId === choice.playerId &&
+      chosen.matchId === choice.matchId;
+    const place = match ? `, ${match.opponent ?? 'Bez przeciwnika'}` : '';
+    return {
+      name: `Zaznacz: ${metric.label}, ${owner ? playerTitle(owner) : 'cała drużyna'}${place}, ${showMetric(metric, metricLine, mode).text}`,
+      isChosen,
+      onPick: () => change({ chosen: isChosen ? null : choice }),
+    };
+  }
+
+  const owner = view === 'team' ? null : player;
+  const pickHint = 'Kliknij liczbę, żeby ją zaznaczyć. Film otworzy dopiero przycisk na dole.';
 
   const details = (
     <>
@@ -384,12 +465,17 @@ function AdvancedStatsView({ matches, state, hiddenPlayers = [], onChange }: Adv
             </div>
           )}
         </div>
+        {onFilm && <p className="team-hint">{pickHint}</p>}
         <Tiles
           items={[
             ...(view === 'team'
               ? teamRatios(sectionId, stats).map(({ label, ratio }) => ({ label, ...showRatio(ratio) }))
               : []),
-            ...metrics.map((metric) => ({ label: metric.label, ...showMetric(metric, line, mode) })),
+            ...metrics.map((metric) => ({
+              label: metric.label,
+              ...showMetric(metric, line, mode),
+              pick: pickOf(metric, line, owner, null),
+            })),
           ]}
         />
       </section>
@@ -428,7 +514,11 @@ function AdvancedStatsView({ matches, state, hiddenPlayers = [], onChange }: Adv
                     </th>
                     {matchLine && matchLine.sets > 0 ? (
                       metrics.map((metric) => (
-                        <ValueCell key={metric.id} {...showMetric(metric, matchLine, mode)} />
+                        <ValueCell
+                          key={metric.id}
+                          {...showMetric(metric, matchLine, mode)}
+                          pick={pickOf(metric, matchLine, owner, match)}
+                        />
                       ))
                     ) : (
                       <td className="none" colSpan={metrics.length}>
@@ -466,6 +556,7 @@ function AdvancedStatsView({ matches, state, hiddenPlayers = [], onChange }: Adv
       </div>
       <p className="team-hint">
         Kliknij nagłówek kolumny, żeby posortować, albo zawodnika, żeby zobaczyć jego szczegóły.
+        {onFilm && ` ${pickHint}`}
       </p>
       <div className="stats-scroll">
         <table className="stats-table">
@@ -498,7 +589,11 @@ function AdvancedStatsView({ matches, state, hiddenPlayers = [], onChange }: Adv
                   <small>{playerLine.roles.map(roleLabel).join(', ')}</small>
                 </th>
                 {metrics.map((metric) => (
-                  <ValueCell key={metric.id} {...showMetric(metric, playerLine, mode)} />
+                  <ValueCell
+                    key={metric.id}
+                    {...showMetric(metric, playerLine, mode)}
+                    pick={pickOf(metric, playerLine, info, null)}
+                  />
                 ))}
               </tr>
             ))}
@@ -507,13 +602,50 @@ function AdvancedStatsView({ matches, state, hiddenPlayers = [], onChange }: Adv
             <tr>
               <th scope="row">Cała drużyna</th>
               {metrics.map((metric) => (
-                <ValueCell key={metric.id} {...showMetric(metric, stats.team, mode)} />
+                <ValueCell
+                  key={metric.id}
+                  {...showMetric(metric, stats.team, mode)}
+                  pick={pickOf(metric, stats.team, null, null)}
+                />
               ))}
             </tr>
           </tfoot>
         </table>
       </div>
       {rows.length === 0 && <p className="team-hint">Nikt nie grał w tej roli.</p>}
+    </section>
+  );
+
+  const withFilm = found.filter(({ event, from }) =>
+    from.set.recordings.some((item) => isWatchable(item) && item.id === event.video?.recordingId)
+  ).length;
+  const foundIn = [...new Set(found.map(({ from }) => from.match))];
+  const chosenPlayer = players.find(({ id }) => id === state.chosen?.playerId);
+  const pickBar = state.chosen && found.length > 0 && (
+    <section className="stat-bar" aria-label="Zaznaczona liczba">
+      <p role="status">
+        <strong>
+          {section.label}, {metrics.find(({ id }) => id === state.chosen?.metricId)?.label}:{' '}
+          {chosenPlayer ? playerTitle(chosenPlayer) : 'cała drużyna'}
+        </strong>
+        <span>
+          {[
+            formatActions(found.length),
+            withFilm === 0 ? 'żadna nie ma filmu' : withFilm < found.length && `z filmem: ${withFilm}`,
+            foundIn.length === 1
+              ? (foundIn[0].opponent ?? 'Bez przeciwnika')
+              : `mecze: ${foundIn.length}`,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </span>
+      </p>
+      <button className="secondary-button" onClick={() => change({ chosen: null })}>
+        Odznacz
+      </button>
+      <button className="primary-button" disabled={withFilm === 0} onClick={() => onFilm?.()}>
+        Zobacz akcje
+      </button>
     </section>
   );
 
@@ -541,6 +673,7 @@ function AdvancedStatsView({ matches, state, hiddenPlayers = [], onChange }: Adv
           onToggle={() => change({ isLegendOpen: !isLegendOpen })}
         />
       </div>
+      {pickBar}
     </div>
   );
 }

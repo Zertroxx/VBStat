@@ -37,7 +37,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `components/MainMenu.tsx`: menu główne.
 - `components/StatsScreen.tsx`: ekran statystyk bieżącego meczu.
 - `components/MatchStatsView.tsx`: tabele statystyk, wspólne dla aplikacji i strony dla oglądających.
-- `components/FilmView.tsx`, `SetChart.tsx`, `MatchProgress.tsx`: film i akcje oraz przebieg seta, wspólne dla aplikacji i strony dla oglądających; liczenie w `domain/setProgress.ts`.
+- `components/FilmView.tsx`, `SetChart.tsx`, `MatchProgress.tsx`: film i akcje oraz przebieg seta, wspólne dla aplikacji i strony dla oglądających; liczenie w `domain/setProgress.ts`, a filtry w `domain/filmFilter.ts`.
 - `viewer/`: strona dla oglądających (`ogladaj.html`), osobna od aplikacji: `Viewer.tsx` (widok), `sharedReader.ts` (odczyt przez link), `useViewerPage.ts` (kod z adresu i otwarty mecz), `viewer.css`.
 - `components/TeamsScreen.tsx`: ekran drużyn: lista drużyn i zawodników.
 - `components/PlayerForm.tsx`: edycja zawodnika i jego okresów.
@@ -150,6 +150,7 @@ Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na
 - Link do drużyny: tworzenie, kopiowanie, wymiana, wyłączanie, zakres dat i liczba widocznych meczów. Udostępnianie meczów na liście z powodem, gdy meczu nie widać, oraz ukrywanie zawodnika (10.7).
 - Strona dla oglądających, na telefon i laptop: mecze drużyny i pełne statystyki, a po włączeniu nagrań film z klikaną listą akcji i filtrami: set, zawodnik, rodzaj akcji, wynik, wyróżnione (10.7).
 - Przebieg seta (11.4): zwijany wykres przewagi przy filmie, a bez filmu przy statystykach podstawowych. Film i akcje są też w aplikacji, na ekranie „Statystyki podstawowe”.
+- Od statystyki do filmu (11.4): liczbę w statystykach zaawansowanych można zaznaczyć, a przycisk „Zobacz akcje” otwiera film z tymi akcjami, także z kilku meczów.
 - Logowanie admina i statystyków e-mailem i hasłem; w menu konto, rola, źródło danych i wylogowanie. Zapamiętane konto działa bez internetu, a wygaśnięcie logowania nie przerywa rejestrowania (10.4).
 - Baza Supabase z regułami dostępu: admin widzi wszystko, statystyk tylko swoje drużyny. Uprawnień pilnuje baza, a nie sam ekran (`BAZA.md`, punkty 1 i 2).
 - Drużyny i zawodnicy z bazy po zalogowaniu: do bazy trafiają same różnice, odmowa zostawia otwarty formularz z powodem, a bez internetu widać ostatnio pobraną kopię (10.4).

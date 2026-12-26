@@ -352,3 +352,129 @@
   color: #edf0f5;
   font-size: 12px;
 }
+
+/* Liczba, którą można zaznaczyć i obejrzeć na filmie */
+.adv-layout .stat-pick {
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.adv-layout .stats-table .stat-pick {
+  min-width: 44px;
+  min-height: 38px;
+  margin-right: -8px; /* liczba w równej kolumnie z tymi bez przycisku */
+  padding: 2px 7px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-weight: inherit;
+}
+
+.adv-layout .stats-table .stat-pick:hover {
+  border-color: #55769d;
+  text-decoration: none;
+}
+
+.adv-layout .stats-table .stat-pick.chosen {
+  border-color: #ffd45e;
+  background: #3a3621;
+}
+
+/* Klika się cały kafelek */
+.adv-tiles .pickable {
+  position: relative;
+  border-radius: 9px;
+}
+
+.adv-tiles .stat-pick {
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.adv-tiles .stat-pick::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid transparent;
+  border-radius: 9px;
+}
+
+.adv-tiles .stat-pick:hover::after {
+  border-color: #55769d;
+}
+
+.adv-tiles .pickable.chosen {
+  background: #3a3621;
+}
+
+.adv-tiles .chosen .stat-pick::after {
+  border: 2px solid #ffd45e;
+}
+
+/* Pasek zaznaczonej liczby: dopiero stąd otwiera się film */
+.stat-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 12px;
+  padding: 10px 16px;
+  border-top: 2px solid #ffd45e;
+  background: #202733;
+}
+
+.adv-stats .stat-bar p {
+  flex: 1 1 220px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.stat-bar p span {
+  display: block;
+  color: #c3cedd;
+  font-size: 13px;
+}
+
+.stat-bar button {
+  min-height: 44px;
+  font-size: 14px;
+}
+
+@media (max-width: 599px) {
+  .adv-stats .stat-bar p {
+    flex-basis: 100%;
+  }
+
+  .stat-bar button {
+    flex: 1;
+  }
+}
+
+/* Film otwarty z liczby */
+.stat-film {
+  --film-offset: 126px; /* górny pasek i powrót */
+}
+
+.viewer .stat-film {
+  --film-offset: 158px;
+}
+
+.stat-film > header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-block: 8px;
+}
+
+.stat-film > header h2 {
+  margin: 0;
+  color: #cfe0f5;
+  font-size: 17px;
+}

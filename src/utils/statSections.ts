@@ -3,6 +3,7 @@
 import { actionTypes } from '../data/mockData';
 import type { ActionId } from '../data/mockData';
 import type { AdvancedLine, AdvancedStats, AttackCount, AttackPhase, Ratio } from '../domain/advancedStats';
+import type { ActionFilter } from '../domain/filmFilter';
 import { countAction } from '../domain/matchStats';
 import {
   allAttacks,
@@ -23,6 +24,13 @@ import type { StatMode } from '../domain/statFormulas';
 
 type Tone = 'won' | 'lost';
 
+// Akcje, z których składa się liczba (w procencie: licznik). Bez tego liczby nie da
+// się wybrać do filmu, np. efektywności, która jest różnicą.
+export interface FilmActions {
+  action: NonNullable<ActionFilter>;
+  resultIds: string[];
+}
+
 export interface NumberMetric {
   kind: 'number';
   id: string;
@@ -30,6 +38,7 @@ export interface NumberMetric {
   value: (line: AdvancedLine) => number;
   tone?: Tone;
   isDifference?: boolean; // ze znakiem, a kolor zależy od wartości
+  film?: FilmActions;
 }
 
 export interface PercentMetric {
@@ -38,6 +47,7 @@ export interface PercentMetric {
   label: string;
   ratio: (line: AdvancedLine) => Ratio;
   detail?: (line: AdvancedLine) => string; // działanie zamiast "3/7"
+  film?: FilmActions;
 }
 
 export type Metric = NumberMetric | PercentMetric;
@@ -114,6 +124,14 @@ export function showMetric(metric: Metric, line: AdvancedLine, mode: StatMode): 
   return { text, detail: '', tone: value === 0 ? undefined : metric.tone };
 }
 
+// Ile akcji można obejrzeć po wybraniu tej liczby. 0: nie da się jej wybrać.
+export function filmCount(metric: Metric, line: AdvancedLine): number {
+  if (!metric.film) {
+    return 0;
+  }
+  return metric.kind === 'number' ? metric.value(line) : metric.ratio(line).count;
+}
+
 // Do sortowania tabeli. null: brak prób, zawsze na końcu.
 export function metricOrder(metric: Metric, line: AdvancedLine, mode: StatMode): number | null {
   if (metric.kind === 'number') {
@@ -128,6 +146,7 @@ const all = (actionId: ActionId, label: string): NumberMetric => ({
   id: 'all',
   label,
   value: (line) => countAction(line, actionId),
+  film: { action: actionId, resultIds: [] },
 });
 
 const result = (actionId: ActionId, resultId: string, label: string, tone?: Tone): NumberMetric => ({
@@ -136,6 +155,7 @@ const result = (actionId: ActionId, resultId: string, label: string, tone?: Tone
   label,
   value: (line) => line.results[actionId][resultId],
   tone,
+  film: { action: actionId, resultIds: [resultId] },
 });
 
 const labelOf = (id: ActionId) => actionTypes.find((action) => action.id === id)!.label;
@@ -145,9 +165,9 @@ export const sections: Section[] = [
     id: 'summary',
     label: 'Podsumowanie',
     metrics: [
-      { kind: 'number', id: 'won', label: 'Zdobyte', value: ({ points }) => points.us, tone: 'won' },
+      { kind: 'number', id: 'won', label: 'Zdobyte', value: ({ points }) => points.us, tone: 'won', film: { action: 'won', resultIds: [] } },
       { kind: 'number', id: 'break', label: 'BP', value: (line) => line.breakPoints, tone: 'won' },
-      { kind: 'number', id: 'lost', label: 'Stracone', value: ({ points }) => points.opponent, tone: 'lost' },
+      { kind: 'number', id: 'lost', label: 'Stracone', value: ({ points }) => points.opponent, tone: 'lost', film: { action: 'lost', resultIds: [] } },
       {
         kind: 'number',
         id: 'ratio',
@@ -175,8 +195,8 @@ export const sections: Section[] = [
     label: labelOf('serve'),
     metrics: [
       all('serve', 'Zagrywki'),
-      { kind: 'percent', id: 'aces', label: 'Asy', ratio: serveAces },
-      { kind: 'percent', id: 'errors', label: 'Błędy', ratio: serveErrors },
+      { kind: 'percent', id: 'aces', label: 'Asy', ratio: serveAces, film: { action: 'serve', resultIds: ['ace'] } },
+      { kind: 'percent', id: 'errors', label: 'Błędy', ratio: serveErrors, film: { action: 'serve', resultIds: ['error'] } },
       {
         kind: 'percent',
         id: 'efficiency',
@@ -202,9 +222,9 @@ export const sections: Section[] = [
     label: labelOf('reception'),
     metrics: [
       all('reception', 'Przyjęcia'),
-      { kind: 'percent', id: 'positive', label: 'Pozytywne', ratio: receptionPositive },
-      { kind: 'percent', id: 'perfect', label: 'Perfekcyjne', ratio: receptionPerfect },
-      { kind: 'percent', id: 'errors', label: 'Błędy', ratio: receptionErrors },
+      { kind: 'percent', id: 'positive', label: 'Pozytywne', ratio: receptionPositive, film: { action: 'reception', resultIds: ['perfect', 'positive'] } },
+      { kind: 'percent', id: 'perfect', label: 'Perfekcyjne', ratio: receptionPerfect, film: { action: 'reception', resultIds: ['perfect'] } },
+      { kind: 'percent', id: 'errors', label: 'Błędy', ratio: receptionErrors, film: { action: 'reception', resultIds: ['error'] } },
     ],
     rules: [
       { name: 'Pozytywne', text: '(perfekcyjne + pozytywne) / przyjęcia' },
@@ -228,7 +248,7 @@ export const sections: Section[] = [
     metrics: [
       all('setting', 'Wystawy'),
       { kind: 'number', id: 'assists', label: 'Asysty', value: (line) => line.assists, tone: 'won' },
-      { kind: 'percent', id: 'accuracy', label: 'Dokładność', ratio: settingAccuracy },
+      { kind: 'percent', id: 'accuracy', label: 'Dokładność', ratio: settingAccuracy, film: { action: 'setting', resultIds: ['positive'] } },
       result('setting', 'error', 'Błędy', 'lost'),
       result('setting', 'situational', 'Sytuacyjne'),
     ],
@@ -252,6 +272,7 @@ export const sections: Section[] = [
         id: 'kill',
         label: 'Skuteczność',
         ratio: (line) => attackKill(allAttacks(line)),
+        film: { action: 'attack', resultIds: ['point'] },
       },
       {
         kind: 'percent',
