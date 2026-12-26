@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react';
+import { Fragment, useMemo, useRef, useState } from 'react';
 import { actionTypes } from '../data/mockData';
-import type { ActionId } from '../data/mockData';
-import { replaySet } from '../domain/replay';
-import type { GameEvent, Match, VideoMark } from '../types';
-import { describeEvent, formatScore, formatTime } from '../utils/eventDisplay';
+import { filmSets, inScope, matchesFilter, specialFilters } from '../domain/filmFilter';
+import type { ActionFilter, FilmFilter, FilmSet, PersonFilter } from '../domain/filmFilter';
+import type { GameEvent, Match } from '../types';
+import { describeEvent, formatActions, formatDate, formatScore, formatTime } from '../utils/eventDisplay';
 import type { Id } from '../utils/ids';
 import { playerNames } from '../utils/playerNames';
 import { isWatchable } from '../utils/film';
@@ -15,48 +15,69 @@ import '../styles/film.css';
 // Film rusza trochę wcześniej, żeby było widać, skąd wzięło się zagranie.
 export const LEAD_SECONDS = 2;
 
-// Rodzaj akcji albo punkty z niej: 'won' zdobyte, 'lost' stracone.
-type ActionFilter = ActionId | 'won' | 'lost' | null;
+const OURS = 'Tylko nasze akcje';
+
+const setTitle = ({ match, set }: FilmSet) =>
+  `${match.date ? `${formatDate(match.date).slice(0, 5)} ` : ''}${match.opponent ?? 'Bez przeciwnika'} · set ${set.number}`;
+
+interface FilmViewProps {
+  matches: Match[]; // jeden albo kilka tej samej drużyny
+  hiddenPlayers: Id[];
+  start?: FilmFilter; // z liczby w statystykach; bez tego pierwszy set z nagraniem
+}
 
 // Film z listą akcji. Kliknięcie akcji włącza film od tego momentu, a lista
 // zostaje w tym samym miejscu.
-function FilmView({ match, hiddenPlayers }: { match: Match; hiddenPlayers: Id[] }) {
-  // Zaczynamy od pierwszego seta z nagraniem.
-  const [setId, setSetId] = useState(
-    () => (match.sets.find(({ recordings }) => recordings.some(isWatchable)) ?? match.sets[0]).id
+function FilmView({ matches, hiddenPlayers, start }: FilmViewProps) {
+  const sets = useMemo(() => filmSets(matches), [matches]);
+  const [scopeId, setScopeId] = useState<Id | null>(
+    // null: wszystkie sety
+    () =>
+      start
+        ? start.scopeId
+        : (sets.find(({ set }) => set.recordings.some(isWatchable)) ?? sets[0]).set.id
   );
-  const [recordingId, setRecordingId] = useState<string | null>(null); // null: pierwsze w secie
-  const [playerId, setPlayerId] = useState<Id | 'team' | null>(null); // null: wszyscy
-  const [actionFilter, setActionFilter] = useState<ActionFilter>(null);
-  const [resultId, setResultId] = useState<string | null>(null);
+  const [videoId, setVideoId] = useState<string | null>(null); // null: pierwszy film w secie
+  const [person, setPerson] = useState<PersonFilter>(start?.person ?? null);
+  const [action, setAction] = useState<ActionFilter>(start?.action ?? null);
+  const [resultIds, setResultIds] = useState<string[]>(start?.resultIds ?? []);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [playedId, setPlayedId] = useState<Id | null>(null);
   // Akcja pokazana z wykresu: podświetlona na liście, ale film jej nie gra.
   const [pointedId, setPointedId] = useState<Id | null>(null);
   const [isFilterOpen, setIsFilterOpen] = useState(false); // tylko na małym ekranie
   const [error, setError] = useState<string | null>(null);
-  const attached = useRef<{ recordingId: string; controller: VideoController } | null>(null);
+  // Po filmie, a nie po nagraniu: sety często mają ten sam film i wtedy nie trzeba
+  // go wczytywać od nowa.
+  const attached = useRef<{ videoId: string; controller: VideoController } | null>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  // Od czego zacząć, gdy na ekranie pojawi się inne nagranie. null: od początku.
-  const requested = useRef<VideoMark | null>(null);
+  // Od czego zacząć, gdy na ekranie pojawi się inny film. null: od początku.
+  const requested = useRef<{ videoId: string; seconds: number } | null>(null);
 
-  const set = match.sets.find(({ id }) => id === setId)!;
-  const recordings = set.recordings.filter(isWatchable);
-  const active = recordings.find(({ id }) => id === recordingId) ?? recordings[0];
-
-  const nameOf = playerNames(match.players);
+  const isMany = matches.length > 1;
+  // Każda osoba raz, z danymi z najnowszego meczu.
+  const players = [
+    ...new Map(
+      matches
+        .flatMap((match) => match.players)
+        .toReversed()
+        .map((player) => [player.id, player])
+    ).values(),
+  ];
+  const nameOf = playerNames(players);
   const numberOf = (id: Id | 'team') =>
     id === 'team' || hiddenPlayers.includes(id)
       ? null
-      : (match.players.find((player) => player.id === id)?.number ?? null);
+      : (players.find((player) => player.id === id)?.number ?? null);
   const label = (id: Id | 'team') => [numberOf(id), nameOf(id)].filter((part) => part !== null).join(' ');
+  const personLabel = (id: NonNullable<PersonFilter>) => (id === 'ours' ? OURS : label(id));
 
-  // Osoby z zapisaną akcją w tym meczu, według numeru. Ukryte i drużyna na końcu.
+  // Osoby z zapisaną akcją, według numeru. Ukryte i drużyna na końcu.
   const people = [
     ...new Set(
-      match.sets.flatMap(({ timeline }) =>
-        timeline.flatMap((entry) => (entry.kind === 'event' ? [entry.playerId] : []))
+      sets.flatMap(({ set }) =>
+        set.timeline.flatMap((entry) => (entry.kind === 'event' ? [entry.playerId] : []))
       )
     ),
   ].toSorted(
@@ -66,56 +87,66 @@ function FilmView({ match, hiddenPlayers }: { match: Match; hiddenPlayers: Id[] 
       nameOf(a).localeCompare(nameOf(b), 'pl')
   );
 
-  const { rallies, contexts } = replaySet(set);
+  const shown = sets
+    .filter((item) => inScope(item, scopeId))
+    .flatMap((from) => {
+      const rallies = from.replay.rallies.flatMap((rally) => {
+        const events = rally.entries.filter(
+          (entry): entry is GameEvent =>
+            (entry.kind === 'event' || entry.kind === 'opponent') &&
+            (!onlyFavorites || entry.isFavorite) &&
+            matchesFilter(entry, from, {
+              person,
+              action,
+              resultIds,
+            })
+        );
+        return events.length > 0 ? [{ rally, events }] : [];
+      });
+      const recordings = from.set.recordings.filter(isWatchable);
+      return rallies.length > 0 ? [{ from, rallies, recordings }] : [];
+    });
 
-  function matchesAction(event: GameEvent): boolean {
-    if (actionFilter === null) {
-      return true;
-    }
-    if (actionFilter === 'won' || actionFilter === 'lost') {
-      return contexts.get(event.id)?.point === (actionFilter === 'won' ? 'us' : 'opponent');
-    }
-    return (
-      event.kind === 'event' &&
-      event.actionId === actionFilter &&
-      (resultId === null || event.resultId === resultId)
-    );
-  }
-
-  const shown = rallies.flatMap((rally) => {
-    const events = rally.entries.filter(
-      (entry): entry is GameEvent =>
-        (entry.kind === 'event' || entry.kind === 'opponent') &&
-        (!onlyFavorites || entry.isFavorite) &&
-        (playerId === null || (entry.kind === 'event' && entry.playerId === playerId)) &&
-        matchesAction(entry)
-    );
-    return events.length > 0 ? [{ rally, events }] : [];
-  });
-
-  const results = actionTypes.find(({ id }) => id === actionFilter)?.results ?? [];
-  const isWatched = ({ video }: GameEvent) =>
-    video !== null && recordings.some(({ id }) => id === video.recordingId);
+  const results = actionTypes.find(({ id }) => id === action)?.results ?? [];
+  const resultLabel = results
+    .filter(({ id }) => resultIds.includes(id))
+    .map((item) => item.label)
+    .join(' + ');
   // Do „Poprzedniej” i „Następnej”: tylko akcje z listy, które mają film.
-  const listed = shown.flatMap(({ events }) => events);
+  const listed = shown.flatMap(({ rallies, recordings }) =>
+    rallies.flatMap(({ events }) => events.map((event) => ({ event, recordings })))
+  );
+  const isWatched = ({ event: { video }, recordings }: (typeof listed)[number]) =>
+    video !== null && recordings.some(({ id }) => id === video.recordingId);
   const playable = listed.filter(isWatched);
   const chosenId = pointedId ?? playedId;
-  const position = playable.findIndex(({ id }) => id === chosenId);
+  const position = playable.findIndex(({ event }) => event.id === chosenId);
+
+  // Wykres i film należą do seta wybranej akcji, także gdy filtr już jej nie obejmuje.
+  const current =
+    sets.find(({ set }) => chosenId !== null && set.timeline.some(({ id }) => id === chosenId)) ??
+    sets.find(({ set }) => set.id === scopeId) ??
+    shown[0]?.from ??
+    sets.find((item) => inScope(item, scopeId))!;
+  const { set } = current;
+  const recordings = set.recordings.filter(isWatchable);
+  const active = recordings.find(({ source }) => source.videoId === videoId) ?? recordings[0];
 
   // Akcja pokazana z wykresu może nie mieć filmu, więc sąsiadów szukamy na liście.
-  function neighbour(step: 1 | -1): GameEvent | undefined {
-    const from = listed.findIndex(({ id }) => id === chosenId);
+  function neighbour(by: 1 | -1) {
+    const from = listed.findIndex(({ event }) => event.id === chosenId);
     if (from < 0) {
-      return step === 1 ? playable[0] : undefined;
+      return by === 1 ? playable[0] : undefined;
     }
-    return (step === 1 ? listed.slice(from + 1) : listed.slice(0, from).toReversed()).find(isWatched);
+    return (by === 1 ? listed.slice(from + 1) : listed.slice(0, from).toReversed()).find(isWatched);
   }
   const previous = neighbour(-1);
   const next = neighbour(1);
 
   // Kropki: przy włączonym filtrze wszystkie pasujące akcje, bez niego tylko wybrana.
-  const isFiltered = playerId !== null || actionFilter !== null || onlyFavorites;
-  const dots = shown.flatMap(({ rally, events }) => {
+  const isFiltered = person !== null || action !== null || onlyFavorites;
+  const inChart = shown.find(({ from }) => from === current)?.rallies ?? [];
+  const dots = inChart.flatMap(({ rally, events }) => {
     const isChosen = events.some(({ id }) => id === chosenId);
     return isFiltered || isChosen ? [{ rallyId: rally.id, isChosen }] : [];
   });
@@ -136,48 +167,69 @@ function FilmView({ match, hiddenPlayers }: { match: Match; hiddenPlayers: Id[] 
   }
 
   function point(rallyId: Id) {
-    const event = shown.find(({ rally }) => rally.id === rallyId)?.events[0];
+    const event = inChart.find(({ rally }) => rally.id === rallyId)?.events[0];
     if (event) {
       setPointedId(event.id);
       reveal(event.id);
     }
   }
 
-  function step(event: GameEvent | undefined) {
-    if (event?.video) {
-      play(event, event.video);
-      reveal(event.id);
+  function step(item: (typeof listed)[number] | undefined) {
+    if (item) {
+      play(item.event, item.recordings);
+      reveal(item.event.id);
     }
   }
 
+  const matchName = (id: Id) => {
+    const match = matches.find((item) => item.id === id)!;
+    return `${match.date ? `${formatDate(match.date).slice(0, 5)} ` : ''}${match.opponent ?? 'Bez przeciwnika'}`;
+  };
+  const allSets = isMany ? 'Wybrane mecze' : 'Cały mecz';
+  const scopeLabel =
+    scopeId === null
+      ? allSets
+      : matches.some(({ id }) => id === scopeId)
+        ? matchName(scopeId)
+        : isMany
+          ? setTitle(sets.find((item) => item.set.id === scopeId)!)
+          : null; // przy jednym meczu set jest w tytule wykresu
+
   const filterNames = [
-    playerId && label(playerId),
-    actionFilter === 'won' && 'Punkty zdobyte',
-    actionFilter === 'lost' && 'Punkty stracone',
-    actionTypes.find(({ id }) => id === actionFilter)?.label,
-    results.find(({ id }) => id === resultId)?.label,
+    scopeLabel,
+    person && personLabel(person),
+    specialFilters.find(({ id }) => id === action)?.label,
+    actionTypes.find(({ id }) => id === action)?.label,
+    resultLabel,
     onlyFavorites && 'Wyróżnione',
   ].filter(Boolean);
 
-  function play(event: GameEvent, mark: VideoMark) {
+  function play(event: GameEvent, from: typeof recordings) {
+    const recording = from.find(({ id }) => id === event.video?.recordingId);
+    if (!event.video || !recording) {
+      return;
+    }
+    const film = {
+      videoId: recording.source.videoId,
+      seconds: Math.max(event.video.seconds - LEAD_SECONDS, 0),
+    };
     setPlayedId(event.id);
     setPointedId(null);
+    setVideoId(film.videoId);
     // Tylko w poziomie na telefonie film mógł zniknąć z ekranu.
     frameRef.current?.scrollIntoView?.({ block: 'nearest' });
-    const start = { ...mark, seconds: Math.max(mark.seconds - LEAD_SECONDS, 0) };
-    if (attached.current?.recordingId === mark.recordingId) {
+    if (attached.current?.videoId === film.videoId) {
       requested.current = null;
-      attached.current.controller.playFrom(start.seconds);
+      attached.current.controller.playFrom(film.seconds);
     } else {
-      requested.current = start;
-      setRecordingId(mark.recordingId);
+      requested.current = film;
     }
   }
 
-  function changeSet(next: Id) {
+  function changeScope(nextId: Id | null) {
     requested.current = null;
-    setSetId(next);
-    setRecordingId(null);
+    setScopeId(nextId);
+    setVideoId(null);
     setPlayedId(null);
     setPointedId(null);
     setError(null);
@@ -189,12 +241,12 @@ function FilmView({ match, hiddenPlayers }: { match: Match; hiddenPlayers: Id[] 
         <div className="film-frame" ref={frameRef}>
           {active ? (
             <YouTubePlayer
-              key={active.id}
-              recordingId={active.id}
+              key={active.source.videoId}
+              recordingId={active.source.videoId}
               videoId={active.source.videoId}
               onAttach={(id, controller) => {
-                attached.current = { recordingId: id, controller };
-                if (requested.current?.recordingId === id) {
+                attached.current = { videoId: id, controller };
+                if (requested.current?.videoId === id) {
                   controller.playFrom(requested.current.seconds);
                 }
               }}
@@ -208,7 +260,7 @@ function FilmView({ match, hiddenPlayers }: { match: Match; hiddenPlayers: Id[] 
           )}
         </div>
 
-        <SetChart set={set} title={`Set ${set.number}`} dots={dots} onDot={point} />
+        <SetChart set={set} title={isMany ? setTitle(current) : `Set ${set.number}`} dots={dots} onDot={point} />
 
         <div className="film-filters">
           {error && <p role="alert">{error}</p>}
@@ -241,19 +293,32 @@ function FilmView({ match, hiddenPlayers }: { match: Match; hiddenPlayers: Id[] 
             {isFilterOpen ? '▴' : '▾'} Filtry: {filterNames.join(', ') || 'brak'}
           </button>
           <div className={`film-filter-grid ${isFilterOpen ? 'open' : ''}`}>
-            <select aria-label="Set" value={setId} onChange={(e) => changeSet(e.target.value as Id)}>
-              {match.sets.map((item) => (
-                <option key={item.id} value={item.id}>
-                  Set {item.number}
-                </option>
+            <select
+              aria-label={isMany ? 'Mecz i set' : 'Set'}
+              value={scopeId ?? ''}
+              onChange={(e) => changeScope((e.target.value || null) as Id | null)}
+            >
+              <option value="">{allSets}</option>
+              {matches.map((match) => (
+                <Fragment key={match.id}>
+                  {(isMany || match.id === scopeId) && (
+                    <option value={match.id}>{matchName(match.id)}</option>
+                  )}
+                  {match.sets.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {isMany ? `${matchName(match.id)}, set ${item.number}` : `Set ${item.number}`}
+                    </option>
+                  ))}
+                </Fragment>
               ))}
             </select>
             <select
               aria-label="Zawodnik"
-              value={playerId ?? ''}
-              onChange={(e) => setPlayerId((e.target.value || null) as Id | 'team' | null)}
+              value={person ?? ''}
+              onChange={(e) => setPerson((e.target.value || null) as PersonFilter)}
             >
               <option value="">Wszyscy</option>
+              <option value="ours">{OURS}</option>
               {people.map((id) => (
                 <option key={id} value={id}>
                   {label(id)}
@@ -262,28 +327,33 @@ function FilmView({ match, hiddenPlayers }: { match: Match; hiddenPlayers: Id[] 
             </select>
             <select
               aria-label="Rodzaj akcji"
-              value={actionFilter ?? ''}
+              value={action ?? ''}
               onChange={(e) => {
-                setActionFilter((e.target.value || null) as ActionFilter);
-                setResultId(null);
+                setAction((e.target.value || null) as ActionFilter);
+                setResultIds([]);
               }}
             >
               <option value="">Każdy rodzaj akcji</option>
-              {actionTypes.map((action) => (
-                <option key={action.id} value={action.id}>
-                  {action.label}
+              {actionTypes.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label}
                 </option>
               ))}
-              <option value="won">Punkty zdobyte</option>
-              <option value="lost">Punkty stracone</option>
+              {specialFilters.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label}
+                </option>
+              ))}
             </select>
             <select
               aria-label="Wynik akcji"
-              value={resultId ?? ''}
+              value={resultIds.join(',')}
               disabled={results.length === 0}
-              onChange={(e) => setResultId(e.target.value || null)}
+              onChange={(e) => setResultIds(e.target.value ? e.target.value.split(',') : [])}
             >
               <option value="">Każdy wynik</option>
+              {/* Kilka wyników naraz pochodzi tylko ze statystyk, np. przyjęcia pozytywne. */}
+              {resultIds.length > 1 && <option value={resultIds.join(',')}>{resultLabel}</option>}
               {results.map((result) => (
                 <option key={result.id} value={result.id}>
                   {result.label}
@@ -304,9 +374,9 @@ function FilmView({ match, hiddenPlayers }: { match: Match; hiddenPlayers: Id[] 
               className="choice-button"
               disabled={!isFiltered}
               onClick={() => {
-                setPlayerId(null);
-                setActionFilter(null);
-                setResultId(null);
+                setPerson(null);
+                setAction(null);
+                setResultIds([]);
                 setOnlyFavorites(false);
               }}
             >
@@ -315,14 +385,14 @@ function FilmView({ match, hiddenPlayers }: { match: Match; hiddenPlayers: Id[] 
           </div>
           {recordings.length > 1 && (
             <div role="group" aria-label="Nagranie">
-              {recordings.map(({ id }, index) => (
+              {recordings.map(({ id, source }, index) => (
                 <button
                   key={id}
                   className={`choice-button ${id === active.id ? 'selected' : ''}`}
                   aria-pressed={id === active.id}
                   onClick={() => {
                     requested.current = null;
-                    setRecordingId(id);
+                    setVideoId(source.videoId);
                   }}
                 >
                   Film {index + 1}
@@ -336,12 +406,20 @@ function FilmView({ match, hiddenPlayers }: { match: Match; hiddenPlayers: Id[] 
       <div className="film-actions" ref={listRef}>
         {shown.length === 0 && (
           <p>
-            {onlyFavorites && actionFilter === null
+            {onlyFavorites && action === null
               ? 'Nie ma tu wyróżnionych akcji. Oznacza je gwiazdką osoba, która prowadzi statystyki.'
               : 'Nie ma tu takich akcji.'}
           </p>
         )}
-        {shown.map(({ rally, events }) => (
+        {shown.map(({ from, rallies, recordings: films }) => (
+          <Fragment key={from.set.id}>
+            {(scopeId === null || scopeId === from.match.id) && (
+              <h2>
+                <span>{isMany ? setTitle(from) : `Set ${from.set.number}`}</span>
+                <span>{formatActions(rallies.reduce((sum, { events }) => sum + events.length, 0))}</span>
+              </h2>
+            )}
+        {rallies.map(({ rally, events }) => (
           <section key={rally.id} aria-label={`Akcja ${rally.number}`}>
             <h3>
               <span>{rally.number === 0 ? 'Przed pierwszą akcją' : `Akcja ${rally.number}`}</span>
@@ -349,13 +427,13 @@ function FilmView({ match, hiddenPlayers }: { match: Match; hiddenPlayers: Id[] 
             </h3>
             {events.map((event) => {
               const { video } = event;
-              const index = recordings.findIndex(({ id }) => id === video?.recordingId);
-              const text = describeEvent(event, nameOf, contexts.get(event.id)?.attackType);
+              const index = films.findIndex(({ id }) => id === video?.recordingId);
+              const text = describeEvent(event, nameOf, from.replay.contexts.get(event.id)?.attackType);
               const content = (
                 <>
                   <span className="film-time">
                     {video ? formatTime(video.seconds) : '–'}
-                    {index >= 0 && recordings.length > 1 && <small>film {index + 1}</small>}
+                    {index >= 0 && films.length > 1 && <small>film {index + 1}</small>}
                   </span>
                   <span>
                     {event.kind === 'event' ? text.action : text.result}
@@ -378,7 +456,7 @@ function FilmView({ match, hiddenPlayers }: { match: Match; hiddenPlayers: Id[] 
                   data-event={event.id}
                   className={`film-event ${event.id === chosenId ? (pointedId ? 'pointed' : 'selected') : ''}`}
                   aria-current={event.id === chosenId || undefined}
-                  onClick={() => play(event, video)}
+                  onClick={() => play(event, films)}
                 >
                   {content}
                 </button>
@@ -393,6 +471,8 @@ function FilmView({ match, hiddenPlayers }: { match: Match; hiddenPlayers: Id[] 
               );
             })}
           </section>
+        ))}
+          </Fragment>
         ))}
       </div>
     </div>

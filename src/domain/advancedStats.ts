@@ -121,6 +121,38 @@ function servingAt(
   return scoring ? contexts.get(scoring.id)!.point : servingTeam;
 }
 
+// Czym jest zdarzenie na tle całej akcji. Stąd są liczby w statystykach i lista na filmie.
+export interface RallyPart {
+  isBreak: boolean; // nasz punkt, gdy zagrywaliśmy my
+  isServeWon: boolean; // zagrywka w wygranej akcji
+  isAssist: boolean; // wystawa, po której następny atak dał punkt
+}
+
+export function rallyParts(rally: Rally, replay: SetReplay): Map<Id, RallyPart> {
+  const events = gameEvents(rally);
+  const pointOf = (event: GameEvent) => replay.contexts.get(event.id)?.point ?? null;
+  const scoring = events.find(pointOf);
+  const winner = scoring ? pointOf(scoring) : null;
+  return new Map(
+    events.flatMap((event, index) => {
+      if (event.kind !== 'event') {
+        return [];
+      }
+      const next = events.at(index + 1);
+      const part: RallyPart = {
+        isBreak: servingAt(events, index, rally, replay) === 'us' && pointOf(event) === 'us',
+        isServeWon: event.actionId === 'serve' && winner === 'us',
+        isAssist:
+          event.actionId === 'setting' &&
+          next?.kind === 'event' &&
+          next.actionId === 'attack' &&
+          next.resultId === 'point',
+      };
+      return [[event.id, part] as const];
+    })
+  );
+}
+
 function attackPhase(
   events: GameEvent[],
   index: number,
@@ -223,29 +255,25 @@ export function computeAdvancedStats(matches: StatsMatch[]): AdvancedStats {
       }
     }
 
+    const parts = rallyParts(rally, replay);
     events.forEach((event, index) => {
       if (event.kind !== 'event') {
         return;
       }
       const lines =
         event.playerId === 'team' ? [team] : [team, playerLine(event.playerId)];
-      const next = events[index + 1];
       const context = contexts.get(event.id)!;
       const { point } = context;
       const serving = servingAt(events, index, rally, replay);
-      const isAssist =
-        event.actionId === 'setting' &&
-        next?.kind === 'event' &&
-        next.actionId === 'attack' &&
-        next.resultId === 'point';
+      const { isBreak, isServeWon, isAssist } = parts.get(event.id)!;
       const phase =
         event.actionId === 'attack'
           ? attackPhase(events, index, serving, index <= scoringIndex || !winner)
           : null;
 
       for (const line of lines) {
-        line.breakPoints += serving === 'us' && point === 'us' ? 1 : 0;
-        line.servesWon += event.actionId === 'serve' && winner === 'us' ? 1 : 0;
+        line.breakPoints += isBreak ? 1 : 0;
+        line.servesWon += isServeWon ? 1 : 0;
         line.assists += isAssist ? 1 : 0;
         if (phase) {
           line.attackList.push({

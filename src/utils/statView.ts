@@ -4,9 +4,18 @@ import type { StatMode } from '../domain/statFormulas';
 import type { Rotation } from '../types';
 import type { Id } from './ids';
 import type { AttackPhase } from '../domain/advancedStats';
+import type { FilmFilter } from '../domain/filmFilter';
+import { sections } from './statSections';
 import type { SectionId, ZoneMetric } from './statSections';
 
 export type StatView = 'player' | 'compare' | 'team';
+
+// Liczba zaznaczona do obejrzenia na filmie. Sekcja jest w StatViewState.
+export interface StatChoice {
+  metricId: string;
+  playerId: Id | null; // null: cała drużyna
+  matchId: Id | null; // null: wszystkie wybrane mecze
+}
 
 // Przechowuje to ekran, który pokazuje statystyki.
 export interface StatViewState {
@@ -21,6 +30,7 @@ export interface StatViewState {
   attackPhase: AttackPhase | null;
   attackRotation: Rotation | null;
   zoneMetric: ZoneMetric;
+  chosen: StatChoice | null;
 }
 
 export const FIRST_VIEW: StatViewState = {
@@ -34,4 +44,18 @@ export const FIRST_VIEW: StatViewState = {
   attackPhase: null,
   attackRotation: null,
   zoneMetric: 'points',
+  chosen: null,
 };
+
+// Czego dotyczy zaznaczona liczba, zapisane jako filtr ekranu filmu.
+export function choiceFilter({ metricId, playerId, matchId }: StatChoice, sectionId: SectionId): FilmFilter | null {
+  const film = sections
+    .find(({ id }) => id === sectionId)
+    ?.metrics.find(({ id }) => id === metricId)?.film;
+  if (!film) {
+    return null;
+  }
+  // Punkty drużyny w statystykach nie obejmują błędów i punktów przeciwnika.
+  const isPoints = film.action === 'won' || film.action === 'lost';
+  return { ...film, scopeId: matchId, person: playerId ?? (isPoints ? 'ours' : null) };
+}

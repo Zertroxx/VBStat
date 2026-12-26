@@ -49,7 +49,7 @@ function StatsScreen({ match, isVisible, onMenu }: StatsScreenProps) {
         </div>
       )}
       {/* Ukryty ekran nie ma odtwarzacza, więc film nie gra w tle. */}
-      {isVisible && isFilm && <FilmView key={match.id} match={match} hiddenPlayers={[]} />}
+      {isVisible && isFilm && <FilmView key={match.id} matches={[match]} hiddenPlayers={[]} />}
       {isVisible && !canWatch && <MatchProgress key={match.id} match={match} />}
       <MatchStatsView match={match} isVisible={isVisible && !isFilm} />
     </div>

@@ -1,10 +1,14 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import type { StatMatches } from '../app/useStatMatches';
+import { useStatFilm } from '../app/useStatFilm';
 import { formatDate } from '../utils/eventDisplay';
+import { hasFilm } from '../utils/film';
 import type { Id } from '../utils/ids';
+import { choiceFilter } from '../utils/statView';
 import type { StatViewState } from '../utils/statView';
 import AdvancedStatsView from './AdvancedStatsView';
+import FilmView from './FilmView';
 import StatMatchPicker from './StatMatchPicker';
 import type { StatEntry } from './StatMatchPicker';
 
@@ -19,6 +23,7 @@ interface ChosenStatsProps<Entry extends StatEntry> {
   loaded: StatMatches<Entry>;
   state: StatViewState;
   hiddenPlayers?: Id[]; // strona z linku: bez numerów
+  canWatch?: boolean; // strona z linku: czy drużyna udostępnia nagrania
   onPick: (ids: Id[] | null) => void; // null: wszystkie
   onRetry: () => void;
   onChange: (state: StatViewState) => void;
@@ -33,7 +38,8 @@ function ChosenStats<Entry extends StatEntry>({
   canPick,
   loaded: { matches, problems, waiting },
   state,
-  hiddenPlayers,
+  hiddenPlayers = [],
+  canWatch = true,
   onPick,
   onRetry,
   onChange,
@@ -43,6 +49,28 @@ function ChosenStats<Entry extends StatEntry>({
   const [ready, setReady] = useState(matches);
   if (ready.length !== matches.length || ready.some((item, i) => item !== matches[i])) {
     setReady(matches);
+  }
+
+  // Zaznaczona liczba mogła dotyczyć meczu, którego nie ma już w wyborze.
+  const { chosen } = state;
+  const isChosenHere =
+    chosen !== null && (chosen.matchId === null || ready.some(({ id }) => id === chosen.matchId));
+  const filter = isChosenHere ? choiceFilter(chosen, state.sectionId) : null;
+  const canOpen = canWatch && ready.some(hasFilm);
+  const film = useStatFilm(canOpen && filter !== null);
+
+  if (film.isOpen && filter && waiting === 0) {
+    return (
+      <div className="stat-film">
+        <header>
+          <button className="secondary-button" onClick={film.close}>
+            ‹ Wróć do statystyk
+          </button>
+          <h2>Film i akcje</h2>
+        </header>
+        <FilmView matches={ready} hiddenPlayers={hiddenPlayers} start={filter} />
+      </div>
+    );
   }
 
   const pickLabel =
@@ -98,6 +126,7 @@ function ChosenStats<Entry extends StatEntry>({
             matches={ready}
             state={state}
             hiddenPlayers={hiddenPlayers}
+            onFilm={canOpen ? film.open : null}
             onChange={onChange}
           />
         )

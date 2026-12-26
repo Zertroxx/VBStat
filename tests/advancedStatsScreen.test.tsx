@@ -68,7 +68,7 @@ describe('bez logowania: bieżący mecz', () => {
     expect(screen.getByText(/– AZS, 20\.12\.2026/)).toBeTruthy();
     expect(button('Podsumowanie').getAttribute('aria-pressed')).toBe('true');
     fireEvent.change(screen.getByLabelText('Zawodnik'), { target: { value: P(1) } });
-    expect([tile('Zdobyte'), tile('BP'), tile('Ratio')]).toEqual(['1', '1', '+1']);
+    expect([tile('Zdobyte'), tile('Breakpoint'), tile('Ratio')]).toEqual(['1', '1', '+1']);
   });
 
   it('sekcja ataku: procenty z liczbami i atak po przyjęciu', () => {
