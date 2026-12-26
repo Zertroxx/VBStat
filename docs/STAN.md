@@ -137,7 +137,7 @@ Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, p
 Korekta rotacji jest punktem kontrolnym: od niej liczenie zaczyna się od zapisanej rotacji i zagrywającego. Dlatego zmiany przed nią nie wpływają na rotacje za nią. Punkty i korekty wyniku sumują się przez cały set.
 
 ## Obecny etap
-Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na laptopie admin i statystycy rejestrują mecze z nagrań, prowadzą drużyny i oglądają podstawowe statystyki, a dane są w bazie Supabase. Oglądający, także na telefonie, widzą udostępnione mecze przez link do drużyny, bez konta. W bazie są prawdziwe drużyny, jeszcze bez meczów i działających linków, oraz osobna drużyna testowa do prób. Następny jest etap 12: statystyki i analizy, zaczynając od wspólnych definicji i wzorów.
+Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na laptopie admin i statystycy rejestrują mecze z nagrań, prowadzą drużyny i oglądają podstawowe statystyki, a dane są w bazie Supabase. Oglądający, także na telefonie, widzą udostępnione mecze przez link do drużyny, bez konta. W bazie są prawdziwe drużyny, jeszcze bez meczów i działających linków, oraz osobna drużyna testowa do prób. Następny jest etap 12: statystyki zaawansowane. Definicje i wzory są ustalone (11.1), następny krok to projekt wyglądu.
 
 ## Zaimplementowane
 - Publiczny adres (Cloudflare Workers): scalenie do `main` samo publikuje nową wersję. Bez logowania widać tylko ekran logowania, a wyszukiwarki dostają informację, żeby strony nie pokazywać (`BAZA.md`, punkt 1).
@@ -274,9 +274,19 @@ Dotyczy tylko wersji uruchomionej na własnym komputerze (`npm run dev`).
 - Import nie łączy zmian z dwóch komputerów. Bez logowania nie ostrzega też, że plik jest starszy niż bieżący mecz; potwierdzenie pokazuje datę zapisu pliku. Po zalogowaniu inna wersja meczu z pliku nie nadpisze bazy bez pytania (10.4).
 
 ## Ograniczenia statystyk
-- Tabele pokazują tylko osoby z zapisanym zdarzeniem. Aplikacja nie wie, kto wszedł na zmianę, więc nie liczy rozegranych setów ani czasu gry.
+- Tabele pokazują tylko osoby z zapisanym zdarzeniem. Rozegranych setów aplikacja jeszcze nie liczy, choć od etapu 8D zna zmiany zawodników. Dokładnego czasu gry nie da się policzyć.
 - Punkty z seta bez konfiguracji nie mają rotacji i trafiają do wiersza „Nieznana”.
 - Zagrywka ma tylko trzy wyniki, więc nie widać, jak bardzo utrudniła przyjęcie.
+
+Czego nie da się policzyć z zapisywanych danych (26.12.2026). Na razie niczego z tej listy nie dopisujemy do rejestrowania, żeby go nie spowalniać:
+- skuteczność bloku: „Bez efektu” nie odróżnia bloku ominiętego od autu po bloku;
+- skuteczność obrony: piłek, do których nikt nie miał szans dojść, nie zapisujemy, a „Błąd” nie mówi, czy chodziło o atak, czy freeball;
+- skuteczność asekuracji: nieudana obciąża tylko atakującego;
+- kierunek i miejsce upadku ataku i zagrywki;
+- rodzaj ataku (kiwka, plas, tempo) i liczba blokujących;
+- strefa przyjęcia i obrony: z roli nie da się jej wiarygodnie odgadnąć;
+- rodzaj i strefa zagrywki przeciwnika oraz to, z czego zdobywał punkty;
+- as przeciwnika bez dotknięcia piłki, zapisany jako „Punkt przeciwnika”, nie jest błędem przyjęcia żadnego zawodnika.
 
 ## Znane problemy
 - Na telefonie ekran rejestrowania jest za szeroki (historia). Strona dla oglądających jest dostosowana.
@@ -284,7 +294,7 @@ Dotyczy tylko wersji uruchomionej na własnym komputerze (`npm run dev`).
 
 ## Do ustalenia przez autora
 1. Przenoszenie akcji przeciąganiem: osobny pomysł, do osobnej decyzji (8.1).
-2. Czego brakuje w statystykach bieżącego meczu i jakie wzory (procenty, skuteczność) przyjąć (11.1).
+2. Czy wybór „Atakujący przy przyjęciu w P1” ma być w meczu i w secie, tak jak system gry (11.1).
 3. Skróty klawiszowe rejestracji zdarzeń (6).
 4. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.
 

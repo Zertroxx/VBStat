@@ -224,7 +224,7 @@ describe('ekran', () => {
     const set = add(receive(serve(newSet(SIMPLIFIED), 1, 'error'), 5), 5, 'attack', 'point');
     open(receive(add(set, 'team', 'other', 'rotation_fault'), 8));
     click('Menu');
-    click(/Statystyki meczu/);
+    click(/Statystyki podstawowe/);
     const table = () => within(screen.getByRole('region', { name: 'Zawodnicy' }));
     const names = () => table().getAllByRole('rowheader').map((item) => item.textContent);
     expect(names()).toEqual(expect.arrayContaining(['16Marek S.Rozgrywający', '9Michał P.Przyjmujący', 'Drużyna', 'Razem']));

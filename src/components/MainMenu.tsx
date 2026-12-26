@@ -109,7 +109,7 @@ function MainMenu({
             onOpen={onOpenTeams}
           />
           <Tile
-            title="Statystyki meczu"
+            title="Statystyki podstawowe"
             description="Punkty i zagrania zawodników oraz rotacje."
             status={match ? `Bieżący mecz: ${describeMatch(match)}` : 'Nie ma jeszcze meczu'}
             isDisabled={!match}

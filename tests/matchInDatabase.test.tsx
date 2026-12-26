@@ -120,7 +120,7 @@ describe('pierwszy mecz', () => {
   it('bez drużyny nie da się go rozpocząć', async () => {
     await open({ teams: [], players: [], memberships: [] });
     expect(button(/Rejestrowanie meczu.*Najpierw dodaj drużynę/).disabled).toBe(true);
-    expect(button(/Statystyki meczu.*Nie ma jeszcze meczu/).disabled).toBe(true);
+    expect(button(/Statystyki podstawowe.*Nie ma jeszcze meczu/).disabled).toBe(true);
     expect(button(/Drużyny i zawodnicy.*Dodaj pierwszą drużynę/).className).toContain('main');
   });
 
@@ -420,7 +420,7 @@ describe('przegląd meczów', () => {
     expect(server.rows.has(MATCH.id)).toBe(false);
     click('Menu');
     expect(button(/Rejestrowanie meczu.*Rozpocznij nowy mecz/)).toBeTruthy();
-    expect(button(/Statystyki meczu/).disabled).toBe(true);
+    expect(button(/Statystyki podstawowe/).disabled).toBe(true);
   });
 
   it('nieudane usunięcie zostawia mecz i podaje powód', async () => {

@@ -299,7 +299,7 @@ Statystyki i dostęp:
 
 Zatwierdzone przez autora 24.12.2026. Każdy moduł ma własny ekran, żeby opcje nie tłoczyły się w jednym miejscu.
 
-- menu pokazuje po jednym kafelku na działający moduł; obecnie "Rejestrowanie meczu", "Drużyny i zawodnicy", "Statystyki meczu" oraz, po zalogowaniu, "Przegląd meczów" (10.5), a później "Statystyki i analizy";
+- menu pokazuje po jednym kafelku na działający moduł; obecnie "Rejestrowanie meczu", "Drużyny i zawodnicy", "Statystyki podstawowe" oraz, po zalogowaniu, "Przegląd meczów" (10.5), a później "Statystyki zaawansowane" (11.1);
 - modułów, których jeszcze nie ma, menu nie pokazuje;
 - górny pasek menu pokazuje, skąd są dane (z bazy czy tylko z tej przeglądarki), zalogowane konto z rolą oraz przycisk logowania lub wylogowania (10.4);
 - z każdego ekranu wraca się przyciskiem "Menu"; na ekranie meczu nie ma stałego paska modułów, bo miejsce zajmują film i panel;
@@ -873,7 +873,7 @@ Poniższe funkcje są pomysłami na kolejne etapy projektu, a nie wymaganiami do
 
 11.1. Moduł analityczny
 
-Statystyki bieżącego meczu (zatwierdzone przez autora 24.12.2026):
+Statystyki podstawowe, czyli szybki podgląd bieżącego meczu (zatwierdzone przez autora 24.12.2026, do 26.12.2026 pod nazwą "Statystyki meczu"):
 
 - osobny moduł w menu; pokazuje cały mecz albo jeden set i niczego w meczu nie zmienia;
 - podsumowanie i po jednej tabeli na element, zamiast jednej bardzo szerokiej;
@@ -882,16 +882,68 @@ Statystyki bieżącego meczu (zatwierdzone przez autora 24.12.2026):
 - w tabeli są tylko osoby z zapisanym zdarzeniem w wybranym zakresie; zdarzenia przypisane drużynie mają osobny wiersz "Drużyna";
 - tabelę można przełączyć z zawodników na role (9.10); pod nazwiskiem jest rola, a pod rolą nazwiska; zdarzenia osób bez roli trafiają do wiersza "Bez roli", więc suma się zgadza;
 - korekty ręczne wyniku nie trafiają do zawodników ani rotacji; są pokazane osobno;
-- na razie same liczby; procenty i skuteczność dopiero po wspólnym ustaleniu wzorów.
+- same liczby; procenty i analizy są w statystykach zaawansowanych.
+
+Statystyki zaawansowane (wskaźniki i zasady zatwierdzone przez autora 26.12.2026, jeszcze bez kodu):
+
+Osobny moduł w menu, dla wybranych meczów jednej drużyny. Trzy widoki: zawodnik (otwiera się pierwszy), porównanie zawodników i drużyna. Bez logowania działa dla bieżącego meczu z przeglądarki. Wskaźniki są wzorowane na protokole TAURON Ligi mężczyzn. Oglądający z linkiem zobaczą ten moduł w ostatnim kroku, po sprawdzeniu przez autora.
+
+Wskaźnik zawodnika| Wzór
+Punkty zdobyte| punkty z ataku + asy + punkty blokiem
+Punkty przy własnej zagrywce (BP)| jw., tylko w akcjach, w których zagrywa nasza drużyna
+Ratio| zdobyte − stracone (jak w statystykach podstawowych)
+Zagrywka: asy, błędy| liczba i % zagrywek
+Zagrywka: efektywność| (asy − błędy) / zagrywki
+Zagrywka: akcje wygrane| akcje wygrane przy jego zagrywce / jego zagrywki
+Przyjęcie: pozytywne %| (perfekcyjne + pozytywne) / przyjęcia
+Przyjęcie: perfekcyjne %| perfekcyjne / przyjęcia
+Przyjęcie: błędy| liczba i % przyjęć
+Atak: skuteczność| punkty / ataki
+Atak: efektywność| (punkty − błędy − zablokowane) / ataki
+Blok| punkty i wybloki, liczby
+Obrona| obrony po ataku, asekuracje, freeballe i błędy, każda liczba osobno
+Rozegranie: asysty| wystawy, po których następny atak dał punkt
+Rozegranie: dokładność| pozytywne / (pozytywne + negatywne + błędy), bez wystaw sytuacyjnych
+
+Wskaźnik drużyny| Wzór
+Side-out| akcje wygrane przy zagrywce przeciwnika / wszystkie takie akcje
+Własna zagrywka| akcje wygrane przy naszej zagrywce / wszystkie takie akcje
+Side-out po dobrym przyjęciu| akcje wygrane po przyjęciu perfekcyjnym lub pozytywnym / wszystkie takie
+Side-out po złym przyjęciu| akcje wygrane po przyjęciu negatywnym / wszystkie takie
+
+- side-out i własną zagrywkę pokazujemy też w każdej rotacji;
+- procent widać od pierwszej próby, zawsze z liczbami, np. "100% (1/1)"; przy zerze prób jest kreska;
+- akcja bez punktu i korekty ręczne nie wchodzą do side-outu ani własnej zagrywki, a ekran pokazuje, ile ich było.
+
+Atak po przyjęciu. Każdy atak należy do jednej grupy:
+
+- po dobrym przyjęciu: pierwszy atak po przyjęciu perfekcyjnym lub pozytywnym;
+- po złym przyjęciu: pierwszy atak po przyjęciu negatywnym;
+- kontratak: każdy późniejszy atak oraz ataki przy naszej zagrywce;
+- bez zapisanego przyjęcia: atak przy zagrywce przeciwnika w akcji, w której przyjęcia nie zapisano;
+- "pierwszy" to atak, przed którym po przyjęciu było najwyżej rozegranie; liczy się przyjęcie drużyny, bez względu na to, kto przyjmował.
+
+Strefa ataku. Miejsce w ustawieniu mówi tylko, czy zawodnik jest z przodu, czy z tyłu. Stronę wyznacza jego rola w secie (9.10):
+
+- z przodu: przyjmujący 4, środkowy 3, atakujący 2, rozgrywający 2; z tyłu: przyjmujący 6, atakujący 1;
+- wyjątek: gdy przyjmujemy, a atakujący stoi w strefie 4 (rozgrywający w strefie 1), atakujący atakuje z 4, a przyjmujący z przodu z 2, przez całą akcję i w każdej akcji aż do przejścia; przy naszej zagrywce atakujący atakuje z 2;
+- do potwierdzenia: wyjątek można wyłączyć wyborem "Atakujący przy przyjęciu w P1": "zostaje na lewej" (domyślnie) albo "przebiega na prawą"; wybiera się go tak jak system gry (9.9): w meczu, z możliwością zmiany w secie, a nie przy każdej akcji;
+- strefę pojedynczego ataku można zmienić ręcznie; wybór ma być mały i nie może dodawać kliknięć do zwykłej rejestracji, a ręczna zmiana nie zależy od późniejszych przeliczeń;
+- libero, środkowy z tyłu, rozgrywający z tyłu oraz atak bez ustawienia lub roli mają strefę "Nieznana"; ich liczba stoi obok boiska;
+- heatmapa pokazuje punkty, stracone, próby, skuteczność albo efektywność w strefach, z filtrem zawodnika, rotacji i ataku po przyjęciu; na początek tylko atak.
+
+Wiele meczów. Do wyboru są trzy układy:
+
+- suma, średnia na mecz i średnia na set;
+- procenty są w każdym układzie liczone ze wszystkich prób, a uśredniamy tylko liczby;
+- mecz lub set liczy się zawodnikowi, gdy był w szóstce, był libero, wszedł na zmianę albo ma zapisane zdarzenie.
+
+Czego nie da się policzyć, opisuje docs/STAN.md ("Ograniczenia statystyk").
 
 Dalszy rozwój:
 
-- statystyki indywidualne zawodników;
-- statystyki całej drużyny;
-- analiza skuteczności poszczególnych elementów;
-- analiza wyników w podziale na rotacje;
 - filtrowanie zdarzeń w aplikacji, w tym oznaczonych jako ulubione (oglądający już to mają, 10.7);
-- porównywanie zawodników i meczów.
+- strefy bloku na zasadach podobnych do strefy ataku.
 
 11.2. Zarządzanie meczami
 

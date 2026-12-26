@@ -141,7 +141,7 @@ describe('ekran', () => {
     saveMatch(matchOf(sets, [1, 2, 3, 4, 5, 6]));
     renderMatch();
     click('Menu');
-    click(/Statystyki meczu/);
+    click(/Statystyki podstawowe/);
   }
 
   it('pokazuje podsumowanie, rotacje i pochodzenie wyniku, a meczu nie zmienia', () => {
@@ -171,7 +171,7 @@ describe('ekran', () => {
     expect(region('Zawodnicy').getAllByRole('rowheader')).toHaveLength(2);
     expect(row('Zawodnicy', /Paweł W\./)).toEqual(['1', '1', '–', '–']);
     click('Menu');
-    click(/Statystyki meczu/);
+    click(/Statystyki podstawowe/);
     expect(row('Zawodnicy', /Paweł W\./)).toEqual(['1', '1', '–', '–']);
     click('Atak');
     expect(screen.getByText('Nie ma jeszcze takich zdarzeń.')).toBeTruthy();
@@ -187,7 +187,7 @@ describe('ekran', () => {
     click('As');
     click('Zarejestruj akcję');
     click('Menu');
-    click(/Statystyki meczu/);
+    click(/Statystyki podstawowe/);
     expect(row('Zawodnicy', /Marek S\./).slice(0, 4)).toEqual(['1', '–', '+1', '1']);
     expect(loadMatch().match!.sets[0].timeline).toHaveLength(1);
   });

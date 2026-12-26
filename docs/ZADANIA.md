@@ -16,7 +16,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 4. Odtwarzacz wideo: YouTube, lokalne MP4 i timestampy. Etapy są niżej.
 5. Poprawki historii, w tym przesunięte nagłówki kolumn. Porządki w CSS bez zmian w wyglądzie: **gotowe** (23.12.2026).
 6. Supabase: logowanie, role, drużyny i mecze w bazie, link dla oglądających. Zasady są w `BAZA.md`. **Status:** gotowe (25.12.2026), etapy 9–11.
-7. Analizy i statystyki (etap 12, następny). Dane w podziale na rotacje i ustawienia są już wyliczane (`src/domain/replay.ts`).
+7. Analizy i statystyki (etap 12, w toku). Dane w podziale na rotacje i ustawienia są już wyliczane (`src/domain/replay.ts`).
 8. Widok na telefonie. Strona dla oglądających: **gotowe** (25.12.2026, etap 11). Sama aplikacja (rejestrowanie, drużyny) jest na laptopa.
 9. Układ strony: ciaśniejszy, żeby film i rejestracja mieściły się na ekranie Full HD bez przewijania. **Status:** gotowe (24.12.2026). Dalsze prace nad wyglądem na późniejszym etapie, np. mały laptop.
 10. Zmiany po audycie modelu danych, w tym drużyny i zawodnicy. Szczegóły niżej. Po nich Supabase (6) i analizy (7).
@@ -149,7 +149,7 @@ Aplikacja zawsze zapisuje najpierw lokalnie, a wysyłanie do bazy będzie dział
 - **Status:** gotowe (25.12.2026)
 - **Cel:** wcześnie sprawdzić, czy zapisane zdarzenia wystarczą do potrzebnych wyników.
 - **Zakres:**
-  1. Osobny moduł w menu, „Statystyki meczu”: podsumowanie i osobna tabela każdego elementu.
+  1. Osobny moduł w menu, „Statystyki meczu” (od 26.12.2026 „Statystyki podstawowe”): podsumowanie i osobna tabela każdego elementu.
   2. Wiersz całej drużyny i wybór: cały mecz albo jeden set.
   3. Druga, mała tabela: punkty zdobyte i stracone w każdej rotacji.
   4. Skąd się wziął wynik: nasze akcje i błędy, przeciwnik oraz korekty ręczne.
@@ -207,7 +207,7 @@ Plan zaakceptowany przez autora 24.12.2026, a etapy 9 i 11 zmienione 25.12.2026:
 | 10 | Mecze w bazie z kontrolą wersji od pierwszego zapisu, lista meczów, usuwanie meczów, kopia zapasowa z odtworzeniem, a dopiero po niej przeniesienie danych |
 | 11A | Link do drużyny: tworzenie, wymiana, wyłączanie i zakres dat; udostępnianie meczów; podgląd meczów i statystyk, wygodny na telefonie; ukrywanie zawodnika. Publikacja techniczna może być wcześniej, gdy logowanie i zabezpieczenia są gotowe. Linki rozsyłamy dopiero po testach dostępu |
 | 11B | Film i lista akcji z klikanymi czasami dla oglądających, włączane osobno dla drużyny. Robione zaraz po 11A |
-| 12 | Statystyki i analizy. Najpierw wspólnie ustalone definicje i wzory, potem tabela zdarzeń do analiz |
+| 12 | Statystyki zaawansowane. Kroki są niżej |
 
 **9A. Baza i uprawnienia**
 - **Status:** gotowe (25.12.2026)
@@ -264,6 +264,21 @@ Zasady filmu i listy akcji (11B):
 - Gdy telefon jest trzymany poziomo, film nie jest przypięty, a kliknięcie akcji przewija stronę do niego.
 - Na laptopie film zajmuje jak najwięcej miejsca: listy meczów nie ma (wraca się przyciskiem „Mecze”), a wąska lista akcji jest obok filmu i przewija się osobno. Film rośnie razem z oknem, ale zawsze mieści się w nim w całości.
 - Filtr „Wyróżnione” działa na telefonie i laptopie i łączy się z wyborem seta i zawodnika. Pokazuje akcje oznaczone gwiazdką przy rejestrowaniu.
+
+**Etap 12. Statystyki zaawansowane**
+
+Wskaźniki i zasady zatwierdzone przez autora 26.12.2026: `KONCEPCJA.md`, punkt 11.1. Każdy krok to osobny pull request, scalany po zgodzie autora.
+
+| Krok | Zakres | Status |
+|---|---|---|
+| 1 | Definicje, wzory i ograniczenia w dokumentacji. „Statystyki meczu” zmieniają nazwę na „Statystyki podstawowe” | w toku |
+| 2 | Projekt wyglądu statystyk zaawansowanych i wyboru strefy ataku. Wybór strefy ma być mały i nie może zasłaniać ani przesuwać przycisków rejestracji | do zrobienia |
+| 3 | Liczenie z testami, bez ekranu | do zrobienia |
+| 4 | Ekran: zawodnik, porównanie, drużyna, wiele meczów | do zrobienia |
+| 5 | Strefa ataku i heatmapa, nowa wersja formatu zapisu | do zrobienia |
+| 6 | Strona dla oglądających, z migracją bazy | do zrobienia |
+
+Tabela zdarzeń w bazie jest odłożona do czasu, gdy ekran zacznie zwalniać (`BAZA.md`, punkt 2).
 
 ### Odtwarzacz wideo i timestampy
 - **Status:** gotowe (24.12.2026), oprócz lokalnych MP4 odłożonych na później
