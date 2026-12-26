@@ -217,7 +217,7 @@ it('lista na filmie ma tyle przyjęć, ile wynosi każda liczba w tabeli', () =>
         const count = countReceptions(line, { zone, rotation });
         for (const resultId of [null, ...Object.keys(count)]) {
           const reception = { zone, rotation, resultId };
-          const filter = choiceFilter({ metricId: 'all', playerId, matchId: null, reception }, 'reception')!;
+          const filter = choiceFilter({ metricId: 'all', playerId, scopeId: null, reception }, 'reception')!;
           const found = findEvents(sets, filter);
           expect(found).toHaveLength(resultId ? count[resultId] : allReceptions(count));
           checked += found.length;

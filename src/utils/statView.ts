@@ -16,7 +16,7 @@ export type StatView = 'player' | 'compare' | 'team';
 export interface StatChoice {
   metricId: string;
   playerId: Id | null; // null: cała drużyna
-  matchId: Id | null; // null: wszystkie wybrane mecze
+  scopeId: Id | null; // mecz albo set; null: wszystkie wybrane mecze
   setting?: SettingFilter; // liczba z rozkładu wystaw; playerId to wtedy rozgrywający
   // Liczba z tabeli przyjęć w strefach. resultId null: każde przyjęcie.
   reception?: ReceptionFilter & { resultId: string | null };
@@ -25,6 +25,7 @@ export interface StatChoice {
 // Przechowuje to ekran, który pokazuje statystyki.
 export interface StatViewState {
   view: StatView;
+  setId: Id | null; // tylko ten set; działa przy jednym wybranym meczu. null: całe mecze
   sectionId: SectionId;
   mode: StatMode;
   playerId: Id | null; // null: pierwszy z listy
@@ -46,6 +47,7 @@ export interface StatViewState {
 
 export const FIRST_VIEW: StatViewState = {
   view: 'team',
+  setId: null,
   sectionId: 'summary',
   mode: 'total',
   playerId: null,
@@ -65,7 +67,7 @@ export const FIRST_VIEW: StatViewState = {
 
 // Czego dotyczy zaznaczona liczba, zapisane jako filtr ekranu filmu.
 export function choiceFilter(
-  { metricId, playerId, matchId, setting, reception }: StatChoice,
+  { metricId, playerId, scopeId, setting, reception }: StatChoice,
   sectionId: SectionId
 ): FilmFilter | null {
   const film = findMetric(sectionId, metricId)?.film;
@@ -77,7 +79,7 @@ export function choiceFilter(
   return {
     ...film,
     resultIds: reception?.resultId ? [reception.resultId] : film.resultIds,
-    scopeId: matchId,
+    scopeId,
     person: playerId ?? (isPoints ? 'ours' : null),
     setting,
     reception: reception && { zone: reception.zone, rotation: reception.rotation },

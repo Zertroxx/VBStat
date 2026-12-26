@@ -894,3 +894,16 @@
     padding-inline: 4px;
   }
 }
+
+/* Jeden mecz: cały albo wybrany set */
+.adv-choices .choice-button small {
+  margin-left: 6px;
+  color: #c3cedd;
+  font-size: 13px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.adv-parts .stats-table tr.selected {
+  background: #23466a;
+}

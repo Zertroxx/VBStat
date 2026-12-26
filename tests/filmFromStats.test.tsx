@@ -78,7 +78,7 @@ it('lista akcji ma tyle pozycji, ile wynosi każda liczba, którą można zaznac
           section.id === 'summary' ? summaryCards.flatMap(({ main, rest }) => [main, ...rest]) : [];
         const shown = [...section.metrics, ...borrowed, ...compareColumns(section)];
         for (const metric of shown.filter(({ film }) => film)) {
-          const filter = choiceFilter({ metricId: metric.id, playerId, matchId }, section.id)!;
+          const filter = choiceFilter({ metricId: metric.id, playerId, scopeId: matchId }, section.id)!;
           expect(findEvents(sets, filter), `${section.id}.${metric.id}.${playerId}`).toHaveLength(
             filmCount(metric, line)
           );

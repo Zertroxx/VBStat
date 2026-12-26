@@ -92,7 +92,7 @@ type StatsMatch = { sets: Pick<MatchSet, 'id' | 'config' | 'timeline' | 'roles'>
 
 const emptyRatio = (): Ratio => ({ count: 0, attempts: 0 });
 
-function emptyAdvancedLine(base: StatLine = emptyLine()): AdvancedLine {
+export function emptyAdvancedLine(base: StatLine = emptyLine()): AdvancedLine {
   const attacks = (): AttackCount => ({ attempts: 0, points: 0, lost: 0 });
   return {
     ...base,
