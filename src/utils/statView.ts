@@ -34,7 +34,7 @@ export interface StatViewState {
 }
 
 export const FIRST_VIEW: StatViewState = {
-  view: 'player',
+  view: 'team',
   sectionId: 'summary',
   mode: 'total',
   playerId: null,

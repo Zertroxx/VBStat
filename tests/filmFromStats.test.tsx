@@ -98,6 +98,7 @@ describe('w aplikacji', () => {
 
   it('kliknięcie liczby tylko ją zaznacza, a film otwiera osobny przycisk', async () => {
     open(withFilm(richSet()));
+    click('Zawodnik');
     click('Atak');
     choose('Zawodnik', P(4));
     expect(screen.queryByRole('button', { name: 'Zobacz akcje' })).toBeNull();

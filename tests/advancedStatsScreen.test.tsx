@@ -61,18 +61,29 @@ describe('bez logowania: bieżący mecz', () => {
     return attack(set, 'error', 'negative', 3);
   }
 
-  it('pokazuje mecz bez wyboru meczów i zaczyna od podsumowania zawodnika', () => {
+  it('pokazuje mecz bez wyboru meczów i zaczyna od podsumowania drużyny', () => {
     open(countedSet());
     expect(window.location.hash).toBe('#statystyki-zaawansowane');
     expect(screen.queryByRole('button', { name: /^Mecze:/ })).toBeNull();
     expect(screen.getByText(/– AZS, 20\.12\.2026/)).toBeTruthy();
     expect(button('Podsumowanie').getAttribute('aria-pressed')).toBe('true');
+    expect(
+      region('Wskaźniki').getByRole('heading', { name: 'Cała drużyna' })
+    ).toBeTruthy();
+    const views = [...button('Drużyna').parentElement!.querySelectorAll('button')];
+    expect(views.slice(0, 3).map((item) => item.textContent)).toEqual([
+      'Drużyna',
+      'Zawodnik',
+      'Porównanie',
+    ]);
+    click('Zawodnik');
     fireEvent.change(screen.getByLabelText('Zawodnik'), { target: { value: P(1) } });
     expect([tile('Zdobyte'), tile('Breakpoint'), tile('Ratio')]).toEqual(['1', '1', '+1']);
   });
 
   it('sekcja ataku: procenty z liczbami i atak po przyjęciu', () => {
     open(countedSet());
+    click('Zawodnik');
     click('Atak');
     fireEvent.change(screen.getByLabelText('Zawodnik'), { target: { value: P(4) } });
     expect(tile('Skuteczność')).toBe('50%1/2');

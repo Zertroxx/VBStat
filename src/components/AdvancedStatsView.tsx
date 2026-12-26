@@ -30,9 +30,9 @@ import type { StatChoice, StatView, StatViewState } from '../utils/statView';
 import AttackMap from './AttackMap';
 
 const VIEWS: { id: StatView; label: string }[] = [
+  { id: 'team', label: 'Drużyna' },
   { id: 'player', label: 'Zawodnik' },
   { id: 'compare', label: 'Porównanie' },
-  { id: 'team', label: 'Drużyna' },
 ];
 
 const NO_NUMBER = 100;
