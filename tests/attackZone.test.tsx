@@ -19,7 +19,7 @@ import { readMatch, serializeMatch } from '../src/storage/matchFormat';
 import { loadMatch, saveMatch } from '../src/storage/matchStorage';
 import type { MatchSet, Rotation, SetConfig, TeamSide } from '../src/types';
 import textV11 from './fixtures/match-v11.json?raw';
-import textV12 from './fixtures/match-v12.json?raw';
+import textV13 from './fixtures/match-v13.json?raw';
 import { installFakeYouTube } from './fakeYouTube';
 import {
   add,
@@ -127,7 +127,7 @@ describe('strefa ręczna', () => {
   it('mecz z wersji 11 czyta się bez zmian', () => {
     const result = readMatch(textV11);
     expect(result).toMatchObject({ kind: 'match', skipped: 0, version: 11 });
-    expect(result.kind === 'match' && serializeMatch(result.match)).toBe(textV12.trim());
+    expect(result.kind === 'match' && serializeMatch(result.match)).toBe(textV13.trim());
   });
 });
 

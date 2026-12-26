@@ -33,9 +33,13 @@ function EventRow({
   const playerName = useContext(PlayerNamesContext);
   const display = describeEvent(event, playerName, context?.attackType);
   const zone =
-    event.kind === 'event' && event.attackZone
-      ? `. Strefa ataku ustalona: ${event.attackZone}`
-      : '';
+    event.kind !== 'event'
+      ? ''
+      : event.attackZone
+        ? `. Strefa ataku ustalona: ${event.attackZone}`
+        : event.receptionZone
+          ? `. Strefa przyjęcia ustalona: ${event.receptionZone}`
+          : '';
 
   return (
     <div

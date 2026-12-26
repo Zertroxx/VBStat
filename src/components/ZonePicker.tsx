@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { COURT_ORDER } from '../domain/lineup';
 import type { Rotation } from '../types';
-import { zoneNames } from '../utils/zoneNames';
 
-interface AttackZonePickerProps {
+interface ZonePickerProps {
+  label: string; // np. "Strefa ataku"
+  names: Record<Rotation, string>;
   chosen: Rotation | null; // wybrana ręcznie; null: automatyczna
   automatic: Rotation | null; // null: nieznana
   onChoose: (zone: Rotation | null) => void; // null: wraca automatyczna
 }
 
-// Strefa ataku: mały przycisk z podpowiedzią. Boisko otwiera się nad panelem, więc
-// nie przesuwa innych przycisków, a zwykły atak nie wymaga żadnego kliknięcia.
-function AttackZonePicker({ chosen, automatic, onChoose }: AttackZonePickerProps) {
+// Strefa ataku albo przyjęcia: mały przycisk z podpowiedzią. Boisko otwiera się nad panelem, więc
+// nie przesuwa innych przycisków, a zwykła akcja nie wymaga żadnego kliknięcia.
+function ZonePicker({ label, names, chosen, automatic, onChoose }: ZonePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
   const zone = chosen ?? automatic;
@@ -46,8 +47,8 @@ function AttackZonePicker({ chosen, automatic, onChoose }: AttackZonePickerProps
         aria-expanded={isOpen}
         title={
           chosen
-            ? 'Strefa ataku ustalona ręcznie'
-            : 'Strefa ataku wynika z roli i ustawienia. Kliknij, żeby ją zmienić.'
+            ? `${label} ustalona ręcznie`
+            : `${label} wynika z roli i ustawienia. Kliknij, żeby ją zmienić.`
         }
         onClick={() => setIsOpen(!isOpen)}
       >
@@ -55,7 +56,7 @@ function AttackZonePicker({ chosen, automatic, onChoose }: AttackZonePickerProps
         {chosen && ' (ręcznie)'}
       </button>
       {isOpen && (
-        <div className="zone-court" role="group" aria-label="Strefa ataku">
+        <div className="zone-court" role="group" aria-label={label}>
           <p className="net-label">siatka</p>
           <div>
             {COURT_ORDER.map((item) => (
@@ -63,7 +64,7 @@ function AttackZonePicker({ chosen, automatic, onChoose }: AttackZonePickerProps
                 key={item}
                 className={`choice-button ${item === zone ? 'selected' : ''}`}
                 aria-pressed={item === zone}
-                aria-label={`Strefa ${zoneNames[item]}`}
+                aria-label={`Strefa ${names[item]}`}
                 onClick={() => {
                   // Przy nieznanej automatycznej wybraną odznacza drugie kliknięcie.
                   const isCleared = automatic === null && item === chosen;
@@ -81,4 +82,4 @@ function AttackZonePicker({ chosen, automatic, onChoose }: AttackZonePickerProps
   );
 }
 
-export default AttackZonePicker;
+export default ZonePicker;

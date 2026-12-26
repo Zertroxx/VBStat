@@ -126,6 +126,8 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `data/roles.ts`: role zawodników i ich ID.
 - `data/gameSystems.ts`: systemy gry i ich ID.
 - `domain/attackZone.ts`: strefa ataku z roli i miejsca na boisku.
+- `domain/receptionZone.ts`: strefa przyjęcia z ról i zasad ustawienia.
+- `domain/receptions.ts`: przyjęcia w strefie i rotacji, wspólne dla statystyk i filmu.
 - `data/mockData.ts`: katalog akcji, wyników i rodzajów ataku z ich ID.
 - `data/legacyPlayerIds.ts`: stałe ID zawodników dla meczów z wersji 1–3. Tej tabeli nie wolno zmieniać.
 - `styles/index.css`: podstawy całej strony (czcionka, tło, marginesy).
@@ -134,7 +136,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 
 `supabase/migrations/` to budowa bazy (`BAZA.md`). Aplikacja używa jej do logowania, drużyn i meczów. Uprawnienia sprawdza `tests/database/access.test.ts`, zapis meczów `tests/database/matches.test.ts`, kopię zapasową `tests/database/backup.test.ts`, odczyt przez link `tests/database/links.test.ts`, pracę na dwóch komputerach `tests/database/matchSync.test.ts`, a zapis zmian z ekranu drużyn `tests/database/teamSync.test.ts`. Wszystkie działają na tymczasowej bazie w pamięci (biblioteka PGlite, tylko do testów).
 
-Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz, aktualizacja starszego zapisu, drużyny, menu, logowanie, praca z bazą, udostępnianie, strona dla oglądających i cała aplikacja. `tests/fixtures/match-v3.json` to wzorcowy mecz zapisany wersją 3, a `match-v4.json` wersją 4. `match-v11.json` i `teams-v1.json` pilnują zgodności obecnego formatu, a `match-v8.json`, `match-v9.json` i `match-v10.json` aktualizacji z wersji 8–10. `substitutions.test.ts` porównuje losowe sety ze zmianami z takimi samymi setami bez zmian. `tests/memoryStores.ts` to zapis w pamięci, na którym aplikacja działa bez przeglądarki. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
+Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz, aktualizacja starszego zapisu, drużyny, menu, logowanie, praca z bazą, udostępnianie, strona dla oglądających i cała aplikacja. `tests/fixtures/match-v3.json` to wzorcowy mecz zapisany wersją 3, a `match-v4.json` wersją 4. `match-v13.json` i `teams-v1.json` pilnują zgodności obecnego formatu, a `match-v8.json`–`match-v12.json` aktualizacji z wersji 8–12. `substitutions.test.ts` porównuje losowe sety ze zmianami z takimi samymi setami bez zmian. `tests/memoryStores.ts` to zapis w pamięci, na którym aplikacja działa bez przeglądarki. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
 
 ## Jak działa silnik seta
 1. Użytkownik wykonuje operację, np. usuwa zdarzenie. `setOperations.ts` zmienia historię i zapamiętuje, jak to cofnąć.
@@ -164,6 +166,7 @@ Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na
 - Statystyki bieżącego meczu lub jednego seta: podsumowanie, tabela każdego elementu, punkty w rotacjach i pochodzenie wyniku. Same liczby, bez procentów (11.1).
 - Statystyki zaawansowane: zawodnik, porównanie i drużyna w sekcjach według rodzaju akcji, z legendą wzorów; wiele meczów, suma i średnie, atak po przyjęciu, strefy ataku na boisku z porównaniem zawodników w klikniętej strefie, karty elementów w podsumowaniu, rozkład wystaw (do kogo, w jakiej sytuacji i rotacji), side-out w rotacjach (11.1).
 - Strefa ataku: automatyczna z roli i ustawienia, z ręczną zmianą przy zapisie i wyborem strony atakującego przy przyjęciu w P1 (11.1).
+- Strefa przyjęcia: automatyczna z ról i zasad ustawienia, z ręczną zmianą przy zapisie; boisko z jakością przyjęć i tabelą zawodników w klikniętej strefie (11.1).
 - Nowy mecz z drużyną, datą i składem z dnia meczu oraz ekran „Dane meczu” z pytaniem przed zastąpieniem meczu (4.4).
 - Ekran drużyn i zawodników: kilka drużyn, numery i okresy osobno w każdej, archiwizacja, usuwanie pomyłek, ostrzeżenie o powtórzonym numerze i pytanie o tę samą osobę (4.2).
 - Skład meczowy: wybór aktywnych zawodników drużyny; w pierwszym meczu bez logowania zaznaczonych jest 8 (4).
@@ -174,7 +177,7 @@ Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na
 - "Błąd rotacji" w akcji "Inne": zawsze przypisany drużynie, "Drużyna" wybiera się sama (3.1).
 - Zapis w przeglądarce (localStorage): skład meczowy, sety i cofanie zostają po odświeżeniu, a otwarte karty przeglądarki się synchronizują (10).
 - Stałe ID meczu, setów, wpisów i zawodników oraz wersja reguł w meczu (10.1, 10.3).
-- Wersja formatu zapisu (obecnie 11), wersja reguł 3. Starsze zapisy są przenoszone automatycznie, a kopia sprzed zmiany zostaje w przeglądarce (np. klucz `vbstat:current-match:v6`). Zdarzenia z wersji 1 trafiają do seta 1, a aplikacja prosi o jego konfigurację. Uszkodzony zapis trafia do kopii, a zapis z nowszej wersji aplikacji nie jest nadpisywany; oba przypadki pokazują komunikat (10).
+- Wersja formatu zapisu (obecnie 13), wersja reguł 3. Starsze zapisy są przenoszone automatycznie, a kopia sprzed zmiany zostaje w przeglądarce (np. klucz `vbstat:current-match:v6`). Zdarzenia z wersji 1 trafiają do seta 1, a aplikacja prosi o jego konfigurację. Uszkodzony zapis trafia do kopii, a zapis z nowszej wersji aplikacji nie jest nadpisywany; oba przypadki pokazują komunikat (10).
 - Rejestracja zdarzenia: zawodnik lub "Drużyna", rodzaj, wynik. Katalog ma 7 rodzajów, a definicje wyników są w koncepcji. Wyniki Obrony: po ataku, asekuracja, freeball i błąd (3, 3.2.2).
 - Rodzaj ataku: "Atak po wystawie" lub "Atak sytuacyjny". Ustala go poprzednia wystawa, a użytkownik może wybrać go ręcznie i wrócić do automatycznego (3.2, 3.2.1).
 - Rozegranie: także "Błąd" (punkt przeciwnika) i "Wystawa sytuacyjna" (3.1.1).
@@ -295,7 +298,8 @@ Czego nie da się policzyć z zapisywanych danych (26.12.2026). Na razie niczego
 - skuteczność asekuracji: nieudana obciąża tylko atakującego;
 - kierunek i miejsce upadku ataku i zagrywki;
 - rodzaj ataku (kiwka, plas, tempo) i liczba blokujących;
-- strefa przyjęcia i obrony: z roli nie da się jej wiarygodnie odgadnąć;
+- strefa obrony: z roli nie da się jej wiarygodnie odgadnąć;
+- dokładne miejsce przyjęcia: znamy tylko strefę, za którą zawodnik odpowiadał, a zamiany miejsc trzeba wskazać ręcznie;
 - rodzaj i strefa zagrywki przeciwnika oraz to, z czego zdobywał punkty;
 - as przeciwnika bez dotknięcia piłki, zapisany jako „Punkt przeciwnika”, nie jest błędem przyjęcia żadnego zawodnika.
 

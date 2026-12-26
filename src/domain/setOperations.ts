@@ -19,6 +19,7 @@ import type {
 } from '../types';
 import { setAtPlace } from './insertion';
 import { automaticAttackZone } from './attackZone';
+import { automaticReceptionZone } from './receptionZone';
 import { findConfigProblem, findSubstitutionProblem } from './lineup';
 import { DEFAULT_GAME_SYSTEM } from '../data/gameSystems';
 import type { AttackTypeId } from '../data/mockData';
@@ -196,26 +197,27 @@ export function previewAttackType(set: MatchSet, eventId: Id | null): AttackType
 }
 
 // To samo dla strefy ataku, gdyby atakował podany zawodnik.
-export function previewAttackZone(
+export const previewAttackZone = (set: MatchSet, eventId: Id | null, playerId: Id | 'team') =>
+  previewZone(set, eventId, { playerId, actionId: 'attack', resultId: 'defended' });
+
+// To samo dla przyjęcia.
+export const previewReceptionZone = (set: MatchSet, eventId: Id | null, playerId: Id | 'team') =>
+  previewZone(set, eventId, { playerId, actionId: 'reception', resultId: 'positive' });
+
+function previewZone(
   set: MatchSet,
   eventId: Id | null,
-  playerId: Id | 'team'
+  action: Pick<VolleyballEvent, 'playerId' | 'actionId' | 'resultId'>
 ): Rotation | null {
-  const attack = {
-    playerId,
-    actionId: 'attack',
-    resultId: 'defended',
-    attackTypeId: null,
-  } as const;
+  const event = { ...action, attackTypeId: null };
   const next =
     eventId === null
-      ? addEvent(set, { kind: 'event', video: null, ...attack })
-      : updateEvent(set, eventId, attack);
+      ? addEvent(set, { kind: 'event', video: null, ...event })
+      : updateEvent(set, eventId, event);
   const id = eventId ?? next.timeline.at(-1)?.id;
   const context = id && replaySet(next).contexts.get(id);
-  return context
-    ? automaticAttackZone(playerId, context, rolesInSet(next), next.config)
-    : null;
+  const automatic = action.actionId === 'attack' ? automaticAttackZone : automaticReceptionZone;
+  return context ? automatic(action.playerId, context, rolesInSet(next), next.config) : null;
 }
 
 // Edycja zmienia czas tylko wtedy, gdy podano `video`: moment w nagraniu albo
@@ -225,7 +227,7 @@ export function updateEvent(
   eventId: Id,
   changes: Pick<
     VolleyballEvent,
-    'playerId' | 'actionId' | 'resultId' | 'attackTypeId' | 'attackZone'
+    'playerId' | 'actionId' | 'resultId' | 'attackTypeId' | 'attackZone' | 'receptionZone'
   >,
   video?: VideoMark | null
 ): MatchSet {
@@ -234,7 +236,7 @@ export function updateEvent(
       return event;
     }
     // Bez podanej strefy wraca automatyczna, np. gdy atak zmienia się w inną akcję.
-    const { attackZone: _attackZone, ...kept } = event;
+    const { attackZone: _attackZone, receptionZone: _receptionZone, ...kept } = event;
     return { ...kept, ...changes, ...(video !== undefined && { video }) };
   });
 }

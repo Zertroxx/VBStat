@@ -9,6 +9,9 @@ import { replaySet } from './replay';
 import type { SetReplay } from './replay';
 import { matchesSetting } from './settingSpread';
 import type { SettingFilter } from './settingSpread';
+import { matchesReception } from './receptions';
+import type { ReceptionFilter } from './receptions';
+import { rolesInSet } from './roles';
 
 // To, czego nie widać po samym rodzaju i wyniku.
 export const specialFilters = [
@@ -32,12 +35,13 @@ export interface FilmFilter {
   action: ActionFilter;
   resultIds: string[]; // puste: każdy wynik
   setting?: SettingFilter | null; // tylko wystawy z rozkładu; null: bez tego ograniczenia
+  reception?: ReceptionFilter | null; // tylko przyjęcia z tej strefy i rotacji
 }
 
 export function matchesFilter(
   event: GameEvent,
   { replay, parts }: Pick<FilmSet, 'replay' | 'parts'>,
-  { person, action, resultIds, setting }: Omit<FilmFilter, 'scopeId'>
+  { person, action, resultIds, setting, reception }: Omit<FilmFilter, 'scopeId'>
 ): boolean {
   if (person !== null) {
     if (event.kind !== 'event' || (person !== 'ours' && event.playerId !== person)) {
@@ -47,6 +51,12 @@ export function matchesFilter(
   if (setting) {
     const target = parts.get(event.id)?.settingTarget;
     if (!target || !matchesSetting(target, setting)) {
+      return false;
+    }
+  }
+  if (reception) {
+    const record = parts.get(event.id)?.reception;
+    if (!record || !matchesReception(record, reception)) {
       return false;
     }
   }
@@ -84,7 +94,10 @@ export const filmSets = (matches: Match[]): FilmSet[] =>
   matches.flatMap((match) =>
     match.sets.map((set) => {
       const replay = replaySet(set);
-      const parts = new Map(replay.rallies.flatMap((rally) => [...rallyParts(rally, replay)]));
+      const roles = rolesInSet(set);
+      const parts = new Map(
+        replay.rallies.flatMap((rally) => [...rallyParts(rally, replay, set.config, roles)])
+      );
       return { match, set, replay, parts };
     })
   );

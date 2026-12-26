@@ -70,6 +70,7 @@ import {
   planRallyRemoval,
   previewAttackType,
   previewAttackZone,
+  previewReceptionZone,
   removeEntry,
   removeRally,
   removeSet,
@@ -310,8 +311,8 @@ function Workspace({
   const [chosenResult, setSelectedResult] = useState<string | null>(null);
   // Rodzaj ataku wybrany ręcznie. null: ustala go poprzednia wystawa.
   const [attackType, setAttackType] = useState<AttackTypeId | null>(null);
-  // Strefa ataku wybrana ręcznie. null: ustala ją rola i ustawienie.
-  const [attackZone, setAttackZone] = useState<Rotation | null>(null);
+  // Strefa ataku albo przyjęcia wybrana ręcznie. null: ustala ją rola i ustawienie.
+  const [zone, setZone] = useState<Rotation | null>(null);
   const [editingEventId, setEditingEventId] = useState<Id | null>(null);
   // Własna kolejność koszulek, osobna dla każdej drużyny.
   const teamId = match.team.id;
@@ -696,8 +697,12 @@ function Workspace({
     setSelectedResult(isEditing ? null : (action?.defaultResult ?? null));
     setSelectedPlayer(suggestion ?? player);
     setIsPlayerSuggested(suggestion !== null);
-    if (selectedPlayer !== null && (suggestion ?? player) !== selectedPlayer) {
-      setAttackZone(null);
+    // Strefa wybrana dla ataku nie przechodzi na przyjęcie ani na inną osobę.
+    if (
+      actionId !== selectedAction ||
+      (selectedPlayer !== null && (suggestion ?? player) !== selectedPlayer)
+    ) {
+      setZone(null);
     }
   }
 
@@ -708,7 +713,7 @@ function Workspace({
     setIsPlayerSuggested(false);
     // Strefa wybrana dla jednej osoby nie przechodzi na inną.
     if (selectedPlayer !== null && next !== selectedPlayer) {
-      setAttackZone(null);
+      setZone(null);
     }
   }
 
@@ -751,7 +756,7 @@ function Workspace({
     setSelectedAction(null);
     setSelectedResult(null);
     setAttackType(null);
-    setAttackZone(null);
+    setZone(null);
     setTimeChange(undefined);
     setInsertion(null);
   }
@@ -766,7 +771,7 @@ function Workspace({
       setSelectedAction(event.actionId);
       setSelectedResult(event.resultId);
       setAttackType(event.attackTypeId);
-      setAttackZone(event.attackZone ?? null);
+      setZone(event.attackZone ?? event.receptionZone ?? null);
     }
   }
 
@@ -1025,7 +1030,8 @@ function Workspace({
       actionId: currentAction.id,
       resultId: selectedResult,
       attackTypeId: currentAction.id === 'attack' ? attackType : null,
-      ...(currentAction.id === 'attack' && attackZone && { attackZone }),
+      ...(currentAction.id === 'attack' && zone && { attackZone: zone }),
+      ...(currentAction.id === 'reception' && zone && { receptionZone: zone }),
     };
 
     if (editingEventId !== null) {
@@ -1313,11 +1319,15 @@ function Workspace({
               automaticAttackType={
                 selectedAction === 'attack' ? previewAttackType(placeSet, editingEventId) : null
               }
-              attackZone={attackZone}
-              automaticAttackZone={
-                selectedAction === 'attack' && selectedPlayer !== null
-                  ? previewAttackZone(placeSet, editingEventId, selectedPlayer)
-                  : null
+              zone={zone}
+              automaticZone={
+                selectedPlayer === null
+                  ? null
+                  : selectedAction === 'attack'
+                    ? previewAttackZone(placeSet, editingEventId, selectedPlayer)
+                    : selectedAction === 'reception'
+                      ? previewReceptionZone(placeSet, editingEventId, selectedPlayer)
+                      : null
               }
               isEditing={editingEventId !== null}
               insertion={
@@ -1329,7 +1339,7 @@ function Workspace({
               onChooseAction={chooseAction}
               onSelectResult={chooseResult}
               onSelectAttackType={setAttackType}
-              onSelectAttackZone={setAttackZone}
+              onSelectZone={setZone}
               onRegister={registerEvent}
               onCancelEdit={resetForm}
             />
