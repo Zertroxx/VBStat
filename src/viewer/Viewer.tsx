@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
+import FilmView from '../components/FilmView';
+import MatchProgress from '../components/MatchProgress';
 import MatchStatsView from '../components/MatchStatsView';
-import { matchRecordings } from '../domain/recordings';
-import type { Match } from '../types';
+import { hasFilm } from '../utils/film';
 import type { Id } from '../utils/ids';
 import { formatDate } from '../utils/eventDisplay';
 import { describeListedSets } from '../utils/matchListText';
 import { FIRST_VIEW } from '../utils/statView';
-import FilmView from './FilmView';
 import { PROBLEMS } from './problems';
 import { sharedReader } from './sharedReader';
 import type { Answer, ReadProblem, SharedListItem, SharedMatch, SharedReader, SharedTeam } from './sharedReader';
@@ -207,11 +207,6 @@ function MatchCard({
   );
 }
 
-const hasFilm = (match: Match) =>
-  matchRecordings(match).some(
-    ({ recording }) => !recording.isRemoved && recording.source.kind === 'youtube'
-  );
-
 function MatchPage({
   reader,
   code,
@@ -298,10 +293,14 @@ function MatchPage({
       ) : answer.kind === 'ok' && isFilm && canWatch ? (
         <FilmView match={answer.value.match} hiddenPlayers={answer.value.hiddenPlayers} />
       ) : answer.kind === 'ok' ? (
-        <MatchStatsView
-          match={answer.value.match}
-          viewer={{ hiddenPlayers: answer.value.hiddenPlayers }}
-        />
+        <>
+          {/* Z filmem wykres jest na ekranie filmu. */}
+          {!canWatch && <MatchProgress match={answer.value.match} />}
+          <MatchStatsView
+            match={answer.value.match}
+            viewer={{ hiddenPlayers: answer.value.hiddenPlayers }}
+          />
+        </>
       ) : answer.kind === 'invalid' ? (
         // Link działał przed chwilą, więc zniknął albo on, albo sam mecz.
         <Notice

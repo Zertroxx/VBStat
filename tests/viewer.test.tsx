@@ -393,14 +393,14 @@ describe('film i akcje', () => {
     await watch();
     expect(actions()).toHaveLength(3);
     expect(screen.queryByRole('button', { name: /Punkt przeciwnika/ })).toBeNull();
-    await press(/Wyróżnione/);
+    await press('Wyróżnione');
     expect(actions()).toHaveLength(1);
     expect(actions()[0]).toContain('As');
 
     const player = screen.getByLabelText('Zawodnik') as HTMLSelectElement;
     fireEvent.change(player, { target: { value: P(2) } });
     expect(screen.getByText(/Nie ma tu wyróżnionych akcji/)).toBeTruthy();
-    await press(/Wyróżnione/);
+    await press('Wyróżnione');
     fireEvent.change(player, { target: { value: P(1) } });
     expect(actions()).toHaveLength(2); // bez punktu przeciwnika
   });
@@ -431,5 +431,69 @@ describe('film i akcje', () => {
     await open(fake);
     await press(/Dawni/);
     expect(screen.queryByRole('button', { name: 'Film i akcje' })).toBeNull();
+  });
+
+  const choose = (label: string, value: string) =>
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+  it('filtruje po rodzaju akcji, wyniku i punktach, a filtry da się wyczyścić', async () => {
+    await watch();
+    expect((screen.getByLabelText('Wynik akcji') as HTMLSelectElement).disabled).toBe(true);
+    choose('Rodzaj akcji', 'serve');
+    expect(actions()).toHaveLength(2);
+    choose('Wynik akcji', 'ace');
+    expect(actions()).toHaveLength(1);
+    choose('Rodzaj akcji', 'lost');
+    expect(actions()).toHaveLength(1);
+    expect(actions()[0]).toContain('Punkt przeciwnika');
+    await press('Wyczyść filtry');
+    expect(actions()).toHaveLength(3);
+  });
+
+  it('„Następna” i „Poprzednia” włączają kolejne akcje z filmem', async () => {
+    await watch();
+    const player = await playerReady();
+    expect((button('Poprzednia akcja') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(button('Następna akcja'));
+    expect(player.time).toBe(59);
+    expect(screen.getByText('1 z 2')).toBeTruthy();
+    fireEvent.click(button('Następna akcja'));
+    expect((await playerReady()).time).toBe(28.5);
+    expect((button('Następna akcja') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(button('Poprzednia akcja'));
+    expect((await playerReady()).time).toBe(59);
+  });
+
+  it('kropka na wykresie tylko podświetla akcję, a film gra dalej', async () => {
+    await watch();
+    const player = await playerReady();
+    fireEvent.click(button(/01:01/));
+    player.time = 75;
+    choose('Rodzaj akcji', 'serve');
+    const dots = screen.getAllByRole('button', { name: /^Pokaż na liście/ });
+    expect(dots).toHaveLength(2);
+    fireEvent.click(dots[1]);
+    expect(player.time).toBe(75);
+    expect(button(/00:30/).className).toContain('pointed');
+    expect(button(/01:01/).getAttribute('aria-current')).toBeNull();
+  });
+
+  it('wykres się zwija i zostaje zwinięty po ponownym otwarciu', async () => {
+    await watch();
+    fireEvent.click(button(/Zwiń/));
+    expect(screen.queryByRole('img', { name: /Przewaga punktowa/ })).toBeNull();
+    cleanup();
+    await watch();
+    expect(button(/Przebieg seta/).getAttribute('aria-expanded')).toBe('false');
+    localStorage.clear();
+  });
+
+  it('bez nagrań wykres i najdłuższe serie są przy statystykach', async () => {
+    await open(fakeReader([match]));
+    await press(/Zieloni/);
+    expect(screen.getByRole('img', { name: /Przewaga punktowa/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Pokaż na liście/ })).toBeNull();
+    await press('Set 2');
+    expect(screen.getByText('W tym secie nie ma jeszcze punktów.')).toBeTruthy();
   });
 });
