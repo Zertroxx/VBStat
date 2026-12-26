@@ -8,7 +8,8 @@ export function useStoredMatch(
   store: MatchStore,
   createFirst: () => Match, // gdy nie ma czego odczytać
   // Mecz zmienił się w innej karcie albo w bazie. isOther: to inny mecz niż dotąd.
-  onExternalChange: (next: Match, isOther: boolean) => void
+  // isUndoCleared: przepadła przy tym historia cofania.
+  onExternalChange: (next: Match, isOther: boolean, isUndoCleared: boolean) => void
 ) {
   const [loaded] = useState(() => store.load());
   const [canSave, setCanSave] = useState(loaded.canSave);
@@ -38,7 +39,11 @@ export function useStoredMatch(
         const next = update.isRemoved ? createEmpty() : update.match;
         if (next) {
           setMatch(next);
-          notifyExternalChange(next, next.id !== latestMatch.current.id);
+          notifyExternalChange(
+            next,
+            next.id !== latestMatch.current.id,
+            update.isUndoCleared === true
+          );
         }
       }),
     [store]

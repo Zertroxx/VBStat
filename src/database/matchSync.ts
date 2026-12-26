@@ -285,12 +285,17 @@ export function createMatchSync(
     }
   }
 
-  // Zapisuje wersję z bazy i pokazuje ją na ekranie.
+  // Zapisuje wersję z bazy i pokazuje ją na ekranie. Historia cofania do niej nie
+  // pasuje, więc znika, a ekran o tym informuje.
   function accept(match: Match, revision: number, changedAt: string) {
+    const isUndoCleared =
+      copies.readMatch(match.id)?.sets.some(({ undo }) => undo.length > 0) ?? false;
     copies.write(match, { revision, isPending: false, changedAt });
     questions.delete(match.id);
     if (match.id === copies.currentId) {
-      matchListeners.forEach((onChange) => onChange({ match, canSave: true, notice: null }));
+      matchListeners.forEach((onChange) =>
+        onChange({ match, canSave: true, notice: null, isUndoCleared })
+      );
     }
   }
 

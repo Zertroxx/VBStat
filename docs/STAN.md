@@ -254,7 +254,7 @@ Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na
 ## Ograniczenia pracy z bazą
 - Zamknięcie karty nie zwalnia meczu, więc na innym komputerze trzeba potwierdzić przejęcie edycji.
 - Komputer, któremu odebrano edycję, dowiaduje się o tym dopiero przy następnym zapisie albo po powrocie do karty.
-- Po pobraniu z bazy innej wersji meczu historia cofania jest pusta, a aplikacja jeszcze o tym nie informuje, choć wymaga tego `BAZA.md` (punkt 3).
+- Po pobraniu z bazy innej wersji meczu historia cofania jest pusta, a aplikacja o tym informuje (`BAZA.md`, punkt 3). Gdy mecz jest otwarty w kilku kartach, komunikat widać tylko w tej, która pobrała wersję.
 - Mecz z osobą lub drużyną, której nie ma w bazie, nie wyśle się. Powód widać na ekranie „Dane meczu”, a zmiany zostają w przeglądarce.
 - Plan Free nie robi kopii bazy, a aplikacja nie robi jej sama ani o niej nie przypomina. Admin pobiera ją ręcznie.
 - Odtworzenie nie cofa zmian w meczu, który nadal jest w bazie. Wyboru wersji z kopii nie ma (decyzja autora z 25.12.2026, 10F).
@@ -306,7 +306,6 @@ Czego nie da się policzyć z zapisywanych danych (26.12.2026). Na razie niczego
 
 ## Znane problemy
 - Na telefonie ekran rejestrowania jest za szeroki (historia). Strona dla oglądających jest dostosowana.
-- Nagłówki kolumn historii lekko przesunięte względem wierszy.
 
 ## Do ustalenia przez autora
 1. Przenoszenie akcji przeciąganiem: osobny pomysł, do osobnej decyzji (8.1).

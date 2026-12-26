@@ -157,6 +157,8 @@ const browserEntry = ({ id, team, date, opponent, sets }: Match): MatchEntry => 
 
 const NO_TEAMS: TeamData = { teams: [], players: [], memberships: [] };
 const NO_SUBSCRIPTION = () => () => {};
+const UNDO_CLEARED =
+  'Pobrano z bazy inną wersję tego meczu, więc wcześniejszych zmian nie da się już cofnąć przyciskiem „Cofnij”. Możesz je poprawić w historii.';
 const SIGN_OUT_LIMIT = 4000; // tyle najwyżej czekamy na wysłanie zmian
 
 interface WorkspaceProps {
@@ -402,11 +404,14 @@ function Workspace({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [currentSetId, hasDraft, isMatchVisible, setMatch]);
 
-  function showExternalChange(next: Match, isOther: boolean) {
+  function showExternalChange(next: Match, isOther: boolean, isUndoCleared: boolean) {
     // Np. pobrany z bazy na nowym komputerze.
     if (isOther) {
       video.reset(next.sets);
       setMatchKey((key) => key + 1);
+    }
+    if (isUndoCleared) {
+      setFileNotice({ text: UNDO_CLEARED, failed: false });
     }
     resetForm();
   }

@@ -37,14 +37,15 @@
   gap: 8px;
 }
 
-/* Nagłówek kolumn: Czas, Rot., Zawodnik... Zostaje na górze przy przewijaniu */
+/* Nagłówek kolumn: Czas, Rot., Zawodnik... Zostaje na górze przy przewijaniu.
+   Po bokach 21px, tyle co w wierszach: ramka akcji 1px, jej wnętrze 12px, wiersz 8px */
 .event-header {
   position: sticky;
   top: 0;
   z-index: 1;
   flex-shrink: 0;
   background: #191e26;
-  padding: 8px;
+  padding: 8px 21px;
   border-bottom: 1px solid #35465c;
   color: #8299b5;
   font-size: 11px;
