@@ -11,6 +11,7 @@ export interface LoadedMatch {
   canSave: boolean; // false: zapis zniszczyłby dane, których nie rozumiemy
   notice: string | null; // komunikat dla użytkownika
   isRemoved?: boolean; // bieżący mecz usunięto, więc nie ma teraz żadnego
+  isUndoCleared?: boolean; // wersja z bazy zastąpiła tę, do której była historia cofania
 }
 
 export interface LoadedTeams {

@@ -57,13 +57,17 @@ const badge = () => document.querySelector('.sync-badge')?.textContent ?? '';
 const settle = (time = 40) => act(async () => void (await new Promise((resolve) => setTimeout(resolve, time))));
 const eventually = (check: () => void) => waitFor(check, { timeout: 3000 });
 
+const UNDO_CLEARED = /wcześniejszych zmian nie da się już cofnąć/;
+
 type Server = ReturnType<typeof fakeRemoteMatches>['server'];
 const stored = (server: Server, id: Id = MATCH.id) => {
   const result = readMatch(server.rows.get(id)?.text ?? '');
   return result.kind === 'match' ? result.match : null;
 };
 function put(server: Server, match: Match, editor: string | null = null, revision = 1) {
-  server.rows.set(match.id, { text: serializeMatch(match), revision, editor, updatedAt: new Date().toISOString() });
+  // Baza nie przechowuje historii cofania.
+  const saved = { ...match, sets: match.sets.map((set) => ({ ...set, undo: [] })) };
+  server.rows.set(match.id, { text: serializeMatch(saved), revision, editor, updatedAt: new Date().toISOString() });
 }
 
 let files: string[];
@@ -251,6 +255,30 @@ describe('dwa komputery', () => {
     expect(screen.getByText('Testowa – Z innego komputera')).toBeTruthy();
     expect(files).toHaveLength(1);
     expect(timeline((JSON.parse(files[0]) as { match: Match }).match)).toBe(2);
+    expect(screen.getByText(UNDO_CLEARED)).toBeTruthy();
+    expect(button('Nie ma czego cofnąć').disabled).toBe(true);
+  });
+
+  it('nowsza wersja z bazy czyści historię cofania i o tym informuje', async () => {
+    const { server } = await open(DATA, (server) => put(server, MATCH));
+    click(/Rejestrowanie meczu/);
+    await settle();
+    // Nie było czego cofać, więc nie ma też o czym informować.
+    put(server, { ...MATCH, opponent: 'Pierwsza zmiana' }, null, 5);
+    act(() => void document.dispatchEvent(new Event('visibilitychange')));
+    await screen.findByText('Testowa – Pierwsza zmiana');
+    expect(screen.queryByText(UNDO_CLEARED)).toBeNull();
+
+    await register();
+    await eventually(() => expect(badge()).toBe('Zapisano w bazie'));
+    expect(button(/^Cofnij: /).disabled).toBe(false);
+    put(server, { ...MATCH, opponent: 'Druga zmiana' }, null, 9);
+    act(() => void document.dispatchEvent(new Event('visibilitychange')));
+    await screen.findByText('Testowa – Druga zmiana');
+    expect(screen.getByText(UNDO_CLEARED)).toBeTruthy();
+    expect(button('Nie ma czego cofnąć').disabled).toBe(true);
+    click('Zamknij');
+    expect(screen.queryByText(UNDO_CLEARED)).toBeNull();
   });
 
   it('dwie wersje: zostaje własna, a ta z bazy pobiera się do pliku', async () => {
