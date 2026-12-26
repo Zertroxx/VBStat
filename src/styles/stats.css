@@ -147,3 +147,18 @@
   font-size: 13px;
   line-height: 1.5;
 }
+
+/* Przełącznik „Statystyki podstawowe” i „Film i akcje” */
+.stats-views {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.stats-screen.film-host {
+  --film-offset: 150px; /* górny pasek i przełącznik */
+}
+
+.stats-screen .match-progress {
+  margin-block: 10px;
+}

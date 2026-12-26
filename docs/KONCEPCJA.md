@@ -1005,6 +1005,14 @@ Timestampy:
 
 Odtwarzacz nie zmienia zasad edycji: zakończony set nadal można ponownie otworzyć i poprawić (9.8).
 
+Film i akcje oraz przebieg seta (zasady zaakceptowane przez autora 26.12.2026; projekt: https://claude.ai/artifact/JLC4e3Dat49esnFhGn6EFa):
+
+- ekran filmu jest dla oglądających i w aplikacji (z ekranu "Statystyki podstawowe"); ma listę akcji, przyciski "Poprzednia" i "Następna" oraz filtry: set, zawodnik, rodzaj akcji (także punkty zdobyte i stracone), wynik i wyróżnione;
+- akcje nie odtwarzają się same po kolei, bo nie wiadomo, kiedy akcja się kończy;
+- wykres pokazuje przewagę po każdej zmianie wyniku, serie od 4 punktów i ręczne korekty; jest zwijany, a przeglądarka pamięta wybór;
+- kliknięcie kropki na wykresie tylko podświetla akcję na liście i nie rusza filmu;
+- bez filmu albo bez zgody na nagrania wykres i najdłuższe serie są przy statystykach podstawowych.
+
 Przenoszenie meczu między komputerami:
 
 - cały mecz można wyeksportować do pliku i wczytać na innym komputerze; plik zawiera skład, sety, historię, timestampy i linki, ale nie filmy ani ścieżki;

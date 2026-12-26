@@ -1,0 +1,238 @@
+/* Przebieg seta: zwijany klocek z wykresem przewagi punktowej */
+.set-chart {
+  flex-shrink: 0;
+  padding: 0 12px;
+  border: 1px solid #303640;
+  border-radius: 12px;
+  background: #191e26;
+  color: #edf0f5;
+}
+
+.set-chart > p {
+  margin: 0;
+  padding: 0 0 12px;
+  color: #b7c4d6;
+  font-size: 14px;
+}
+
+.set-chart-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.set-chart-toggle svg {
+  flex-shrink: 0;
+  fill: none;
+  stroke: #a9d0ff;
+  stroke-width: 2;
+  transform: rotate(-90deg);
+}
+
+.set-chart.open .set-chart-toggle svg {
+  transform: none;
+}
+
+.set-chart-toggle b {
+  font-variant-numeric: tabular-nums;
+}
+
+.set-chart-toggle span {
+  margin-left: auto;
+  color: #a9d0ff;
+  font-size: 13px;
+}
+
+.set-chart-body {
+  display: flex;
+  gap: 8px;
+  height: var(--chart-plot, 110px);
+}
+
+.set-chart-axis {
+  position: relative;
+  flex-shrink: 0;
+  width: 26px;
+}
+
+.set-chart-axis span {
+  position: absolute;
+  right: 0;
+  color: #b7c4d6;
+  font-size: 12px;
+  line-height: 14px;
+  transform: translateY(-50%);
+}
+
+.set-chart-plot {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  border-radius: 6px;
+  background: #12171f;
+}
+
+.set-chart-plot > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.set-chart-plot line,
+.set-chart-plot polyline {
+  vector-effect: non-scaling-stroke;
+}
+
+.set-chart-plot line {
+  stroke: #8294ac;
+}
+
+.set-chart-plot polyline {
+  fill: none;
+  stroke: #edf0f5;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.set-chart-ahead {
+  fill: rgb(88 166 255 / 32%);
+}
+
+.set-chart-behind {
+  fill: rgb(224 138 60 / 38%);
+}
+
+.set-chart-run {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  padding-top: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.set-chart-run.us {
+  border-top: 3px solid #58a6ff;
+  background: rgb(88 166 255 / 13%);
+  color: #bfdcff;
+}
+
+.set-chart-run.opponent {
+  border-top: 3px solid #e08a3c;
+  background: rgb(224 138 60 / 15%);
+  color: #ffd0a3;
+}
+
+.set-chart-fix {
+  position: absolute;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #edf0f5;
+  background: #12171f;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.set-chart-dot {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.set-chart-dot span {
+  position: absolute;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #101318;
+  border-radius: 50%;
+  background: #ffd45e;
+  transform: translate(-50%, -50%);
+}
+
+.set-chart-dot.chosen span {
+  width: 15px;
+  height: 15px;
+  border-width: 3px;
+  box-shadow: 0 0 0 2px #ffd45e;
+}
+
+.set-chart-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 16px;
+  padding: 8px 0 10px;
+  color: #b7c4d6;
+  font-size: 12px;
+}
+
+.set-chart-key .ahead::before,
+.set-chart-key .behind::before,
+.set-chart-key .chosen::before,
+.set-chart-key .fix::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  background: #58a6ff;
+}
+
+.set-chart-key .behind::before {
+  background: #e08a3c;
+}
+
+.set-chart-key .chosen::before {
+  border-radius: 50%;
+  background: #ffd45e;
+}
+
+.set-chart-key .fix::before {
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: 2px solid #edf0f5;
+  background: none;
+  transform: rotate(45deg);
+}
+
+/* Mecz bez filmu: wybór seta, wykres i najdłuższe serie */
+.match-progress {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 8px;
+  --chart-plot: 150px;
+}
+
+.match-progress > div {
+  display: flex;
+  gap: 6px;
+}
+
+.match-progress > div .choice-button {
+  min-width: 80px;
+}
+
+.match-progress > p {
+  margin: 0;
+  color: #b7c4d6;
+  font-size: 14px;
+}

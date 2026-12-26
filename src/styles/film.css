@@ -1,0 +1,276 @@
+/* Film i akcje: strona dla oglądających i aplikacja. Najpierw mały ekran. */
+.film-frame {
+  background: #05070a;
+}
+
+.film-frame .video-embed {
+  max-width: none;
+  aspect-ratio: 16 / 9;
+}
+
+/* Ramkę wstawia biblioteka YouTube */
+.film-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.film-missing {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  aspect-ratio: 16 / 9;
+  color: #b7c4d6;
+}
+
+.viewer-film {
+  --chart-plot: 76px;
+}
+
+.viewer-film .set-chart {
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+
+.film-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid #35465c;
+  background: #101318;
+}
+
+.film-filters > div {
+  display: flex;
+  gap: 6px;
+}
+
+.film-steps {
+  align-items: center;
+}
+
+.film-steps span {
+  flex: 1;
+  font-size: 14px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.film-filters .choice-button {
+  min-height: 44px;
+}
+
+.film-filters .choice-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.film-filter-toggle {
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Dwie klasy, żeby wygrać z „.film-filters > div” */
+.film-filters > .film-filter-grid {
+  display: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.film-filters > .film-filter-grid.open {
+  display: grid;
+}
+
+.film-filters select {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 1px solid #4a5f7c;
+  border-radius: 8px;
+  background: #101822;
+  color: #edf0f5;
+  font-size: 16px; /* mniejsza czcionka powiększa stronę na iPhonie */
+}
+
+.film-filters select:disabled {
+  opacity: 0.45;
+}
+
+.film-filters p {
+  margin: 0;
+  color: #ffc98a;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.film-star {
+  color: #ffd45e;
+}
+
+.film-actions > p {
+  margin: 0;
+  padding: 16px;
+  color: #b7c4d6;
+  line-height: 1.5;
+}
+
+.film-actions h3 {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 9px 16px;
+  background: #202d3f;
+  color: #cfe0f5;
+  font-size: 14px;
+}
+
+.film-event {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 16px;
+  border: none;
+  border-top: 1px solid #2b394c;
+  background: #191e26;
+  color: #edf0f5;
+  font-size: 16px;
+  text-align: left;
+}
+
+button.film-event {
+  cursor: pointer;
+}
+
+button.film-event:hover {
+  background: #202d3f;
+}
+
+.film-event.selected,
+button.film-event.selected:hover {
+  background: #23466a;
+}
+
+.film-event.pointed,
+button.film-event.pointed:hover {
+  background: #3a3621;
+  box-shadow: inset 0 0 0 2px #ffd45e;
+}
+
+.film-event small {
+  display: block;
+  margin-top: 3px;
+  color: #b7c4d6;
+  font-size: 14px;
+}
+
+.film-event .film-star {
+  margin-left: auto;
+  font-size: 20px;
+}
+
+.film-time {
+  flex-shrink: 0;
+  width: 58px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+button.film-event .film-time {
+  color: #a9d0ff;
+  text-decoration: underline;
+}
+
+.film-time small {
+  font-size: 12px;
+}
+
+/* Telefon trzymany poziomo: film nie jest wyższy niż ekran */
+@media (max-width: 899px), (max-height: 499px) {
+  .film-frame > * {
+    max-width: calc(85vh * 16 / 9);
+    margin-inline: auto;
+  }
+}
+
+/* Telefon trzymany pionowo: film, wykres i wybór zostają u góry, a przewijają się akcje */
+@media (max-width: 899px) and (orientation: portrait) {
+  .film-top {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #101318;
+  }
+}
+
+/* Laptop: wykres na górze, pod nim jak największy film, a obok niego akcje */
+@media (min-width: 900px) and (min-height: 500px) {
+  .viewer-film {
+    --chart-plot: 96px;
+    --chart-space: 56px;
+    --film-space: calc(100vh - var(--film-offset, 76px) - var(--chart-space));
+    display: grid;
+    grid-template-columns: minmax(0, calc(var(--film-space) * 16 / 9)) minmax(340px, 1fr);
+    grid-template-rows: auto auto minmax(min(180px, var(--film-space) - 270px), 1fr);
+    column-gap: 12px;
+  }
+
+  .viewer-film:has(.set-chart.open) {
+    --chart-space: 184px;
+  }
+
+  .film-top {
+    display: contents;
+  }
+
+  .viewer-film .set-chart {
+    grid-column: 1 / -1;
+    margin-bottom: 10px;
+    border-width: 1px;
+    border-radius: 12px;
+  }
+
+  .film-frame {
+    grid-row: 2 / span 2;
+    grid-column: 1;
+    align-self: start;
+    overflow: hidden;
+    border-radius: 10px;
+  }
+
+  .film-filters {
+    grid-column: 2;
+    padding: 10px;
+    border: 1px solid #303640;
+    border-radius: 12px 12px 0 0;
+    background: #191e26;
+  }
+
+  .film-filter-toggle {
+    display: none;
+  }
+
+  .film-filters > .film-filter-grid {
+    display: grid;
+  }
+
+  .film-filters select {
+    font-size: 14px;
+  }
+
+  /* Wysokość dyktuje film, a lista przewija się w środku */
+  .film-actions {
+    grid-column: 2;
+    height: 0;
+    min-height: 100%;
+    overflow-y: auto;
+    border: 1px solid #303640;
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    background: #191e26;
+  }
+}

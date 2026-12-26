@@ -37,7 +37,8 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `components/MainMenu.tsx`: menu główne.
 - `components/StatsScreen.tsx`: ekran statystyk bieżącego meczu.
 - `components/MatchStatsView.tsx`: tabele statystyk, wspólne dla aplikacji i strony dla oglądających.
-- `viewer/`: strona dla oglądających (`ogladaj.html`), osobna od aplikacji: `Viewer.tsx` (widok), `FilmView.tsx` (film i akcje), `sharedReader.ts` (odczyt przez link), `useViewerPage.ts` (kod z adresu i otwarty mecz), `viewer.css`.
+- `components/FilmView.tsx`, `SetChart.tsx`, `MatchProgress.tsx`: film i akcje oraz przebieg seta, wspólne dla aplikacji i strony dla oglądających; liczenie w `domain/setProgress.ts`.
+- `viewer/`: strona dla oglądających (`ogladaj.html`), osobna od aplikacji: `Viewer.tsx` (widok), `sharedReader.ts` (odczyt przez link), `useViewerPage.ts` (kod z adresu i otwarty mecz), `viewer.css`.
 - `components/TeamsScreen.tsx`: ekran drużyn: lista drużyn i zawodników.
 - `components/PlayerForm.tsx`: edycja zawodnika i jego okresów.
 - `components/AddPlayers.tsx`: dodawanie zawodników do drużyny.
@@ -147,7 +148,8 @@ Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na
 ## Zaimplementowane
 - Publiczny adres (Cloudflare Workers): scalenie do `main` samo publikuje nową wersję. Bez logowania widać tylko ekran logowania, a wyszukiwarki dostają informację, żeby strony nie pokazywać (`BAZA.md`, punkt 1).
 - Link do drużyny: tworzenie, kopiowanie, wymiana, wyłączanie, zakres dat i liczba widocznych meczów. Udostępnianie meczów na liście z powodem, gdy meczu nie widać, oraz ukrywanie zawodnika (10.7).
-- Strona dla oglądających, na telefon i laptop: mecze drużyny i pełne statystyki, a po włączeniu nagrań film z klikaną listą akcji i filtrami: set, zawodnik, wyróżnione (10.7).
+- Strona dla oglądających, na telefon i laptop: mecze drużyny i pełne statystyki, a po włączeniu nagrań film z klikaną listą akcji i filtrami: set, zawodnik, rodzaj akcji, wynik, wyróżnione (10.7).
+- Przebieg seta (11.4): zwijany wykres przewagi przy filmie, a bez filmu przy statystykach podstawowych. Film i akcje są też w aplikacji, na ekranie „Statystyki podstawowe”.
 - Logowanie admina i statystyków e-mailem i hasłem; w menu konto, rola, źródło danych i wylogowanie. Zapamiętane konto działa bez internetu, a wygaśnięcie logowania nie przerywa rejestrowania (10.4).
 - Baza Supabase z regułami dostępu: admin widzi wszystko, statystyk tylko swoje drużyny. Uprawnień pilnuje baza, a nie sam ekran (`BAZA.md`, punkty 1 i 2).
 - Drużyny i zawodnicy z bazy po zalogowaniu: do bazy trafiają same różnice, odmowa zostawia otwarty formularz z powodem, a bez internetu widać ostatnio pobraną kopię (10.4).
@@ -219,7 +221,6 @@ Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na
 - Przypisywanie statystyków do drużyn w aplikacji: na razie w panelu Supabase.
 
 ### Późniejsze etapy (11)
-- Filtrowanie ulubionych w samej aplikacji (oglądający mają filtr wyróżnionych).
 - Eksport do Google Sheets.
 
 ### Świadomie odłożone
