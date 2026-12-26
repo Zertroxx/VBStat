@@ -168,6 +168,7 @@ function Viewer({ reader = sharedReader }: { reader?: SharedReader }) {
             show({ matchId: shown.id, isFilm: next, isAdvanced: false }, !isWide || !next)
           }
           onAdvanced={() => {
+            setViewState({ ...viewState, setId: null }); // cały mecz, a nie ostatnio oglądany set
             // Najpierw ten mecz, żeby „Wstecz” wróciło do niego, a nie do najnowszego.
             show({ matchId: shown.id, isFilm: false, isAdvanced: false }, true);
             show({ matchId: shown.id, isFilm: false, isAdvanced: true }, false);

@@ -3,15 +3,17 @@ import type { ReactNode } from 'react';
 import { actionTypes } from '../data/mockData';
 import { playerRoles, roleLabel } from '../data/roles';
 import type { PlayerRole } from '../data/roles';
-import { computeAdvancedStats } from '../domain/advancedStats';
+import { computeAdvancedStats, emptyAdvancedLine } from '../domain/advancedStats';
 import type { AdvancedLine, AdvancedStats, AttackPhase } from '../domain/advancedStats';
 import { actionPoints, allAttacks, attackKill } from '../domain/statFormulas';
 import type { StatMode } from '../domain/statFormulas';
-import type { Match } from '../types';
+import type { Match, MatchSet } from '../types';
 import { filmSets, findEvents } from '../domain/filmFilter';
 import { formatActions, formatDate } from '../utils/eventDisplay';
 import { isWatchable } from '../utils/film';
 import type { Id } from '../utils/ids';
+import { describeListedSets } from '../utils/matchListText';
+import { describeSet } from '../utils/matchText';
 import {
   attackPhases,
   compareColumns,
@@ -78,7 +80,7 @@ function Choices<T extends string>({
   onChoose,
 }: {
   label: string;
-  options: { id: T; label: string }[];
+  options: { id: T; label: string; detail?: string }[];
   value: T;
   onChoose: (id: T) => void;
 }) {
@@ -92,6 +94,7 @@ function Choices<T extends string>({
           onClick={() => onChoose(option.id)}
         >
           {option.label}
+          {option.detail && <small>{option.detail}</small>}
         </button>
       ))}
     </div>
@@ -160,13 +163,13 @@ function Tiles({ items }: { items: (Shown & { label: string; pick?: Pick | null 
 function Legend({
   section,
   view,
-  mode,
+  scope,
   isOpen,
   onToggle,
 }: {
   section: Section;
   view: StatView;
-  mode: StatMode;
+  scope: string; // czego dotyczą liczby
   isOpen: boolean;
   onToggle: () => void;
 }) {
@@ -190,8 +193,7 @@ function Legend({
             ))}
           </dl>
           <p>
-            Procenty liczymy zawsze ze wszystkich prób.{' '}
-            {statModes.find(({ id }) => id === mode)!.rule}
+            Procenty liczymy zawsze ze wszystkich prób. {scope}
           </p>
         </>
       )}
@@ -294,6 +296,20 @@ function RotationRatios({ stats }: { stats: AdvancedStats }) {
   );
 }
 
+// Sety, w których coś zapisano. Sam skonfigurowany set nie ma czego pokazać.
+const playedSets = (match: Match): MatchSet[] =>
+  match.sets.filter(({ timeline }) =>
+    timeline.some(({ kind }) => kind === 'event' || kind === 'opponent')
+  );
+
+// Wiersz tabeli „Mecz po meczu” albo „Set po secie”.
+interface PartRow {
+  id: Id; // mecz albo set
+  title: string;
+  detail: string;
+  stats: AdvancedStats;
+}
+
 function MetricHeads({ metrics }: { metrics: Metric[] }) {
   return metrics.map(({ id, label }) => (
     <th scope="col" key={id}>
@@ -313,27 +329,50 @@ interface AdvancedStatsViewProps {
 // Statystyki zaawansowane z podanych meczów jednej drużyny. Tylko pokazuje.
 function AdvancedStatsView({
   matches,
-  state,
+  state: savedState,
   hiddenPlayers = [],
   onFilm,
   onChange,
 }: AdvancedStatsViewProps) {
+  // Jeden set można wybrać tylko w jednym meczu i tylko wtedy, gdy ma ich więcej.
+  const sets = useMemo(
+    () => (matches.length === 1 && playedSets(matches[0]).length > 1 ? playedSets(matches[0]) : []),
+    [matches]
+  );
+  const shownSet = sets.find(({ id }) => id === savedState.setId) ?? null;
+  // Średnia z jednego seta to ta sama liczba.
+  const state: StatViewState = shownSet ? { ...savedState, mode: 'total' } : savedState;
   const { view, sectionId, mode, playerId, role, sorting, isLegendOpen } = state;
-  // Inny widok, sekcja albo osoba to inne liczby, więc zaznaczenie znika.
+  // Inny widok, sekcja, osoba albo set to inne liczby, więc zaznaczenie znika.
   const change = (changes: Partial<StatViewState>) =>
     onChange({
-      ...state,
-      ...('view' in changes || 'sectionId' in changes || 'playerId' in changes
+      ...savedState,
+      ...(['view', 'sectionId', 'playerId', 'setId'].some((key) => key in changes)
         ? { chosen: null }
         : {}),
       ...changes,
     });
 
-  const stats = useMemo(() => computeAdvancedStats(matches), [matches]);
-  const byMatch = useMemo(
-    () => matches.map((match) => ({ match, stats: computeAdvancedStats([match]) })),
-    [matches]
+  const allStats = useMemo(() => computeAdvancedStats(matches), [matches]);
+  const parts = useMemo<PartRow[]>(
+    () =>
+      sets.length > 0
+        ? sets.map((set) => ({
+            id: set.id,
+            title: `Set ${set.number}`,
+            detail: describeSet(set),
+            stats: computeAdvancedStats([{ sets: [set] }]),
+          }))
+        : matches.map((match) => ({
+            id: match.id,
+            title: match.opponent ?? 'Bez przeciwnika',
+            detail: match.date ? formatDate(match.date) : 'bez daty',
+            stats: computeAdvancedStats([match]),
+          })),
+    [matches, sets]
   );
+  const stats = parts.find(({ id }) => id === shownSet?.id)?.stats ?? allStats;
+  const scopeId = shownSet?.id ?? null;
 
   const filter = state.chosen && onFilm ? choiceFilter(state.chosen, sectionId) : null;
   const allSets = useMemo(() => filmSets(matches), [matches]);
@@ -341,7 +380,8 @@ function AdvancedStatsView({
 
   const section = sections.find(({ id }) => id === sectionId)!;
   const { metrics } = section;
-  const players = findPlayers(matches, stats, hiddenPlayers);
+  // Lista osób jest z całego wyboru, żeby zmiana seta nie zmieniała zawodnika.
+  const players = findPlayers(matches, allStats, hiddenPlayers);
   const playerIndex = Math.max(
     0,
     players.findIndex(({ id }) => id === playerId)
@@ -352,7 +392,10 @@ function AdvancedStatsView({
     return <p className="team-note">W wybranych meczach nie ma jeszcze żadnych akcji.</p>;
   }
 
-  const line = view === 'team' ? stats.team : stats.players.get(player.id)!;
+  const playerStats = stats.players.get(player.id);
+  const line = view === 'team' ? stats.team : (playerStats ?? emptyAdvancedLine());
+  const isAbsent = view === 'player' && !playerStats;
+  const present = players.filter(({ id }) => stats.players.has(id));
   const step = (by: number) =>
     change({ playerId: players.at((playerIndex + by) % players.length)!.id });
 
@@ -363,7 +406,7 @@ function AdvancedStatsView({
 
   const columns = compareColumns(section);
   const sortMetric = columns.find(({ id }) => id === sorting?.metricId);
-  const rows = players
+  const rows = present
     .map((info) => ({ info, line: stats.players.get(info.id)! }))
     .filter((row) => role === null || row.line.roles.includes(role));
   if (sortMetric) {
@@ -391,7 +434,7 @@ function AdvancedStatsView({
     const highest = best.get(metric.id) ?? 0;
     return highest > 0 && metricOrder(metric, metricLine, mode) === highest;
   };
-  const people = players.map((info) => ({
+  const people = present.map((info) => ({
     id: info.id,
     title: playerTitle(info),
     line: stats.players.get(info.id)!,
@@ -401,7 +444,7 @@ function AdvancedStatsView({
     metric: Metric,
     metricLine: AdvancedLine,
     owner: PlayerInfo | null, // null: cała drużyna
-    match: Match | null
+    part: PartRow | null // wiersz tabeli; null: wszystko, co jest pokazane
   ): Pick | null {
     if (!onFilm || filmCount(metric, metricLine) === 0) {
       return null;
@@ -409,7 +452,7 @@ function AdvancedStatsView({
     const choice: StatChoice = {
       metricId: metric.id,
       playerId: owner?.id ?? null,
-      matchId: match?.id ?? null,
+      scopeId: part?.id ?? scopeId,
     };
     const { chosen } = state;
     const isChosen =
@@ -417,8 +460,8 @@ function AdvancedStatsView({
       chosen?.reception === undefined &&
       chosen?.metricId === choice.metricId &&
       chosen.playerId === choice.playerId &&
-      chosen.matchId === choice.matchId;
-    const place = match ? `, ${match.opponent ?? 'Bez przeciwnika'}` : '';
+      chosen.scopeId === choice.scopeId;
+    const place = part ? `, ${part.title}` : '';
     return {
       name: `Zaznacz: ${metric.id.includes('.') ? metricTitle(sectionId, metric.id) : metric.label}, ${owner ? playerTitle(owner) : 'cała drużyna'}${place}, ${showMetric(metric, metricLine, mode).text}`,
       isChosen,
@@ -438,7 +481,7 @@ function AdvancedStatsView({
     change({
       chosen: isChosen
         ? null
-        : { metricId: 'all', playerId: owner?.id ?? null, matchId: null, setting },
+        : { metricId: 'all', playerId: owner?.id ?? null, scopeId, setting },
     });
   }
 
@@ -456,7 +499,7 @@ function AdvancedStatsView({
       isChosen,
       onPick: () =>
         change({
-          chosen: isChosen ? null : { metricId: 'all', playerId: id, matchId: null, reception },
+          chosen: isChosen ? null : { metricId: 'all', playerId: id, scopeId, reception },
         }),
     };
   }
@@ -470,6 +513,10 @@ function AdvancedStatsView({
     return count > 0 ? `w tym inne: ${showNumber(count, mode, line)}` : '';
   }
 
+  const partsTitle = sets.length > 0 ? 'Set po secie' : 'Mecz po meczu';
+  // Tylko tu widać, w którym secie zawiodło przyjęcie, a w którym zagrywka.
+  const showsSideOut = sets.length > 0 && sectionId === 'summary' && view === 'team';
+
   const details = (
     <>
       <section className="team-panel" aria-label="Wskaźniki">
@@ -477,8 +524,12 @@ function AdvancedStatsView({
           <h2>{view === 'team' ? 'Cała drużyna' : playerTitle(player)}</h2>
           <span>
             {[
-              ...(view === 'team' ? [] : stats.players.get(player.id)!.roles.map(roleLabel)),
-              `mecze: ${line.matches}, sety: ${line.sets}`,
+              ...(view === 'team' ? [] : (playerStats?.roles ?? []).map(roleLabel)),
+              isAbsent
+                ? 'nie grał w tym secie'
+                : shownSet
+                  ? `tylko set ${shownSet.number}`
+                  : `mecze: ${line.matches}, sety: ${line.sets}`,
             ].join(' · ')}
           </span>
           {view === 'player' && (
@@ -511,9 +562,9 @@ function AdvancedStatsView({
             </div>
           )}
         </div>
-        {onFilm && <p className="team-hint">{pickHint}</p>}
+        {onFilm && !isAbsent && <p className="team-hint">{pickHint}</p>}
         <Tiles
-          items={[
+          items={isAbsent ? [] : [
             ...metrics.map((metric) => ({
               label: metric.label,
               ...showMetric(metric, line, mode),
@@ -526,7 +577,7 @@ function AdvancedStatsView({
           ]}
         />
       </section>
-      {sectionId === 'attack' && (
+      {sectionId === 'attack' && !isAbsent && (
         <div className="adv-attack">
           <AttackPhases
             line={line}
@@ -547,7 +598,7 @@ function AdvancedStatsView({
           )}
         </div>
       )}
-      {sectionId === 'reception' && stats.team.receptionList.length > 0 && (
+      {sectionId === 'reception' && !isAbsent && stats.team.receptionList.length > 0 && (
         <div className="adv-reception">
           <ReceptionMap line={line} team={stats.team} state={state} onChange={change} />
           <ReceptionComparison
@@ -576,7 +627,7 @@ function AdvancedStatsView({
           onChange={change}
         />
       )}
-      {sectionId === 'summary' && (
+      {sectionId === 'summary' && !isAbsent && (
         <SummaryCards
           line={line}
           team={stats.team}
@@ -591,32 +642,54 @@ function AdvancedStatsView({
         />
       )}
       {sectionId === 'summary' && view === 'team' && <RotationRatios stats={stats} />}
-      <section className="team-panel" aria-label="Mecz po meczu">
-        <h2>Mecz po meczu</h2>
+      <section className="team-panel adv-parts" aria-label={partsTitle}>
+        <h2>{partsTitle}</h2>
+        {sets.length > 0 && (
+          <p className="team-hint">
+            Zawsze wszystkie sety, żeby było z czym porównać. Kliknij numer seta, żeby zobaczyć
+            tylko jego.
+          </p>
+        )}
         <div className="stats-scroll">
           <table className="stats-table">
             <thead>
               <tr>
-                <th scope="col">Mecz</th>
+                <th scope="col">{sets.length > 0 ? 'Set' : 'Mecz'}</th>
                 <MetricHeads metrics={metrics} />
+                {showsSideOut &&
+                  teamRatios('summary', allStats).map(({ label }) => (
+                    <th scope="col" key={label}>
+                      {label}
+                    </th>
+                  ))}
               </tr>
             </thead>
             <tbody>
-              {byMatch.map(({ match, stats: matchStats }) => {
-                const matchLine =
-                  view === 'team' ? matchStats.team : matchStats.players.get(player.id);
+              {parts.map((part) => {
+                const partLine =
+                  view === 'team' ? part.stats.team : part.stats.players.get(player.id);
+                const isShown = part.id === scopeId;
                 return (
-                  <tr key={match.id}>
+                  <tr key={part.id} className={isShown ? 'selected' : ''}>
                     <th scope="row">
-                      {match.opponent ?? 'Bez przeciwnika'}
-                      <small>{match.date ? formatDate(match.date) : 'bez daty'}</small>
+                      {sets.length > 0 ? (
+                        <button
+                          aria-pressed={isShown}
+                          onClick={() => change({ setId: isShown ? null : part.id })}
+                        >
+                          {part.title}
+                        </button>
+                      ) : (
+                        part.title
+                      )}
+                      <small>{part.detail}</small>
                     </th>
-                    {matchLine && matchLine.sets > 0 ? (
+                    {partLine && partLine.sets > 0 ? (
                       metrics.map((metric) => (
                         <ValueCell
                           key={metric.id}
-                          {...showMetric(metric, matchLine, mode)}
-                          pick={pickOf(metric, matchLine, owner, match)}
+                          {...showMetric(metric, partLine, mode)}
+                          pick={pickOf(metric, partLine, owner, part)}
                         />
                       ))
                     ) : (
@@ -624,6 +697,10 @@ function AdvancedStatsView({
                         {view === 'team' ? 'bez akcji' : 'nie grał'}
                       </td>
                     )}
+                    {showsSideOut &&
+                      teamRatios('summary', part.stats).map(({ label, ratio }) => (
+                        <ValueCell key={label} {...showRatio(ratio)} />
+                      ))}
                   </tr>
                 );
               })}
@@ -721,6 +798,7 @@ function AdvancedStatsView({
     from.set.recordings.some((item) => isWatchable(item) && item.id === event.video?.recordingId)
   ).length;
   const foundIn = [...new Set(found.map(({ from }) => from.match))];
+  const chosenSet = sets.find(({ id }) => id === state.chosen?.scopeId);
   const chosenPlayer = players.find(({ id }) => id === state.chosen?.playerId);
   const chosenResult = actionTypes
     .find(({ id }) => id === 'reception')!
@@ -750,6 +828,7 @@ function AdvancedStatsView({
             foundIn.length === 1
               ? (foundIn[0].opponent ?? 'Bez przeciwnika')
               : `mecze: ${foundIn.length}`,
+            chosenSet && `set ${chosenSet.number}`,
           ]
             .filter(Boolean)
             .join(' · ')}
@@ -766,9 +845,24 @@ function AdvancedStatsView({
 
   return (
     <div className="adv-stats">
+      {sets.length > 0 && (
+        <div className="adv-filters adv-sets">
+          <Choices<Id | ''>
+            label="Mecz albo set"
+            options={[
+              { id: '', label: 'Cały mecz', detail: describeListedSets(sets).result ?? undefined },
+              ...parts.map(({ id, title, detail }) => ({ id, label: title, detail })),
+            ]}
+            value={scopeId ?? ''}
+            onChoose={(id) => change({ setId: id || null })}
+          />
+        </div>
+      )}
       <nav className="adv-filters">
         <Choices label="Widok" options={VIEWS} value={view} onChoose={(id) => change({ view: id })} />
-        <Choices label="Liczby" options={statModes} value={mode} onChoose={(id) => change({ mode: id })} />
+        {!shownSet && (
+          <Choices label="Liczby" options={statModes} value={mode} onChoose={(id) => change({ mode: id })} />
+        )}
       </nav>
       <div className="adv-sections">
         <Choices
@@ -783,7 +877,11 @@ function AdvancedStatsView({
         <Legend
           section={section}
           view={view}
-          mode={mode}
+          scope={
+            shownSet
+              ? 'Wszystkie liczby są tylko z wybranego seta.'
+              : statModes.find(({ id }) => id === mode)!.rule
+          }
           isOpen={isLegendOpen}
           onToggle={() => change({ isLegendOpen: !isLegendOpen })}
         />

@@ -1,19 +1,17 @@
 // Krótkie opisy meczu do porównania jego dwóch wersji.
 import { replaySet } from '../domain/replay';
-import type { Match } from '../types';
+import type { Match, MatchSet } from '../types';
 import { currentDay } from './dates';
 import { formatDate, formatScore } from './eventDisplay';
 
-// Np. "25:21, 9:7 w toku".
-export function describeSets(match: Match): string {
-  return match.sets
-    .map((set) =>
-      set.status === 'finished' && set.officialScore
-        ? formatScore(set.officialScore)
-        : `${formatScore(replaySet(set).score)} w toku`
-    )
-    .join(', ');
+// Np. "25:21" albo "9:7 w toku".
+export function describeSet(set: MatchSet): string {
+  return set.status === 'finished' && set.officialScore
+    ? formatScore(set.officialScore)
+    : `${formatScore(replaySet(set).score)} w toku`;
 }
+
+export const describeSets = (match: Match): string => match.sets.map(describeSet).join(', ');
 
 // Np. "dziś, 14:32" albo "24.12.2026, 9:05".
 export function describeMoment(moment: string): string {

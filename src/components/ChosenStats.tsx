@@ -51,10 +51,14 @@ function ChosenStats<Entry extends StatEntry>({
     setReady(matches);
   }
 
-  // Zaznaczona liczba mogła dotyczyć meczu, którego nie ma już w wyborze.
+  // Zaznaczona liczba mogła dotyczyć meczu lub seta, którego nie ma już w wyborze.
   const { chosen } = state;
   const isChosenHere =
-    chosen !== null && (chosen.matchId === null || ready.some(({ id }) => id === chosen.matchId));
+    chosen !== null &&
+    (chosen.scopeId === null ||
+      ready.some(
+        ({ id, sets }) => id === chosen.scopeId || sets.some((set) => set.id === chosen.scopeId)
+      ));
   const filter = isChosenHere ? choiceFilter(chosen, state.sectionId) : null;
   const canOpen = canWatch && ready.some(hasFilm);
   const film = useStatFilm(canOpen && filter !== null);
@@ -100,6 +104,7 @@ function ChosenStats<Entry extends StatEntry>({
           chosen={shown.map(({ id }) => id)}
           onApply={(ids) => {
             onPick(ids.length === entries.length ? null : ids);
+            onChange({ ...state, setId: null });
             setIsPicking(false);
           }}
           onCancel={() => setIsPicking(false)}

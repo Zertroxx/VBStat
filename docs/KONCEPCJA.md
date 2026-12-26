@@ -979,6 +979,15 @@ Wiele meczów. Do wyboru są trzy układy:
 - procenty są w każdym układzie liczone ze wszystkich prób, a uśredniamy tylko liczby;
 - mecz lub set liczy się zawodnikowi, gdy był w szóstce, był libero, wszedł na zmianę albo ma zapisane zdarzenie.
 
+Jeden mecz i jego sety (zasady i projekt zaakceptowane przez autora 26.12.2026: https://claude.ai/artifact/QpTbeQHpKZXibmQHQjKinX):
+
+- gdy wybrany jest jeden mecz z co najmniej dwoma rozegranymi setami, nad widokami są przyciski "Cały mecz", "Set 1", "Set 2" itd. z wynikami; przy kilku meczach wyboru seta nie ma;
+- wybrany set zawęża wszystkie zakładki i widoki oraz "Zobacz akcje" (11.4); zostaje przy zmianie zakładki i zawodnika, a zmiana meczów go kasuje;
+- przy jednym secie nie ma wyboru sumy i średnich, bo to te same liczby;
+- "Set po secie" zastępuje wtedy "Mecz po meczu" w każdej zakładce, w widokach "Drużyna" i "Zawodnik", z tymi samymi kolumnami; zawsze ma wszystkie rozegrane sety, a wybrany jest podświetlony; numer seta w tabeli też go wybiera;
+- w "Podsumowaniu" drużyny tabela ma dodatkowo side-out i własną zagrywkę;
+- zawodnik zostaje wybrany także w secie, w którym nie grał; ekran wtedy o tym mówi.
+
 Czego nie da się policzyć, opisuje docs/STAN.md ("Ograniczenia statystyk").
 
 Dalszy rozwój:

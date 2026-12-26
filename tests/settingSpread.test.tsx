@@ -105,7 +105,7 @@ it('lista na filmie ma tyle wystaw, ile wynosi każda liczba w obu tabelach', ()
       for (const situation of [null, 'good_reception', 'bad_reception', 'counter', 'situational'] as const) {
         for (const rotation of ['any', ...ROTATIONS, null] as const) {
           const setting = { playerId, situation, rotation };
-          const filter = choiceFilter({ metricId: 'all', playerId: setter, matchId: null, setting }, 'setting')!;
+          const filter = choiceFilter({ metricId: 'all', playerId: setter, scopeId: null, setting }, 'setting')!;
           const found = findEvents(sets, filter);
           expect(found).toHaveLength(tally(line, setting).attempts);
           expect(found.every(({ event }) => event.kind === 'event' && event.actionId === 'setting')).toBe(true);

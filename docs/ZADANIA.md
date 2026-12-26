@@ -279,6 +279,7 @@ Wskaźniki i zasady zatwierdzone przez autora 26.12.2026: `KONCEPCJA.md`, punkt 
 | 6 | Strona dla oglądających: zakładki „Mecze” i „Statystyki zaawansowane”. Migracja bazy okazała się niepotrzebna | gotowe (26.12.2026) |
 | 7 | Rozkład wystaw w sekcji „Rozegranie”: do kogo, w jakiej sytuacji i rotacji, z przejściem do filmu. Projekt: https://claude.ai/artifact/GLJKBokPDgL1QThU3bNZk2 | gotowe (26.12.2026) |
 | 8 | Strefa przyjęcia i boisko z jakością przyjęć w sekcji „Przyjęcie”, wersja 13 zapisu. Projekt: https://claude.ai/artifact/5uoawfZJ7JdVT6rmjddmmD | gotowe (26.12.2026) |
+| 9 | Statystyki jednego seta i „Set po secie” w każdej zakładce, bez zmian w zapisie i bazie. Projekt: https://claude.ai/artifact/QpTbeQHpKZXibmQHQjKinX | w pull requeście (26.12.2026) |
 
 Tabela zdarzeń w bazie jest odłożona do czasu, gdy ekran zacznie zwalniać (`BAZA.md`, punkt 2).
 

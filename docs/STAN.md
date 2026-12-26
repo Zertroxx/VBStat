@@ -166,6 +166,7 @@ Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na
 - Statystyki bieżącego meczu lub jednego seta: podsumowanie, tabela każdego elementu, punkty w rotacjach i pochodzenie wyniku. Same liczby, bez procentów (11.1).
 - Statystyki zaawansowane: zawodnik, porównanie i drużyna w sekcjach według rodzaju akcji, z legendą wzorów; wiele meczów, suma i średnie, atak po przyjęciu, strefy ataku na boisku z porównaniem zawodników w klikniętej strefie, karty elementów w podsumowaniu, rozkład wystaw (do kogo, w jakiej sytuacji i rotacji), side-out w rotacjach (11.1).
 - Strefa ataku: automatyczna z roli i ustawienia, z ręczną zmianą przy zapisie i wyborem strony atakującego przy przyjęciu w P1 (11.1).
+- Statystyki zaawansowane jednego seta i tabela „Set po secie”, gdy wybrany jest jeden mecz (11.1).
 - Strefa przyjęcia: automatyczna z ról i zasad ustawienia, z ręczną zmianą przy zapisie; boisko z jakością przyjęć i tabelą zawodników w klikniętej strefie (11.1).
 - Nowy mecz z drużyną, datą i składem z dnia meczu oraz ekran „Dane meczu” z pytaniem przed zastąpieniem meczu (4.4).
 - Ekran drużyn i zawodników: kilka drużyn, numery i okresy osobno w każdej, archiwizacja, usuwanie pomyłek, ostrzeżenie o powtórzonym numerze i pytanie o tę samą osobę (4.2).
