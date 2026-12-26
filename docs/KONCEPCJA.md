@@ -858,6 +858,7 @@ Zatwierdzone przez autora 25.12.2026 i wdrożone (etapy 11A i 11B). Zasady dost�
 Strona dla oglądających, pod adresem z linku:
 
 - pokazuje udostępnione mecze drużyny i te same statystyki co aplikacja; niczego nie da się na niej zmienić;
+- ma zakładki "Mecze" i "Statystyki zaawansowane" (11.1); przy meczu są "Statystyki podstawowe" i przycisk "Statystyki zaawansowane tego meczu";
 - na telefonie najpierw jest lista meczów, a po wybraniu statystyki; tabela przewija się w bok, a nazwiska zostają na miejscu;
 - na laptopie lista jest obok statystyk i od razu otwiera się najnowszy mecz;
 - "Wstecz" w przeglądarce wraca do listy, a odświeżenie zostawia otwarty mecz i pokazuje poprawki;
@@ -884,9 +885,9 @@ Statystyki podstawowe, czyli szybki podgląd bieżącego meczu (zatwierdzone prz
 - korekty ręczne wyniku nie trafiają do zawodników ani rotacji; są pokazane osobno;
 - same liczby; procenty i analizy są w statystykach zaawansowanych.
 
-Statystyki zaawansowane (wskaźniki i zasady zatwierdzone przez autora 26.12.2026; wdrożone bez strony dla oglądających):
+Statystyki zaawansowane (wskaźniki i zasady zatwierdzone przez autora 26.12.2026; wdrożone, także na stronie dla oglądających):
 
-Osobny moduł w menu, dla wybranych meczów jednej drużyny. Trzy widoki: zawodnik (otwiera się pierwszy), porównanie zawodników i drużyna. Bez logowania działa dla bieżącego meczu z przeglądarki. Wskaźniki są wzorowane na protokole TAURON Ligi mężczyzn. Oglądający z linkiem zobaczą ten moduł w ostatnim kroku, po sprawdzeniu przez autora.
+Osobny moduł w menu, dla wybranych meczów jednej drużyny. Trzy widoki: zawodnik (otwiera się pierwszy), porównanie zawodników i drużyna. Bez logowania działa dla bieżącego meczu z przeglądarki. Wskaźniki są wzorowane na protokole TAURON Ligi mężczyzn. Oglądający z linkiem mają ten sam moduł (10.7), ale tylko z udostępnionych meczów.
 
 Wygląd zaakceptowany przez autora 26.12.2026:
 

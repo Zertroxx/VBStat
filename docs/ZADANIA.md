@@ -276,7 +276,7 @@ Wskaźniki i zasady zatwierdzone przez autora 26.12.2026: `KONCEPCJA.md`, punkt 
 | 3 | Liczenie z testami, bez ekranu i bez stref ataku (krok 5) | gotowe (26.12.2026) |
 | 4 | Ekran: zawodnik, porównanie, drużyna, wiele meczów | gotowe (26.12.2026) |
 | 5 | Strefa ataku i heatmapa, wersja 12 zapisu | gotowe (26.12.2026) |
-| 6 | Strona dla oglądających: zakładki „Mecze” i „Statystyki zaawansowane”, z migracją bazy | do zrobienia |
+| 6 | Strona dla oglądających: zakładki „Mecze” i „Statystyki zaawansowane”. Migracja bazy okazała się niepotrzebna | gotowe (26.12.2026) |
 
 Tabela zdarzeń w bazie jest odłożona do czasu, gdy ekran zacznie zwalniać (`BAZA.md`, punkt 2).
 

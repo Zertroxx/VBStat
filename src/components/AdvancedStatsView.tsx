@@ -30,28 +30,31 @@ const VIEWS: { id: StatView; label: string }[] = [
   { id: 'team', label: 'Drużyna' },
 ];
 
+const NO_NUMBER = 100;
+
 interface PlayerInfo {
   id: Id;
   number: number;
   name: string;
 }
 
-// Nazwa i numer z najnowszego meczu, w którym zawodnik był w składzie.
-function findPlayers(matches: Match[], stats: AdvancedStats): PlayerInfo[] {
+// Nazwa i numer z najnowszego meczu, w którym zawodnik był w składzie. Ukryci dla
+// oglądających nie mają numeru i są na końcu.
+function findPlayers(matches: Match[], stats: AdvancedStats, hidden: Id[]): PlayerInfo[] {
   const known = new Map<Id, PlayerInfo>();
   for (const { players } of matches) {
     for (const { id, number, name } of players) {
       if (!known.has(id)) {
-        known.set(id, { id, number, name });
+        known.set(id, { id, number: hidden.includes(id) ? NO_NUMBER : number, name });
       }
     }
   }
   return [...stats.players.keys()]
-    .map((id) => known.get(id) ?? { id, number: 100, name: 'Nieznany zawodnik' })
+    .map((id) => known.get(id) ?? { id, number: NO_NUMBER, name: 'Nieznany zawodnik' })
     .toSorted((a, b) => a.number - b.number || a.name.localeCompare(b.name, 'pl'));
 }
 
-const playerTitle = ({ number, name }: PlayerInfo) => (number === 100 ? name : `${number} ${name}`);
+const playerTitle = ({ number, name }: PlayerInfo) => (number === NO_NUMBER ? name : `${number} ${name}`);
 
 function Choices<T extends string>({
   label,
@@ -289,11 +292,12 @@ function MetricHeads({ metrics }: { metrics: Metric[] }) {
 interface AdvancedStatsViewProps {
   matches: Match[]; // od najnowszego
   state: StatViewState;
+  hiddenPlayers?: Id[];
   onChange: (state: StatViewState) => void;
 }
 
 // Statystyki zaawansowane z podanych meczów jednej drużyny. Tylko pokazuje.
-function AdvancedStatsView({ matches, state, onChange }: AdvancedStatsViewProps) {
+function AdvancedStatsView({ matches, state, hiddenPlayers = [], onChange }: AdvancedStatsViewProps) {
   const { view, sectionId, mode, playerId, role, sorting, isLegendOpen } = state;
   const change = (changes: Partial<StatViewState>) => onChange({ ...state, ...changes });
 
@@ -305,7 +309,7 @@ function AdvancedStatsView({ matches, state, onChange }: AdvancedStatsViewProps)
 
   const section = sections.find(({ id }) => id === sectionId)!;
   const { metrics } = section;
-  const players = findPlayers(matches, stats);
+  const players = findPlayers(matches, stats, hiddenPlayers);
   const playerIndex = Math.max(
     0,
     players.findIndex(({ id }) => id === playerId)

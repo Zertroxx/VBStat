@@ -152,14 +152,6 @@
 }
 
 /* Przerywana linia z napisem "siatka" */
-.net-label {
-  margin: 0 0 8px;
-  border-bottom: 2px dashed #6b8db8;
-  color: #9eacbf;
-  font-size: 11px;
-  text-align: center;
-}
-
 /* Strefy boiska w układzie 3 na 2, a pod nimi pola libero */
 .zone-grid {
   display: grid;

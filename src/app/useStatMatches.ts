@@ -1,16 +1,29 @@
 // Pełne zapisy meczów do statystyk zaawansowanych, pobierane po kilka naraz.
 // Raz pobrany mecz zostaje w pamięci, dopóki się nie zmieni.
 import { useEffect, useRef, useState } from 'react';
-import type { MatchEntry, MatchSync } from '../database/matchSync';
+import type { MatchSync } from '../database/matchSync';
 import type { Match } from '../types';
+import type { Id } from '../utils/ids';
 
 const AT_ONCE = 4;
 
 type Loaded = { match: Match } | { problem: string };
 
-const keyOf = ({ id, changedAt }: MatchEntry) => `${id}:${changedAt}`;
+export interface StatMatches<Entry> {
+  matches: Match[];
+  problems: { entry: Entry; text: string }[];
+  waiting: number;
+  retry: () => void;
+}
 
-export function useStatMatches(read: MatchSync['read'] | null, current: Match | null, wanted: MatchEntry[]) {
+// versionOf: zmienia się razem z meczem.
+export function useStatMatches<Entry extends { id: Id }>(
+  read: MatchSync['read'] | null,
+  current: Match | null,
+  wanted: Entry[],
+  versionOf: (entry: Entry) => string
+): StatMatches<Entry> {
+  const keyOf = (entry: Entry) => `${entry.id}:${versionOf(entry)}`;
   const [loaded, setLoaded] = useState<ReadonlyMap<string, Loaded>>(new Map());
   const started = useRef(new Set<string>());
 

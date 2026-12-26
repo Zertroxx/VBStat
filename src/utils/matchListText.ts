@@ -1,6 +1,7 @@
 // Kolejność i napisy na liście meczów.
 import type { MatchEntry } from '../database/matchSync';
 import { formatScore } from './eventDisplay';
+import type { Id } from './ids';
 
 // Bez daty na górze, żeby było widać, że trzeba ją uzupełnić. Dalej od najnowszych.
 export function sortEntries(entries: MatchEntry[]): MatchEntry[] {
@@ -10,6 +11,20 @@ export function sortEntries(entries: MatchEntry[]): MatchEntry[] {
       (b.date ?? '').localeCompare(a.date ?? '') ||
       Date.parse(b.changedAt) - Date.parse(a.changedAt)
   );
+}
+
+// Do statystyk: od najnowszych, a mecze bez daty na końcu.
+export function datedFirst<Entry extends { date: string | null }>(sorted: Entry[]): Entry[] {
+  return [
+    ...sorted.filter(({ date }) => date !== null),
+    ...sorted.filter(({ date }) => date === null),
+  ];
+}
+
+// null: wszystkie. Wracają też, gdy wybranych meczów już nie ma.
+export function chooseEntries<Entry extends { id: Id }>(entries: Entry[], ids: Id[] | null): Entry[] {
+  const chosen = entries.filter(({ id }) => ids?.includes(id) ?? true);
+  return chosen.length > 0 ? chosen : entries;
 }
 
 // result: wygrane sety, np. "3:1", albo null, gdy żaden nie ma wyniku.

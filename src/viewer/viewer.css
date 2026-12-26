@@ -2,6 +2,7 @@
 @import '../styles/controls.css';
 @import '../styles/teams.css';
 @import '../styles/stats.css';
+@import '../styles/advancedStats.css';
 
 .viewer {
   display: flex;
@@ -278,6 +279,119 @@
 .viewer.wide .choice-button {
   min-height: 38px;
   font-size: 13px;
+}
+
+/* --- Statystyki zaawansowane --- */
+
+.viewer-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 260px));
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.viewer-advanced {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 8px 14px;
+  border: 1px solid #58a6ff;
+  border-radius: 8px;
+  background: none;
+  color: #cfe6ff;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.viewer-advanced:hover {
+  background: #1b3450;
+}
+
+.viewer.wide .viewer-advanced {
+  width: auto;
+}
+
+.viewer.wide .viewer-tabs {
+  align-self: center;
+  grid-template-columns: repeat(2, auto);
+  margin: 0 0 0 auto;
+}
+
+.viewer.wide .viewer-tabs .choice-button {
+  padding-inline: 16px;
+}
+
+.viewer.wide.advanced > main {
+  grid-column: 1 / -1;
+}
+
+.viewer.advanced .adv-stats p {
+  margin-block: 6px 10px;
+}
+
+.viewer.advanced .secondary-button {
+  min-height: 44px;
+}
+
+/* Telefon: sekcje w jednym przewijanym rzędzie, a większe pola nie powiększają strony */
+.viewer.narrow .adv-sections {
+  margin-inline: -16px;
+  padding: 8px 16px;
+  border-radius: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.viewer.narrow .adv-sections .adv-choices {
+  flex-wrap: nowrap;
+}
+
+.viewer.narrow .adv-sections .choice-button {
+  flex-shrink: 0;
+}
+
+/* Trzy układy liczb w jednym rzędzie */
+.viewer.narrow .adv-filters .adv-choices {
+  flex-wrap: nowrap;
+  width: 100%;
+}
+
+.viewer.narrow .adv-filters .choice-button {
+  flex: 1 1 auto;
+  padding-inline: 8px;
+  font-size: 14px;
+}
+
+.viewer.narrow .stats-scroll .stats-table tr.selected th:first-child {
+  background: #23466a;
+}
+
+.viewer.narrow .adv-heading select,
+.viewer.narrow .adv-map-filters select,
+.viewer.narrow .stat-picker-quick input {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.viewer.narrow .adv-heading > div {
+  width: 100%;
+  margin: 0;
+}
+
+.viewer.narrow .adv-heading > div select {
+  flex: 1;
+  min-width: 0;
+}
+
+.viewer.narrow .adv-layout > main,
+.viewer.narrow .adv-layout > .adv-legend {
+  flex-basis: 100%;
 }
 
 /* --- Film i akcje --- */
