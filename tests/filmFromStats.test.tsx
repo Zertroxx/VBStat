@@ -84,6 +84,8 @@ it('lista akcji ma tyle pozycji, ile wynosi każda liczba, którą można zaznac
       }
     }
   }
+  const { team } = computeAdvancedStats(matches);
+  expect([team.breakPoints, team.servesWon, team.assists].every((count) => count > 0)).toBe(true);
   expect(checked).toBeGreaterThan(30);
 });
 
@@ -132,10 +134,11 @@ describe('w aplikacji', () => {
     expect(screen.queryByRole('button', { name: 'Zobacz akcje' })).toBeNull();
   });
 
-  it('różnic i liczb z całej akcji nie da się zaznaczyć', () => {
+  it('różnic nie da się zaznaczyć, a breakpointy tak', () => {
     open(withFilm(richSet()));
     click('Drużyna');
-    expect(screen.queryByRole('button', { name: /^Zaznacz: (Ratio|Breakpoint)/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Zaznacz: Ratio/ })).toBeNull();
+    expect(screen.getAllByRole('button', { name: /^Zaznacz: Breakpoint/ }).length).toBeGreaterThan(0);
     click('Atak');
     expect(screen.queryByRole('button', { name: /^Zaznacz: Efektywność/ })).toBeNull();
   });

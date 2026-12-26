@@ -1007,12 +1007,12 @@ Odtwarzacz nie zmienia zasad edycji: zakończony set nadal można ponownie otwor
 
 Film i akcje oraz przebieg seta (zasady zaakceptowane przez autora 26.12.2026; projekt: https://claude.ai/artifact/JLC4e3Dat49esnFhGn6EFa):
 
-- ekran filmu jest dla oglądających i w aplikacji (z ekranu "Statystyki podstawowe"); ma listę akcji, przyciski "Poprzednia" i "Następna" oraz filtry: set, zawodnik, rodzaj akcji (także punkty zdobyte i stracone), wynik i wyróżnione;
+- ekran filmu jest dla oglądających i w aplikacji (z ekranu "Statystyki podstawowe"); ma listę akcji, przyciski "Poprzednia" i "Następna" oraz filtry: set, zawodnik, rodzaj akcji (także punkty zdobyte i stracone, breakpointy, zagrywki w wygranych akcjach i asysty), wynik i wyróżnione;
 - akcje nie odtwarzają się same po kolei, bo nie wiadomo, kiedy akcja się kończy;
 - wykres pokazuje przewagę po każdej zmianie wyniku, serie od 4 punktów i ręczne korekty; jest zwijany, a przeglądarka pamięta wybór;
 - kliknięcie kropki na wykresie tylko podświetla akcję na liście i nie rusza filmu;
 - w statystykach zaawansowanych kliknięcie liczby tylko ją zaznacza; film otwiera osobny przycisk "Zobacz akcje" na pasku u dołu, żeby nie dało się przejść przez przypadek; "Wstecz" i "Wróć do statystyk" zachowują zaznaczenie;
-- lista ma dokładnie te akcje, z których składa się liczba, a przy procencie te z licznika; nie da się zaznaczyć Ratio i efektywności (są różnicą) ani breakpointów, asyst i akcji wygranych (zależą od całej akcji, a nie od rodzaju i wyniku);
+- lista ma dokładnie te akcje, z których składa się liczba, a przy procencie te z licznika; nie da się zaznaczyć tylko Ratio i efektywności, bo są różnicą;
 - bez filmu albo bez zgody na nagrania wykres i najdłuższe serie są przy statystykach podstawowych.
 
 Przenoszenie meczu między komputerami:

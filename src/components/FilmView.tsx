@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useRef, useState } from 'react';
 import { actionTypes } from '../data/mockData';
-import { filmSets, inScope, matchesFilter } from '../domain/filmFilter';
+import { filmSets, inScope, matchesFilter, specialFilters } from '../domain/filmFilter';
 import type { ActionFilter, FilmFilter, FilmSet, PersonFilter } from '../domain/filmFilter';
 import type { GameEvent, Match } from '../types';
 import { describeEvent, formatActions, formatDate, formatScore, formatTime } from '../utils/eventDisplay';
@@ -95,7 +95,7 @@ function FilmView({ matches, hiddenPlayers, start }: FilmViewProps) {
           (entry): entry is GameEvent =>
             (entry.kind === 'event' || entry.kind === 'opponent') &&
             (!onlyFavorites || entry.isFavorite) &&
-            matchesFilter(entry, from.replay.contexts.get(entry.id)?.point ?? null, {
+            matchesFilter(entry, from, {
               person,
               action,
               resultIds,
@@ -198,8 +198,7 @@ function FilmView({ matches, hiddenPlayers, start }: FilmViewProps) {
   const filterNames = [
     scopeLabel,
     person && personLabel(person),
-    action === 'won' && 'Punkty zdobyte',
-    action === 'lost' && 'Punkty stracone',
+    specialFilters.find(({ id }) => id === action)?.label,
     actionTypes.find(({ id }) => id === action)?.label,
     resultLabel,
     onlyFavorites && 'Wyróżnione',
@@ -340,8 +339,11 @@ function FilmView({ matches, hiddenPlayers, start }: FilmViewProps) {
                   {item.label}
                 </option>
               ))}
-              <option value="won">Punkty zdobyte</option>
-              <option value="lost">Punkty stracone</option>
+              {specialFilters.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label}
+                </option>
+              ))}
             </select>
             <select
               aria-label="Wynik akcji"

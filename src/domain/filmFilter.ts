@@ -3,11 +3,22 @@
 import type { ActionId } from '../data/mockData';
 import type { GameEvent, Match, MatchSet, TeamSide } from '../types';
 import type { Id } from '../utils/ids';
+import { rallyParts } from './advancedStats';
+import type { RallyPart } from './advancedStats';
 import { replaySet } from './replay';
 import type { SetReplay } from './replay';
 
-// Rodzaj akcji albo punkty: 'won' zdobyte, 'lost' stracone. null: każdy rodzaj.
-export type ActionFilter = ActionId | 'won' | 'lost' | null;
+// To, czego nie widać po samym rodzaju i wyniku.
+export const specialFilters = [
+  { id: 'won', label: 'Punkty zdobyte' },
+  { id: 'lost', label: 'Punkty stracone' },
+  { id: 'break', label: 'Breakpoint' },
+  { id: 'serves_won', label: 'Zagrywki w wygranych akcjach' },
+  { id: 'assists', label: 'Asysty' },
+] as const;
+
+// null: każdy rodzaj akcji.
+export type ActionFilter = ActionId | (typeof specialFilters)[number]['id'] | null;
 
 // 'team': zdarzenia przypisane drużynie, 'ours': wszystkie nasze, bez uproszczonych
 // zdarzeń przeciwnika. null: wszystkie.
@@ -22,7 +33,7 @@ export interface FilmFilter {
 
 export function matchesFilter(
   event: GameEvent,
-  point: TeamSide | null,
+  { replay, parts }: Pick<FilmSet, 'replay' | 'parts'>,
   { person, action, resultIds }: Pick<FilmFilter, 'person' | 'action' | 'resultIds'>
 ): boolean {
   if (person !== null) {
@@ -34,7 +45,17 @@ export function matchesFilter(
     return true;
   }
   if (action === 'won' || action === 'lost') {
-    return point === (action === 'won' ? 'us' : 'opponent');
+    const winner: TeamSide = action === 'won' ? 'us' : 'opponent';
+    return replay.contexts.get(event.id)?.point === winner;
+  }
+  if (action === 'break') {
+    return parts.get(event.id)?.isBreak === true;
+  }
+  if (action === 'serves_won') {
+    return parts.get(event.id)?.isServeWon === true;
+  }
+  if (action === 'assists') {
+    return parts.get(event.id)?.isAssist === true;
   }
   return (
     event.kind === 'event' &&
@@ -47,10 +68,17 @@ export interface FilmSet {
   match: Match;
   set: MatchSet;
   replay: SetReplay;
+  parts: Map<Id, RallyPart>;
 }
 
 export const filmSets = (matches: Match[]): FilmSet[] =>
-  matches.flatMap((match) => match.sets.map((set) => ({ match, set, replay: replaySet(set) })));
+  matches.flatMap((match) =>
+    match.sets.map((set) => {
+      const replay = replaySet(set);
+      const parts = new Map(replay.rallies.flatMap((rally) => [...rallyParts(rally, replay)]));
+      return { match, set, replay, parts };
+    })
+  );
 
 export const inScope = ({ match, set }: FilmSet, scopeId: Id | null) =>
   scopeId === null || match.id === scopeId || set.id === scopeId;
@@ -62,7 +90,7 @@ export function findEvents(sets: FilmSet[], filter: FilmFilter): { event: GameEv
     .flatMap((from) =>
       from.set.timeline.flatMap((entry) =>
         (entry.kind === 'event' || entry.kind === 'opponent') &&
-        matchesFilter(entry, from.replay.contexts.get(entry.id)?.point ?? null, filter)
+        matchesFilter(entry, from, filter)
           ? [{ event: entry, from }]
           : []
       )

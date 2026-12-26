@@ -166,7 +166,7 @@ export const sections: Section[] = [
     label: 'Podsumowanie',
     metrics: [
       { kind: 'number', id: 'won', label: 'Zdobyte', value: ({ points }) => points.us, tone: 'won', film: { action: 'won', resultIds: [] } },
-      { kind: 'number', id: 'break', label: 'Breakpoint', value: (line) => line.breakPoints, tone: 'won' },
+      { kind: 'number', id: 'break', label: 'Breakpoint', value: (line) => line.breakPoints, tone: 'won', film: { action: 'break', resultIds: [] } },
       { kind: 'number', id: 'lost', label: 'Stracone', value: ({ points }) => points.opponent, tone: 'lost', film: { action: 'lost', resultIds: [] } },
       {
         kind: 'number',
@@ -205,7 +205,7 @@ export const sections: Section[] = [
         detail: (line) =>
           efficiencyDetail(line.results.serve.ace, line.results.serve.error, countAction(line, 'serve')),
       },
-      { kind: 'percent', id: 'won', label: 'Akcje wygrane', ratio: servesWon },
+      { kind: 'percent', id: 'won', label: 'Akcje wygrane', ratio: servesWon, film: { action: 'serves_won', resultIds: [] } },
     ],
     rules: [
       { name: 'Asy', text: 'asy / zagrywki' },
@@ -247,7 +247,7 @@ export const sections: Section[] = [
     label: labelOf('setting'),
     metrics: [
       all('setting', 'Wystawy'),
-      { kind: 'number', id: 'assists', label: 'Asysty', value: (line) => line.assists, tone: 'won' },
+      { kind: 'number', id: 'assists', label: 'Asysty', value: (line) => line.assists, tone: 'won', film: { action: 'assists', resultIds: [] } },
       { kind: 'percent', id: 'accuracy', label: 'Dokładność', ratio: settingAccuracy, film: { action: 'setting', resultIds: ['positive'] } },
       result('setting', 'error', 'Błędy', 'lost'),
       result('setting', 'situational', 'Sytuacyjne'),
