@@ -13,6 +13,7 @@ import type { Id } from '../utils/ids';
 
 interface SetBarProps {
   matchSystem: GameSystem; // podpowiedź dla nieskonfigurowanego seta
+  matchRunsRight: boolean; // tak samo
   sets: MatchSet[];
   currentSet: MatchSet;
   replay: SetReplay;
@@ -36,6 +37,7 @@ function signed(value: number): string {
 // Pasek setów: wybór seta, jego konfiguracja, zakończenie i ponowne otwarcie.
 function SetBar({
   matchSystem,
+  matchRunsRight,
   sets,
   currentSet,
   replay,
@@ -169,6 +171,7 @@ function SetBar({
         <SetSetup
           config={config}
           matchSystem={matchSystem}
+          matchRunsRight={matchRunsRight}
           previousConfig={previousSet?.config ?? null}
           players={players}
           onSave={(next) => {

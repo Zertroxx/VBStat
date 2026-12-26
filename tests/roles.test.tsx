@@ -12,7 +12,7 @@ import { readMatch, serializeMatch } from '../src/storage/matchFormat';
 import { loadMatch, saveMatch } from '../src/storage/matchStorage';
 import type { MatchSet, SetConfig } from '../src/types';
 import textV9 from './fixtures/match-v9.json?raw';
-import currentText from './fixtures/match-v11.json?raw';
+import currentText from './fixtures/match-v12.json?raw';
 import { add, config, LIBERO, matchOf, newSet, P, receive, renderMatch, serve } from './helpers';
 
 // Szóstka z helpers.ts stoi w strefach 1–6, więc rozgrywa 1, a atakuje 4.

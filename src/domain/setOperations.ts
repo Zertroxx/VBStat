@@ -18,10 +18,12 @@ import type {
   VolleyballEvent,
 } from '../types';
 import { setAtPlace } from './insertion';
+import { automaticAttackZone } from './attackZone';
 import { findConfigProblem, findSubstitutionProblem } from './lineup';
 import { DEFAULT_GAME_SYSTEM } from '../data/gameSystems';
 import type { AttackTypeId } from '../data/mockData';
 import { replaySet } from './replay';
+import { rolesInSet } from './roles';
 import { RULES_VERSION } from './scoring';
 import { insertAt, isGameEvent } from './timeline';
 import type { Place } from './timeline';
@@ -193,17 +195,48 @@ export function previewAttackType(set: MatchSet, eventId: Id | null): AttackType
   return (id && replaySet(next).contexts.get(id)?.attackType) || null;
 }
 
+// To samo dla strefy ataku, gdyby atakował podany zawodnik.
+export function previewAttackZone(
+  set: MatchSet,
+  eventId: Id | null,
+  playerId: Id | 'team'
+): Rotation | null {
+  const attack = {
+    playerId,
+    actionId: 'attack',
+    resultId: 'defended',
+    attackTypeId: null,
+  } as const;
+  const next =
+    eventId === null
+      ? addEvent(set, { kind: 'event', video: null, ...attack })
+      : updateEvent(set, eventId, attack);
+  const id = eventId ?? next.timeline.at(-1)?.id;
+  const context = id && replaySet(next).contexts.get(id);
+  return context
+    ? automaticAttackZone(playerId, context, rolesInSet(next), next.config)
+    : null;
+}
+
 // Edycja zmienia czas tylko wtedy, gdy podano `video`: moment w nagraniu albo
 // null, czyli usunięcie czasu. Całość to jeden krok cofania.
 export function updateEvent(
   set: MatchSet,
   eventId: Id,
-  changes: Pick<VolleyballEvent, 'playerId' | 'actionId' | 'resultId' | 'attackTypeId'>,
+  changes: Pick<
+    VolleyballEvent,
+    'playerId' | 'actionId' | 'resultId' | 'attackTypeId' | 'attackZone'
+  >,
   video?: VideoMark | null
 ): MatchSet {
-  return replaceEntry(set, eventId, 'edycja zdarzenia', (event) =>
-    event.kind === 'event' ? { ...event, ...changes, ...(video !== undefined && { video }) } : event
-  );
+  return replaceEntry(set, eventId, 'edycja zdarzenia', (event) => {
+    if (event.kind !== 'event') {
+      return event;
+    }
+    // Bez podanej strefy wraca automatyczna, np. gdy atak zmienia się w inną akcję.
+    const { attackZone: _attackZone, ...kept } = event;
+    return { ...kept, ...changes, ...(video !== undefined && { video }) };
+  });
 }
 
 export function updateOpponentEvent(

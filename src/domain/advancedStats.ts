@@ -4,12 +4,14 @@
 import type { PlayerRole } from '../data/roles';
 import type { GameEvent, MatchSet, Rotation, Score, TeamSide } from '../types';
 import type { Id } from '../utils/ids';
+import { attackZone } from './attackZone';
 import { activePlayers } from './lineup';
 import { computeStats, emptyLine } from './matchStats';
 import type { StatLine } from './matchStats';
 import { replaySet } from './replay';
 import type { Rally, SetReplay } from './replay';
 import { rolesInSet } from './roles';
+import type { RoleChoices } from './roles';
 import { ROTATIONS } from './rotation';
 
 // Ułamek, z którego powstaje procent. Licznik efektywności może być ujemny.
@@ -27,11 +29,20 @@ export interface AttackCount {
   lost: number; // błędy i zablokowane
 }
 
+// Jeden atak, do liczenia w strefach.
+export interface AttackRecord {
+  phase: AttackPhase;
+  zone: Rotation | null; // null: nieznana
+  rotation: Rotation | null;
+  outcome: TeamSide | null; // kto zdobył punkt; null: gra trwa
+}
+
 export interface AdvancedLine extends StatLine {
   breakPoints: number; // punkty zdobyte, gdy zagrywała nasza drużyna
   servesWon: number; // zagrywki, po których wygraliśmy akcję
   assists: number; // wystawy, po których następny atak dał punkt
   attacks: Record<AttackPhase, AttackCount>;
+  attackList: AttackRecord[];
   matches: number; // rozegrane, do średnich
   sets: number;
 }
@@ -69,6 +80,7 @@ function emptyAdvancedLine(base: StatLine = emptyLine()): AdvancedLine {
       counter: attacks(),
       unknown: attacks(),
     },
+    attackList: [],
     matches: 0,
     sets: 0,
   };
@@ -173,7 +185,12 @@ export function computeAdvancedStats(matches: StatsMatch[]): AdvancedStats {
     return line;
   }
 
-  function countRally(rally: Rally, replay: SetReplay) {
+  function countRally(
+    rally: Rally,
+    replay: SetReplay,
+    { config }: StatsMatch['sets'][number],
+    chosenRoles: RoleChoices
+  ) {
     const { contexts } = replay;
     const events = gameEvents(rally);
     const { servingTeam } = rally;
@@ -213,7 +230,8 @@ export function computeAdvancedStats(matches: StatsMatch[]): AdvancedStats {
       const lines =
         event.playerId === 'team' ? [team] : [team, playerLine(event.playerId)];
       const next = events[index + 1];
-      const { point } = contexts.get(event.id)!;
+      const context = contexts.get(event.id)!;
+      const { point } = context;
       const serving = servingAt(events, index, rally, replay);
       const isAssist =
         event.actionId === 'setting' &&
@@ -230,6 +248,12 @@ export function computeAdvancedStats(matches: StatsMatch[]): AdvancedStats {
         line.servesWon += event.actionId === 'serve' && winner === 'us' ? 1 : 0;
         line.assists += isAssist ? 1 : 0;
         if (phase) {
+          line.attackList.push({
+            phase,
+            zone: attackZone(event, context, chosenRoles, config),
+            rotation: context.rotation,
+            outcome: point,
+          });
           const count = line.attacks[phase];
           count.attempts += 1;
           count.points += point === 'us' ? 1 : 0;
@@ -261,7 +285,7 @@ export function computeAdvancedStats(matches: StatsMatch[]): AdvancedStats {
         }
       }
       for (const rally of rallies) {
-        countRally(rally, replay);
+        countRally(rally, replay, set, chosenRoles);
       }
     }
     team.matches += isPlayed ? 1 : 0;

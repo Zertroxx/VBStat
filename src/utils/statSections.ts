@@ -57,6 +57,9 @@ export interface Section {
   teamRules?: Rule[]; // tylko w widoku drużyny
 }
 
+// Co pokazują kolory na boisku.
+export type ZoneMetric = 'points' | 'lost' | 'attempts' | 'kill' | 'efficiency';
+
 // Gotowa wartość do pokazania.
 export interface Shown {
   text: string;
@@ -275,6 +278,10 @@ export const sections: Section[] = [
       },
       { name: 'Po złym przyjęciu', text: 'pierwszy atak po przyjęciu negatywnym' },
       { name: 'Kontratak', text: 'każdy późniejszy atak oraz ataki przy naszej zagrywce' },
+      {
+        name: 'Strefa',
+        text: 'wynika z roli i z tego, czy zawodnik jest z przodu, czy z tyłu. Można ją zmienić ręcznie przy zapisie ataku.',
+      },
     ],
   },
   {

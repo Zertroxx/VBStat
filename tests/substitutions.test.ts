@@ -24,7 +24,7 @@ import { readMatch, serializeMatch } from '../src/storage/matchFormat';
 import type { MatchSet, Rotation, SetConfig } from '../src/types';
 import type { Id } from '../src/utils/ids';
 import textV10 from './fixtures/match-v10.json?raw';
-import currentText from './fixtures/match-v11.json?raw';
+import currentText from './fixtures/match-v12.json?raw';
 import { add, config, LIBERO, matchOf, newSet, opponent, P, receive, serve } from './helpers';
 
 // Szóstka 1–6 stoi w strefach 1–6: rozgrywa 1, atakuje 4. Na ławce 8, 9 i 10.

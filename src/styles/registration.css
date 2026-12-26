@@ -356,3 +356,43 @@
   color: #a9b6c8;
   font-size: 11px;
 }
+
+/* --- Strefa ataku --- */
+
+.zone-picker {
+  position: relative;
+}
+
+.zone-picker > .choice-button {
+  width: 100%;
+}
+
+/* Zwykły tekst, dopóki strefy nie zmieniono: to tylko podpowiedź */
+.zone-picker > .choice-button:not(.selected) {
+  font-weight: 400;
+}
+
+/* Nad przyciskiem, więc nic się nie przesuwa */
+.zone-court {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 2;
+  width: 190px;
+  padding: 8px;
+  border: 1px solid #58a6ff;
+  border-radius: 9px;
+  background: #15202e;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 55%);
+}
+
+.zone-court > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.zone-court .choice-button {
+  min-height: 38px;
+  font-size: 15px;
+}

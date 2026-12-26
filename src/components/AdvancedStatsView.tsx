@@ -3,7 +3,7 @@ import { actionTypes } from '../data/mockData';
 import { playerRoles, roleLabel } from '../data/roles';
 import type { PlayerRole } from '../data/roles';
 import { computeAdvancedStats } from '../domain/advancedStats';
-import type { AdvancedLine, AdvancedStats } from '../domain/advancedStats';
+import type { AdvancedLine, AdvancedStats, AttackPhase } from '../domain/advancedStats';
 import { actionPoints, allAttacks, attackKill } from '../domain/statFormulas';
 import type { StatMode } from '../domain/statFormulas';
 import type { Match } from '../types';
@@ -22,6 +22,7 @@ import {
 } from '../utils/statSections';
 import type { Metric, Section, Shown } from '../utils/statSections';
 import type { StatView, StatViewState } from '../utils/statView';
+import AttackMap from './AttackMap';
 
 const VIEWS: { id: StatView; label: string }[] = [
   { id: 'player', label: 'Zawodnik' },
@@ -147,9 +148,19 @@ function Legend({
   );
 }
 
-function AttackPhases({ line, mode }: { line: AdvancedLine; mode: StatMode }) {
+function AttackPhases({
+  line,
+  mode,
+  chosen,
+  onChoose,
+}: {
+  line: AdvancedLine;
+  mode: StatMode;
+  chosen: AttackPhase | null;
+  onChoose: (phase: AttackPhase | null) => void;
+}) {
   const rows = [
-    { id: 'all', label: 'Wszystkie ataki', count: allAttacks(line) },
+    { id: null, label: 'Wszystkie ataki', count: allAttacks(line) },
     ...attackPhases
       .map(({ id, label }) => ({ id, label, count: line.attacks[id] }))
       .filter(({ id, count }) => id !== 'unknown' || count.attempts > 0),
@@ -157,6 +168,7 @@ function AttackPhases({ line, mode }: { line: AdvancedLine; mode: StatMode }) {
   return (
     <section className="team-panel" aria-label="Atak po przyjęciu">
       <h2>Atak po przyjęciu</h2>
+      <p className="team-hint">Kliknij wiersz, żeby zobaczyć te ataki na boisku.</p>
       <div className="stats-scroll">
         <table className="stats-table">
           <thead>
@@ -164,14 +176,18 @@ function AttackPhases({ line, mode }: { line: AdvancedLine; mode: StatMode }) {
               <th scope="col">Kiedy</th>
               <th scope="col">Próby</th>
               <th scope="col">Punkty</th>
-              <th scope="col">Skuteczność</th>
-              <th scope="col">Efektywność</th>
+              <th scope="col">Skut.</th>
+              <th scope="col">Efekt.</th>
             </tr>
           </thead>
           <tbody>
             {rows.map(({ id, label, count }) => (
-              <tr key={id}>
-                <th scope="row">{label}</th>
+              <tr key={id} className={id === chosen ? 'selected' : ''}>
+                <th scope="row">
+                  <button aria-pressed={id === chosen} onClick={() => onChoose(id)}>
+                    {label}
+                  </button>
+                </th>
                 <td>{showNumber(count.attempts, mode, line)}</td>
                 <td className={count.points > 0 ? 'won' : undefined}>
                   {showNumber(count.points, mode, line)}
@@ -373,7 +389,17 @@ function AdvancedStatsView({ matches, state, onChange }: AdvancedStatsViewProps)
           ]}
         />
       </section>
-      {sectionId === 'attack' && <AttackPhases line={line} mode={mode} />}
+      {sectionId === 'attack' && (
+        <div className="adv-attack">
+          <AttackPhases
+            line={line}
+            mode={mode}
+            chosen={state.attackPhase}
+            onChoose={(phase) => change({ attackPhase: phase })}
+          />
+          <AttackMap line={line} state={state} onChange={change} />
+        </div>
+      )}
       {sectionId === 'summary' && <PointSources line={line} mode={mode} />}
       {sectionId === 'summary' && view === 'team' && <RotationRatios stats={stats} />}
       <section className="team-panel" aria-label="Mecz po meczu">

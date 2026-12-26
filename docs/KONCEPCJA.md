@@ -727,11 +727,11 @@ Element| Co zawiera
 Drużyna| stałe ID, nazwa, oznaczenie archiwizacji
 Zawodnik| stałe ID, nazwa wyświetlana, oznaczenie archiwizacji
 Przynależność| zawodnik, drużyna, numer na koszulce, data początku, data końca
-Mecz| stałe ID, wersja reguł, nasza drużyna (ID i nazwa z chwili meczu), data, przeciwnik, system gry, skład meczowy, sety, ID bieżącego seta
+Mecz| stałe ID, wersja reguł, nasza drużyna (ID i nazwa z chwili meczu), data, przeciwnik, system gry, strona atakującego przy przyjęciu w P1 (11.1), skład meczowy, sety, ID bieżącego seta
 Skład meczowy| ID zawodnika, jego nazwa i numer z chwili meczu, oznaczenie, czy jest w składzie
 Set| stałe ID, numer, nagrania, role wybrane ręcznie, konfiguracja początkowa, status, wynik rzeczywisty, historia, kroki cofania
 Nagranie| stałe ID, nazwa, rodzaj (YouTube z ID filmu albo plik lokalny), oznaczenie usunięcia
-Konfiguracja seta| system gry, rotacja początkowa, kto zagrywa pierwszy, ustawienie (strefa → ID zawodnika), libero i zawodnicy, z którymi się zmienia (dwóch w systemie pełnym, jeden środkowy w uproszczonym)
+Konfiguracja seta| system gry, strona atakującego przy przyjęciu w P1, rotacja początkowa, kto zagrywa pierwszy, ustawienie (strefa → ID zawodnika), libero i zawodnicy, z którymi się zmienia (dwóch w systemie pełnym, jeden środkowy w uproszczonym)
 Historia| jedna lista wpisów w kolejności zapisania
 
 ID meczu, setów, wpisów i zawodników są unikalne między meczami i komputerami (UUID). Nic nie mówią o kolejności: o niej decyduje miejsce na liście.
@@ -740,7 +740,7 @@ Drużyny, zawodnicy i przynależność są zapisane osobno od meczu, bo jedna dr
 
 Rodzaje wpisów w historii:
 
-- zdarzenie: moment w nagraniu (ID nagrania i sekunda) lub jego brak, zawodnik lub drużyna, rodzaj, wynik, rodzaj ataku, ulubione;
+- zdarzenie: moment w nagraniu (ID nagrania i sekunda) lub jego brak, zawodnik lub drużyna, rodzaj, wynik, rodzaj ataku, strefa ataku wybrana ręcznie, ulubione;
 - uproszczone zdarzenie przeciwnika: moment w nagraniu lub jego brak, rodzaj, ulubione;
 - korekta rotacji: ustawiona rotacja, zdarzenie, którego dotyczy, ostatni znany zagrywający;
 - korekta wyniku: drużyna, +1 lub −1;
@@ -884,7 +884,7 @@ Statystyki podstawowe, czyli szybki podgląd bieżącego meczu (zatwierdzone prz
 - korekty ręczne wyniku nie trafiają do zawodników ani rotacji; są pokazane osobno;
 - same liczby; procenty i analizy są w statystykach zaawansowanych.
 
-Statystyki zaawansowane (wskaźniki i zasady zatwierdzone przez autora 26.12.2026; wdrożone bez stref ataku i bez strony dla oglądających):
+Statystyki zaawansowane (wskaźniki i zasady zatwierdzone przez autora 26.12.2026; wdrożone bez strony dla oglądających):
 
 Osobny moduł w menu, dla wybranych meczów jednej drużyny. Trzy widoki: zawodnik (otwiera się pierwszy), porównanie zawodników i drużyna. Bez logowania działa dla bieżącego meczu z przeglądarki. Wskaźniki są wzorowane na protokole TAURON Ligi mężczyzn. Oglądający z linkiem zobaczą ten moduł w ostatnim kroku, po sprawdzeniu przez autora.
 
@@ -940,9 +940,11 @@ Strefa ataku. Miejsce w ustawieniu mówi tylko, czy zawodnik jest z przodu, czy 
 - z przodu: przyjmujący 4, środkowy 3, atakujący 2, rozgrywający 2; z tyłu: przyjmujący 6, atakujący 1;
 - wyjątek: gdy przyjmujemy, a atakujący stoi w strefie 4 (rozgrywający w strefie 1), atakujący atakuje z 4, a przyjmujący z przodu z 2, przez całą akcję i w każdej akcji aż do przejścia; przy naszej zagrywce atakujący atakuje z 2;
 - wyjątek można wyłączyć wyborem "Atakujący przy przyjęciu w P1": "zostaje na lewej" (domyślnie) albo "przebiega na prawą"; wybiera się go tak jak system gry (9.9): w meczu, z możliwością zmiany w secie, a nie przy każdej akcji;
-- strefę pojedynczego ataku można zmienić ręcznie; wybór ma być mały i nie może dodawać kliknięć do zwykłej rejestracji, a ręczna zmiana nie zależy od późniejszych przeliczeń;
+- "Przepisz z poprzedniego seta" przenosi też ten wybór, a jego zmiana przelicza wszystkie strefy automatyczne;
+- strefę pojedynczego ataku można zmienić ręcznie małym przyciskiem obok rodzaju ataku; zwykły atak nie wymaga kliknięcia, a ręczna zmiana nie zależy od późniejszych przeliczeń;
+- wybór strefy podpowiedzianej przywraca automatyczną; zmiana zawodnika przed zapisaniem kasuje ręczny wybór;
 - libero, środkowy z tyłu, rozgrywający z tyłu oraz atak bez ustawienia lub roli mają strefę "Nieznana"; ich liczba stoi obok boiska;
-- heatmapa pokazuje punkty, stracone, próby, skuteczność albo efektywność w strefach, z filtrem zawodnika, rotacji i ataku po przyjęciu; na początek tylko atak.
+- heatmapa pokazuje punkty, stracone, próby, skuteczność albo efektywność w strefach, z filtrem zawodnika, rotacji i ataku po przyjęciu (kliknięcie wiersza tabeli); na początek tylko atak.
 
 Wiele meczów. Do wyboru są trzy układy:
 

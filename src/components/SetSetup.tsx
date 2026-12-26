@@ -1,24 +1,29 @@
 import { useContext, useState } from 'react';
 import { gameSystems } from '../data/gameSystems';
 import type { GameSystem } from '../data/gameSystems';
-import { findConfigProblem, liberoZones, oppositeZone, OPPOSITE_ZONES } from '../domain/lineup';
+import {
+  COURT_ORDER,
+  findConfigProblem,
+  liberoZones,
+  oppositeZone,
+  OPPOSITE_ZONES,
+} from '../domain/lineup';
 import { ROTATIONS } from '../domain/rotation';
 import type { Lineup, MatchPlayer, Rotation, SetConfig, TeamSide } from '../types';
 import type { Id } from '../utils/ids';
 import { PlayerNamesContext } from '../utils/playerNames';
 import GameSystemPicker from './GameSystemPicker';
+import OppositeSidePicker from './OppositeSidePicker';
 
 interface SetSetupProps {
   config: SetConfig | null;
   matchSystem: GameSystem; // z danych meczu, dopóki w secie nie wybrano innego
+  matchRunsRight: boolean; // tak samo
   previousConfig: SetConfig | null; // z poprzedniego seta, do przepisania
   players: MatchPlayer[]; // skład meczowy
   onSave: (config: SetConfig) => void;
   onCancel: (() => void) | null; // null: konfiguracja jest obowiązkowa
 }
-
-// Strefy w takim układzie, jak wyglądają na boisku (siatka u góry).
-const COURT_ORDER: Rotation[] = [4, 3, 2, 5, 6, 1];
 
 const ZONE_NAMES: Record<Rotation, string> = {
   1: 'prawa tylna',
@@ -44,6 +49,7 @@ function findPair(config: SetConfig | null): number | null {
 function SetSetup({
   config,
   matchSystem,
+  matchRunsRight,
   previousConfig,
   players,
   onSave,
@@ -51,6 +57,9 @@ function SetSetup({
 }: SetSetupProps) {
   const playerName = useContext(PlayerNamesContext);
   const [chosenSystem, setChosenSystem] = useState(config?.gameSystem ?? null);
+  const [chosenRunsRight, setChosenRunsRight] = useState(
+    config ? (config.oppositeRunsRight ?? false) : null
+  );
   const [startRotation, setStartRotation] = useState(config?.startRotation ?? null);
   const [firstServe, setFirstServe] = useState<TeamSide | null>(config?.firstServe ?? null);
   const [lineup, setLineup] = useState<DraftLineup>(config?.lineup ?? {});
@@ -58,6 +67,7 @@ function SetSetup({
   const [liberoPair, setLiberoPair] = useState(() => findPair(config));
 
   const gameSystem = chosenSystem ?? matchSystem;
+  const runsRight = chosenRunsRight ?? matchRunsRight;
   const isSimplified = gameSystem === 'simplified_5_1';
   const filledZones = ROTATIONS.filter((zone) => lineup[zone] !== undefined);
   const isLineupComplete = filledZones.length === 6;
@@ -97,6 +107,7 @@ function SetSetup({
 
   function copyPrevious(source: SetConfig) {
     setChosenSystem(source.gameSystem);
+    setChosenRunsRight(source.oppositeRunsRight ?? false);
     setStartRotation(source.startRotation);
     setLineup(source.lineup ?? {});
     setLiberoId(source.libero?.playerId ?? null);
@@ -129,6 +140,7 @@ function SetSetup({
                 replaces: [fullLineup[oppositeZone(liberoZone)]],
               }
             : null,
+        ...(runsRight && { oppositeRunsRight: true }),
       };
       return findConfigProblem(simplified) ?? simplified;
     }
@@ -146,6 +158,7 @@ function SetSetup({
         liberoId !== null && fullLineup && pair
           ? { playerId: liberoId, replaces: [fullLineup[pair[0]], fullLineup[pair[1]]] }
           : null,
+      ...(runsRight && { oppositeRunsRight: true }),
     };
     return findConfigProblem(result) ?? result;
   }
@@ -170,6 +183,9 @@ function SetSetup({
               Inny niż w danych meczu ({gameSystems.find(({ id }) => id === matchSystem)?.label}).
             </p>
           )}
+
+          <h3>Atakujący przy przyjęciu w P1</h3>
+          <OppositeSidePicker value={runsRight} onChange={setChosenRunsRight} />
 
           <h3>Rotacja początkowa</h3>
           <div className="choice-grid rotation-choices">

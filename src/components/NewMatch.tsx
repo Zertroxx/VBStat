@@ -9,6 +9,7 @@ import { formatDate } from '../utils/eventDisplay';
 import type { Id } from '../utils/ids';
 import { DATE_LIMITS, formatPeriod } from '../utils/teamText';
 import GameSystemPicker from './GameSystemPicker';
+import OppositeSidePicker from './OppositeSidePicker';
 
 interface NewMatchProps {
   current: Match; // z niego pochodzi wstępnie zaznaczony skład
@@ -26,6 +27,7 @@ function NewMatch({ current, data, notice, question, onStart, onCancel, onMenu }
   const [date, setDate] = useState('');
   const [opponent, setOpponent] = useState('');
   const [gameSystem, setGameSystem] = useState(DEFAULT_GAME_SYSTEM);
+  const [runsRight, setRunsRight] = useState(false);
   // Zmiany użytkownika względem wstępnego zaznaczenia: ID → czy w składzie.
   const [picks, setPicks] = useState<Record<Id, boolean>>({});
   const [showArchived, setShowArchived] = useState(false);
@@ -62,6 +64,7 @@ function NewMatch({ current, data, notice, question, onStart, onCancel, onMenu }
         date,
         opponent: opponent.trim() || null,
         gameSystem,
+        ...(runsRight && { oppositeRunsRight: true }),
       });
     }
   }
@@ -125,9 +128,13 @@ function NewMatch({ current, data, notice, question, onStart, onCancel, onMenu }
             System gry
             <GameSystemPicker value={gameSystem} onChange={setGameSystem} />
           </div>
+          <div className="team-field">
+            Atakujący przy przyjęciu w P1
+            <OppositeSidePicker value={runsRight} onChange={setRunsRight} />
+          </div>
           <p className="team-hint">
-            Datę, przeciwnika i system można później poprawić, a drużyny nie. W pojedynczym
-            secie można wybrać inny system.
+            Wszystko oprócz drużyny można później poprawić. W pojedynczym secie można wybrać
+            inny system i inną stronę atakującego.
           </p>
         </section>
 
