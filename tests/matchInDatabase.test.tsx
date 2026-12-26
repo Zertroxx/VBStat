@@ -381,7 +381,7 @@ describe('przegląd meczów', () => {
 
   it('statystyki z listy nie zajmują meczu', async () => {
     const { server } = await openList();
-    click(/^Statystyki: Testowa – Zieloni/);
+    click(/^Statystyki podstawowe: Testowa – Zieloni/);
     await settle();
     expect(window.location.hash).toBe('#statystyki');
     expect(server.rows.get(OTHER.id)?.editor).toBeNull();

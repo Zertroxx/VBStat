@@ -292,20 +292,20 @@ function MatchesScreen({
                             Otwórz
                           </button>
                           <button
-                            className="secondary-button"
+                            className="secondary-button match-stats"
                             disabled={isBusy}
-                            aria-label={`Statystyki: ${title}`}
+                            aria-label={`Statystyki podstawowe: ${title}`}
                             onClick={() => void run(() => onStats(entry.id))}
                           >
-                            Statystyki
+                            Statystyki podstawowe
                           </button>
                           <button
-                            className="secondary-button"
+                            className="secondary-button match-stats"
                             disabled={isBusy}
                             aria-label={`Statystyki zaawansowane: ${title}`}
                             onClick={() => onAdvancedStats(entry.id)}
                           >
-                            Zaawansowane
+                            Statystyki zaawansowane
                           </button>
                           {canRemove && connection === 'ready' && (
                             <button

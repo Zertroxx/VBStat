@@ -648,7 +648,14 @@
 .match-actions {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
   gap: 8px;
+}
+
+/* Dłuższe nazwy w dwóch wierszach, żeby przyciski mieściły się obok siebie */
+.match-actions .match-stats {
+  width: 122px;
+  line-height: 1.2;
 }
 
 .match-dialog .team-buttons button {

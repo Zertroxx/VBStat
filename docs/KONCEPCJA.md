@@ -827,7 +827,7 @@ Zatwierdzone przez autora 25.12.2026 (etap 10D). Lista jest dostępna tylko po z
 - wiersz pokazuje datę, drużynę i przeciwnika, wynik meczu w zakończonych setach, wyniki setów i ostatnią zmianę; set w toku ma napis "w toku", bez wyniku;
 - mecze bez daty są na górze, a dalej od najnowszego; można wybrać jedną drużynę;
 - lista oznacza bieżący mecz, mecz czekający na wysłanie i otwarty na innym komputerze;
-- "Otwórz" i "Statystyki" ustawiają mecz jako bieżący, ale same statystyki nie zajmują go do edycji;
+- "Otwórz" i "Statystyki podstawowe" ustawiają mecz jako bieżący, ale same statystyki nie zajmują go do edycji; "Statystyki zaawansowane" nie zmieniają bieżącego meczu;
 - przed przejściem do innego meczu aplikacja pyta o niezapisany szkic akcji; pozostałe zmiany zostają i wysyłają się same;
 - usuwa tylko admin, po potwierdzeniu i z możliwością zapisu do pliku; usuniętego meczu nie da się przywrócić;
 - bez internetu widać tylko mecze zapisane w tej przeglądarce i nie da się ich usuwać.
