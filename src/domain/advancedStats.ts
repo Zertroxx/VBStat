@@ -2,9 +2,10 @@
 // Wyniki, punkty i role liczy matchStats.ts, a akcje i rotacje replay.ts. Tutaj jest
 // tylko to, co wymaga spojrzenia na całą akcję. Procenty są w statFormulas.ts.
 import type { PlayerRole } from '../data/roles';
-import type { GameEvent, MatchSet, Rotation, Score, TeamSide } from '../types';
+import type { GameEvent, MatchSet, Rotation, Score, SetConfig, TeamSide } from '../types';
 import type { Id } from '../utils/ids';
 import { attackZone } from './attackZone';
+import { receptionZone } from './receptionZone';
 import { activePlayers } from './lineup';
 import { computeStats, emptyLine } from './matchStats';
 import type { StatLine } from './matchStats';
@@ -37,6 +38,13 @@ export interface AttackRecord {
   outcome: TeamSide | null; // kto zdobył punkt; null: gra trwa
 }
 
+// Jedno przyjęcie, do liczenia w strefach.
+export interface ReceptionRecord {
+  zone: Rotation | null; // null: nieznana
+  rotation: Rotation | null;
+  resultId: string;
+}
+
 // Do kogo poszła wystawa: do osoby, która zaatakowała zaraz po niej.
 export interface SettingTarget {
   playerId: Id | 'team';
@@ -59,6 +67,7 @@ export interface AdvancedLine extends StatLine {
   attacks: Record<AttackPhase, AttackCount>;
   attackList: AttackRecord[];
   settingList: SettingRecord[];
+  receptionList: ReceptionRecord[];
   matches: number; // rozegrane, do średnich
   sets: number;
 }
@@ -98,6 +107,7 @@ function emptyAdvancedLine(base: StatLine = emptyLine()): AdvancedLine {
     },
     attackList: [],
     settingList: [],
+    receptionList: [],
     matches: 0,
     sets: 0,
   };
@@ -145,9 +155,15 @@ export interface RallyPart {
   isAssist: boolean; // wystawa, po której następny atak dał punkt
   attackPhase: AttackPhase | null; // null: to nie atak
   settingTarget: SettingTarget | null; // null: to nie wystawa albo nie było po niej ataku
+  reception: ReceptionRecord | null; // null: to nie przyjęcie
 }
 
-export function rallyParts(rally: Rally, replay: SetReplay): Map<Id, RallyPart> {
+export function rallyParts(
+  rally: Rally,
+  replay: SetReplay,
+  config: SetConfig | null,
+  roles: RoleChoices
+): Map<Id, RallyPart> {
   const events = gameEvents(rally);
   const pointOf = (event: GameEvent) => replay.contexts.get(event.id)?.point ?? null;
   const scoring = events.find(pointOf);
@@ -170,6 +186,7 @@ export function rallyParts(rally: Rally, replay: SetReplay): Map<Id, RallyPart> 
         event.actionId === 'setting' && next?.kind === 'event' && next.actionId === 'attack'
           ? next
           : null;
+      const context = replay.contexts.get(event.id)!;
       const part: RallyPart = {
         isBreak: servingAt(events, index, rally, replay) === 'us' && pointOf(event) === 'us',
         isServeWon: event.actionId === 'serve' && winner === 'us',
@@ -182,6 +199,14 @@ export function rallyParts(rally: Rally, replay: SetReplay): Map<Id, RallyPart> 
           outcome: pointOf(attack),
           isSituational: event.resultId === 'situational',
         },
+        reception:
+          event.actionId === 'reception'
+            ? {
+                zone: receptionZone(event, context, roles, config),
+                rotation: context.rotation,
+                resultId: event.resultId,
+              }
+            : null,
       };
       return [[event.id, part] as const];
     })
@@ -289,7 +314,7 @@ export function computeAdvancedStats(matches: StatsMatch[]): AdvancedStats {
       }
     }
 
-    const parts = rallyParts(rally, replay);
+    const parts = rallyParts(rally, replay, config, chosenRoles);
     events.forEach((event) => {
       if (event.kind !== 'event') {
         return;
@@ -298,7 +323,8 @@ export function computeAdvancedStats(matches: StatsMatch[]): AdvancedStats {
         event.playerId === 'team' ? [team] : [team, playerLine(event.playerId)];
       const context = contexts.get(event.id)!;
       const { point } = context;
-      const { isBreak, isServeWon, isAssist, attackPhase: phase, settingTarget } = parts.get(event.id)!;
+      const { isBreak, isServeWon, isAssist, attackPhase: phase, settingTarget, reception } =
+        parts.get(event.id)!;
 
       for (const line of lines) {
         line.breakPoints += isBreak ? 1 : 0;
@@ -306,6 +332,9 @@ export function computeAdvancedStats(matches: StatsMatch[]): AdvancedStats {
         line.assists += isAssist ? 1 : 0;
         if (event.actionId === 'setting') {
           line.settingList.push({ isError: event.resultId === 'error', target: settingTarget });
+        }
+        if (reception) {
+          line.receptionList.push(reception);
         }
         if (phase) {
           line.attackList.push({

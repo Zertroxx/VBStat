@@ -740,7 +740,7 @@ Drużyny, zawodnicy i przynależność są zapisane osobno od meczu, bo jedna dr
 
 Rodzaje wpisów w historii:
 
-- zdarzenie: moment w nagraniu (ID nagrania i sekunda) lub jego brak, zawodnik lub drużyna, rodzaj, wynik, rodzaj ataku, strefa ataku wybrana ręcznie, ulubione;
+- zdarzenie: moment w nagraniu (ID nagrania i sekunda) lub jego brak, zawodnik lub drużyna, rodzaj, wynik, rodzaj ataku, strefa ataku albo przyjęcia wybrana ręcznie, ulubione;
 - uproszczone zdarzenie przeciwnika: moment w nagraniu lub jego brak, rodzaj, ulubione;
 - korekta rotacji: ustawiona rotacja, zdarzenie, którego dotyczy, ostatni znany zagrywający;
 - korekta wyniku: drużyna, +1 lub −1;
@@ -950,6 +950,18 @@ Strefa ataku. Miejsce w ustawieniu mówi tylko, czy zawodnik jest z przodu, czy 
 - wybór strefy podpowiedzianej przywraca automatyczną; zmiana zawodnika przed zapisaniem kasuje ręczny wybór;
 - libero, środkowy z tyłu, rozgrywający z tyłu oraz atak bez ustawienia lub roli mają strefę "Nieznana"; ich liczba stoi obok boiska;
 - heatmapa pokazuje punkty, stracone, próby, skuteczność albo efektywność w strefach, z filtrem zawodnika, rotacji i ataku po przyjęciu (kliknięcie wiersza tabeli); na początek tylko atak.
+
+Strefa przyjęcia (zasady i projekt zaakceptowane przez autora 26.12.2026: https://claude.ai/artifact/5uoawfZJ7JdVT6rmjddmmD). Miejsce w ustawieniu nie mówi, gdzie zawodnik przyjmuje, więc aplikacja wylicza to z ról i zasad ustawienia:
+
+- przyjmuje trójka: dwaj przyjmujący i libero; dzielą boisko na strefy 5 (lewa), 6 (środek) i 1 (prawa); w składzie bez libero zamiast niego przyjmuje środkowy z tyłu;
+- przyjmujący z przodu przyjmuje z lewej, bo stamtąd atakuje, także w P4 i w P1, gdy atakujący przebiega na prawą;
+- wyjątek: w P1, gdy atakujący zostaje na lewej, przyjmujący z przodu przyjmuje z prawej (ten sam wybór co przy strefie ataku);
+- przyjmujący z tyłu i libero zajmują dwie pozostałe strefy, od lewej w kolejności 5, 6, 1 z ustawienia; zamiana miejsc byłaby błędem ustawienia;
+- przyjęcie osoby spoza trójki, bez ustawienia lub bez ról ma strefę "Nieznana"; liczba takich przyjęć stoi pod boiskiem;
+- strefę pojedynczego przyjęcia można zmienić ręcznie małym przyciskiem obok napisu "3. Rezultat", na tych samych zasadach co przy ataku; strefy 4, 3 i 2 (np. skróty) powstają tylko z ręcznego wyboru;
+- boisko w sekcji "Przyjęcie" pokazuje procent pozytywnych, procent perfekcyjnych, liczbę przyjęć albo błędy, z filtrem rotacji, a pasek w strefie podział na wyniki;
+- tabela obok pokazuje, kto i jak przyjmował na całym boisku, a po kliknięciu strefy tylko w niej; liczbę można zaznaczyć i obejrzeć (11.4);
+- to strefa, za którą zawodnik odpowiadał, a nie dokładne miejsce, w które spadła piłka.
 
 Rozkład wystaw (zasady i projekt zaakceptowane przez autora 26.12.2026: https://claude.ai/artifact/GLJKBokPDgL1QThU3bNZk2). Sekcja "Rozegranie", widoki "Drużyna" (wszystkie wystawy) i "Zawodnik" (tylko jego):
 

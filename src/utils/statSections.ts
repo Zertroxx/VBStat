@@ -21,7 +21,9 @@ import {
   settingAccuracy,
 } from '../domain/statFormulas';
 import type { StatMode } from '../domain/statFormulas';
+import type { ReceptionFilter } from '../domain/receptions';
 import type { SettingFilter, SettingSituation } from '../domain/settingSpread';
+import { receptionZoneNames } from './zoneNames';
 
 type Tone = 'won' | 'lost';
 
@@ -69,6 +71,7 @@ export interface Section {
 }
 
 // Co pokazują kolory na boisku.
+export type ReceptionMetric = 'positive' | 'perfect' | 'attempts' | 'errors';
 export type ZoneMetric = 'points' | 'lost' | 'attempts' | 'kill' | 'efficiency';
 
 // Gotowa wartość do pokazania.
@@ -235,6 +238,22 @@ export const sections: Section[] = [
       { name: 'Pozytywne', text: '(perfekcyjne + pozytywne) / przyjęcia' },
       { name: 'Perfekcyjne', text: 'perfekcyjne / przyjęcia' },
       { name: 'Błędy', text: 'błędy / przyjęcia' },
+      {
+        name: 'Strefa: kto przyjmuje',
+        text: 'dwaj przyjmujący i libero dzielą boisko na strefy 5, 6 i 1. Strefy 4, 3 i 2 to tylko przyjęcia ze strefą wybraną ręcznie, np. skróty.',
+      },
+      {
+        name: 'Strefa: przyjmujący z przodu',
+        text: 'z lewej (5). W P1, gdy atakujący zostaje na lewej, z prawej (1).',
+      },
+      {
+        name: 'Strefa: przyjmujący z tyłu i libero',
+        text: 'dwie pozostałe strefy, od lewej w kolejności 5, 6, 1 z ustawienia',
+      },
+      {
+        name: 'Czego mapa nie pokazuje',
+        text: 'dokładnego miejsca, w które spadła piłka',
+      },
     ],
     teamRules: [
       {
@@ -515,6 +534,16 @@ export function settingTitle(
     `do ${target}`,
     rotation !== 'any' && (rotation === null ? 'nieznana rotacja' : `P${rotation}`),
     settingSituations.find(({ id }) => id === situation)?.label.toLowerCase(),
+  ]
+    .filter(Boolean)
+    .join(', ');
+}
+
+// Np. "strefa 5 lewa, P4". Pusta: całe boisko i każda rotacja.
+export function receptionTitle({ zone, rotation }: ReceptionFilter): string {
+  return [
+    zone !== 'any' && (zone === null ? 'nieznana strefa' : `strefa ${receptionZoneNames[zone]}`),
+    rotation !== 'any' && (rotation === null ? 'nieznana rotacja' : `P${rotation}`),
   ]
     .filter(Boolean)
     .join(', ');

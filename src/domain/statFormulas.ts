@@ -26,9 +26,25 @@ export const servesWon: RatioFormula = (line) => ({
   attempts: countAction(line, 'serve'),
 });
 
-export const receptionPositive = share('reception', 'perfect', 'positive');
-export const receptionPerfect = share('reception', 'perfect');
-export const receptionErrors = share('reception', 'error');
+// Ile razy padł każdy wynik przyjęcia. Te same wzory dla wszystkich przyjęć i dla
+// przyjęć w jednej strefie.
+export type ReceptionCount = Record<string, number>;
+
+export const allReceptions = (count: ReceptionCount): number =>
+  Object.values(count).reduce((sum, value) => sum + value, 0);
+const receptionShare =
+  (...resultIds: string[]) =>
+  (count: ReceptionCount): Ratio => ({
+    count: resultIds.reduce((sum, id) => sum + count[id], 0),
+    attempts: allReceptions(count),
+  });
+export const positiveShare = receptionShare('perfect', 'positive');
+export const perfectShare = receptionShare('perfect');
+export const errorShare = receptionShare('error');
+
+export const receptionPositive: RatioFormula = ({ results }) => positiveShare(results.reception);
+export const receptionPerfect: RatioFormula = ({ results }) => perfectShare(results.reception);
+export const receptionErrors: RatioFormula = ({ results }) => errorShare(results.reception);
 
 // Wystawy sytuacyjne nie liczą się do dokładności.
 export const settingAccuracy: RatioFormula = ({ results: { setting } }) => ({

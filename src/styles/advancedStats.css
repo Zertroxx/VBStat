@@ -788,3 +788,109 @@
     width: 26%;
   }
 }
+
+/* Strefy przyjęcia */
+.adv-reception {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+@container (min-width: 850px) {
+  .adv-reception {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.adv-reception .net-label {
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+
+.adv-reception .stats-table tr.selected {
+  background: #23466a;
+}
+
+.adv-reception .stats-table th,
+.adv-reception .stats-table td {
+  padding-inline: 6px;
+}
+
+/* Tył boiska jest wyższy, bo tam przyjmuje się prawie wszystko */
+.reception-map button {
+  min-height: 84px;
+  padding-inline: 8px;
+}
+
+.reception-map li:nth-child(n + 4) button {
+  min-height: 140px;
+}
+
+.reception-map li:nth-child(-n + 3) strong {
+  font-size: 19px;
+}
+
+.adv-map .reception-bar {
+  display: flex;
+  gap: 1px;
+  width: 100%;
+  max-width: 150px;
+  height: 11px;
+  padding: 1px;
+  background: #101318;
+}
+
+.reception-bar > span {
+  flex: 0 1 0;
+}
+
+.adv-reception .perfect {
+  background: #8ec5ff;
+}
+
+.adv-reception .positive {
+  background: #3f86d6;
+}
+
+.adv-reception .negative {
+  background: #c9782a;
+}
+
+.adv-reception .error {
+  background: #ffd0a0;
+}
+
+.reception-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0 0 8px;
+  color: #c3cedd;
+  font-size: 13px;
+}
+
+.reception-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reception-key > span > span {
+  width: 12px;
+  height: 12px;
+}
+
+@media (max-width: 599px) {
+  .adv-reception .stats-table th,
+  .adv-reception .stats-table td {
+    padding-inline: 1px;
+    font-size: 13px;
+  }
+
+  .adv-layout .adv-reception .stats-table .stat-pick {
+    min-width: 38px;
+    margin-right: -4px;
+    padding-inline: 4px;
+  }
+}

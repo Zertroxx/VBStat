@@ -6,12 +6,12 @@ import type { EventContext } from './replay';
 import type { RoleChoices } from './roles';
 import { ROTATIONS } from './rotation';
 
-const FRONT_ROW: Rotation[] = [4, 3, 2];
+export const FRONT_ROW: Rotation[] = [4, 3, 2];
 
 // Gdy przyjmujemy, a atakujący stoi w strefie 4 (rozgrywający w 1), skrzydłowi
 // atakują na odwrót aż do przejścia. Chyba że atakujący od razu przebiega na prawą.
-function areWingsSwapped(
-  { court, servingTeam }: EventContext,
+export function areWingsSwapped(
+  { court, servingTeam }: Pick<EventContext, 'court' | 'servingTeam'>,
   roles: RoleChoices,
   config: SetConfig | null
 ): boolean {

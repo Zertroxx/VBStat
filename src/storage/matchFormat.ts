@@ -41,7 +41,8 @@ import type {
 // Wersja 10: role zawodników wybrane w secie.
 // Wersja 11: zmiany zawodników w historii.
 // Wersja 12: strefa ataku wybrana ręcznie i strona atakującego przy przyjęciu w P1.
-export const FORMAT_VERSION = 12;
+// Wersja 13: strefa przyjęcia wybrana ręcznie.
+export const FORMAT_VERSION = 13;
 
 type JsonObject = Record<string, unknown>;
 
@@ -292,7 +293,9 @@ const migrations: Record<number, (match: JsonObject) => JsonObject> = {
   // Doszedł tylko nowy rodzaj wpisu, więc starszy mecz się nie zmienia.
   10: (match) => match,
   // Nowe pola są opcjonalne: bez nich strefy są automatyczne, a atakujący zostaje na lewej.
+  // Tak samo strefa przyjęcia w następnym kroku.
   11: (match) => match,
+  12: (match) => match,
 };
 
 function isTeam(value: unknown): value is TeamSide {
@@ -371,6 +374,7 @@ function isEntry(value: unknown): value is TimelineEntry {
         typeof value.resultId === 'string' &&
         (typeof value.attackTypeId === 'string' || value.attackTypeId === null) &&
         (value.attackZone === undefined || isRotation(value.attackZone)) &&
+        (value.receptionZone === undefined || isRotation(value.receptionZone)) &&
         typeof value.isFavorite === 'boolean'
       );
     case 'opponent':

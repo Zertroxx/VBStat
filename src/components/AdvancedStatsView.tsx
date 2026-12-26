@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import type { ReactNode } from 'react';
+import { actionTypes } from '../data/mockData';
 import { playerRoles, roleLabel } from '../data/roles';
 import type { PlayerRole } from '../data/roles';
 import { computeAdvancedStats } from '../domain/advancedStats';
@@ -17,6 +18,7 @@ import {
   filmCount,
   metricOrder,
   metricTitle,
+  receptionTitle,
   sections,
   settingTitle,
   showAttackEfficiency,
@@ -31,6 +33,8 @@ import { choiceFilter } from '../utils/statView';
 import type { StatChoice, StatView, StatViewState } from '../utils/statView';
 import type { SettingFilter } from '../domain/settingSpread';
 import AttackMap from './AttackMap';
+import ReceptionComparison from './ReceptionComparison';
+import ReceptionMap from './ReceptionMap';
 import SettingSpread from './SettingSpread';
 import SummaryCards from './SummaryCards';
 import ZoneComparison from './ZoneComparison';
@@ -410,6 +414,7 @@ function AdvancedStatsView({
     const { chosen } = state;
     const isChosen =
       chosen?.setting === undefined &&
+      chosen?.reception === undefined &&
       chosen?.metricId === choice.metricId &&
       chosen.playerId === choice.playerId &&
       chosen.matchId === choice.matchId;
@@ -435,6 +440,25 @@ function AdvancedStatsView({
         ? null
         : { metricId: 'all', playerId: owner?.id ?? null, matchId: null, setting },
     });
+  }
+
+  // Liczba z tabeli przyjęć: osoba i wynik w pokazanej strefie i rotacji.
+  function pickReception(id: Id, resultId: string | null, name: string): Pick {
+    const { chosen } = state;
+    const isChosen = chosen?.reception?.resultId === resultId && chosen.playerId === id;
+    const reception = {
+      zone: state.receptionZone ?? ('any' as const),
+      rotation: state.receptionRotation ?? ('any' as const),
+      resultId,
+    };
+    return {
+      name: `Zaznacz: ${name}`,
+      isChosen,
+      onPick: () =>
+        change({
+          chosen: isChosen ? null : { metricId: 'all', playerId: id, matchId: null, reception },
+        }),
+    };
   }
 
   const pickHint = 'Kliknij liczbę, żeby ją zaznaczyć. Film otworzy dopiero przycisk na dole.';
@@ -521,6 +545,25 @@ function AdvancedStatsView({
               onClose={() => change({ zone: null })}
             />
           )}
+        </div>
+      )}
+      {sectionId === 'reception' && stats.team.receptionList.length > 0 && (
+        <div className="adv-reception">
+          <ReceptionMap line={line} team={stats.team} state={state} onChange={change} />
+          <ReceptionComparison
+            people={people}
+            team={stats.team}
+            playerId={owner?.id ?? null}
+            state={state}
+            renderCount={(id, resultId, name, content) =>
+              onFilm ? (
+                <PickButton pick={pickReception(id, resultId, name)}>{content}</PickButton>
+              ) : (
+                content
+              )
+            }
+            onClose={() => change({ receptionZone: null, chosen: null })}
+          />
         </div>
       )}
       {sectionId === 'setting' && (
@@ -679,11 +722,19 @@ function AdvancedStatsView({
   ).length;
   const foundIn = [...new Set(found.map(({ from }) => from.match))];
   const chosenPlayer = players.find(({ id }) => id === state.chosen?.playerId);
+  const chosenResult = actionTypes
+    .find(({ id }) => id === 'reception')!
+    .results.find(({ id }) => id === state.chosen?.reception?.resultId);
+  const chosenTitle =
+    state.chosen &&
+    (chosenResult
+      ? `${section.label}, ${chosenResult.label}`
+      : metricTitle(sectionId, state.chosen.metricId));
   const pickBar = state.chosen && found.length > 0 && (
     <section className="stat-bar" aria-label="Zaznaczona liczba">
       <p role="status">
         <strong>
-          {metricTitle(sectionId, state.chosen.metricId)}:{' '}
+          {chosenTitle}:{' '}
           {state.chosen.setting
             ? settingTitle(state.chosen.setting, targetName(state.chosen.setting.playerId))
             : chosenPlayer
@@ -693,6 +744,7 @@ function AdvancedStatsView({
         <span>
           {[
             state.chosen.setting && chosenPlayer && `wystawia ${playerTitle(chosenPlayer)}`,
+            state.chosen.reception && receptionTitle(state.chosen.reception),
             formatActions(found.length),
             withFilm === 0 ? 'żadna nie ma filmu' : withFilm < found.length && `z filmem: ${withFilm}`,
             foundIn.length === 1

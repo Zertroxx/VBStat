@@ -73,6 +73,8 @@ export interface VolleyballEvent {
   attackTypeId: AttackTypeId | null;
   // Strefa ataku wybrana ręcznie. Bez niej: automatyczna (domain/attackZone.ts).
   attackZone?: Rotation;
+  // To samo dla przyjęcia (domain/receptionZone.ts).
+  receptionZone?: Rotation;
   isFavorite: boolean;
 }
 

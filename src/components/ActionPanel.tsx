@@ -6,7 +6,8 @@ import type { MatchPlayer, OpponentEventType, Rotation, SelectedPlayer } from '.
 import { opponentEventLabels } from '../utils/eventDisplay';
 import type { Id } from '../utils/ids';
 import { useEnterKey } from '../utils/useEnterKey';
-import AttackZonePicker from './AttackZonePicker';
+import { receptionZoneNames, zoneNames } from '../utils/zoneNames';
+import ZonePicker from './ZonePicker';
 import PlayerGrid from './PlayerGrid';
 import PlayerOrder from './PlayerOrder';
 
@@ -32,15 +33,16 @@ interface ActionPanelProps {
   selectedResult: string | null;
   attackType: AttackTypeId | null; // wybrany ręcznie; null: automatyczny
   automaticAttackType: AttackTypeId | null;
-  attackZone: Rotation | null; // wybrana ręcznie; null: automatyczna
-  automaticAttackZone: Rotation | null; // null: nieznana
+  // Strefa ataku albo przyjęcia, zależnie od rodzaju akcji.
+  zone: Rotation | null; // wybrana ręcznie; null: automatyczna
+  automaticZone: Rotation | null; // null: nieznana
   isEditing: boolean;
   insertion: PanelInsertion | null; // dodawanie we wcześniejsze miejsce
   onSelectPlayer: (player: SelectedPlayer) => void;
   onChooseAction: (actionId: ActionId) => void;
   onSelectResult: (resultId: string) => void;
   onSelectAttackType: (type: AttackTypeId | null) => void;
-  onSelectAttackZone: (zone: Rotation | null) => void;
+  onSelectZone: (zone: Rotation | null) => void;
   onRegister: () => void;
   onCancelEdit: () => void;
 }
@@ -80,15 +82,15 @@ function ActionPanel({
   selectedResult,
   attackType,
   automaticAttackType,
-  attackZone,
-  automaticAttackZone,
+  zone,
+  automaticZone,
   isEditing,
   insertion,
   onSelectPlayer,
   onChooseAction,
   onSelectResult,
   onSelectAttackType,
-  onSelectAttackZone,
+  onSelectZone,
   onRegister,
   onCancelEdit,
 }: ActionPanelProps) {
@@ -184,9 +186,20 @@ function ActionPanel({
 
         {currentAction && (
           <div className="result-section">
-            <p className="section-description">
-              3. Rezultat: {currentAction.label.toLowerCase()}
-            </p>
+            <div className="result-heading">
+              <p className="section-description">
+                3. Rezultat: {currentAction.label.toLowerCase()}
+              </p>
+              {selectedAction === 'reception' && (
+                <ZonePicker
+                  label="Strefa przyjęcia"
+                  names={receptionZoneNames}
+                  chosen={zone}
+                  automatic={automaticZone}
+                  onChoose={onSelectZone}
+                />
+              )}
+            </div>
 
             <div className="choice-grid result-grid">
               {currentAction.results.map((result) => (
@@ -221,10 +234,12 @@ function ActionPanel({
                       {type.label}
                     </button>
                   ))}
-                  <AttackZonePicker
-                    chosen={attackZone}
-                    automatic={automaticAttackZone}
-                    onChoose={onSelectAttackZone}
+                  <ZonePicker
+                    label="Strefa ataku"
+                    names={zoneNames}
+                    chosen={zone}
+                    automatic={automaticZone}
+                    onChoose={onSelectZone}
                   />
                 </div>
               </div>

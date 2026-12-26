@@ -2,13 +2,14 @@ import { Fragment, useMemo, useRef, useState } from 'react';
 import { actionTypes } from '../data/mockData';
 import { filmSets, inScope, matchesFilter, specialFilters } from '../domain/filmFilter';
 import type { SettingFilter } from '../domain/settingSpread';
+import type { ReceptionFilter } from '../domain/receptions';
 import type { ActionFilter, FilmFilter, FilmSet, PersonFilter } from '../domain/filmFilter';
 import type { GameEvent, Match } from '../types';
 import { describeEvent, formatActions, formatDate, formatScore, formatTime } from '../utils/eventDisplay';
 import type { Id } from '../utils/ids';
 import { playerNames } from '../utils/playerNames';
 import { isWatchable } from '../utils/film';
-import { settingTitle } from '../utils/statSections';
+import { receptionTitle, settingTitle } from '../utils/statSections';
 import type { VideoController } from '../video/videoController';
 import SetChart from './SetChart';
 import YouTubePlayer from './YouTubePlayer';
@@ -45,6 +46,8 @@ function FilmView({ matches, hiddenPlayers, start }: FilmViewProps) {
   const [resultIds, setResultIds] = useState<string[]>(start?.resultIds ?? []);
   // Pochodzi tylko z rozkładu wystaw. Można go zdjąć, ale nie ustawić.
   const [setting, setSetting] = useState<SettingFilter | null>(start?.setting ?? null);
+  // Tak samo strefa i rotacja przyjęcia.
+  const [reception, setReception] = useState<ReceptionFilter | null>(start?.reception ?? null);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [playedId, setPlayedId] = useState<Id | null>(null);
   // Akcja pokazana z wykresu: podświetlona na liście, ale film jej nie gra.
@@ -107,6 +110,7 @@ function FilmView({ matches, hiddenPlayers, start }: FilmViewProps) {
               action,
               resultIds,
               setting,
+              reception,
             })
         );
         return events.length > 0 ? [{ rally, events }] : [];
@@ -122,6 +126,7 @@ function FilmView({ matches, hiddenPlayers, start }: FilmViewProps) {
     .join(' + ');
   const settingLabel =
     setting && settingTitle(setting, setting.playerId === null ? 'każdego' : label(setting.playerId));
+  const receptionLabel = reception && receptionTitle(reception);
   // Do „Poprzedniej” i „Następnej”: tylko akcje z listy, które mają film.
   const listed = shown.flatMap(({ rallies, recordings }) =>
     rallies.flatMap(({ events }) => events.map((event) => ({ event, recordings })))
@@ -212,6 +217,7 @@ function FilmView({ matches, hiddenPlayers, start }: FilmViewProps) {
     actionTypes.find(({ id }) => id === action)?.label,
     resultLabel,
     settingLabel,
+    receptionLabel,
     onlyFavorites && 'Wyróżnione',
   ].filter(Boolean);
 
@@ -343,6 +349,7 @@ function FilmView({ matches, hiddenPlayers, start }: FilmViewProps) {
                 setAction((e.target.value || null) as ActionFilter);
                 setResultIds([]);
                 setSetting(null);
+                setReception(null);
               }}
             >
               <option value="">Każdy rodzaj akcji</option>
@@ -381,6 +388,15 @@ function FilmView({ matches, hiddenPlayers, start }: FilmViewProps) {
                 {settingLabel} <span aria-hidden="true">✕</span>
               </button>
             )}
+            {receptionLabel && (
+              <button
+                className="choice-button selected film-setting"
+                aria-label={`Usuń filtr: ${receptionLabel}`}
+                onClick={() => setReception(null)}
+              >
+                {receptionLabel} <span aria-hidden="true">✕</span>
+              </button>
+            )}
             <button
               className={`choice-button ${onlyFavorites ? 'selected' : ''}`}
               aria-pressed={onlyFavorites}
@@ -399,6 +415,7 @@ function FilmView({ matches, hiddenPlayers, start }: FilmViewProps) {
                 setAction(null);
                 setResultIds([]);
                 setSetting(null);
+                setReception(null);
                 setOnlyFavorites(false);
               }}
             >
