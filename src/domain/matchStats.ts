@@ -34,7 +34,7 @@ export interface MatchStats {
 
 const ZERO: Score = { us: 0, opponent: 0 };
 
-function emptyLine(): StatLine {
+export function emptyLine(): StatLine {
   return {
     points: { ...ZERO },
     results: Object.fromEntries(

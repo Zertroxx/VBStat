@@ -26,6 +26,8 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `domain/teamEdits.ts`: zmiany drużyn, zawodników i okresów, powtórzone numery.
 - `domain/setOperations.ts`: wszystkie operacje na secie i cofanie.
 - `domain/matchStats.ts`: liczby do statystyk z wybranych setów.
+- `domain/advancedStats.ts`: liczby do statystyk zaawansowanych z wybranych meczów (jeszcze bez ekranu).
+- `domain/statFormulas.ts`: wzory, procenty i średnie statystyk zaawansowanych.
 - `domain/roles.ts`: role w secie, wyliczone i wybrane ręcznie.
 - `domain/substitutions.ts`: kto może zejść i wejść, podpowiadana rola i pytanie o zmianę.
 - `domain/suggestions.ts`: podpowiadana następna akcja, zawodnik i kolejność koszulek.
@@ -137,7 +139,7 @@ Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, p
 Korekta rotacji jest punktem kontrolnym: od niej liczenie zaczyna się od zapisanej rotacji i zagrywającego. Dlatego zmiany przed nią nie wpływają na rotacje za nią. Punkty i korekty wyniku sumują się przez cały set.
 
 ## Obecny etap
-Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na laptopie admin i statystycy rejestrują mecze z nagrań, prowadzą drużyny i oglądają podstawowe statystyki, a dane są w bazie Supabase. Oglądający, także na telefonie, widzą udostępnione mecze przez link do drużyny, bez konta. W bazie są prawdziwe drużyny, jeszcze bez meczów i działających linków, oraz osobna drużyna testowa do prób. Następny jest etap 12: statystyki zaawansowane. Definicje i wzory są ustalone (11.1), następny krok to projekt wyglądu.
+Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na laptopie admin i statystycy rejestrują mecze z nagrań, prowadzą drużyny i oglądają podstawowe statystyki, a dane są w bazie Supabase. Oglądający, także na telefonie, widzą udostępnione mecze przez link do drużyny, bez konta. W bazie są prawdziwe drużyny, jeszcze bez meczów i działających linków, oraz osobna drużyna testowa do prób. Następny jest etap 12: statystyki zaawansowane. Definicje i wzory są ustalone (11.1), projekt wyglądu jest zaakceptowany (https://claude.ai/artifact/A8xbS2A5A39WtvqboGKvbv), a liczenie gotowe. Następny krok to ekran.
 
 ## Zaimplementowane
 - Publiczny adres (Cloudflare Workers): scalenie do `main` samo publikuje nową wersję. Bez logowania widać tylko ekran logowania, a wyszukiwarki dostają informację, żeby strony nie pokazywać (`BAZA.md`, punkt 1).
@@ -294,9 +296,8 @@ Czego nie da się policzyć z zapisywanych danych (26.12.2026). Na razie niczego
 
 ## Do ustalenia przez autora
 1. Przenoszenie akcji przeciąganiem: osobny pomysł, do osobnej decyzji (8.1).
-2. Czy wybór „Atakujący przy przyjęciu w P1” ma być w meczu i w secie, tak jak system gry (11.1).
-3. Skróty klawiszowe rejestracji zdarzeń (6).
-4. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.
+2. Skróty klawiszowe rejestracji zdarzeń (6).
+3. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.
 
 ## Ustalone zasady
 - Nagrania należą do seta, a zasady odtwarzacza i timestampów opisuje koncepcja (11.4).
