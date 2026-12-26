@@ -44,7 +44,7 @@ export function allAttacks({ attacks }: Pick<AdvancedLine, 'attacks'>): AttackCo
   }));
 }
 
-export function countAttacks(attacks: AttackRecord[]): AttackCount {
+export function countAttacks(attacks: Pick<AttackRecord, 'outcome'>[]): AttackCount {
   return {
     attempts: attacks.length,
     points: attacks.filter(({ outcome }) => outcome === 'us').length,

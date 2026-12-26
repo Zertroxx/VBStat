@@ -37,12 +37,28 @@ export interface AttackRecord {
   outcome: TeamSide | null; // kto zdobył punkt; null: gra trwa
 }
 
+// Do kogo poszła wystawa: do osoby, która zaatakowała zaraz po niej.
+export interface SettingTarget {
+  playerId: Id | 'team';
+  phase: AttackPhase; // te same grupy co w ataku
+  rotation: Rotation | null;
+  outcome: TeamSide | null; // jak w AttackRecord
+  isSituational: boolean;
+}
+
+// Jedna wystawa, do rozkładu wystaw.
+export interface SettingRecord {
+  isError: boolean;
+  target: SettingTarget | null; // null: następny nie był nasz atak
+}
+
 export interface AdvancedLine extends StatLine {
   breakPoints: number; // punkty zdobyte, gdy zagrywała nasza drużyna
   servesWon: number; // zagrywki, po których wygraliśmy akcję
   assists: number; // wystawy, po których następny atak dał punkt
   attacks: Record<AttackPhase, AttackCount>;
   attackList: AttackRecord[];
+  settingList: SettingRecord[];
   matches: number; // rozegrane, do średnich
   sets: number;
 }
@@ -81,6 +97,7 @@ function emptyAdvancedLine(base: StatLine = emptyLine()): AdvancedLine {
       unknown: attacks(),
     },
     attackList: [],
+    settingList: [],
     matches: 0,
     sets: 0,
   };
@@ -126,6 +143,8 @@ export interface RallyPart {
   isBreak: boolean; // nasz punkt, gdy zagrywaliśmy my
   isServeWon: boolean; // zagrywka w wygranej akcji
   isAssist: boolean; // wystawa, po której następny atak dał punkt
+  attackPhase: AttackPhase | null; // null: to nie atak
+  settingTarget: SettingTarget | null; // null: to nie wystawa albo nie było po niej ataku
 }
 
 export function rallyParts(rally: Rally, replay: SetReplay): Map<Id, RallyPart> {
@@ -133,20 +152,36 @@ export function rallyParts(rally: Rally, replay: SetReplay): Map<Id, RallyPart> 
   const pointOf = (event: GameEvent) => replay.contexts.get(event.id)?.point ?? null;
   const scoring = events.find(pointOf);
   const winner = scoring ? pointOf(scoring) : null;
+  const scoringIndex = scoring ? events.indexOf(scoring) : -1;
+  const phaseAt = (index: number) =>
+    attackPhase(
+      events,
+      index,
+      servingAt(events, index, rally, replay),
+      index <= scoringIndex || !winner
+    );
   return new Map(
     events.flatMap((event, index) => {
       if (event.kind !== 'event') {
         return [];
       }
       const next = events.at(index + 1);
+      const attack =
+        event.actionId === 'setting' && next?.kind === 'event' && next.actionId === 'attack'
+          ? next
+          : null;
       const part: RallyPart = {
         isBreak: servingAt(events, index, rally, replay) === 'us' && pointOf(event) === 'us',
         isServeWon: event.actionId === 'serve' && winner === 'us',
-        isAssist:
-          event.actionId === 'setting' &&
-          next?.kind === 'event' &&
-          next.actionId === 'attack' &&
-          next.resultId === 'point',
+        isAssist: attack?.resultId === 'point',
+        attackPhase: event.actionId === 'attack' ? phaseAt(index) : null,
+        settingTarget: attack && {
+          playerId: attack.playerId,
+          phase: phaseAt(index + 1),
+          rotation: replay.contexts.get(attack.id)!.rotation,
+          outcome: pointOf(attack),
+          isSituational: event.resultId === 'situational',
+        },
       };
       return [[event.id, part] as const];
     })
@@ -227,8 +262,7 @@ export function computeAdvancedStats(matches: StatsMatch[]): AdvancedStats {
     const events = gameEvents(rally);
     const { servingTeam } = rally;
     // Przy podwójnym punkcie o wygranej akcji decyduje pierwszy.
-    const scoringIndex = events.findIndex(({ id }) => contexts.get(id)?.point);
-    const scoring: GameEvent | undefined = events[scoringIndex];
+    const scoring = events.find(({ id }) => contexts.get(id)?.point);
     const winner = scoring ? contexts.get(scoring.id)!.point : null;
 
     const points = events.filter(({ id }) => contexts.get(id)?.point).length;
@@ -256,7 +290,7 @@ export function computeAdvancedStats(matches: StatsMatch[]): AdvancedStats {
     }
 
     const parts = rallyParts(rally, replay);
-    events.forEach((event, index) => {
+    events.forEach((event) => {
       if (event.kind !== 'event') {
         return;
       }
@@ -264,17 +298,15 @@ export function computeAdvancedStats(matches: StatsMatch[]): AdvancedStats {
         event.playerId === 'team' ? [team] : [team, playerLine(event.playerId)];
       const context = contexts.get(event.id)!;
       const { point } = context;
-      const serving = servingAt(events, index, rally, replay);
-      const { isBreak, isServeWon, isAssist } = parts.get(event.id)!;
-      const phase =
-        event.actionId === 'attack'
-          ? attackPhase(events, index, serving, index <= scoringIndex || !winner)
-          : null;
+      const { isBreak, isServeWon, isAssist, attackPhase: phase, settingTarget } = parts.get(event.id)!;
 
       for (const line of lines) {
         line.breakPoints += isBreak ? 1 : 0;
         line.servesWon += isServeWon ? 1 : 0;
         line.assists += isAssist ? 1 : 0;
+        if (event.actionId === 'setting') {
+          line.settingList.push({ isError: event.resultId === 'error', target: settingTarget });
+        }
         if (phase) {
           line.attackList.push({
             phase,

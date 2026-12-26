@@ -80,6 +80,10 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.film-filter-grid > .film-setting {
+  grid-column: 1 / -1;
+}
+
 .film-filters > .film-filter-grid.open {
   display: grid;
 }

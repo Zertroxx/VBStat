@@ -5,6 +5,7 @@ import type { Rotation } from '../types';
 import type { Id } from './ids';
 import type { AttackPhase } from '../domain/advancedStats';
 import type { FilmFilter } from '../domain/filmFilter';
+import type { SettingFilter, SettingSituation } from '../domain/settingSpread';
 import { findMetric } from './statSections';
 import type { SectionId, ZoneMetric } from './statSections';
 
@@ -15,6 +16,7 @@ export interface StatChoice {
   metricId: string;
   playerId: Id | null; // null: cała drużyna
   matchId: Id | null; // null: wszystkie wybrane mecze
+  setting?: SettingFilter; // liczba z rozkładu wystaw; playerId to wtedy rozgrywający
 }
 
 // Przechowuje to ekran, który pokazuje statystyki.
@@ -31,6 +33,7 @@ export interface StatViewState {
   attackRotation: Rotation | null;
   zoneMetric: ZoneMetric;
   zone: Rotation | null; // kliknięta strefa: porównanie zawodników
+  settingSituation: SettingSituation | null; // rozkład wystaw; null: wszystkie
   chosen: StatChoice | null;
 }
 
@@ -46,16 +49,20 @@ export const FIRST_VIEW: StatViewState = {
   attackRotation: null,
   zoneMetric: 'points',
   zone: null,
+  settingSituation: null,
   chosen: null,
 };
 
 // Czego dotyczy zaznaczona liczba, zapisane jako filtr ekranu filmu.
-export function choiceFilter({ metricId, playerId, matchId }: StatChoice, sectionId: SectionId): FilmFilter | null {
+export function choiceFilter(
+  { metricId, playerId, matchId, setting }: StatChoice,
+  sectionId: SectionId
+): FilmFilter | null {
   const film = findMetric(sectionId, metricId)?.film;
   if (!film) {
     return null;
   }
   // Punkty drużyny w statystykach nie obejmują błędów i punktów przeciwnika.
   const isPoints = film.action === 'won' || film.action === 'lost';
-  return { ...film, scopeId: matchId, person: playerId ?? (isPoints ? 'ours' : null) };
+  return { ...film, scopeId: matchId, person: playerId ?? (isPoints ? 'ours' : null), setting };
 }

@@ -18,6 +18,7 @@ import {
   metricOrder,
   metricTitle,
   sections,
+  settingTitle,
   showAttackEfficiency,
   showMetric,
   showNumber,
@@ -28,7 +29,9 @@ import {
 import type { Metric, Section, Shown } from '../utils/statSections';
 import { choiceFilter } from '../utils/statView';
 import type { StatChoice, StatView, StatViewState } from '../utils/statView';
+import type { SettingFilter } from '../domain/settingSpread';
 import AttackMap from './AttackMap';
+import SettingSpread from './SettingSpread';
 import SummaryCards from './SummaryCards';
 import ZoneComparison from './ZoneComparison';
 
@@ -406,6 +409,7 @@ function AdvancedStatsView({
     };
     const { chosen } = state;
     const isChosen =
+      chosen?.setting === undefined &&
       chosen?.metricId === choice.metricId &&
       chosen.playerId === choice.playerId &&
       chosen.matchId === choice.matchId;
@@ -418,6 +422,21 @@ function AdvancedStatsView({
   }
 
   const owner = view === 'team' ? null : player;
+  const targetName = (id: SettingFilter['playerId']) =>
+    people.find((person) => person.id === id)?.title ?? 'Drużyna';
+
+  // Liczba z rozkładu wystaw. Zaznacza wystawy, a nie ataki po nich.
+  function chooseSetting(setting: SettingFilter) {
+    const current = state.chosen?.setting;
+    const isChosen =
+      current?.playerId === setting.playerId && current.rotation === setting.rotation;
+    change({
+      chosen: isChosen
+        ? null
+        : { metricId: 'all', playerId: owner?.id ?? null, matchId: null, setting },
+    });
+  }
+
   const pickHint = 'Kliknij liczbę, żeby ją zaznaczyć. Film otworzy dopiero przycisk na dole.';
 
   // Punkty spoza kart elementów, np. błąd rotacji.
@@ -503,6 +522,16 @@ function AdvancedStatsView({
             />
           )}
         </div>
+      )}
+      {sectionId === 'setting' && (
+        <SettingSpread
+          line={line}
+          isTeam={view === 'team'}
+          state={state}
+          nameOf={targetName}
+          onChoose={onFilm && chooseSetting}
+          onChange={change}
+        />
       )}
       {sectionId === 'summary' && (
         <SummaryCards
@@ -655,10 +684,15 @@ function AdvancedStatsView({
       <p role="status">
         <strong>
           {metricTitle(sectionId, state.chosen.metricId)}:{' '}
-          {chosenPlayer ? playerTitle(chosenPlayer) : 'cała drużyna'}
+          {state.chosen.setting
+            ? settingTitle(state.chosen.setting, targetName(state.chosen.setting.playerId))
+            : chosenPlayer
+              ? playerTitle(chosenPlayer)
+              : 'cała drużyna'}
         </strong>
         <span>
           {[
+            state.chosen.setting && chosenPlayer && `wystawia ${playerTitle(chosenPlayer)}`,
             formatActions(found.length),
             withFilm === 0 ? 'żadna nie ma filmu' : withFilm < found.length && `z filmem: ${withFilm}`,
             foundIn.length === 1
