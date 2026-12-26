@@ -286,7 +286,7 @@ describe('po zalogowaniu: mecze z bazy', () => {
     asked.length = 0;
     click(/Statystyki zaawansowane/);
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toContain('Testowa – Zieloni, 01.12.2026')
+      expect(screen.getByRole('alert').textContent).toContain('Zieloni, 01.12.2026')
     );
     showTeamAttack();
     expect(tile('Skuteczność')).toBe('80%8/10');

@@ -129,3 +129,12 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+/* Górna krawędź boiska */
+.net-label {
+  margin: 0 0 8px;
+  border-bottom: 2px dashed #6b8db8;
+  color: #9eacbf;
+  font-size: 11px;
+  text-align: center;
+}

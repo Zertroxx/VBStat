@@ -5,8 +5,10 @@ import type { Id } from '../utils/ids';
 import { describeListedSets } from '../utils/matchListText';
 import { countPart } from '../utils/backupText';
 
+export type StatEntry = Pick<MatchEntry, 'id' | 'date' | 'opponent' | 'sets'>;
+
 interface StatMatchPickerProps {
-  entries: MatchEntry[]; // mecze jednej drużyny, od najnowszych
+  entries: StatEntry[]; // mecze jednej drużyny, od najnowszych
   chosen: Id[];
   onApply: (ids: Id[]) => void;
   onCancel: () => void;

@@ -5,33 +5,13 @@ import type { Match } from '../types';
 import type { Id } from '../utils/ids';
 import { formatDate } from '../utils/eventDisplay';
 import { describeListedSets } from '../utils/matchListText';
+import { FIRST_VIEW } from '../utils/statView';
 import FilmView from './FilmView';
+import { PROBLEMS } from './problems';
 import { sharedReader } from './sharedReader';
 import type { Answer, ReadProblem, SharedListItem, SharedMatch, SharedReader, SharedTeam } from './sharedReader';
+import TeamStats from './TeamStats';
 import { useIsWide, useViewerPage } from './useViewerPage';
-
-const PROBLEMS: Record<ReadProblem, { title: string; text: string; button: string | null }> = {
-  invalid: {
-    title: 'Link jest nieaktualny',
-    text: 'Poproś o nowy osobę, która prowadzi statystyki drużyny.',
-    button: null,
-  },
-  offline: {
-    title: 'Brak internetu',
-    text: 'Sprawdź połączenie i spróbuj ponownie.',
-    button: 'Spróbuj ponownie',
-  },
-  unavailable: {
-    title: 'Chwilowo niedostępne',
-    text: 'Nie udało się pobrać danych. Spróbuj ponownie za jakiś czas.',
-    button: 'Spróbuj ponownie',
-  },
-  outdated: {
-    title: 'Jest nowsza wersja strony',
-    text: 'Odśwież stronę, żeby zobaczyć ten mecz.',
-    button: null,
-  },
-};
 
 const FAILED = { kind: 'unavailable' } as const;
 const dateText = (date: string | null) => (date ? formatDate(date) : 'bez daty');
@@ -53,10 +33,12 @@ function Notice({ title, text, button, onRetry }: (typeof PROBLEMS)[ReadProblem]
 
 // Strona z linku: mecze drużyny i ich statystyki, bez logowania.
 function Viewer({ reader = sharedReader }: { reader?: SharedReader }) {
-  const { code, matchId, isFilm, show } = useViewerPage();
+  const { code, matchId, isFilm, isAdvanced, show } = useViewerPage();
   const isWide = useIsWide();
   const [round, setRound] = useState(0);
   const [team, setTeam] = useState<{ key: string; answer: Answer<SharedTeam> } | null>(null);
+  // Tutaj, żeby przejście do meczów i z powrotem nic nie zmieniło.
+  const [viewState, setViewState] = useState(FIRST_VIEW);
   const key = `${code}:${round}`;
   const answer = team?.key === key ? team.answer : null; // null: jeszcze się pobiera
 
@@ -98,9 +80,11 @@ function Viewer({ reader = sharedReader }: { reader?: SharedReader }) {
   const chosen = matches.find(({ id }) => id === matchId);
   // Na szerokim ekranie od razu widać najnowszy mecz.
   const shown = chosen ?? (isWide ? (matches.find(({ date }) => date) ?? matches[0]) : undefined);
-  const isFilmShown = isFilm && showsRecordings && shown !== undefined;
+  const isAdvancedShown = isAdvanced && matches.length > 0;
+  const isFilmShown = !isAdvancedShown && isFilm && showsRecordings && shown !== undefined;
   // Film na laptopie potrzebuje całej szerokości, więc lista wtedy znika.
-  const isListVisible = matches.length > 0 && (isWide ? !isFilmShown : !shown);
+  const isListVisible =
+    matches.length > 0 && !isAdvancedShown && (isWide ? !isFilmShown : !shown);
 
   const list = (
     <nav className="viewer-list" aria-label="Mecze">
@@ -109,19 +93,36 @@ function Viewer({ reader = sharedReader }: { reader?: SharedReader }) {
           key={item.id}
           item={item}
           isSelected={isWide && item === shown}
-          onOpen={() => show({ matchId: item.id, isFilm: false }, isWide)}
+          onOpen={() => show({ matchId: item.id, isFilm: false, isAdvanced: false }, isWide)}
         />
       ))}
     </nav>
   );
 
   return (
-    <div className={`viewer ${isWide ? 'wide' : 'narrow'} ${isFilmShown ? 'film' : ''}`}>
-      {(isListVisible || !shown) && (
+    <div className={`viewer ${isWide ? 'wide' : 'narrow'} ${isFilmShown ? 'film' : ''} ${isAdvancedShown ? 'advanced' : ''}`}>
+      {(isListVisible || isAdvancedShown || !shown) && (
         <header>
           <span className="viewer-app">VBStat</span>
           <h1>{name}</h1>
           <p>Udostępnione mecze: {matches.length}</p>
+          {matches.length > 0 && (
+            <nav className="viewer-tabs" aria-label="Drużyna">
+              {[false, true].map((advanced) => (
+                <button
+                  key={String(advanced)}
+                  className={`choice-button ${advanced === isAdvancedShown ? 'selected' : ''}`}
+                  aria-current={advanced === isAdvancedShown ? 'page' : undefined}
+                  onClick={() =>
+                    advanced !== isAdvancedShown &&
+                    show({ matchId: null, isFilm: false, isAdvanced: advanced }, false)
+                  }
+                >
+                  {advanced ? 'Statystyki zaawansowane' : 'Mecze'}
+                </button>
+              ))}
+            </nav>
+          )}
         </header>
       )}
       {matches.length === 0 && (
@@ -132,7 +133,21 @@ function Viewer({ reader = sharedReader }: { reader?: SharedReader }) {
         />
       )}
       {isListVisible && list}
-      {shown && (
+      {isAdvancedShown && (
+        <main className="stats-screen">
+          <TeamStats
+            key={chosen?.id ?? 'all'}
+            reader={reader}
+            code={code}
+            items={matches}
+            startMatchId={chosen?.id ?? null}
+            state={viewState}
+            onChange={setViewState}
+            onReload={reload}
+          />
+        </main>
+      )}
+      {shown && !isAdvancedShown && (
         <MatchPage
           key={`${shown.id}:${shown.version}`}
           reader={reader}
@@ -143,12 +158,19 @@ function Viewer({ reader = sharedReader }: { reader?: SharedReader }) {
           isFilm={isFilmShown}
           onBack={
             !isWide
-              ? () => show({ matchId: null, isFilm: false }, false)
+              ? () => show({ matchId: null, isFilm: false, isAdvanced: false }, false)
               : isFilmShown
-                ? () => show({ matchId: shown.id, isFilm: false }, true)
+                ? () => show({ matchId: shown.id, isFilm: false, isAdvanced: false }, true)
                 : null
           }
-          onView={(next) => show({ matchId: shown.id, isFilm: next }, !isWide || !next)}
+          onView={(next) =>
+            show({ matchId: shown.id, isFilm: next, isAdvanced: false }, !isWide || !next)
+          }
+          onAdvanced={() => {
+            // Najpierw ten mecz, żeby „Wstecz” wróciło do niego, a nie do najnowszego.
+            show({ matchId: shown.id, isFilm: false, isAdvanced: false }, true);
+            show({ matchId: shown.id, isFilm: false, isAdvanced: true }, false);
+          }}
           onReload={reload}
         />
       )}
@@ -199,6 +221,7 @@ function MatchPage({
   isFilm,
   onBack,
   onView,
+  onAdvanced,
   onReload,
 }: {
   reader: SharedReader;
@@ -209,6 +232,7 @@ function MatchPage({
   isFilm: boolean;
   onBack: (() => void) | null;
   onView: (isFilm: boolean) => void;
+  onAdvanced: () => void;
   onReload: () => void;
 }) {
   const [answer, setAnswer] = useState<Answer<SharedMatch> | null>(null);
@@ -257,10 +281,16 @@ function MatchPage({
                 aria-pressed={film === isFilm}
                 onClick={() => film !== isFilm && onView(film)}
               >
-                {film ? 'Film i akcje' : 'Statystyki'}
+                {film ? 'Film i akcje' : 'Statystyki podstawowe'}
               </button>
             ))}
           </div>
+        )}
+        {!isFilm && (
+          <button className="viewer-advanced" onClick={onAdvanced}>
+            Statystyki zaawansowane tego meczu
+            <span aria-hidden="true">›</span>
+          </button>
         )}
       </header>
       {answer === null ? (

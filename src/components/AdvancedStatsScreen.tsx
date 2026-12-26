@@ -4,12 +4,10 @@ import { useStatMatches } from '../app/useStatMatches';
 import type { MatchEntry, MatchSync } from '../database/matchSync';
 import { matchTitle } from '../storage/matchFile';
 import type { Match } from '../types';
-import { formatDate } from '../utils/eventDisplay';
 import type { Id } from '../utils/ids';
-import { sortEntries } from '../utils/matchListText';
+import { chooseEntries, datedFirst, sortEntries } from '../utils/matchListText';
 import { FIRST_VIEW } from '../utils/statView';
-import AdvancedStatsView from './AdvancedStatsView';
-import StatMatchPicker from './StatMatchPicker';
+import ChosenStats from './ChosenStats';
 
 interface AdvancedStatsScreenProps {
   entries: MatchEntry[]; // bez logowania tylko bieżący mecz
@@ -21,6 +19,8 @@ interface AdvancedStatsScreenProps {
   onRetry: () => void;
   onMenu: () => void;
 }
+
+const changedAt = (entry: MatchEntry) => entry.changedAt;
 
 const NOTES: Partial<Record<ListConnection, string>> = {
   offline: 'Nie ma połączenia z bazą, więc widać tylko mecze zapisane w tej przeglądarce.',
@@ -42,7 +42,6 @@ function AdvancedStatsScreen({
   const [chosenTeamId, setChosenTeamId] = useState<Id | null>(null);
   // null: wszystkie mecze drużyny, także te, które dojdą później.
   const [chosenIds, setChosenIds] = useState<Id[] | null>(startMatchId ? [startMatchId] : null);
-  const [isPicking, setIsPicking] = useState(false);
   // Tutaj, a nie w widoku, żeby pobieranie meczów i wyjście z ekranu nic nie zmieniły.
   const [viewState, setViewState] = useState(FIRST_VIEW);
 
@@ -56,36 +55,14 @@ function AdvancedStatsScreen({
     teams.find(({ id }) => id === match?.team.id)?.id ??
     teams.at(0)?.id;
 
-  // Od najnowszych, a mecze bez daty na końcu.
-  const sorted = sortEntries(entries.filter(({ team }) => team.id === teamId));
-  const teamEntries = [
-    ...sorted.filter(({ date }) => date !== null),
-    ...sorted.filter(({ date }) => date === null),
-  ];
-  const picked = teamEntries.filter(({ id }) => chosenIds?.includes(id) ?? true);
-  // Gdy wybrane mecze usunięto, wracają wszystkie.
-  const shown = picked.length > 0 ? picked : teamEntries;
-
-  const { matches, problems, waiting, retry } = useStatMatches(read, match, isVisible ? shown : []);
-  // Ta sama tablica, dopóki nie zmieni się któryś z meczów: od niej zależy liczenie.
-  const [ready, setReady] = useState(matches);
-  const isSame = ready.length === matches.length && ready.every((item, i) => item === matches[i]);
-  if (!isSame && isVisible) {
-    setReady(matches);
-  }
+  const teamEntries = datedFirst(sortEntries(entries.filter(({ team }) => team.id === teamId)));
+  const shown = chooseEntries(teamEntries, chosenIds);
+  const loaded = useStatMatches(read, match, isVisible ? shown : [], changedAt);
 
   if (!isVisible) {
     return null;
   }
 
-  const isAll = shown.length === teamEntries.length;
-  const only = shown.length === 1 ? shown[0] : null;
-  const pickLabel =
-    only && teamEntries.length > 1
-      ? `${only.opponent ?? 'Bez przeciwnika'}${only.date ? `, ${formatDate(only.date)}` : ''}`
-      : isAll
-        ? `wszystkie (${shown.length})`
-        : `${shown.length} z ${teamEntries.length}`;
   const note = NOTES[connection];
 
   return (
@@ -114,9 +91,10 @@ function AdvancedStatsScreen({
       ) : entries.length === 0 ? (
         <p className="team-note">Nie ma jeszcze żadnego meczu.</p>
       ) : (
-        <>
-          <div className="adv-source">
-            {teams.length > 1 ? (
+        <ChosenStats
+          key={teamId}
+          source={
+            teams.length > 1 ? (
               <label>
                 Drużyna
                 <select
@@ -124,7 +102,6 @@ function AdvancedStatsScreen({
                   onChange={(e) => {
                     setChosenTeamId(e.target.value as Id);
                     setChosenIds(null);
-                    setIsPicking(false);
                   }}
                 >
                   {teams.map(({ id, name }) => (
@@ -134,51 +111,21 @@ function AdvancedStatsScreen({
                   ))}
                 </select>
               </label>
-            ) : (
-              read && <strong>{teams[0].name}</strong>
-            )}
-            {read ? (
-              <button
-                className="secondary-button"
-                aria-expanded={isPicking}
-                onClick={() => setIsPicking(!isPicking)}
-              >
-                Mecze: {pickLabel}
-              </button>
+            ) : read ? (
+              <strong>{teams[0].name}</strong>
             ) : (
               <span>{matchTitle(entries[0])}</span>
-            )}
-          </div>
-          {isPicking && (
-            <StatMatchPicker
-              entries={teamEntries}
-              chosen={shown.map(({ id }) => id)}
-              onApply={(ids) => {
-                setChosenIds(ids.length === teamEntries.length ? null : ids);
-                setIsPicking(false);
-              }}
-              onCancel={() => setIsPicking(false)}
-            />
-          )}
-          {problems.length > 0 && (
-            <p className="team-warning match-list-note" role="alert">
-              <span>
-                Statystyki nie obejmują meczów, których nie udało się pobrać:{' '}
-                {problems.map(({ entry }) => matchTitle(entry)).join('; ')}. {problems[0].text}
-              </span>
-              <button className="secondary-button" onClick={retry}>
-                Spróbuj ponownie
-              </button>
-            </p>
-          )}
-          {waiting > 0 ? (
-            <p className="team-hint" role="status">
-              Pobieranie meczów: {shown.length - waiting} z {shown.length}…
-            </p>
-          ) : (
-            ready.length > 0 && <AdvancedStatsView matches={ready} state={viewState} onChange={setViewState} />
-          )}
-        </>
+            )
+          }
+          entries={teamEntries}
+          shown={shown}
+          canPick={read !== null}
+          loaded={loaded}
+          state={viewState}
+          onPick={setChosenIds}
+          onRetry={loaded.retry}
+          onChange={setViewState}
+        />
       )}
     </div>
   );

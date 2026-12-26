@@ -9,11 +9,16 @@ const codeFromAddress = () => window.location.hash.slice(1);
 interface Page {
   matchId: Id | null; // null: lista
   isFilm: boolean; // film i akcje zamiast statystyk
+  isAdvanced: boolean; // statystyki zaawansowane: wybranego meczu albo wszystkich
 }
 
 function pageFromHistory(): Page {
   const state = window.history.state as Partial<Page> | null;
-  return { matchId: state?.matchId ?? null, isFilm: state?.isFilm === true };
+  return {
+    matchId: state?.matchId ?? null,
+    isFilm: state?.isFilm === true,
+    isAdvanced: state?.isAdvanced === true,
+  };
 }
 
 export function useViewerPage() {

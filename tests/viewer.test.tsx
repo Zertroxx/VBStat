@@ -130,6 +130,94 @@ it('ukryty zawodnik jest na liście bez numeru, za pozostałymi', async () => {
   expect(names[1]).toMatch(/^Zawodnik ukryty/);
 });
 
+describe('statystyki zaawansowane', () => {
+  const NAME = 'Statystyki zaawansowane';
+  const THIS = /^Statystyki zaawansowane tego meczu/;
+  const playersList = () =>
+    [...(screen.getByLabelText('Zawodnik') as HTMLSelectElement).options].map(({ text }) => text);
+
+  it('zakładka liczy wszystkie udostępnione mecze i zostaje po odświeżeniu', async () => {
+    const fake = await open();
+    expect(button('Mecze').getAttribute('aria-current')).toBe('page');
+    await press(NAME);
+    expect(button('Mecze: wszystkie (3)')).toBeTruthy();
+    expect(screen.queryByRole('navigation', { name: 'Mecze' })).toBeNull();
+    expect(screen.getByRole('complementary', { name: 'Jak to liczymy' })).toBeTruthy();
+    const rows = within(screen.getByRole('region', { name: 'Mecz po meczu' })).getAllByRole('rowheader');
+    expect(rows.map((cell) => cell.textContent)).toEqual([
+      'Zieloni13.12.2026', 'Dawni24.05.2026', 'Bez przeciwnikabez daty',
+    ]);
+    expect(window.location.hash).toBe(`#${CODE}`);
+
+    cleanup();
+    render(<Viewer reader={fake.reader} />);
+    await settle();
+    expect(button(NAME).getAttribute('aria-current')).toBe('page');
+    await press('Mecze');
+    expect(screen.getByRole('navigation', { name: 'Mecze' })).toBeTruthy();
+  });
+
+  it.each([['telefon', false], ['laptop', true]])('przycisk przy meczu wybiera tylko ten mecz: %s', async (_, isWide) => {
+    setWidth(isWide);
+    await open();
+    await press(/Dawni/);
+    await press(THIS);
+    expect(button('Mecze: Dawni, 24.05.2026')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: THIS })).toBeNull();
+    await act(async () => {
+      window.history.back();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    expect(screen.getByRole('heading', { name: 'Czerwoni – Dawni' })).toBeTruthy();
+  });
+
+  it('wybór meczów i widok zostają takie same jak w aplikacji', async () => {
+    await open();
+    await press(NAME);
+    await press('Mecze: wszystkie (3)');
+    fireEvent.click(screen.getByRole('checkbox', { name: /Dawni/ }));
+    await press(/^Pokaż 2/);
+    expect(button('Mecze: 2 z 3')).toBeTruthy();
+    await press('Zagrywka');
+    await press('Mecze');
+    await press(NAME);
+    expect(button('Zagrywka').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('ukryty zawodnik jest na końcu, bez nazwiska i numeru', async () => {
+    const hide = (match: Match): Match => ({
+      ...match,
+      players: match.players.map((player) =>
+        player.id === P(1) ? { ...player, name: 'Zawodnik ukryty', number: 0 } : player
+      ),
+    });
+    const fake = fakeReader([hide(NEW), hide(OLD)]);
+    fake.server.hiddenPlayers = [P(1)];
+    await open(fake);
+    await press(NAME);
+    expect(playersList().at(-1)).toBe('Zawodnik ukryty');
+    expect(playersList().filter((text) => /ukryty|^0/.test(text))).toHaveLength(1);
+  });
+
+  it('mówi, których meczów nie udało się pobrać, i pozwala spróbować ponownie', async () => {
+    const fake = fakeReader();
+    await open(fake);
+    fake.server.match = { kind: 'offline' };
+    await press(NAME);
+    expect(screen.getByRole('alert').textContent).toContain('Zieloni, 13.12.2026; Dawni, 24.05.2026');
+    expect(screen.getByRole('alert').textContent).toContain('Sprawdź połączenie');
+    fake.server.match = null;
+    await press('Spróbuj ponownie');
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(button('Mecze: wszystkie (3)')).toBeTruthy();
+  });
+
+  it('bez meczów nie ma zakładek', async () => {
+    await open(fakeReader([]));
+    expect(screen.queryByRole('button', { name: NAME })).toBeNull();
+  });
+});
+
 describe('komunikaty', () => {
   it.each<[string, Answer<SharedTeam>, string]>([
     ['zły link', { kind: 'invalid' }, 'Link jest nieaktualny'],
@@ -167,7 +255,7 @@ describe('komunikaty', () => {
     expect(screen.getByText('Tego meczu już tu nie ma')).toBeTruthy();
     fake.server.team = { kind: 'ok', value: { name: 'Czerwoni', showsRecordings: false, matches: [listItem(OLD)] } };
     await press('Pokaż aktualną listę');
-    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(within(screen.getByRole('navigation', { name: 'Mecze' })).getAllByRole('button')).toHaveLength(1);
   });
 });
 

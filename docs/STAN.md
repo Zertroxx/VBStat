@@ -142,7 +142,7 @@ Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, p
 Korekta rotacji jest punktem kontrolnym: od niej liczenie zaczyna się od zapisanej rotacji i zagrywającego. Dlatego zmiany przed nią nie wpływają na rotacje za nią. Punkty i korekty wyniku sumują się przez cały set.
 
 ## Obecny etap
-Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na laptopie admin i statystycy rejestrują mecze z nagrań, prowadzą drużyny i oglądają podstawowe statystyki, a dane są w bazie Supabase. Oglądający, także na telefonie, widzą udostępnione mecze przez link do drużyny, bez konta. W bazie są prawdziwe drużyny, jeszcze bez meczów i działających linków, oraz osobna drużyna testowa do prób. Następny jest etap 12: statystyki zaawansowane. Definicje i wzory są ustalone (11.1), projekt wyglądu jest zaakceptowany (https://claude.ai/artifact/A8xbS2A5A39WtvqboGKvbv), a liczenie, ekran i strefy ataku gotowe. Następny krok to strona dla oglądających.
+Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na laptopie admin i statystycy rejestrują mecze z nagrań, prowadzą drużyny i oglądają podstawowe statystyki, a dane są w bazie Supabase. Oglądający, także na telefonie, widzą udostępnione mecze przez link do drużyny, bez konta. W bazie są prawdziwe drużyny, jeszcze bez meczów i działających linków, oraz osobna drużyna testowa do prób. Etap 12, statystyki zaawansowane, jest gotowy, także na stronie dla oglądających (11.1; projekt wyglądu: https://claude.ai/artifact/A8xbS2A5A39WtvqboGKvbv).
 
 ## Zaimplementowane
 - Publiczny adres (Cloudflare Workers): scalenie do `main` samo publikuje nową wersję. Bez logowania widać tylko ekran logowania, a wyszukiwarki dostają informację, żeby strony nie pokazywać (`BAZA.md`, punkt 1).
@@ -219,7 +219,7 @@ Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na
 - Przypisywanie statystyków do drużyn w aplikacji: na razie w panelu Supabase.
 
 ### Późniejsze etapy (11)
-- Statystyki zaawansowane dla oglądających (11.1), filtrowanie ulubionych w samej aplikacji (oglądający mają filtr wyróżnionych).
+- Filtrowanie ulubionych w samej aplikacji (oglądający mają filtr wyróżnionych).
 - Eksport do Google Sheets.
 
 ### Świadomie odłożone
