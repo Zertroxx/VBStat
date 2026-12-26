@@ -19,7 +19,7 @@ function StatsScreen({ match, isVisible, onMenu }: StatsScreenProps) {
             Menu
           </button>
           <strong className="app-name">VBStat</strong>
-          <h1>Statystyki meczu</h1>
+          <h1>Statystyki podstawowe</h1>
           <div className="match-info">
             <strong>{opponent ? `${team.name} – ${opponent}` : team.name}</strong>
             <span>{date ? formatDate(date) : 'Data nieuzupełniona'}</span>

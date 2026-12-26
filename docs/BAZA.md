@@ -93,7 +93,7 @@ Okres przynależności zawodnika nie wpływa na to, co widać. Data „Od” sł
 | Linki do drużyn (`team_links`) | drużyna, kod, czy aktywny, opcjonalnie od i do, czy pokazywać nagrania |
 
 - **Dokument meczu** ma tę samą budowę co plik meczu: stałe ID, kolejność wpisów na liście, wersję formatu i wersję reguł. Nie zawiera historii cofania.
-- **Tabela zdarzeń do analiz** powstanie w etapie 12, po ustaleniu wzorów. Jeden wiersz to jedno zagranie z kontekstem: mecz, set, zawodnik, rola, rodzaj akcji, wynik, rotacja, kto zagrywał, stan punktowy, punkt i czas nagrania. Baza filtruje i sumuje wiersze, a aplikacja liczy z nich procenty i wskaźniki.
+- **Tabela zdarzeń do analiz** jest odłożona (26.12.2026): jeden mecz to ok. 110 KB i kilka milisekund liczenia, więc na razie aplikacja liczy z dokumentów meczów. Tabela powstanie, gdy ekran zacznie zwalniać. Jeden wiersz to jedno zagranie z kontekstem: mecz, set, zawodnik, rola, rodzaj akcji, wynik, rotacja, kto zagrywał, stan punktowy, punkt i czas nagrania. Baza filtruje i sumuje wiersze, a aplikacja liczy z nich procenty i wskaźniki.
 - **Rotacje, punkty i wynik** nadal liczy tylko `domain/replay.ts`. Tabela zdarzeń jest kopią do odczytu, którą da się w każdej chwili odtworzyć z dokumentów, także dla starych meczów.
 - **Skład meczu** baza uzupełnia z dokumentu w tym samym zapisie, więc nie może się z nim rozjechać. Nazwy i numery pozostają z dnia meczu, a statystyki z wielu meczów łączy ID zawodnika.
 - **Pilnuje baza, nie tylko aplikacja:** okresy jednej osoby w drużynie nie nakładają się, a zawodnika lub drużyny z jakimkolwiek meczem nie da się usunąć.
