@@ -498,7 +498,6 @@ function readSet(value: unknown): { set: MatchSet; skipped: number } | null {
   };
 }
 
-// Odkłada nieczytelny zapis pod osobny klucz, zanim zastąpi go nowy.
 // Wynik odczytu zapisu: mecz, zapis z nowszej wersji aplikacji albo coś, czego
 // nie da się odczytać.
 export type ReadResult =
