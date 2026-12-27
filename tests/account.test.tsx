@@ -133,7 +133,7 @@ describe('ekrany', () => {
 
     click('Wyloguj się');
     await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Wylogowano'));
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     click('Menu');
     expect(screen.queryByRole('status')).toBeNull();
     expect(screen.getByText(/Bieżący mecz: Moja drużyna, set 1/)).toBeTruthy();

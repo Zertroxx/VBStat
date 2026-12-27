@@ -42,7 +42,8 @@ import type {
 // Wersja 11: zmiany zawodników w historii.
 // Wersja 12: strefa ataku wybrana ręcznie i strona atakującego przy przyjęciu w P1.
 // Wersja 13: strefa przyjęcia wybrana ręcznie.
-export const FORMAT_VERSION = 13;
+// Wersja 14: mecz zamknięty przyciskiem „Zakończ mecz”.
+export const FORMAT_VERSION = 14;
 
 type JsonObject = Record<string, unknown>;
 
@@ -296,6 +297,8 @@ const migrations: Record<number, (match: JsonObject) => JsonObject> = {
   // Tak samo strefa przyjęcia w następnym kroku.
   11: (match) => match,
   12: (match) => match,
+  // Starszy mecz nie ma znacznika zakończenia, więc jest w toku.
+  13: (match) => match,
 };
 
 function isTeam(value: unknown): value is TeamSide {
@@ -548,6 +551,7 @@ export function readMatch(raw: string): ReadResult {
     players,
     sets,
     currentSetId,
+    isFinished,
   } = match;
   if (!Array.isArray(players) || !Array.isArray(sets)) {
     return { kind: 'unreadable' };
@@ -587,6 +591,9 @@ export function readMatch(raw: string): ReadResult {
       currentSetId: validSets.some((set) => set.id === currentSetId)
         ? (currentSetId as Id)
         : validSets[validSets.length - 1].id,
+      // Mecz z setem w toku nie może być zakończony.
+      ...(isFinished === true &&
+        validSets.every(({ status }) => status === 'finished') && { isFinished }),
     },
     skipped:
       [isId(id), rulesOk, teamOk, dateOk, opponentOk, systemOk].filter((ok) => !ok).length +

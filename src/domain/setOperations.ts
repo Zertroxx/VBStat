@@ -465,6 +465,17 @@ export function addSet(match: Match): Match {
   return { ...match, sets: [...match.sets, set], currentSetId: set.id };
 }
 
+// Zakończony mecz znika z ekranu rejestrowania, dopóki nie otworzy się go ponownie.
+// Set w toku trzeba najpierw zakończyć, żeby mecz miał pełny wynik.
+export function finishMatch(match: Match): Match {
+  return canAddSet(match) ? { ...match, isFinished: true } : match;
+}
+
+export function reopenMatch(match: Match): Match {
+  const { isFinished: _isFinished, ...open } = match;
+  return open;
+}
+
 // Usunąć można tylko ostatni set, w którym nic jeszcze nie zapisano
 // i do którego nie dodano nagrań.
 export function canRemoveSet(match: Match, setId: Id): boolean {

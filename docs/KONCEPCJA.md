@@ -300,6 +300,7 @@ Statystyki i dostęp:
 Zatwierdzone przez autora 24.12.2026. Każdy moduł ma własny ekran, żeby opcje nie tłoczyły się w jednym miejscu.
 
 - menu pokazuje po jednym kafelku na działający moduł; obecnie "Rejestrowanie meczu", "Drużyny i zawodnicy", "Statystyki podstawowe", "Statystyki zaawansowane" (11.1) oraz, po zalogowaniu, "Przegląd meczów" (10.5);
+- kafelek "Rejestrowanie meczu" ma osobne przyciski (zatwierdzone 27.12.2026): gdy mecz jest w toku, wyróżnione "Wróć do meczu" i obok "Nowy mecz", a gdy żaden nie jest w toku, tylko "Nowy mecz"; w pracy bez logowania, gdzie nie ma listy meczów, zakończony mecz otwiera "Edytuj ostatni mecz";
 - modułów, których jeszcze nie ma, menu nie pokazuje;
 - górny pasek menu pokazuje, skąd są dane (z bazy czy tylko z tej przeglądarki), zalogowane konto z rolą oraz przycisk logowania lub wylogowania (10.4);
 - z każdego ekranu wraca się przyciskiem "Menu"; na ekranie meczu nie ma stałego paska modułów, bo miejsce zajmują film i panel;
@@ -630,6 +631,14 @@ Aplikacja porównuje wynik rzeczywisty z sumą dwóch pierwszych i pokazuje ró�
 
 Nowy set można dodać, gdy wszystkie poprzednie są zakończone. Usunąć można tylko ostatni set, jeśli nie ma w nim wpisów ani nagrań, a mecz ma więcej niż jeden set.
 
+Zakończenie meczu (zatwierdzone przez autora 27.12.2026):
+
+- "Zakończ mecz" jest obok "Nowy set" i tylko wtedy, gdy wszystkie sety są zakończone; przed zakończeniem aplikacja pyta o potwierdzenie i pokazuje wynik;
+- zakończony mecz znika z ekranów "Mecz" i "Dane meczu", także przez "Wstecz"; statystyki, film i strona oglądających działają dalej;
+- do edycji wraca się przez "Przegląd meczów": "Otwórz", a potem "Edytuj mecz"; mecz staje się wtedy znów bieżący i trzeba go ponownie zakończyć;
+- mecz jest w toku, dopóki nie zakończy się go przyciskiem, więc przerwa między setami niczego nie zmienia; mecze sprzed wersji 14 zapisu są w toku;
+- lista meczów nie oznacza zakończonych, bo wymagałoby to zmiany w bazie.
+
 9.9. System gry
 
 Zatwierdzone przez autora 25.12.2026. Aplikacja zna dwa systemy. W obu numer rotacji to strefa rozgrywającego, a rotacje, punkty i statystyki liczą się tak samo.
@@ -827,6 +836,7 @@ Zatwierdzone przez autora 25.12.2026 (etap 10D). Lista jest dostępna tylko po z
 - wiersz pokazuje datę, drużynę i przeciwnika, wynik meczu w zakończonych setach, wyniki setów i ostatnią zmianę; set w toku ma napis "w toku", bez wyniku;
 - mecze bez daty są na górze, a dalej od najnowszego; można wybrać jedną drużynę;
 - lista oznacza bieżący mecz, mecz czekający na wysłanie i otwarty na innym komputerze;
+- "Otwórz" przy zakończonym meczu najpierw pyta, czy otworzyć go do edycji (9.8);
 - "Otwórz" i "Statystyki podstawowe" ustawiają mecz jako bieżący, ale same statystyki nie zajmują go do edycji; "Statystyki zaawansowane" nie zmieniają bieżącego meczu;
 - przed przejściem do innego meczu aplikacja pyta o niezapisany szkic akcji; pozostałe zmiany zostają i wysyłają się same;
 - usuwa tylko admin, po potwierdzeniu i z możliwością zapisu do pliku; usuniętego meczu nie da się przywrócić;

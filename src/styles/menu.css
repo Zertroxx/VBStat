@@ -78,6 +78,32 @@
   stroke-linejoin: round;
 }
 
+/* Kafelek z osobnymi przyciskami: klika się je, a nie cały kafelek */
+.menu-tile.with-buttons {
+  cursor: default;
+}
+
+.menu-tile.with-buttons:hover {
+  background: #1c2635;
+}
+
+.menu-tile.with-buttons.main:hover {
+  background: #1b3450;
+}
+
+.menu-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.menu-buttons button {
+  flex: 1 1 auto;
+  min-height: 40px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
 /* Moduł, którego nie da się jeszcze otworzyć */
 .menu-tile:disabled,
 .menu-tile:disabled:hover {

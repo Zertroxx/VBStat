@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Oddzielenie zapisu od aplikacji (docs/ZADANIA.md, etap 8B) i zgodność danych.
-// match-v13.json to zapis z wersji 11 z nowym numerem: zmiana formatu niczego innego nie rusza.
+// match-v14.json to zapis z wersji 11 z nowym numerem: zmiana formatu niczego innego nie rusza.
 // teams-v1.json zapisała wersja sprzed oddzielenia zapisu.
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { StrictMode } from 'react';
@@ -13,7 +13,7 @@ import { PREVIOUS_KEY, STORAGE_KEY } from '../src/storage/matchStorage';
 import { TEAMS_KEY } from '../src/storage/teamStorage';
 import type { Match } from '../src/types';
 import { installFakeYouTube } from './fakeYouTube';
-import matchText from './fixtures/match-v13.json?raw';
+import matchText from './fixtures/match-v14.json?raw';
 import teamsText from './fixtures/teams-v1.json?raw';
 import { matchOf, newSet, renderMatch, serve } from './helpers';
 import { createMemoryStores } from './memoryStores';
@@ -116,7 +116,7 @@ describe('aplikacja na zapisie w pamięci', () => {
     const start = matchOf([serve(newSet({ lineup: null }), 1)], [1, 2]);
     const memory = createMemoryStores({ match: start });
     const { usedKeys, unmount } = open(memory);
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     click('Punkt przeciwnika');
     const played = memory.saved.match!;
     expect(played.sets[0].timeline).toHaveLength(2);
@@ -152,7 +152,7 @@ describe('aplikacja na zapisie w pamięci', () => {
     const start = matchOf([serve(newSet({ lineup: null }), 1)], [1]);
     const memory = createMemoryStores({ match: start });
     open(memory);
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     memory.settings.isFull = true;
     click('Punkt przeciwnika');
     expect(screen.getByRole('alert').textContent).toMatch(/Nie udało się zapisać/);
@@ -162,7 +162,7 @@ describe('aplikacja na zapisie w pamięci', () => {
   it('przejmuje mecz zmieniony gdzie indziej i jego blokadę zapisu', () => {
     const memory = createMemoryStores({ match: matchOf([newSet()], [1]) });
     open(memory);
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     click('Atak');
     const other = matchOf([serve(newSet({ lineup: null }), 2)], [2]);
     act(() => memory.changeElsewhere({ match: other, canSave: true, notice: null }));

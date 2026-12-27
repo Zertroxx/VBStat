@@ -56,7 +56,7 @@ describe('uruchamianie', () => {
 describe('przechodzenie', () => {
   it('„Wstecz” i „Dalej” w przeglądarce zmieniają ekran', async () => {
     render(<App />);
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     expect(window.location.hash).toBe('#mecz');
     act(() => window.history.back());
     await waitFor(() => expect(heading()).toBeTruthy());
@@ -74,7 +74,7 @@ describe('przechodzenie', () => {
     player.time = 321;
     click('Menu');
     expect(player.playerState).toBe(2);
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     await act(async () => {});
     expect(FakePlayer.all).toHaveLength(1);
     expect([player.playerState, player.time, player.isDestroyed]).toEqual([2, 321, false]);
@@ -98,7 +98,7 @@ describe('przechodzenie', () => {
     fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true });
     expect(player.playerState).toBe(2);
     expect(eventCount()).toBe(before);
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     fireEvent.keyDown(document.body, { key: ' ' });
     expect(player.playerState).toBe(1);
     fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true });
@@ -109,7 +109,7 @@ describe('przechodzenie', () => {
     renderMatch();
     click('Atak');
     click('Menu');
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     expect(screen.getByRole('button', { name: 'Atak' }).className).toContain('selected');
   });
 });

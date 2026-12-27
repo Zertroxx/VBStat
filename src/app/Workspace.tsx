@@ -16,6 +16,7 @@ import MatchQuestion from '../components/MatchQuestion';
 import NewMatch from '../components/NewMatch';
 import PointWarningBar from '../components/PointWarningBar';
 import RecordingList from '../components/RecordingList';
+import ReopenMatch from '../components/ReopenMatch';
 import ReplaceMatch from '../components/ReplaceMatch';
 import type { PendingMatch } from '../components/ReplaceMatch';
 import RosterSetup from '../components/RosterSetup';
@@ -64,6 +65,7 @@ import {
   correctRotation,
   correctScore,
   createMatch,
+  finishMatch,
   finishSet,
   insertEvents,
   isEmptyMatch,
@@ -74,6 +76,7 @@ import {
   removeEntry,
   removeRally,
   removeSet,
+  reopenMatch,
   reopenSet,
   toggleFavorite,
   undoLast,
@@ -82,9 +85,9 @@ import {
   updateSet,
 } from '../domain/setOperations';
 import { readLastBackup } from '../storage/backupFile';
-import { exportMatch, readMatchFile } from '../storage/matchFile';
+import { exportMatch, matchTitle, readMatchFile } from '../storage/matchFile';
 import type { Accounts, AccountState } from '../account/accounts';
-import type { MatchEntry, MatchSync } from '../database/matchSync';
+import type { MatchEntry, MatchSync, Outcome } from '../database/matchSync';
 import type { RemoteBackup } from '../database/remoteBackup';
 import type { RemoteSharing } from '../database/remoteSharing';
 import type { RemoteTeams } from '../database/remoteTeams';
@@ -194,6 +197,9 @@ function Workspace({
 
   // Przejście do innego meczu, które czeka na zgodę na porzucenie szkicu akcji.
   const [afterDraft, setAfterDraft] = useState<{ label: string; run: () => void } | null>(null);
+  // Zakończony mecz z listy, który czeka na zgodę na edycję.
+  const [reopening, setReopening] = useState<Match | null>(null);
+  const [isReopening, setIsReopening] = useState(false);
   // Skąd otwarto formularz nowego meczu, żeby „Anuluj” tam wróciło.
   const [newMatchFrom, setNewMatchFrom] = useState<Screen>('details');
 
@@ -246,6 +252,9 @@ function Workspace({
 
   function openFromMenu(screen: Screen) {
     accounts.dismissNotice();
+    if (isClosed) {
+      setFileNotice(null); // był już widoczny w menu
+    }
     if (screen === 'teams') {
       void remoteTeams.reload();
     }
@@ -262,18 +271,21 @@ function Workspace({
   const { match, setMatch, latestMatch } = storedMatch;
 
   const hasMatch = match.team.id !== NO_TEAM.id;
+  // Zakończonego meczu nie ma na ekranach, na których można go zmienić.
+  const isClosed = match.isFinished === true;
   // Pytanie o mecz zajmuje miejsce ekranów, na których można go zmienić.
   const matchQuestion = syncState?.question ?? null;
   const isQuestionVisible =
     matchQuestion !== null && (screens.screen === 'match' || screens.screen === 'details');
   const canBackUp = sync !== null && isAdmin; // także: nadal zalogowany
   const isBackupVisible = screens.screen === 'backup' && canBackUp;
-  const isMatchVisible = screens.screen === 'match' && hasMatch && !isQuestionVisible;
+  const isMatchVisible = screens.screen === 'match' && hasMatch && !isClosed && !isQuestionVisible;
   const isMenuVisible =
     screens.screen === 'menu' ||
     (screens.screen === 'login' && !isLoginVisible) ||
     (screens.screen === 'matches' && !sync) ||
     (screens.screen === 'backup' && !canBackUp) ||
+    (isClosed && !isQuestionVisible && ['match', 'details'].includes(screens.screen)) ||
     (!hasMatch && ['match', 'details', 'stats'].includes(screens.screen));
   const [isAnswering, setIsAnswering] = useState(false);
   const isListVisible = screens.screen === 'matches' && sync !== null;
@@ -292,7 +304,7 @@ function Workspace({
     `${syncState?.status}:${syncState?.waiting.length}`
   );
 
-  const isMatchOpen = screens.screen === 'match' && hasMatch;
+  const isMatchOpen = screens.screen === 'match' && hasMatch && !isClosed;
   useEffect(() => {
     if (isMatchOpen) {
       sync?.open();
@@ -447,10 +459,14 @@ function Workspace({
       ? 'Poprzedni jest na liście w „Przeglądzie meczów”.'
       : 'Do tego sprzed zmiany wrócisz na ekranie „Dane meczu”.';
     setFileNotice({
-      text: isKept && !isSameMatch ? `${message} ${wayBack}` : message,
+      text: [
+        message,
+        ...(next.isFinished ? ['Ten mecz jest zakończony.'] : []),
+        ...(isKept && !isSameMatch ? [wayBack] : []),
+      ].join(' '),
       failed: false,
     });
-    screens.open('match');
+    screens.open(next.isFinished ? 'menu' : 'match');
   }
 
   // Szkic akcji nie jest zapisany, więc przed przejściem do innego meczu pyta.
@@ -464,6 +480,16 @@ function Workspace({
 
   // Otwiera mecz z listy. Zwraca tekst problemu albo null.
   async function openListed(id: Id, screen: 'match' | 'stats'): Promise<string | null> {
+    if (screen === 'match') {
+      // Pyta, zanim zmieni bieżący mecz. Gdy nie da się go odczytać z bazy, może
+      // być jeszcze w przeglądarce, więc o problemie powie dopiero otwarcie.
+      const known = id === match.id ? match : await sync!.read(id);
+      const listed = 'kind' in known ? (known.kind === 'ok' ? known.match : null) : known;
+      if (listed?.isFinished) {
+        setReopening(listed);
+        return null;
+      }
+    }
     if (id !== match.id) {
       const outcome = await sync!.choose(id, () => latestScreen.current === 'matches');
       if (outcome.kind === 'problem') {
@@ -475,6 +501,34 @@ function Workspace({
       screens.open(screen);
     }
     return null;
+  }
+
+  // Otwiera zakończony mecz do edycji, już po zgodzie.
+  async function reopenListed(id: Id) {
+    setIsReopening(true);
+    const outcome: Outcome =
+      id === match.id
+        ? { kind: 'ok' }
+        : await sync!.choose(id, () => latestScreen.current === 'matches');
+    setIsReopening(false);
+    setReopening(null);
+    if (outcome.kind === 'problem') {
+      setFileNotice({ text: outcome.text, failed: true });
+    } else if (latestScreen.current === 'matches') {
+      setMatch((current) => (current.id === id ? reopenMatch(current) : current));
+      setFileNotice(null);
+      screens.open('match');
+    }
+  }
+
+  function closeMatch() {
+    if (!confirmLeavingDraft()) {
+      return;
+    }
+    setMatch(finishMatch);
+    resetForm();
+    setFileNotice({ text: `Zakończono mecz: ${matchTitle(match)}.`, failed: false });
+    screens.open('menu');
   }
 
   async function openFromList(id: Id, screen: 'match' | 'stats', label: string) {
@@ -1110,6 +1164,8 @@ function Workspace({
               key={currentSet.id}
               matchSystem={match.gameSystem}
               matchRunsRight={match.oppositeRunsRight ?? false}
+              matchName={matchTitle(match)}
+              wayBack={sync ? 'przez „Przegląd meczów”' : 'z kafelka w menu'}
               sets={match.sets}
               currentSet={currentSet}
               replay={replay}
@@ -1136,6 +1192,7 @@ function Workspace({
               }}
               onSaveRoles={(roles) => changeSet((set) => setRoles(set, roles))}
               onReopen={() => changeSet(reopenSet)}
+              onFinishMatch={closeMatch}
             />
           </div>
 
@@ -1411,10 +1468,15 @@ function Workspace({
             syncState?.status === 'loading' || !remoteTeams.data
               ? remoteTeamStatus(null, remoteTeams.connection !== 'loading' && remoteTeams.connection !== 'ready', isAdmin)
               : teamData.teams.length > 0
-                ? 'Rozpocznij nowy mecz'
+                ? 'Nie ma jeszcze meczu'
                 : 'Najpierw dodaj drużynę'
           }
-          canStartMatch={syncState?.status !== 'loading' && teamData.teams.length > 0}
+          canReopen={!sync}
+          canStartMatch={
+            syncState?.status !== 'loading' &&
+            teamData.teams.length > 0 &&
+            (!hasMatch || storedMatch.canSave)
+          }
           setNumber={currentSet.number}
           teamStatus={
             userId !== null
@@ -1435,6 +1497,7 @@ function Workspace({
           }
           notice={
             accountNotice(accountState) ??
+            (isClosed ? fileNotice?.text : null) ??
             (isAdmin && remoteTeams.data?.teams.length === 0
               ? emptyDatabaseNotice(teams.data.teams.length)
               : (waitingNotice(syncState?.waiting ?? []) ?? (sync ? storedMatch.notice : null)))
@@ -1446,13 +1509,19 @@ function Workspace({
                 ? `Czeka na wysłanie: ${syncState.waiting.length}`
                 : 'Mecze z bazy'
           }
-          onOpenMatch={() => {
+          onOpenMatch={() => openFromMenu('match')}
+          onNewMatch={() => {
             setNewMatchFrom('menu');
-            openFromMenu(hasMatch ? 'match' : 'newMatch');
+            openFromMenu('newMatch');
+          }}
+          onReopenMatch={() => {
+            setMatch(reopenMatch);
+            openFromMenu('match');
           }}
           onOpenMatches={() => {
             setFileNotice(null);
             setAfterDraft(null);
+            setReopening(null);
             openFromMenu('matches');
           }}
           onOpenTeams={() => openFromMenu('teams')}
@@ -1486,13 +1555,27 @@ function Workspace({
       )}
       {isListVisible && (
         <MatchesScreen
-          entries={matchList.entries}
+          entries={
+            isClosed
+              ? matchList.entries.map((entry) => ({ ...entry, isCurrent: false }))
+              : matchList.entries
+          }
           connection={matchList.connection}
           sharing={sharing}
           canRemove={isAdmin}
           canStart={teamData.teams.some(({ isArchived }) => !isArchived)}
           notice={noticeBar}
-          warning={draftWarning}
+          warning={
+            draftWarning ||
+            (reopening && (
+              <ReopenMatch
+                match={reopening}
+                isBusy={isReopening}
+                onConfirm={() => void reopenListed(reopening.id)}
+                onCancel={() => setReopening(null)}
+              />
+            ))
+          }
           onOpen={(id) => openFromList(id, 'match', 'Porzuć szkic i otwórz mecz')}
           onStats={(id) => openFromList(id, 'stats', 'Porzuć szkic i pokaż statystyki')}
           onAdvancedStats={(id) => {
@@ -1532,7 +1615,7 @@ function Workspace({
       )}
       {screens.wasOpened('match') && <div hidden={!isMatchVisible}>{matchScreen}</div>}
       {screens.wasOpened('details') && (
-        <div hidden={screens.screen !== 'details' || isQuestionVisible || !hasMatch}>
+        <div hidden={screens.screen !== 'details' || isQuestionVisible || !hasMatch || isClosed}>
           <MatchDetails
             key={`${matchKey}:${match.id}`}
             match={match}

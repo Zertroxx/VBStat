@@ -23,7 +23,7 @@ import type { Id } from '../src/utils/ids';
 import { choiceFilter } from '../src/utils/statView';
 import { installFakeYouTube, playerReady } from './fakeYouTube';
 import textV12 from './fixtures/match-v12.json?raw';
-import textV13 from './fixtures/match-v13.json?raw';
+import currentText from './fixtures/match-v14.json?raw';
 import { add, config, events, LIBERO, matchOf, newSet, P, receive, renderMatch, serve } from './helpers';
 
 // Rozgrywający 1, atakujący 4, przyjmujący 2 i 5, środkowi 3 i 6, libero 7.
@@ -148,7 +148,7 @@ describe('strefa ręczna', () => {
   it('mecz z wersji 12 czyta się bez zmian', () => {
     const result = readMatch(textV12);
     expect(result).toMatchObject({ kind: 'match', skipped: 0, version: 12 });
-    expect(result.kind === 'match' && serializeMatch(result.match)).toBe(textV13.trim());
+    expect(result.kind === 'match' && serializeMatch(result.match)).toBe(currentText.trim());
   });
 });
 

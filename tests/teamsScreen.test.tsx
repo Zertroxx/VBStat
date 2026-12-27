@@ -194,7 +194,7 @@ describe('ekran', () => {
     });
     expect(loadMatch().match).toEqual(before);
     click('Menu');
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     expect(document.querySelector('.event-player')!.textContent).toContain('Marek S.');
   });
 
@@ -400,7 +400,7 @@ describe('ekran', () => {
     data.players[0].name = 'Aktualna Nazwa';
     openTeams(data);
     click('Menu');
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     const match = { ...played(), id: newId(), team: { id: newId(), name: 'Nieznana' } };
     click('Dane meczu');
     fireEvent.change(screen.getByLabelText('Plik z meczem'), {
