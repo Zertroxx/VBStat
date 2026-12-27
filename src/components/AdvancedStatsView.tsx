@@ -1,21 +1,18 @@
 import { useMemo } from 'react';
-import type { ReactNode } from 'react';
 import { actionTypes } from '../data/mockData';
 import { playerRoles, roleLabel } from '../data/roles';
 import type { PlayerRole } from '../data/roles';
 import { computeAdvancedStats, emptyAdvancedLine } from '../domain/advancedStats';
-import type { AdvancedLine, AdvancedStats, AttackPhase } from '../domain/advancedStats';
-import { actionPoints, allAttacks, attackKill } from '../domain/statFormulas';
-import type { StatMode } from '../domain/statFormulas';
-import type { Match, MatchSet } from '../types';
+import type { AdvancedLine } from '../domain/advancedStats';
+import { actionPoints } from '../domain/statFormulas';
+import type { Match } from '../types';
 import { filmSets, findEvents } from '../domain/filmFilter';
-import { formatActions, dateText, opponentText, rotationTitle } from '../utils/eventDisplay';
+import { formatActions, dateText, opponentText } from '../utils/eventDisplay';
 import { isWatchable } from '../utils/film';
 import type { Id } from '../utils/ids';
 import { describeListedSets } from '../utils/matchListText';
 import { describeSet } from '../utils/matchText';
 import {
-  attackPhases,
   compareColumns,
   filmCount,
   metricOrder,
@@ -23,16 +20,15 @@ import {
   receptionTitle,
   sections,
   settingTitle,
-  showAttackEfficiency,
   showMetric,
   showNumber,
   showRatio,
   statModes,
   teamRatios,
 } from '../utils/statSections';
-import type { Metric, Section, Shown } from '../utils/statSections';
+import type { Metric } from '../utils/statSections';
 import { choiceFilter } from '../utils/statView';
-import type { StatChoice, StatView, StatViewState } from '../utils/statView';
+import type { StatChoice, StatViewState } from '../utils/statView';
 import type { SettingFilter } from '../domain/settingSpread';
 import AttackMap from './AttackMap';
 import ReceptionComparison from './ReceptionComparison';
@@ -40,283 +36,19 @@ import ReceptionMap from './ReceptionMap';
 import SettingSpread from './SettingSpread';
 import SummaryCards from './SummaryCards';
 import ZoneComparison from './ZoneComparison';
-
-const VIEWS: { id: StatView; label: string }[] = [
-  { id: 'team', label: 'Drużyna' },
-  { id: 'player', label: 'Zawodnik' },
-  { id: 'compare', label: 'Porównanie' },
-];
-
-const NO_NUMBER = 100;
-
-interface PlayerInfo {
-  id: Id;
-  number: number;
-  name: string;
-}
-
-// Nazwa i numer z najnowszego meczu, w którym zawodnik był w składzie. Ukryci dla
-// oglądających nie mają numeru i są na końcu.
-function findPlayers(matches: Match[], stats: AdvancedStats, hidden: Id[]): PlayerInfo[] {
-  const known = new Map<Id, PlayerInfo>();
-  for (const { players } of matches) {
-    for (const { id, number, name } of players) {
-      if (!known.has(id)) {
-        known.set(id, { id, number: hidden.includes(id) ? NO_NUMBER : number, name });
-      }
-    }
-  }
-  return [...stats.players.keys()]
-    .map((id) => known.get(id) ?? { id, number: NO_NUMBER, name: 'Nieznany zawodnik' })
-    .toSorted((a, b) => a.number - b.number || a.name.localeCompare(b.name, 'pl'));
-}
-
-const playerTitle = ({ number, name }: PlayerInfo) => (number === NO_NUMBER ? name : `#${number} ${name}`);
-
-function Choices<T extends string>({
-  label,
-  options,
-  value,
-  onChoose,
-}: {
-  label: string;
-  options: { id: T; label: string; detail?: string }[];
-  value: T;
-  onChoose: (id: T) => void;
-}) {
-  return (
-    <div className="adv-choices" role="group" aria-label={label}>
-      {options.map((option) => (
-        <button
-          key={option.id}
-          className={`choice-button ${option.id === value ? 'selected' : ''}`}
-          aria-pressed={option.id === value}
-          onClick={() => onChoose(option.id)}
-        >
-          {option.label}
-          {option.detail && <small>{option.detail}</small>}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-// Zaznaczanie liczby do obejrzenia na filmie. null: tej liczby nie da się wybrać.
-interface Pick {
-  name: string;
-  isChosen: boolean;
-  onPick: () => void;
-}
-
-// Samo zaznaczenie niczego nie otwiera, więc przypadkowe kliknięcie nic nie psuje.
-function PickButton({ pick, children }: { pick: Pick; children: ReactNode }) {
-  return (
-    <button
-      className={`stat-pick ${pick.isChosen ? 'chosen' : ''}`}
-      aria-pressed={pick.isChosen}
-      aria-label={pick.name}
-      onClick={pick.onPick}
-    >
-      {children}
-    </button>
-  );
-}
-
-function ValueCell({
-  text,
-  detail,
-  tone,
-  pick = null,
-  isBest = false,
-}: Shown & { pick?: Pick | null; isBest?: boolean }) {
-  const content = (
-    <>
-      {text}
-      {detail && <small>{detail}</small>}
-    </>
-  );
-  return <td className={isBest ? 'best' : tone}>{pick ? <PickButton pick={pick}>{content}</PickButton> : content}</td>;
-}
-
-function Tiles({ items }: { items: (Shown & { label: string; pick?: Pick | null })[] }) {
-  return (
-    <dl className="adv-tiles">
-      {items.map(({ label, text, detail, tone, pick }) => {
-        const content = (
-          <>
-            <strong className={tone}>{text}</strong>
-            <small>{detail}</small>
-          </>
-        );
-        return (
-          <div key={label} className={pick ? (pick.isChosen ? 'pickable chosen' : 'pickable') : ''}>
-            <dt>{label}</dt>
-            <dd>{pick ? <PickButton pick={pick}>{content}</PickButton> : content}</dd>
-          </div>
-        );
-      })}
-    </dl>
-  );
-}
-
-// „Jak to liczymy”: wzory pokazywanej sekcji.
-function Legend({
-  section,
-  view,
-  scope,
-  isOpen,
-  onToggle,
-}: {
-  section: Section;
-  view: StatView;
-  scope: string; // czego dotyczą liczby
-  isOpen: boolean;
-  onToggle: () => void;
-}) {
-  const rules = [...(view === 'team' ? (section.teamRules ?? []) : []), ...section.rules];
-  return (
-    <aside className="team-panel adv-legend" aria-label="Jak to liczymy">
-      <div>
-        <h2>Jak to liczymy: {section.label}</h2>
-        <button className="link-button" aria-expanded={isOpen} onClick={onToggle}>
-          {isOpen ? 'Ukryj' : 'Pokaż'}
-        </button>
-      </div>
-      {isOpen && (
-        <>
-          <dl>
-            {rules.map(({ name, text }) => (
-              <div key={name}>
-                <dt>{name}</dt>
-                <dd>{text}</dd>
-              </div>
-            ))}
-          </dl>
-          <p>
-            Procenty liczymy zawsze ze wszystkich prób. {scope}
-          </p>
-        </>
-      )}
-    </aside>
-  );
-}
-
-function AttackPhases({
-  line,
-  mode,
-  chosen,
-  onChoose,
-}: {
-  line: AdvancedLine;
-  mode: StatMode;
-  chosen: AttackPhase | null;
-  onChoose: (phase: AttackPhase | null) => void;
-}) {
-  const rows = [
-    { id: null, label: 'Wszystkie ataki', count: allAttacks(line) },
-    ...attackPhases
-      .map(({ id, label }) => ({ id, label, count: line.attacks[id] }))
-      .filter(({ id, count }) => id !== 'unknown' || count.attempts > 0),
-  ];
-  return (
-    <section className="team-panel" aria-label="Atak po przyjęciu">
-      <h2>Atak po przyjęciu</h2>
-      <p className="team-hint">Kliknij wiersz, żeby zobaczyć te ataki na boisku.</p>
-      <div className="stats-scroll">
-        <table className="stats-table">
-          <thead>
-            <tr>
-              <th scope="col">Kiedy</th>
-              <th scope="col">Próby</th>
-              <th scope="col">Punkty</th>
-              <th scope="col">Skut.</th>
-              <th scope="col">Efekt.</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ id, label, count }) => (
-              <tr key={id} className={id === chosen ? 'selected' : ''}>
-                <th scope="row">
-                  <button aria-pressed={id === chosen} onClick={() => onChoose(id)}>
-                    {label}
-                  </button>
-                </th>
-                <td>{showNumber(count.attempts, mode, line)}</td>
-                <td className={count.points > 0 ? 'won' : undefined}>
-                  {showNumber(count.points, mode, line)}
-                </td>
-                <ValueCell {...showRatio(attackKill(count))} />
-                <ValueCell {...showAttackEfficiency(count)} />
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
-}
-
-function RotationRatios({ stats }: { stats: AdvancedStats }) {
-  const { us, opponent } = stats.corrections;
-  const omitted = [
-    ['akcje bez punktu', stats.ralliesWithoutPoint],
-    ['akcje bez znanej zagrywki', stats.ralliesWithoutServer],
-    ['kolejne punkty w tej samej akcji', stats.extraPoints],
-    ['ręczne korekty wyniku', Math.abs(us) + Math.abs(opponent)],
-  ].filter(([, count]) => count !== 0);
-  return (
-    <section className="team-panel" aria-label="Rotacje">
-      <h2>Side-out i własna zagrywka w rotacjach</h2>
-      <p className="team-hint">
-        P1 oznacza rozgrywającego w strefie 1.
-        {omitted.length > 0 &&
-          ` Poza tymi procentami: ${omitted.map(([label, count]) => `${label}: ${count}`).join(', ')}.`}
-      </p>
-      <div className="stats-scroll">
-        <table className="stats-table">
-          <thead>
-            <tr>
-              <th scope="col">Rotacja</th>
-              <th scope="col">Side-out</th>
-              <th scope="col">Własna zagrywka</th>
-            </tr>
-          </thead>
-          <tbody>
-            {stats.rotations.map(({ rotation, sideOut, ownServe }) => (
-              <tr key={rotation}>
-                <th scope="row">{rotationTitle(rotation)}</th>
-                <ValueCell {...showRatio(sideOut)} />
-                <ValueCell {...showRatio(ownServe)} />
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
-}
-
-// Sety, w których coś zapisano. Sam skonfigurowany set nie ma czego pokazać.
-const playedSets = (match: Match): MatchSet[] =>
-  match.sets.filter(({ timeline }) =>
-    timeline.some(({ kind }) => kind === 'event' || kind === 'opponent')
-  );
-
-// Wiersz tabeli „Mecz po meczu” albo „Set po secie”.
-interface PartRow {
-  id: Id; // mecz albo set
-  title: string;
-  detail: string;
-  stats: AdvancedStats;
-}
-
-function MetricHeads({ metrics }: { metrics: Metric[] }) {
-  return metrics.map(({ id, label }) => (
-    <th scope="col" key={id}>
-      {label}
-    </th>
-  ));
-}
+import {
+  Choices,
+  PickButton,
+  ValueCell,
+  Tiles,
+  Legend,
+  AttackPhases,
+  RotationRatios,
+  MetricHeads,
+} from './advancedStatsParts';
+import type { Pick } from './advancedStatsParts';
+import { VIEWS, findPlayers, playerTitle, playedSets } from '../utils/advancedStatsData';
+import type { PlayerInfo, PartRow } from '../utils/advancedStatsData';
 
 interface AdvancedStatsViewProps {
   matches: Match[]; // od najnowszego

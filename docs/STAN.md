@@ -10,7 +10,7 @@ Nazwy plików mówią, co w nich jest, więc poniżej są tylko katalogi i miejs
 
 | Katalog | Co zawiera |
 |---|---|
-| `app/` | wybór danych i ekranu, stan meczu (`Workspace.tsx`) i hooki |
+| `app/` | wybór danych i ekranu (`Workspace.tsx`), rejestrowanie (`useRegistration.tsx`), przejścia między meczami (`useMatchActions.ts`) i inne hooki |
 | `domain/` | zasady siatkówki i liczenie, bez interfejsu |
 | `components/` | ekrany i ich części; film i tabele statystyk są wspólne ze stroną dla oglądających |
 | `viewer/` | strona dla oglądających (`ogladaj.html`), osobna od aplikacji |
