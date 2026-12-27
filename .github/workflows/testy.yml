@@ -1,0 +1,27 @@
+# Sprawdzenie każdego pull requesta, zanim trafi do main (a main od razu się publikuje).
+# Testy bazy działają na tymczasowej bazie w pamięci, więc nic nie dotyka Supabase.
+name: Testy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  sprawdzenie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
