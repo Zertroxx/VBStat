@@ -6,7 +6,7 @@ import type { MatchEntry, Outcome } from '../database/matchSync';
 import { matchTitle } from '../storage/matchFile';
 import { hiddenReason } from '../domain/sharing';
 import type { HiddenReason } from '../domain/sharing';
-import { formatDate } from '../utils/eventDisplay';
+import { dateText } from '../utils/eventDisplay';
 import type { Id } from '../utils/ids';
 import { describeListedSets, entryStatus, sortEntries } from '../utils/matchListText';
 import { describeMoment } from '../utils/matchText';
@@ -258,7 +258,7 @@ function MatchesScreen({
                   return (
                     <tr key={entry.id} className={entry.isCurrent ? 'selected' : ''}>
                       <td className={entry.date ? '' : 'waiting'}>
-                        {entry.date ? formatDate(entry.date) : 'bez daty'}
+                        {dateText(entry.date)}
                       </td>
                       <th scope="row">
                         {entry.team.name}

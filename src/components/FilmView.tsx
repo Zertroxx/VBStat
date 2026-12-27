@@ -6,7 +6,14 @@ import type { SettingFilter } from '../domain/settingSpread';
 import type { ReceptionFilter } from '../domain/receptions';
 import type { ActionFilter, FilmFilter, FilmSet, PersonFilter } from '../domain/filmFilter';
 import type { GameEvent, Match } from '../types';
-import { describeEvent, formatActions, formatDate, formatScore, formatTime } from '../utils/eventDisplay';
+import {
+  describeEvent,
+  formatActions,
+  formatScore,
+  formatTime,
+  opponentText,
+  formatDate,
+} from '../utils/eventDisplay';
 import type { Id } from '../utils/ids';
 import { playerNames } from '../utils/playerNames';
 import { isWatchable } from '../utils/film';
@@ -19,7 +26,7 @@ import '../styles/film.css';
 const OURS = 'Tylko nasze akcje';
 
 const setTitle = ({ match, set }: FilmSet) =>
-  `${match.date ? `${formatDate(match.date).slice(0, 5)} ` : ''}${match.opponent ?? 'Bez przeciwnika'} · set ${set.number}`;
+  `${match.date ? `${formatDate(match.date).slice(0, 5)} ` : ''}${opponentText(match.opponent)} · set ${set.number}`;
 
 interface FilmViewProps {
   matches: Match[]; // jeden albo kilka tej samej drużyny
@@ -196,7 +203,7 @@ function FilmView({ matches, hiddenPlayers, start }: FilmViewProps) {
 
   const matchName = (id: Id) => {
     const match = matches.find((item) => item.id === id)!;
-    return `${match.date ? `${formatDate(match.date).slice(0, 5)} ` : ''}${match.opponent ?? 'Bez przeciwnika'}`;
+    return `${match.date ? `${formatDate(match.date).slice(0, 5)} ` : ''}${opponentText(match.opponent)}`;
   };
   const allSets = isMany ? 'Wybrane mecze' : 'Cały mecz';
   const scopeLabel =

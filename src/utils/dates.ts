@@ -7,10 +7,11 @@ export function isDate(value: unknown): value is string {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
+export const twoDigits = (value: number) => String(value).padStart(2, '0');
+
 // Dzisiejsza data w zapisie "2026-12-24" według zegara komputera.
 export function currentDay(): string {
   const now = new Date();
-  const twoDigits = (value: number) => String(value).padStart(2, '0');
   return `${now.getFullYear()}-${twoDigits(now.getMonth() + 1)}-${twoDigits(now.getDate())}`;
 }
 

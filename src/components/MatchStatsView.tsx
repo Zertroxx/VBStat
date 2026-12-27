@@ -7,7 +7,7 @@ import type { StatLine } from '../domain/matchStats';
 import { replaySet } from '../domain/replay';
 import { scoringRules, sumScores } from '../domain/scoring';
 import type { Match, MatchSet, Score } from '../types';
-import { formatScore } from '../utils/eventDisplay';
+import { formatScore, rotationTitle } from '../utils/eventDisplay';
 import type { Id } from '../utils/ids';
 
 interface MatchStatsViewProps {
@@ -327,7 +327,7 @@ function MatchStatsView({ match, isVisible = true, viewer = null }: MatchStatsVi
                 <tbody>
                   {rotations.map(({ rotation, points }) => (
                     <tr key={rotation}>
-                      <th scope="row">{rotation === null ? 'Nieznana' : `P${rotation}`}</th>
+                      <th scope="row">{rotationTitle(rotation)}</th>
                       <Cell value={points.us} tone="won" />
                       <Cell value={points.opponent} tone="lost" />
                     </tr>

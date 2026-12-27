@@ -4,7 +4,7 @@ import MatchProgress from '../components/MatchProgress';
 import MatchStatsView from '../components/MatchStatsView';
 import { hasFilm } from '../utils/film';
 import type { Id } from '../utils/ids';
-import { formatDate } from '../utils/eventDisplay';
+import { dateText, opponentText } from '../utils/eventDisplay';
 import { describeListedSets } from '../utils/matchListText';
 import { FIRST_VIEW } from '../utils/statView';
 import { PROBLEMS } from './problems';
@@ -14,7 +14,6 @@ import TeamStats from './TeamStats';
 import { useIsWide, useViewerPage } from './useViewerPage';
 
 const FAILED = { kind: 'unavailable' } as const;
-const dateText = (date: string | null) => (date ? formatDate(date) : 'bez daty');
 const isInProgress = ({ sets }: SharedListItem) => sets.some(({ status }) => status !== 'finished');
 
 function Notice({ title, text, button, onRetry }: (typeof PROBLEMS)[ReadProblem] & { onRetry?: () => void }) {
@@ -201,7 +200,7 @@ function MatchCard({
           {dateText(item.date)}
           {isInProgress(item) && <em> · w toku</em>}
         </span>
-        <strong>{item.opponent ?? 'Bez przeciwnika'}</strong>
+        <strong>{opponentText(item.opponent)}</strong>
         {result && <span className="viewer-scores">{scores}</span>}
       </span>
       {result && <b>{result}</b>}

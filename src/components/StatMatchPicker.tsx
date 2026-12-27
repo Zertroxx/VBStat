@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { MatchEntry } from '../database/matchSync';
-import { formatDate } from '../utils/eventDisplay';
+import { dateText, opponentText } from '../utils/eventDisplay';
 import type { Id } from '../utils/ids';
 import { describeListedSets } from '../utils/matchListText';
 import { countPart } from '../utils/backupText';
@@ -80,8 +80,8 @@ function StatMatchPicker({ entries, chosen, onApply, onCancel }: StatMatchPicker
               }
             />
             <span>
-              {opponent ?? 'Bez przeciwnika'}
-              <small>{date ? formatDate(date) : 'bez daty'}</small>
+              {opponentText(opponent)}
+              <small>{dateText(date)}</small>
             </span>
             <span className="stat-picker-result">{describeListedSets(sets).result ?? 'w toku'}</span>
           </label>
