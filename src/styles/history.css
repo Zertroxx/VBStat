@@ -44,9 +44,9 @@
   top: 0;
   z-index: 1;
   flex-shrink: 0;
-  background: #191e26;
+  background: var(--bg-panel);
   padding: 8px 21px;
-  border-bottom: 1px solid #35465c;
+  border-bottom: 1px solid var(--line-button);
   color: #8299b5;
   font-size: 11px;
   font-weight: 700;
@@ -67,7 +67,7 @@
 /* Akcja: zwijana grupa zdarzeń */
 .action-group {
   margin-bottom: 10px;
-  border: 1px solid #35465c;
+  border: 1px solid var(--line-button);
   border-radius: 9px;
   flex-shrink: 0;
   overflow: hidden;
@@ -78,7 +78,7 @@
   display: flex;
   align-items: center;
   padding-right: 20px;
-  background: #202d3f;
+  background: var(--bg-button);
 }
 
 /* "Akcja 1", wynik i ostrzeżenie: kliknięcie zwija lub rozwija grupę */
@@ -91,46 +91,46 @@
   padding: 9px 14px;
   border: none;
   background: none;
-  color: #dce6f3;
+  color: var(--text-button);
   text-align: left;
   cursor: pointer;
 }
 
 .action-group-header:has(.action-group-toggle:hover) {
-  background: #2b3c53;
+  background: var(--bg-button-hover);
 }
 
 /* Liczba wpisów po prawej */
 .action-group-header span {
-  color: #8fa7c4;
+  color: var(--text-dim);
   font-size: 12px;
 }
 
 /* Wynik po akcji. Szary, gdy w tej akcji się nie zmienił */
 .action-group-header .rally-score {
   margin-left: 14px;
-  color: #ffffff;
+  color: var(--text-white);
   font-size: 16px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .action-group-header .rally-score.unchanged {
-  color: #8493a8;
+  color: var(--text-faint);
   font-weight: 400;
 }
 
 /* Ostrzeżenie o punktach obok numeru akcji, widoczne także po zwinięciu */
 .action-group-header .rally-warning {
   margin-left: 12px;
-  color: #f0c66b;
+  color: var(--warning-text);
   font-weight: 700;
 }
 
 /* Podpowiedź o zagrywce: celowo mniej widoczna niż ostrzeżenie */
 .action-group-header .rally-hint {
   margin-left: 12px;
-  color: #8fa7c4;
+  color: var(--text-dim);
   font-size: 12px;
   cursor: help;
 }
@@ -149,9 +149,9 @@
 .event-row {
   width: 100%;
   padding: 10px 8px;
-  border-bottom: 1px solid #2b394c;
+  border-bottom: 1px solid var(--line-row);
   border-radius: 7px;
-  background: #202d3f;
+  background: var(--bg-button);
 }
 
 /* Ostatni wiersz w grupie bez linii pod spodem */
@@ -161,12 +161,12 @@
 
 /* Zdarzenie, które jest właśnie edytowane */
 .event-row.editing {
-  background: #23466a;
+  background: var(--bg-selected);
 }
 
 /* Domyślny szary tekst w wierszu, np. czas i rodzaj akcji */
 .event-row span {
-  color: #9eacbf;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
@@ -189,7 +189,7 @@
   padding: 4px 0;
   border: none;
   background: none;
-  color: #8bb8ed;
+  color: var(--accent-link);
   font-family: inherit;
   font-size: 12px;
   text-align: left;
@@ -198,7 +198,7 @@
 }
 
 .event-time-link:hover {
-  color: #ffffff;
+  color: var(--text-white);
 }
 
 /* Numer nagrania pod czasem, gdy set ma ich kilka */
@@ -211,7 +211,7 @@
 
 /* Zawodnik, "Drużyna" albo "Przeciwnik" */
 .event-player {
-  color: #e8edf5;
+  color: var(--text-bright);
   font-size: 13px;
 }
 
@@ -224,7 +224,7 @@
 /* .event-row w selektorze, bo inaczej wygrałby kolor z ".event-row span" */
 .event-row .event-rotation,
 .event-row .event-result {
-  color: #dce6f3;
+  color: var(--text-button);
 }
 
 /* Rotacja: cyfry równej szerokości */
@@ -241,7 +241,7 @@
 
 /* Znak ostrzeżenia, np. gdy zawodnika nie było na boisku */
 .event-row .event-issue {
-  color: #f0c66b;
+  color: var(--warning-text);
 }
 
 /* Wiersz ręcznej korekty */
@@ -250,8 +250,8 @@
   justify-content: space-between;
   align-items: center;
   padding: 6px 8px;
-  border-bottom: 1px solid #2b394c;
-  color: #f0c66b;
+  border-bottom: 1px solid var(--line-row);
+  color: var(--warning-text);
   font-size: 12px;
 }
 
@@ -282,13 +282,13 @@
 }
 
 .event-actions button:hover {
-  background: #26364a;
-  color: #ffffff;
+  background: var(--bg-row-hover);
+  color: var(--text-white);
 }
 
 /* Gwiazdka wyróżnionego zdarzenia */
 .event-favorite-button.active {
-  color: #f0c66b;
+  color: var(--warning-text);
 }
 
 .event-favorite-button.active:hover {
@@ -302,27 +302,27 @@
   flex-shrink: 0;
   margin: -8px 0 2px;
   padding: 3px;
-  border: 1px dashed #35465c;
+  border: 1px dashed var(--line-button);
   border-radius: 7px;
   background: transparent;
-  color: #8fa7c4;
+  color: var(--text-dim);
   font-size: 11px;
   cursor: pointer;
 }
 
 .insertion-gap:hover,
 .insertion-gap:focus-visible {
-  border-color: #58a6ff;
-  color: #ffffff;
+  border-color: var(--accent);
+  color: var(--text-white);
 }
 
 /* Akcja, do której dodajemy zdarzenie, i szkic nowej akcji */
 .action-group.target {
-  border: 2px solid #58a6ff;
+  border: 2px solid var(--accent);
 }
 
 .action-group.draft {
-  border: 2px dashed #58a6ff;
+  border: 2px dashed var(--accent);
 }
 
 .action-group-header.draft-header {
@@ -336,7 +336,7 @@
   width: 100%;
   margin: 5px 0;
   padding: 6px 8px;
-  border: 1px dashed #55769d;
+  border: 1px dashed var(--line-strong);
   border-radius: 7px;
   background: transparent;
   color: #a9c6e8;
@@ -346,13 +346,13 @@
 }
 
 .insertion-place:hover {
-  background: #26364a;
+  background: var(--bg-row-hover);
 }
 
 .insertion-place.selected {
-  border: 2px solid #58a6ff;
-  background: #23466a;
-  color: #ffffff;
+  border: 2px solid var(--accent);
+  background: var(--bg-selected);
+  color: var(--text-white);
   font-weight: 700;
 }
 
@@ -379,16 +379,16 @@
   align-items: center;
   gap: 10px;
   padding: 6px 10px;
-  border: 1px solid #58a6ff;
+  border: 1px solid var(--accent);
   border-radius: 8px;
-  background: #1d3148;
-  color: #dce6f3;
+  background: var(--bg-prompt);
+  color: var(--text-button);
   font-size: 13px;
 }
 
 .substitution-row small {
   margin-left: 8px;
-  color: #9eacbf;
+  color: var(--text-muted);
 }
 
 .substitution-row p {
@@ -397,9 +397,9 @@
 }
 
 .substitution-row.failed {
-  border-color: #a8843f;
-  background: #3d3220;
-  color: #f8e6bf;
+  border-color: var(--warning-line-strong);
+  background: var(--warning-bg);
+  color: var(--warning-text-bright);
 }
 
 .substitution-row .secondary-button {

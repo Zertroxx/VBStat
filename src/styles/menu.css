@@ -34,10 +34,10 @@
   gap: 10px;
   min-height: 214px;
   padding: 24px;
-  border: 1px solid #40516a;
+  border: 1px solid var(--line-control);
   border-radius: 14px;
-  background: #1c2635;
-  color: #edf0f5;
+  background: var(--bg-section);
+  color: var(--text);
   font-size: 14px;
   line-height: 1.45;
   text-align: left;
@@ -45,8 +45,8 @@
 }
 
 .menu-tile.main {
-  border-color: #58a6ff;
-  background: #1b3450;
+  border-color: var(--accent);
+  background: var(--bg-highlight);
 }
 
 .menu-tile:hover {
@@ -58,13 +58,13 @@
 }
 
 .menu-tile span {
-  color: #c3d0e0;
+  color: var(--text-panel);
 }
 
 /* Np. bieżący mecz, zawsze na dole kafelka */
 .menu-tile .menu-status {
   margin-top: auto;
-  color: #a9d0ff;
+  color: var(--accent-text);
   font-weight: 700;
 }
 
@@ -84,11 +84,11 @@
 }
 
 .menu-tile.with-buttons:hover {
-  background: #1c2635;
+  background: var(--bg-section);
 }
 
 .menu-tile.with-buttons.main:hover {
-  background: #1b3450;
+  background: var(--bg-highlight);
 }
 
 .menu-buttons {
@@ -107,7 +107,7 @@
 /* Moduł, którego nie da się jeszcze otworzyć */
 .menu-tile:disabled,
 .menu-tile:disabled:hover {
-  border-color: #2d3a4d;
+  border-color: var(--line-box);
   background: #171d27;
   color: #b4c0d0;
   cursor: default;
@@ -124,6 +124,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 16px;
-  color: #a9b6c8;
+  color: var(--text-soft);
   font-size: 14px;
 }

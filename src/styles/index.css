@@ -1,5 +1,66 @@
 /* Podstawy: ustawienia całej strony, wczytywane przed App.css */
 
+/* Kolory używane w wielu miejscach. Zmiana tutaj zmienia je w całej aplikacji
+   i na stronie dla oglądających. Kolory jednorazowe są przy swoich regułach. */
+:root {
+  /* Tła: od strony po przyciski */
+  --bg-page: #101318;
+  --bg-panel: #191e26;
+  --bg-section: #1c2635;
+  --bg-input: #10151c;
+  --bg-field: #101822;
+  --bg-cell: #17202c;
+  --bg-button: #202d3f;
+  --bg-button-hover: #2b3c53;
+  --bg-secondary: #29374a;
+  --bg-row-hover: #26364a;
+  --bg-disabled: #344256;
+
+  /* Niebieski: wybrane i wyróżnione */
+  --accent: #58a6ff;
+  --accent-text: #a9d0ff;
+  --accent-link: #8bb8ed;
+  --bg-selected: #23466a;
+  --bg-highlight: #1b3450;
+  --bg-prompt: #1d3148;
+
+  /* Teksty: od najjaśniejszego */
+  --text-white: #ffffff;
+  --text: #edf0f5;
+  --text-bright: #e8edf5;
+  --text-button: #dce6f3;
+  --text-heading: #cfe0f5;
+  --text-panel: #c3d0e0;
+  --text-action: #c3cedd;
+  --text-label: #b7c4d6;
+  --text-soft: #a9b6c8;
+  --text-muted: #9eacbf;
+  --text-dim: #8fa7c4;
+  --text-faint: #8493a8;
+
+  /* Ramki i linie */
+  --line: #303640;
+  --line-row: #2b394c;
+  --line-section: #354256;
+  --line-box: #2d3a4d;
+  --line-button: #35465c;
+  --line-control: #40516a;
+  --line-input: #4a5f7c;
+  --line-strong: #55769d;
+  --line-hover: #6b8db8;
+
+  /* Ostrzeżenia i wyróżnienia */
+  --star: #ffd45e;
+  --warning-text: #f0c66b;
+  --warning-text-soft: #f3dfb5;
+  --warning-text-bright: #f8e6bf;
+  --other-text: #ffc98a;
+  --warning-bg: #3d3220;
+  --picked-bg: #3a3621;
+  --warning-line: #8a6d35;
+  --warning-line-strong: #a8843f;
+}
+
 /* Czcionka całej aplikacji */
 :root {
   font-family: Arial, sans-serif;
@@ -23,8 +84,8 @@ body,
 
 /* Tło strony i domyślny kolor tekstu */
 body {
-  background: #101318;
-  color: #edf0f5;
+  background: var(--bg-page);
+  color: var(--text);
 }
 
 /* Przyciski i pola używają czcionki aplikacji zamiast systemowej */

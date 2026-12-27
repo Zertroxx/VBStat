@@ -8,7 +8,7 @@
   align-items: center;
   gap: 8px 20px;
   margin-left: auto;
-  color: #a9b6c8;
+  color: var(--text-soft);
   font-size: 14px;
 }
 
@@ -21,7 +21,7 @@
 }
 
 .account-name strong {
-  color: #edf0f5;
+  color: var(--text);
   font-weight: 400;
 }
 
@@ -29,10 +29,10 @@
 .account-notice {
   margin: 0 0 16px;
   padding: 12px 14px;
-  border: 1px solid #35465c;
+  border: 1px solid var(--line-button);
   border-radius: 8px;
-  background: #202d3f;
-  color: #dce6f3;
+  background: var(--bg-button);
+  color: var(--text-button);
   font-size: 15px;
   line-height: 1.45;
 }
@@ -48,9 +48,9 @@
   width: min(440px, 100%);
   margin: 28px auto 0;
   padding: 28px;
-  border: 1px solid #2d3a4d;
+  border: 1px solid var(--line-box);
   border-radius: 14px;
-  background: #1c2635;
+  background: var(--bg-section);
 }
 
 .login-form h1 {
@@ -60,7 +60,7 @@
 
 .login-form p {
   margin: 0;
-  color: #a9b6c8;
+  color: var(--text-soft);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -69,7 +69,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  color: #c3d0e0;
+  color: var(--text-panel);
   font-size: 14px;
   font-weight: 700;
 }
@@ -78,10 +78,10 @@
   width: 100%;
   min-height: 46px;
   padding: 0 12px;
-  border: 1px solid #40516a;
+  border: 1px solid var(--line-control);
   border-radius: 8px;
-  background: #10151c;
-  color: #edf0f5;
+  background: var(--bg-input);
+  color: var(--text);
   font-size: 16px;
   font-weight: 400;
 }
@@ -102,7 +102,7 @@
   border: none;
   border-radius: 8px;
   background: #1f6fb8;
-  color: #ffffff;
+  color: var(--text-white);
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
@@ -122,7 +122,7 @@
   border: 1px solid #8a6a2c;
   border-radius: 8px;
   background: #3a2f18;
-  color: #f3dfb5;
+  color: var(--warning-text-soft);
   font-size: 15px;
 }
 
@@ -132,7 +132,7 @@
   align-items: center;
   gap: 7px;
   margin-left: auto;
-  color: #a9d0ff;
+  color: var(--accent-text);
   font-size: 13px;
   white-space: nowrap;
 }
@@ -142,11 +142,11 @@
 }
 
 .sync-badge.busy {
-  color: #c3d0e0;
+  color: var(--text-panel);
 }
 
 .sync-badge.waiting {
-  color: #ffc98a;
+  color: var(--other-text);
 }
 
 .sync-badge svg {
@@ -167,7 +167,7 @@
   width: min(700px, 100%);
   margin: 28px auto 0;
   padding: 26px;
-  background: #1c2635;
+  background: var(--bg-section);
 }
 
 .match-question h1 {
@@ -177,13 +177,13 @@
 
 .match-question p {
   margin: 0;
-  color: #b7c4d6;
+  color: var(--text-label);
   font-size: 15px;
   line-height: 1.5;
 }
 
 .match-question strong {
-  color: #edf0f5;
+  color: var(--text);
 }
 
 .question-choices {

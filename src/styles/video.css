@@ -38,18 +38,18 @@
   min-width: 32px;
   height: 26px;
   padding: 0 7px;
-  border: 1px solid #35465c;
+  border: 1px solid var(--line-button);
   border-radius: 6px;
-  background: #202d3f;
-  color: #dce6f3;
+  background: var(--bg-button);
+  color: var(--text-button);
   font-size: 12px;
   white-space: nowrap;
   cursor: pointer;
 }
 
 .video-buttons button:hover:not(:disabled) {
-  background: #2b3c53;
-  border-color: #6b8db8;
+  background: var(--bg-button-hover);
+  border-color: var(--line-hover);
 }
 
 .video-buttons button:disabled {
@@ -59,9 +59,9 @@
 
 /* Wybrana prędkość */
 .video-buttons button.selected {
-  border-color: #58a6ff;
-  background: #23466a;
-  color: #ffffff;
+  border-color: var(--accent);
+  background: var(--bg-selected);
+  color: var(--text-white);
 }
 
 /* Pasek postępu zajmuje resztę wiersza */
@@ -78,7 +78,7 @@
   min-width: 0;
   height: 26px;
   margin: 0;
-  accent-color: #58a6ff;
+  accent-color: var(--accent);
   cursor: pointer;
 }
 
@@ -88,7 +88,7 @@
 }
 
 .video-progress span {
-  color: #9eacbf;
+  color: var(--text-muted);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -98,7 +98,7 @@
 .video-error {
   width: 100%;
   margin: 10px 0 0;
-  color: #f0c66b;
+  color: var(--warning-text);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -110,10 +110,10 @@
   gap: 10px;
   margin-top: 6px;
   padding: 7px 10px;
-  border: 1px solid #8a6d35;
+  border: 1px solid var(--warning-line);
   border-radius: 7px;
-  background: #3d3220;
-  color: #f3dfb5;
+  background: var(--warning-bg);
+  color: var(--warning-text-soft);
   font-size: 13px;
   line-height: 1.4;
 }
@@ -148,7 +148,7 @@
 .recordings {
   margin-top: 10px;
   padding-top: 8px;
-  border-top: 1px solid #354256;
+  border-top: 1px solid var(--line-section);
 }
 
 /* Nagłówek po lewej, "Dodaj nagranie" po prawej */
@@ -165,7 +165,7 @@
   padding: 4px 0;
   border: none;
   background: none;
-  color: #edf0f5;
+  color: var(--text);
   font-size: 15px;
   font-weight: 700;
   text-align: left;
@@ -174,13 +174,13 @@
 }
 
 .recordings-toggle:hover {
-  color: #8bb8ed;
+  color: var(--accent-link);
 }
 
 /* Nazwa aktywnego nagrania, widoczna także po zwinięciu */
 .recordings-toggle small {
   margin-left: 8px;
-  color: #9eacbf;
+  color: var(--text-muted);
   font-size: 13px;
   font-weight: 400;
 }
@@ -210,7 +210,7 @@
 
 /* Usunięte nagranie: zostaje na liście, bo wskazują na nie zdarzenia */
 .recording-removed {
-  color: #8493a8;
+  color: var(--text-faint);
   font-size: 13px;
 }
 
@@ -230,10 +230,10 @@
   flex: 1 1 170px;
   min-width: 0;
   padding: 9px 11px;
-  border: 1px solid #40516a;
+  border: 1px solid var(--line-control);
   border-radius: 8px;
   background: #151b25;
-  color: #e8edf5;
+  color: var(--text-bright);
   font: inherit;
   font-size: 14px;
 }
@@ -254,7 +254,7 @@
 /* Rozwijana lista nagrań ze wszystkich setów */
 .match-recordings {
   margin-top: 12px;
-  color: #9eacbf;
+  color: var(--text-muted);
   font-size: 13px;
 }
 
