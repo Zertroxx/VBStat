@@ -1,6 +1,8 @@
-VBStat — koncepcja aplikacji
+# VBStat — koncepcja aplikacji
 
-1. Cel projektu
+Nie czytaj całego pliku. Listę punktów pokaże `grep -n "^##" docs/KONCEPCJA.md`, potem przeczytaj tylko potrzebny punkt.
+
+## 1. Cel projektu
 
 VBStat to aplikacja webowa do rejestrowania i analizowania statystyk siatkarskich własnej drużyny.
 
@@ -23,7 +25,7 @@ Główne założenia:
 
 Aplikacja jest tworzona przede wszystkim z myślą o użytkowaniu na laptopie. Na telefonie można oglądać udostępnione mecze, statystyki i nagrania (10.7), a rejestrowanie na telefonie nie jest zaplanowane.
 
-2. Główna filozofia rejestrowania danych
+## 2. Główna filozofia rejestrowania danych
 
 Podstawową jednostką statystyczną jest pojedyncze wykonanie zawodnika, a nie cała akcja siatkarska.
 
@@ -43,7 +45,7 @@ Aplikacja powinna rozróżniać:
 
 Grupowanie zdarzeń ma ułatwiać późniejsze odtwarzanie przebiegu meczu i analizę poszczególnych akcji.
 
-3. Rodzaje zdarzeń i ich wyniki
+## 3. Rodzaje zdarzeń i ich wyniki
 
 Podstawowy katalog zdarzeń:
 
@@ -60,7 +62,7 @@ Wyniki Rozegrania "Błąd" i "Wystawa sytuacyjna", nazwę ataku "Nieskończony" 
 
 Katalog stanowi podstawę rejestrowania zdarzeń. W przyszłości może być rozwijany, ale nowe kategorie powinny wynikać z rzeczywistych potrzeb analitycznych.
 
-3.1. Zasady interpretacji zdarzeń
+### 3.1. Zasady interpretacji zdarzeń
 
 - Przyjęcie dotyczy przyjęcia zagrywki przeciwnika.
 - Obrona piłki po ataku przeciwnika jest rejestrowana jako Obrona, a nie Przyjęcie.
@@ -74,7 +76,7 @@ Atak, Zagrywka, Przyjęcie, Blok, Obrona, Rozegranie| Zawodnik
 Inne: Błąd siatki, Przekroczenie linii, Przebicie w aut, Inne| Zawodnik lub drużyna
 Inne: Błąd rotacji| Drużyna
 
-3.1.1. Definicje wyników
+#### 3.1.1. Definicje wyników
 
 Zatwierdzone przez autora 27.12.2026.
 
@@ -132,7 +134,7 @@ Inne:
 - Błąd rotacji — nieprawidłowe ustawienie lub kolejność zagrywania. Dotyczy zawsze całej drużyny.
 - Inne — inny błąd naszej drużyny, po którym punkt zdobywa przeciwnik, np. cztery odbicia, piłka rzucona, czerwona kartka.
 
-3.2. Dodatkowe informacje o ataku
+### 3.2. Dodatkowe informacje o ataku
 
 Atak powinien umożliwiać zapisanie dodatkowego kontekstu, w szczególności rodzaju wystawy.
 
@@ -151,7 +153,7 @@ Celem jest uzyskanie bardziej miarodajnej oceny skuteczności zawodnika. Nie ka�
 
 Osobnej, wielostopniowej oceny jakości wystawy nie planujemy: autor uznał ten temat za załatwiony (26.12.2026).
 
-3.2.1. Automatyczny rodzaj ataku
+#### 3.2.1. Automatyczny rodzaj ataku
 
 Zasady zatwierdzone przez autora 24.12.2026.
 
@@ -165,7 +167,7 @@ W danych zapisujemy tylko wybór ręczny. Rodzaj automatyczny jest wyliczany, ta
 
 Panel pokazuje, czy rodzaj jest automatyczny, czy ustalony. Kliknięcie rodzaju ustala go na stałe, a "Ustaw automatycznie" przywraca zależność od wystawy, także w starym ataku podczas edycji. W historii tę samą informację widać po najechaniu na wynik ataku.
 
-3.2.2. Wyniki Obrony
+#### 3.2.2. Wyniki Obrony
 
 Zatwierdzone przez autora 24.12.2026. "Obrona po ataku", "Asekuracja" i "Freeball" zastąpiły wyniki "Obrona" i "Obrona do kontry". To zwykłe wyniki, a nie dodatkowy parametr. "Błąd" zostaje.
 
@@ -192,7 +194,7 @@ Piłka po bloku wychodzi w aut na korzyść naszej drużyny| Atak: Punkt| z atak
 
 Przyjęte uproszczenie: nieudana asekuracja obciąża tylko atakującego i nie widać jej w statystykach asekurującego. Dlatego nie da się wyliczyć skuteczności asekuracji, a jedynie liczbę udanych.
 
-3.3. Automatyczne naliczanie punktów
+### 3.3. Automatyczne naliczanie punktów
 
 Wynik seta jest liczony z zapisanych zdarzeń. Tabela jest wiążąca:
 
@@ -213,14 +215,14 @@ Każde zdarzenie liczy się raz, zgodnie z tabelą. Jedna akcja powinna dać jed
 - korekty ręczne nie są zdarzeniami punktowymi;
 - akcja bez punktu jest dopuszczalna, a ostrzeżenia nie blokują zakończenia seta.
 
-3.4. Uproszczone zdarzenia przeciwnika
+### 3.4. Uproszczone zdarzenia przeciwnika
 
 - Punkt przeciwnika — +1 dla przeciwnika.
 - Błąd przeciwnika — +1 dla nas.
 
 Nie mają zawodnika ani szczegółów. Służą do odnotowania końca akcji tylko wtedy, gdy punkt nie wynika już z zapisanego zdarzenia. Aplikacja nigdy nie dodaje ich sama. Gdy punkt ostatniej akcji jest już policzony, uproszczone zdarzenie zaczyna nową akcję, a panel o tym informuje.
 
-4. Zawodnicy i skład drużyny
+## 4. Zawodnicy i skład drużyny
 
 Aplikacja powinna rozróżniać pełną listę zawodników drużyny od składu aktywnego w konkretnym meczu. Zasady dla kilku drużyn opisuje punkt 4.2.
 
@@ -236,7 +238,7 @@ Wybór zawodników powinien być szybki i wygodny.
 
 Skład meczowy wybieramy raz na cały mecz. To nie to samo co ustawienie na boisku: skład może mieć dowolną liczbę zawodników, a strefy zajmuje zawsze sześciu (9.6). Zawodnika, który jest w ustawieniu seta, nie można usunąć ze składu meczowego.
 
-4.1. Wygląd kart zawodników
+### 4.1. Wygląd kart zawodników
 
 Zawodnicy powinni być prezentowani w formie klikalnych kart przypominających koszulki siatkarskie.
 
@@ -254,7 +256,7 @@ Nazwa zawodnika powinna być bardziej czytelna niż numer.
 
 Nie jest potrzebny dodatkowy komunikat tekstowy informujący, który zawodnik został wybrany — wystarczy wyróżnienie jego karty.
 
-4.2. Drużyny i przynależność zawodników
+### 4.2. Drużyny i przynależność zawodników
 
 Zasady i wygląd ekranu zatwierdzone przez autora 24.12.2026.
 
@@ -301,7 +303,7 @@ Statystyki i dostęp:
 - oglądający nie mają kont: udostępnione mecze i statystyki drużyny widzi każdy, kto ma aktualny link do niej; link można wymienić na nowy i ograniczyć do zakresu dat, a okres przynależności zawodnika na to nie wpływa;
 - szczegóły dostępu, zapisu i przenoszenia danych opisuje "docs/BAZA.md".
 
-4.3. Menu główne
+### 4.3. Menu główne
 
 Zatwierdzone przez autora 24.12.2026. Każdy moduł ma własny ekran, żeby opcje nie tłoczyły się w jednym miejscu.
 
@@ -315,7 +317,7 @@ Zatwierdzone przez autora 24.12.2026. Każdy moduł ma własny ekran, żeby opcj
 - wyjście z ekranu meczu zatrzymuje film, a po powrocie film stoi w tym samym miejscu; szkic akcji i niezapisane formularze też zostają;
 - skróty klawiszowe meczu, w tym "Ctrl+Z", działają tylko na ekranie meczu.
 
-4.4. Nowy mecz i dane meczu
+### 4.4. Nowy mecz i dane meczu
 
 Zatwierdzone przez autora 24.12.2026.
 
@@ -360,7 +362,7 @@ Import:
 
 Dodawanie drużyn i zawodników z pliku oraz osoby o tej samej nazwie i różnych ID nie są zaplanowane. Drużyny z przeglądarki przenosi do bazy ekran kopii zapasowej (10.6). Porównywanie dwóch wersji tego samego meczu działa po zalogowaniu (10.4).
 
-5. Interfejs rejestrowania zdarzeń
+## 5. Interfejs rejestrowania zdarzeń
 
 Główny ekran powinien być zoptymalizowany pod kątem pracy podczas oglądania meczu.
 
@@ -393,7 +395,7 @@ Kolejność w panelu: aktualny wynik, aktualne ustawienie z rotacją, a pod nimi
 
 Interfejs powinien mieścić się na ekranie bez konieczności przewijania całej strony. Panele wyboru nie powinny być nieproporcjonalnie wysokie względem odtwarzacza.
 
-6. Szybkość obsługi i ergonomia
+## 6. Szybkość obsługi i ergonomia
 
 Rejestrowanie zdarzeń musi być możliwie szybkie.
 
@@ -446,7 +448,7 @@ Początek seta| Zagrywka albo Przyjęcie, zależnie od pierwszej akcji
 
 Skrótów klawiszowych do wyboru zawodników i akcji nie robimy (decyzja autora, 25.12.2026).
 
-7. Historia zdarzeń i poprawianie błędów
+## 7. Historia zdarzeń i poprawianie błędów
 
 Historia zdarzeń jest jednym z najważniejszych elementów aplikacji.
 
@@ -464,7 +466,7 @@ Usunięcie zdarzenia nie powinno powodować niespójności pozostałej historii.
 
 Ulubione zdarzenia (gwiazdka w historii) to dla oglądających "Wyróżnione": mogą obejrzeć na filmie tylko je (10.7). W aplikacji ten sam filtr jest na ekranie "Film i akcje" (11.4).
 
-8. Akcje i grupowanie zdarzeń
+## 8. Akcje i grupowanie zdarzeń
 
 Aplikacja powinna automatycznie grupować zdarzenia należące do jednej akcji.
 
@@ -485,7 +487,7 @@ Zasady belki akcji zatwierdzone przez autora 24.12.2026:
 - usuwane są tylko zdarzenia tej akcji; ręczne korekty zostają (9.4);
 - po usunięciu granice akcji są liczone od nowa, więc sąsiednie akcje mogą się połączyć; aplikacja uprzedza o tym w potwierdzeniu.
 
-8.1. Dodawanie zdarzenia lub całej akcji we wcześniejsze miejsce
+### 8.1. Dodawanie zdarzenia lub całej akcji we wcześniejsze miejsce
 
 Zasady i wygląd zatwierdzone przez autora 24.12.2026.
 
@@ -517,7 +519,7 @@ Sposób działania:
 
 Pomysł na później, wymaga osobnej akceptacji autora: przenoszenie całej akcji w inne miejsce kolejności przez przeciągnięcie jej lewym przyciskiem myszy. Do rozstrzygnięcia jest wtedy, czy ręczne korekty z tej akcji przenoszą się razem z nią.
 
-9. Rotacje i konfiguracja rozpoczęcia seta
+## 9. Rotacje i konfiguracja rozpoczęcia seta
 
 System rotacji jest osobnym elementem logiki aplikacji. Gramy w systemie 5–1.
 
@@ -525,7 +527,7 @@ Konfiguracja należy do seta, a nie do meczu. W przyszłości będzie częścią
 
 Każdy set może rozpoczynać się w innej rotacji.
 
-9.1. Konfiguracja początkowa seta
+### 9.1. Konfiguracja początkowa seta
 
 Przed rozpoczęciem rejestrowania zdarzeń użytkownik powinien określić:
 
@@ -538,13 +540,13 @@ Konfigurację można zmienić później. Cała historia seta jest wtedy przelicz
 
 Konfiguracja ta stanowi punkt odniesienia dla automatycznego wykrywania kolejnych rotacji.
 
-9.2. Kolejność rotacji
+### 9.2. Kolejność rotacji
 
 Rotacje własnej drużyny zmieniają się w następującej kolejności:
 
 P1 → P6 → P5 → P4 → P3 → P2 → P1
 
-9.3. Automatyczne wykrywanie zmian rotacji
+### 9.3. Automatyczne wykrywanie zmian rotacji
 
 Podstawą automatycznego wykrywania rotacji jest zawodnik wykonujący zagrywkę.
 
@@ -567,7 +569,7 @@ Podpowiedzi o kolejności zagrywki (zatwierdzone przez autora 24.12.2026) są wy
 
 Nie pojawiają się po akcji bez punktu, z kilkoma punktami ani po ręcznej korekcie wyniku lub rotacji. Po takiej luce, a także po akcji z niewłaściwą drużyną, zagrywających porównujemy dopiero od kolejnej zapisanej zagrywki. Poprawienie rotacji ręcznie przy samej zagrywce też usuwa podpowiedź o zawodniku.
 
-9.4. Korekta ręczna
+### 9.4. Korekta ręczna
 
 Automatyczne wykrywanie jest podstawowym sposobem pracy, ale użytkownik musi mieć możliwość ręcznej korekty.
 
@@ -589,7 +591,7 @@ Korekta ręczna dotyczy ostatnio zapisanego zdarzenia albo zdarzenia, które uż
 
 Każda korekta jest osobnym wpisem w historii seta. Można ją cofnąć lub usunąć. Usunięcie zdarzenia, przy którym wykonano korektę, nie usuwa korekty: działa ona dalej od swojego miejsca w historii.
 
-9.5. Rotacja przypisana do zdarzeń
+### 9.5. Rotacja przypisana do zdarzeń
 
 Każde zarejestrowane zdarzenie powinno przechowywać informację o rotacji, w której wystąpiło.
 
@@ -606,7 +608,7 @@ Zasady przeliczania historii:
 
 Przykład: użytkownik poprawia zagrywającego w zdarzeniu nr 10, a przy zdarzeniu nr 30 wcześniej ręcznie ustawił P4. Zmienić się mogą rotacje zdarzeń 10–29. Zdarzenie nr 30 zostaje w P4.
 
-9.6. Ustawienie zawodników na boisku
+### 9.6. Ustawienie zawodników na boisku
 
 Strefy: P1 prawa tylna, P2 prawa przednia, P3 środkowa przednia, P4 lewa przednia, P5 lewa tylna, P6 środkowa tylna.
 
@@ -614,7 +616,7 @@ Na początku seta przypisujemy sześciu różnych zawodników do sześciu stref.
 
 Zapisujemy tylko to jedno ustawienie. Ustawienia w kolejnych rotacjach są wyliczane: przy każdej zmianie rotacji wszyscy przechodzą o jedną strefę (2 → 1, 1 → 6, 6 → 5, 5 → 4, 4 → 3, 3 → 2).
 
-9.7. Libero
+### 9.7. Libero
 
 Zasada zaakceptowana przez autora 23.12.2026. Dotyczy systemu "5-1 Pełny" (9.9). Libero nie należy do szóstki. W konfiguracji wskazujemy libero i dwóch zawodników, których zmienia (zwykle środkowych). Muszą stać naprzeciwko siebie: P1 i P4, P2 i P5 albo P3 i P6. Dzięki temu dokładnie jeden z nich jest zawsze w drugiej linii.
 
@@ -626,7 +628,7 @@ P2, P3 lub P4| Ten zawodnik
 
 To wyliczenie, a nie system zmian: w trakcie seta użytkownik niczego nie klika. Zdarzenie zawodnika, którego według wyliczenia nie było na boisku, zapisuje się normalnie, z ostrzeżeniem.
 
-9.8. Wynik seta
+### 9.8. Wynik seta
 
 - Wynik automatyczny: suma punktów ze zdarzeń (3.3, 3.4).
 - Korekty ręczne: +1 lub −1 dla wybranej drużyny. Każda jest osobnym wpisem, a edycja i usuwanie zdarzeń ich nie zmienia.
@@ -644,7 +646,7 @@ Zakończenie meczu (zatwierdzone przez autora 27.12.2026):
 - mecz jest w toku, dopóki nie zakończy się go przyciskiem, więc przerwa między setami niczego nie zmienia; mecze sprzed wersji 14 zapisu są w toku;
 - lista meczów nie oznacza zakończonych, bo wymagałoby to zmiany w bazie.
 
-9.9. System gry
+### 9.9. System gry
 
 Zatwierdzone przez autora 25.12.2026. Aplikacja zna dwa systemy. W obu numer rotacji to strefa rozgrywającego, a rotacje, punkty i statystyki liczą się tak samo.
 
@@ -667,7 +669,7 @@ Wybór systemu:
 
 Inne systemy, np. 4-2, dodamy tylko na osobną decyzję.
 
-9.10. Role w secie
+### 9.10. Role w secie
 
 Zatwierdzone przez autora 25.12.2026. Role: Rozgrywający, Atakujący, Przyjmujący, Środkowy, Libero.
 
@@ -687,7 +689,7 @@ Przyjmujący| pozostałe dwie osoby
 - zmiana ról nie trafia do cofania i nie zmienia wyniku, historii ani rotacji;
 - bez ustawienia w strefach role można wybrać tylko ręcznie.
 
-9.11. Zmiany zawodników
+### 9.11. Zmiany zawodników
 
 Zatwierdzone przez autora 25.12.2026. Zmiana to wpis w historii: kto schodzi, kto wchodzi i w jakiej roli. Działa od swojego miejsca w historii.
 
@@ -710,7 +712,7 @@ Zatwierdzone przez autora 25.12.2026. Zmiana to wpis w historii: kto schodzi, kt
 - przepisowych limitów zmian nie sprawdzamy;
 - bez ustawienia w strefach nie ma zmian, ale rejestrowanie działa.
 
-10. Dane i model przechowywania
+## 10. Dane i model przechowywania
 
 Dane powinny być przechowywane w uporządkowanej strukturze, umożliwiającej późniejsze filtrowanie, agregowanie i analizowanie statystyk.
 
@@ -733,7 +735,7 @@ Istotne jest zachowanie relacji pomiędzy drużyną, meczem, setem, zawodnikami,
 
 Aplikacja pracuje na jednym bieżącym meczu z dowolną liczbą setów. Po zalogowaniu baza przechowuje wiele meczów (10.4), a bieżący wybiera się z listy (10.5).
 
-10.1. Model danych
+### 10.1. Model danych
 
 Typy są w "src/types.ts".
 
@@ -760,7 +762,7 @@ Rodzaje wpisów w historii:
 - korekta wyniku: drużyna, +1 lub −1;
 - zmiana zawodnika: kto schodzi, kto wchodzi, rola wchodzącego (9.11).
 
-10.2. Jedno źródło prawdy
+### 10.2. Jedno źródło prawdy
 
 Zapisujemy tylko dane wprowadzone przez użytkownika. Resztę wyliczamy od początku seta po każdej zmianie, więc historia, rotacja, wynik i ustawienie nie mogą sobie przeczyć.
 
@@ -770,7 +772,7 @@ Dla każdego zdarzenia aplikacja wylicza: set, numer akcji, rotację, drużynę 
 
 Zmiany zawodników są osobnym rodzajem wpisu w historii, a istniejących wpisów nie zmieniają (9.11).
 
-10.3. Zasady modelu danych
+### 10.3. Zasady modelu danych
 
 Założenia zatwierdzone przez autora 24.12.2026 po audycie. Elementy modelu opisuje punkt 10.1.
 
@@ -790,7 +792,7 @@ Migracja dotychczasowego meczu: kopia oryginału zostaje w przeglądarce, a wyni
 
 Zasady dla Supabase (role, dostęp, tabele, konflikty wersji i kopia zapasowa) są w "docs/BAZA.md". Jedna osoba edytuje mecz, pozostali mają podgląd, a ulubione zdarzenia są wspólne.
 
-10.4. Logowanie i praca z bazą
+### 10.4. Logowanie i praca z bazą
 
 Zatwierdzone przez autora 25.12.2026 i wdrożone w etapach 9A–10C, z zasadą dla publicznego adresu z etapu 11. Tu jest działanie widoczne dla użytkownika, a szczegóły opisuje "docs/BAZA.md".
 
@@ -824,7 +826,7 @@ Mecz usunięto z bazy| zapisać go ponownie albo pobrać do pliku; sam do bazy n
 
 Decyzję można odłożyć i wrócić do menu. Aplikacja nigdy nie scala ani nie nadpisuje wersji sama.
 
-10.5. Przegląd meczów
+### 10.5. Przegląd meczów
 
 Zatwierdzone przez autora 25.12.2026 (etap 10D). Lista jest dostępna tylko po zalogowaniu.
 
@@ -837,7 +839,7 @@ Zatwierdzone przez autora 25.12.2026 (etap 10D). Lista jest dostępna tylko po z
 - usuwa tylko admin, po potwierdzeniu i z możliwością zapisu do pliku; usuniętego meczu nie da się przywrócić;
 - bez internetu widać tylko mecze zapisane w tej przeglądarce i nie da się ich usuwać.
 
-10.6. Kopia zapasowa
+### 10.6. Kopia zapasowa
 
 Zatwierdzona przez autora 25.12.2026 (etap 10E). Zabezpieczenie na wyjątkowe sytuacje: pomyłkowe usunięcie meczu, kłopot z projektem Supabase albo zmiana dostawcy bazy. Zasady odtwarzania są w "docs/BAZA.md", punkt 5:
 
@@ -848,7 +850,7 @@ Zatwierdzona przez autora 25.12.2026 (etap 10E). Zabezpieczenie na wyjątkowe sy
 - plik z uszkodzonym meczem jest odrzucany w całości;
 - gdy w przeglądarce są drużyny, których nie ma w bazie, ten sam ekran proponuje je przenieść (etap 10F); po przeniesieniu propozycja znika.
 
-10.7. Udostępnianie do oglądania
+### 10.7. Udostępnianie do oglądania
 
 Zatwierdzone przez autora 25.12.2026 i wdrożone (etapy 11A i 11B). Zasady dostępu i publikację opisuje "docs/BAZA.md", punkt 1.
 
@@ -880,11 +882,11 @@ Układ filmu i listy akcji u oglądających:
 - Na laptopie film zajmuje jak najwięcej miejsca: listy meczów nie ma (wraca się przyciskiem „Mecze”), a wąska lista akcji jest obok filmu i przewija się osobno. Film rośnie razem z oknem, ale zawsze mieści się w nim w całości.
 - Filtr „Wyróżnione” działa na telefonie i laptopie i łączy się z wyborem seta i zawodnika. Pokazuje akcje oznaczone gwiazdką przy rejestrowaniu.
 
-11. Przyszłe kierunki rozwoju
+## 11. Przyszłe kierunki rozwoju
 
 Część tych funkcji jest już wdrożona: moduł analityczny (11.1) i nagrania z YouTube (11.4). Pozostałe to pomysły na kolejne etapy, a nie wymagania do natychmiastowej implementacji.
 
-11.1. Moduł analityczny
+### 11.1. Moduł analityczny
 
 Statystyki podstawowe, czyli szybki podgląd bieżącego meczu (zatwierdzone przez autora 24.12.2026, do 26.12.2026 pod nazwą "Statystyki meczu"):
 
@@ -1000,24 +1002,24 @@ Jeden mecz i jego sety (zasady i projekt zaakceptowane przez autora 26.12.2026: 
 - w "Podsumowaniu" drużyny tabela ma dodatkowo side-out i własną zagrywkę;
 - zawodnik zostaje wybrany także w secie, w którym nie grał; ekran wtedy o tym mówi.
 
-Czego nie da się policzyć, opisuje docs/STAN.md ("Ograniczenia statystyk").
+Czego nie da się policzyć, opisuje docs/OGRANICZENIA.md ("Ograniczenia statystyk").
 
 Dalszy rozwój:
 
 - strefy bloku na zasadach podobnych do strefy ataku.
 
-11.2. Zarządzanie meczami
+### 11.2. Zarządzanie meczami
 
 Wdrożone: tworzenie meczów ze składem (4.4), sety i wyniki (9), zapis i lista meczów (10.4, 10.5).
 
-11.3. Integracja z danymi zewnętrznymi
+### 11.3. Integracja z danymi zewnętrznymi
 
 Pomysły, jeszcze niewdrożone:
 
 - eksport danych do Google Sheets;
 - automatyczne przygotowywanie zestawień dla drużyny.
 
-11.4. Obsługa nagrań
+### 11.4. Obsługa nagrań
 
 Zasady zaakceptowane przez autora 23.12.2026. Nagranie jest dodatkiem: wszystkie funkcje statystyczne działają bez niego.
 
@@ -1063,14 +1065,14 @@ Przenoszenie meczu między komputerami:
 - wczytanie pliku zastępuje bieżący mecz, więc aplikacja pyta o zgodę i zachowuje kopię zastąpionego meczu, do której można wrócić (4.4);
 - po zalogowaniu mecz przenosi baza (10.4), a plik jest kopią zapasową; bez logowania plik pozostaje jedynym sposobem.
 
-11.5. Rozbudowa aplikacji
+### 11.5. Rozbudowa aplikacji
 
 - dodatkowe zakładki i moduły;
 - wygodniejsze zarządzanie zawodnikami;
 - bardziej zaawansowane narzędzia do analizy nagrań;
 - dalsza automatyzacja rejestrowania zdarzeń.
 
-12. Zasady projektowe
+## 12. Zasady projektowe
 
 Podczas rozwoju VBStat należy przestrzegać następujących zasad:
 
@@ -1084,7 +1086,7 @@ Podczas rozwoju VBStat należy przestrzegać następujących zasad:
 
 ---
 
-13. Podział na stan obecny i przyszłość
+## 13. Podział na stan obecny i przyszłość
 
 Dokument opisuje docelową koncepcję aplikacji, a nie listę funkcji już zaimplementowanych.
 
