@@ -764,19 +764,9 @@ Dla każdego zdarzenia aplikacja wylicza: set, numer akcji, rotację, drużynę 
 
 Zmiany zawodników są osobnym rodzajem wpisu w historii, a istniejących wpisów nie zmieniają (9.11).
 
-10.3. Plan modelu danych
+10.3. Zasady modelu danych
 
-Założenia zatwierdzone przez autora 24.12.2026 po audycie. Wdrożone są stałe ID, wersja reguł oraz zapis drużyn, zawodników, składu i danych meczu (10.1). Zapis w bazie opisuje punkt 10.4, a pozostałe etapy "docs/ZADANIA.md".
-
-Element| Co zawiera
-Drużyna| stałe ID, nazwa, oznaczenie archiwizacji
-Zawodnik| stałe ID, nazwa wyświetlana, oznaczenie archiwizacji
-Przynależność| zawodnik, drużyna, numer na koszulce, data początku, opcjonalna data końca
-Mecz| stałe ID, drużyna, data, opcjonalny przeciwnik, wersja reguł, skład meczowy, sety
-Skład meczowy| zawodnik oraz jego nazwa i numer na koszulce z chwili meczu
-Set, wpis historii, nagranie| to co w 10.1, ze stałym ID unikalnym między meczami i komputerami
-
-Zasady:
+Założenia zatwierdzone przez autora 24.12.2026 po audycie. Elementy modelu opisuje punkt 10.1.
 
 - przy nowym meczu nasza drużyna i data są obowiązkowe, a przeciwnik opcjonalny;
 - mecz zapisany przed tą zmianą może nie mieć daty; aplikacja prosi o jej uzupełnienie, ale nie blokuje pracy;
@@ -792,7 +782,7 @@ Zasady:
 
 Migracja dotychczasowego meczu: kopia oryginału zostaje w przeglądarce, a wynik, rotacje, akcje, korekty, nagrania i cofanie muszą być takie same jak przed zmianą. Czternastu zawodników z listy w kodzie dostaje te same stałe ID na każdym komputerze.
 
-Zasady dla Supabase autor zatwierdził 24.12.2026, a dostęp zmienił 25.12.2026. Są w "docs/BAZA.md": role, dostęp, tabele, konflikty wersji, przeniesienie danych i kopia zapasowa. Jedna osoba edytuje mecz, pozostali mają podgląd, a ulubione zdarzenia są wspólne.
+Zasady dla Supabase (role, dostęp, tabele, konflikty wersji i kopia zapasowa) są w "docs/BAZA.md". Jedna osoba edytuje mecz, pozostali mają podgląd, a ulubione zdarzenia są wspólne.
 
 10.4. Logowanie i praca z bazą
 
@@ -872,14 +862,21 @@ Strona dla oglądających, pod adresem z linku:
 - na laptopie lista jest obok statystyk i od razu otwiera się najnowszy mecz;
 - "Wstecz" w przeglądarce wraca do listy, a odświeżenie zostawia otwarty mecz i pokazuje poprawki;
 - ukryty zawodnik jest na końcu listy, bez numeru;
-- gdy admin włączy nagrania przy linku drużyny, a mecz ma film z YouTube, dochodzi widok "Film i akcje": kliknięcie akcji włącza film 5 sekund przed zapisanym czasem, a akcje można ograniczyć do seta, zawodnika i wyróżnionych;
+- gdy admin włączy nagrania przy linku drużyny, a mecz ma film z YouTube, dochodzi widok "Film i akcje": kliknięcie akcji włącza film 5 sekund przed zapisanym czasem (lista zostaje w tym samym miejscu), a akcje można ograniczyć do seta, zawodnika i wyróżnionych;
 - akcje bez czasu i z usuniętego nagrania są na liście, ale nie da się ich kliknąć;
 - gdy nie ma czego pokazać, strona mówi dlaczego: nieaktualny link, brak meczów, brak internetu albo chwilowo niedostępna baza;
 - admin otwiera ją przyciskiem "Zobacz jako oglądający" przy linku drużyny.
 
+Układ filmu i listy akcji u oglądających:
+
+- Na telefonie film oraz wybór seta, zawodnika i wyróżnionych akcji zostają u góry, a przewija się lista akcji. Nagłówek z wynikiem i przełącznik „Statystyki / Film i akcje” odjeżdżają.
+- Gdy telefon jest trzymany poziomo, film nie jest przypięty, a kliknięcie akcji przewija stronę do niego.
+- Na laptopie film zajmuje jak najwięcej miejsca: listy meczów nie ma (wraca się przyciskiem „Mecze”), a wąska lista akcji jest obok filmu i przewija się osobno. Film rośnie razem z oknem, ale zawsze mieści się w nim w całości.
+- Filtr „Wyróżnione” działa na telefonie i laptopie i łączy się z wyborem seta i zawodnika. Pokazuje akcje oznaczone gwiazdką przy rejestrowaniu.
+
 11. Przyszłe kierunki rozwoju
 
-Poniższe funkcje są pomysłami na kolejne etapy projektu, a nie wymaganiami do natychmiastowej implementacji. Wyjątkiem jest obsługa nagrań (11.4): YouTube, timestampy oraz eksport i import meczu są już wdrożone, a lokalne pliki MP4 odłożono na później.
+Część tych funkcji jest już wdrożona: moduł analityczny (11.1) i nagrania z YouTube (11.4). Pozostałe to pomysły na kolejne etapy, a nie wymagania do natychmiastowej implementacji.
 
 11.1. Moduł analityczny
 
@@ -1005,18 +1002,14 @@ Dalszy rozwój:
 
 11.2. Zarządzanie meczami
 
-- tworzenie i rozpoczynanie meczów;
-- przypisywanie składu do meczu;
-- wynik całego meczu.
-
-Sety, ich konfiguracja i wyniki (9), rozpoczynanie meczu ze składem (4.4) oraz zapis meczów w bazie (10.4) są już wdrożone.
+Wdrożone: tworzenie meczów ze składem (4.4), sety i wyniki (9), zapis i lista meczów (10.4, 10.5).
 
 11.3. Integracja z danymi zewnętrznymi
 
-- możliwość przechowywania danych w Google Drive lub innym rozwiązaniu chmurowym;
+Pomysły, jeszcze niewdrożone:
+
 - eksport danych do Google Sheets;
-- automatyczne przygotowywanie zestawień dla drużyny;
-- możliwość przenoszenia aplikacji i danych na inny komputer (dane meczu można już przenieść w pliku, 11.4).
+- automatyczne przygotowywanie zestawień dla drużyny.
 
 11.4. Obsługa nagrań
 
