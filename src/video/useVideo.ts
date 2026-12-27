@@ -2,7 +2,7 @@
 // jego czas i jak przejść do zapisanego momentu. Aktywne nagranie i pozycja
 // filmu dotyczą tylko tej karty przeglądarki, więc nie trafiają do zapisu meczu.
 import { useRef, useState } from 'react';
-import { createVideoMark, lastUsedRecordingId } from '../domain/recordings';
+import { createVideoMark, lastUsedRecordingId, withLead } from '../domain/recordings';
 import type { MatchSet, Recording, VideoMark } from '../types';
 import { initialVideoState } from './videoController';
 import type { VideoController, VideoState } from './videoController';
@@ -56,11 +56,12 @@ export function useVideo(sets: MatchSet[], currentSet: MatchSet) {
       return time !== null && duration !== null ? { time, duration } : null;
     },
 
-    // Pokazuje zapisany moment, w razie potrzeby zmieniając nagranie.
+    // Pokazuje film tuż przed zapisanym momentem, w razie potrzeby zmieniając nagranie.
     showMoment({ recordingId, seconds }: VideoMark) {
-      positions.current.set(recordingId, seconds);
+      const start = withLead(seconds);
+      positions.current.set(recordingId, start);
       if (attached.current?.recordingId === recordingId) {
-        attached.current.controller.showAt(seconds);
+        attached.current.controller.showAt(start);
       } else {
         choose(recordingId);
       }

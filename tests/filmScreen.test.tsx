@@ -43,7 +43,7 @@ describe('ekran statystyk bieżącego meczu', () => {
     click('Film i akcje');
     const player = await playerReady();
     click(/01:01/);
-    expect(player.time).toBe(59);
+    expect(player.time).toBe(56);
     expect(screen.getByRole('region', { name: 'Przebieg seta' })).toBeTruthy();
     click('Menu');
     expect(player.isDestroyed).toBe(true);

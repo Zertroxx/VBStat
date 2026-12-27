@@ -873,7 +873,7 @@ Strona dla oglądających, pod adresem z linku:
 - na laptopie lista jest obok statystyk i od razu otwiera się najnowszy mecz;
 - "Wstecz" w przeglądarce wraca do listy, a odświeżenie zostawia otwarty mecz i pokazuje poprawki;
 - ukryty zawodnik jest na końcu listy, bez numeru;
-- gdy admin włączy nagrania przy linku drużyny, a mecz ma film z YouTube, dochodzi widok "Film i akcje": kliknięcie akcji włącza film 2 sekundy przed zapisanym czasem, a akcje można ograniczyć do seta, zawodnika i wyróżnionych;
+- gdy admin włączy nagrania przy linku drużyny, a mecz ma film z YouTube, dochodzi widok "Film i akcje": kliknięcie akcji włącza film 5 sekund przed zapisanym czasem, a akcje można ograniczyć do seta, zawodnika i wyróżnionych;
 - akcje bez czasu i z usuniętego nagrania są na liście, ale nie da się ich kliknąć;
 - gdy nie ma czego pokazać, strona mówi dlaczego: nieaktualny link, brak meczów, brak internetu albo chwilowo niedostępna baza;
 - admin otwiera ją przyciskiem "Zobacz jako oglądający" przy linku drużyny.
@@ -956,7 +956,7 @@ Strefa ataku. Miejsce w ustawieniu mówi tylko, czy zawodnik jest z przodu, czy 
 - wyjątek: gdy przyjmujemy, a atakujący stoi w strefie 4 (rozgrywający w strefie 1), atakujący atakuje z 4, a przyjmujący z przodu z 2, przez całą akcję i w każdej akcji aż do przejścia; przy naszej zagrywce atakujący atakuje z 2;
 - wyjątek można wyłączyć wyborem "Atakujący przy przyjęciu w P1": "zostaje na lewej" (domyślnie) albo "przebiega na prawą"; wybiera się go tak jak system gry (9.9): w meczu, z możliwością zmiany w secie, a nie przy każdej akcji;
 - "Przepisz z poprzedniego seta" przenosi też ten wybór, a jego zmiana przelicza wszystkie strefy automatyczne;
-- strefę pojedynczego ataku można zmienić ręcznie małym przyciskiem obok rodzaju ataku; zwykły atak nie wymaga kliknięcia, a ręczna zmiana nie zależy od późniejszych przeliczeń;
+- strefę pojedynczego ataku można zmienić ręcznie małym przyciskiem obok napisu "Rodzaj ataku"; zwykły atak nie wymaga kliknięcia, a ręczna zmiana nie zależy od późniejszych przeliczeń;
 - wybór strefy podpowiedzianej przywraca automatyczną; zmiana zawodnika przed zapisaniem kasuje ręczny wybór;
 - libero, środkowy z tyłu, rozgrywający z tyłu oraz atak bez ustawienia lub roli mają strefę "Nieznana"; ich liczba stoi obok boiska;
 - heatmapa pokazuje punkty, stracone, próby, skuteczność albo efektywność w strefach, z filtrem zawodnika, rotacji i ataku po przyjęciu (kliknięcie wiersza tabeli); na początek tylko atak.
@@ -1042,7 +1042,7 @@ Timestampy:
 - bez nagrania zdarzenie zapisuje się normalnie, a w historii zamiast czasu jest "–";
 - edycja zdarzenia nie zmienia jego timestampu; zmiana wymaga osobnej, świadomej operacji;
 - w formularzu edycji można ustawić czas z filmu albo go usunąć; zmiana zapisuje się razem z edycją i można ją cofnąć;
-- kliknięcie timestampu przenosi dokładnie do zapisanego momentu i zatrzymuje film;
+- kliknięcie timestampu przenosi 5 sekund przed zapisany moment i zatrzymuje film; zapisany czas się nie zmienia (ustalone 27.12.2026, wcześniej dokładnie do zapisanego momentu);
 - rejestracja nie zatrzymuje filmu; jedyny wyjątek to drugi punkt w tej samej akcji (3.3);
 - timestampy działają w setach aktywnych i zakończonych;
 - nagranie, na które nie wskazuje żadne zdarzenie, po usunięciu znika całkowicie;

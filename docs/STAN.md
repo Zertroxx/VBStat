@@ -211,7 +211,7 @@ Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na
 - Skróty filmu: spacja, strzałka w lewo i w prawo (5 s), przecinek i kropka (1 s) (6).
 - Zmiana lub usunięcie czasu w formularzu edycji zdarzenia, zapisywane razem z edycją i cofane jednym krokiem (11.4).
 - Użycie nagrania z najbliższego wcześniejszego seta bez wklejania linku. Nowy set dostaje własne nagranie (11.4).
-- Timestampy (11.4): czas zapisuje się sam przy rejestracji, a kliknięcie go w historii pokazuje dany moment i zatrzymuje film. Działa też w zakończonym secie.
+- Timestampy (11.4): czas zapisuje się sam przy rejestracji, a kliknięcie go w historii przenosi 5 sekund przed ten moment i zatrzymuje film. Działa też w zakończonym secie.
 - Historia przewija się osobno, żeby film był blisko, a najnowsze wpisy są na górze (5).
 - Sekcja nagrań seta jest zwijana.
 - Eksport meczu do pliku i import na innym komputerze (11.4). Import sprawdza plik, pyta o zgodę i zachowuje kopię zastąpionego meczu (jedną, klucz `vbstat:previous-match`). Uszkodzony plik lub brak miejsca na kopię niczego nie zmienia.
@@ -319,7 +319,7 @@ Czego nie da się policzyć z zapisywanych danych (26.12.2026). Na razie niczego
 - Nagrania należą do seta, a zasady odtwarzacza i timestampów opisuje koncepcja (11.4).
 - Operacje na nagraniach nie trafiają do cofania i działają też w zakończonym secie. Nagranie, na które nie wskazuje żadne zdarzenie, po usunięciu znika całkowicie.
 - VBStat to aplikacja webowa, używana przede wszystkim na laptopie, a na telefonie do oglądania (1).
-- Kliknięcie czasu w aplikacji zatrzymuje film dokładnie na nim (11.4), a u oglądających włącza film 2 sekundy wcześniej (10.7).
+- Kliknięcie czasu przenosi 5 sekund wcześniej: w aplikacji zatrzymuje tam film (11.4), a u oglądających go włącza (10.7). Wartość jest jedna: `LEAD_SECONDS` w `domain/recordings.ts`.
 - "Atak sytuacyjny" zostaje jako rodzaj ataku obok "Atak po wystawie" (3.2).
 - Edycja lub usunięcie zdarzenia przelicza automatyczne rotacje kolejnych zdarzeń aż do najbliższej korekty ręcznej (9.5).
 - Korekta ręczna tworzy checkpoint z rotacją i ostatnim znanym zagrywającym; zmiany przed nim nie wpływają na rotacje za nim (9.5).

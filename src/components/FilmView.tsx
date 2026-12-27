@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useRef, useState } from 'react';
 import { actionTypes } from '../data/mockData';
 import { filmSets, inScope, matchesFilter, specialFilters } from '../domain/filmFilter';
+import { withLead } from '../domain/recordings';
 import type { SettingFilter } from '../domain/settingSpread';
 import type { ReceptionFilter } from '../domain/receptions';
 import type { ActionFilter, FilmFilter, FilmSet, PersonFilter } from '../domain/filmFilter';
@@ -14,9 +15,6 @@ import type { VideoController } from '../video/videoController';
 import SetChart from './SetChart';
 import YouTubePlayer from './YouTubePlayer';
 import '../styles/film.css';
-
-// Film rusza trochę wcześniej, żeby było widać, skąd wzięło się zagranie.
-export const LEAD_SECONDS = 2;
 
 const OURS = 'Tylko nasze akcje';
 
@@ -228,7 +226,7 @@ function FilmView({ matches, hiddenPlayers, start }: FilmViewProps) {
     }
     const film = {
       videoId: recording.source.videoId,
-      seconds: Math.max(event.video.seconds - LEAD_SECONDS, 0),
+      seconds: withLead(event.video.seconds),
     };
     setPlayedId(event.id);
     setPointedId(null);

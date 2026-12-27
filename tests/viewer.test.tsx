@@ -368,13 +368,13 @@ describe('film i akcje', () => {
     const player = await playerReady();
     expect(player.options.videoId).toBe('aaaaaaaaaaa');
     fireEvent.click(button(/01:01/));
-    expect([player.time, player.playerState]).toEqual([59, 1]);
+    expect([player.time, player.playerState]).toEqual([56, 1]);
     expect(button(/01:01/).getAttribute('aria-current')).toBe('true');
 
     fireEvent.click(button(/00:30/));
     const next = await playerReady();
     expect(next.options.videoId).toBe('bbbbbbbbbbb');
-    expect([next.time, next.playerState]).toEqual([28.5, 1]);
+    expect([next.time, next.playerState]).toEqual([25.5, 1]);
     expect(FakePlayer.all.filter(({ isDestroyed }) => !isDestroyed)).toHaveLength(1);
   });
 
@@ -387,7 +387,7 @@ describe('film i akcje', () => {
     player.time = 0;
     player.autoplayBlocked = false;
     act(() => player.playVideo());
-    expect(player.time).toBe(59);
+    expect(player.time).toBe(56);
   });
 
   it('akcji bez czasu nie da się kliknąć, a filtry się łączą', async () => {
@@ -456,13 +456,13 @@ describe('film i akcje', () => {
     const player = await playerReady();
     expect((button('Poprzednia akcja') as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(button('Następna akcja'));
-    expect(player.time).toBe(59);
+    expect(player.time).toBe(56);
     expect(screen.getByText('1 z 2')).toBeTruthy();
     fireEvent.click(button('Następna akcja'));
-    expect((await playerReady()).time).toBe(28.5);
+    expect((await playerReady()).time).toBe(25.5);
     expect((button('Następna akcja') as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(button('Poprzednia akcja'));
-    expect((await playerReady()).time).toBe(59);
+    expect((await playerReady()).time).toBe(56);
   });
 
   it('kropka na wykresie tylko podświetla akcję, a film gra dalej', async () => {
