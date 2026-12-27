@@ -258,7 +258,7 @@ describe('nagrania i timestampy w aplikacji', () => {
     expect(events(saved().sets[0])[0].video?.recordingId).toBe(recording.id);
   });
 
-  it('kliknięcie czasu skacze do momentu i nie czyści formularza', async () => {
+  it('kliknięcie czasu skacze 5 s przed moment i nie czyści formularza', async () => {
     renderMatch();
     configure();
     addRecording(LINK_1);
@@ -268,9 +268,21 @@ describe('nagrania i timestampy w aplikacji', () => {
     click(/Tomek K\./);
     click('Atak');
     click(/Pokaż moment 01:06/);
-    expect([player.time, player.playerState]).toEqual([66.3, 2]);
+    expect([player.time, player.playerState]).toEqual([61.3, 2]);
     expect(screen.getByRole('button', { name: 'Atak' }).className).toContain('selected');
     expect(screen.getByRole('button', { name: 'Odtwórz' })).toBeTruthy();
+  });
+
+  it('czas z pierwszych sekund filmu przenosi na jego początek i sam się nie zmienia', async () => {
+    renderMatch();
+    configure();
+    addRecording(LINK_1);
+    const player = await playAt(3);
+    register(/Marek S\./, 'Zagrywka', 'As');
+    player.time = 300;
+    click(/Pokaż moment 00:03/);
+    expect([player.time, player.playerState]).toEqual([0, 2]);
+    expect(marks()).toEqual([3]);
   });
 
   it('edycja zdarzeń nie zmienia timestampów', async () => {
@@ -317,7 +329,7 @@ describe('nagrania i timestampy w aplikacji', () => {
     click(/Pokaż moment 01:40 w nagraniu Część 1/);
     const again = await playerReady();
     expect(again.options.videoId).toBe('WH3BUlqTc-4');
-    expect([again.time, again.playerState]).toEqual([100, 2]);
+    expect([again.time, again.playerState]).toEqual([95, 2]);
 
     // Powrót do drugiego: film stoi tam, gdzie był.
     click('2. Część 2');
@@ -367,7 +379,7 @@ describe('nagrania i timestampy w aplikacji', () => {
     player.time = 90;
     finish();
     click(/Pokaż moment 00:30/);
-    expect([player.time, player.playerState]).toEqual([30, 2]);
+    expect([player.time, player.playerState]).toEqual([25, 2]);
     addRecording(LINK_2);
     expect(saved().sets[0].recordings).toHaveLength(2);
 

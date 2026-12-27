@@ -1,4 +1,5 @@
 import type { Recording, VideoMark } from '../types';
+import { LEAD_SECONDS } from '../domain/recordings';
 import { formatTime } from '../utils/eventDisplay';
 
 interface EventTimeProps {
@@ -7,7 +8,7 @@ interface EventTimeProps {
   onShowMoment: (video: VideoMark) => void;
 }
 
-// Czas zdarzenia. Kliknięcie pokazuje ten moment w nagraniu, o ile nagranie
+// Czas zdarzenia. Kliknięcie pokazuje nagranie tuż przed tym momentem, o ile nagranie
 // nie zostało usunięte.
 function EventTime({ video, recordings, onShowMoment }: EventTimeProps) {
   if (!video) {
@@ -40,7 +41,7 @@ function EventTime({ video, recordings, onShowMoment }: EventTimeProps) {
     <button
       className="event-time event-time-link"
       onClick={() => onShowMoment(video)}
-      title={`Pokaż w nagraniu „${recording.name}”`}
+      title={`Pokaż w nagraniu „${recording.name}”, ${LEAD_SECONDS} s wcześniej`}
       aria-label={`Pokaż moment ${time} w nagraniu ${recording.name}`}
     >
       {time}

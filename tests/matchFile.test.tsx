@@ -176,7 +176,7 @@ describe('eksport i import w aplikacji', () => {
     const player = await playerReady();
     expect(player.options.videoId).toBe('WH3BUlqTc-4');
     click('Pokaż moment 01:06 w nagraniu Cały mecz');
-    expect([player.time, player.playerState]).toEqual([66.3, 2]);
+    expect([player.time, player.playerState]).toEqual([61.3, 2]);
     click('Otwórz ponownie');
     expect(screen.getByRole('button', { name: 'Zarejestruj akcję' })).toBeTruthy();
   });

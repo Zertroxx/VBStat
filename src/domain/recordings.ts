@@ -106,3 +106,9 @@ export function createVideoMark(recordingId: string, seconds: number | null): Vi
   }
   return { recordingId, seconds: Math.round(seconds * 10) / 10 };
 }
+
+// Kliknięcie czasu pokazuje film trochę wcześniej, żeby było widać, skąd wzięło się
+// zagranie. Tak samo przy rejestrowaniu i u oglądających. Zapisany czas się nie zmienia.
+export const LEAD_SECONDS = 5;
+
+export const withLead = (seconds: number) => Math.max(seconds - LEAD_SECONDS, 0);
