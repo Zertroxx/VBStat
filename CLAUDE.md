@@ -38,7 +38,8 @@
 - Po zmianie strony oglądającego przypomnij o aktualizacji instrukcji dla oglądających.
 
 ## Czytaj tylko, gdy realizacja tego wymaga
-- `docs/STAN.md`: struktura kodu, co działa, ograniczenia
-- `docs/KONCEPCJA.md`: zasady, definicje, wzory
-- `docs/ZADANIA.md`: etapy, rzeczy odłożone i porzucone
+- `docs/STAN.md`: struktura kodu, co działa
+- `docs/OGRANICZENIA.md`: czego aplikacja nie robi
+- `docs/KONCEPCJA.md`: zasady, definicje, wzory (czytaj tylko potrzebny punkt)
+- `docs/ZADANIA.md`: etapy, rzeczy odłożone i porzucone (gotowe: `docs/GOTOWE.md`)
 - `docs/BAZA.md`: baza, dostęp, publikacja
