@@ -368,10 +368,11 @@ export const sections: Section[] = [
     ],
     rules: [
       { name: 'Punkty', text: 'bloki, które od razu dały punkt' },
-      { name: 'Wybloki', text: 'piłka spowolniona lub podbita, gramy dalej' },
+      { name: 'Wybloki', text: 'blok dotknął piłki i gra trwa po naszej stronie' },
+      { name: 'Bez efektu', text: 'blok dotknął piłki, ale gra trwa po stronie przeciwnika' },
       {
         name: 'Bez procentów',
-        text: '„Bez efektu” nie odróżnia bloku ominiętego od autu po bloku, więc skuteczności bloku nie da się policzyć',
+        text: 'nie zapisujemy bloków ominiętych ani autów po bloku, więc skuteczności bloku nie da się policzyć',
       },
     ],
   },

@@ -76,12 +76,16 @@ Inne: Błąd rotacji| Drużyna
 
 3.1.1. Definicje wyników
 
+Zatwierdzone przez autora 27.12.2026.
+
 Atak:
 
 - Punkt — atak bezpośrednio kończy wymianę punktem dla nas, także po odbiciu piłki od bloku lub obrońcy.
 - Nieskończony — piłka pozostała w grze i wymiana trwa: przeciwnik ją obronił albo odbiła się od jego bloku i ją podbiliśmy (Asekuracja, 3.2.2).
 - Zablokowany — przeciwnik zdobył punkt blokiem.
-- Błąd — atak w aut, w siatkę lub z naruszeniem przepisów; punkt dla przeciwnika.
+- Błąd — atak w aut, w siatkę lub z naruszeniem przepisów, także dotknięcie siatki przy własnym ataku; punkt dla przeciwnika.
+
+Łatwej piłki oddanej przeciwnikowi nie zapisujemy, gdy gra trwa. Gdy od razu da punkt, zapisujemy "Atak: Punkt", a gdy wyjdzie w aut, "Inne: Przebicie w aut". Kiwka i plas to zawsze atak.
 
 Zagrywka:
 
@@ -94,46 +98,48 @@ Przyjęcie:
 - Perfekcyjne — piłka dokładnie do rozgrywającego, dostępne są wszystkie warianty ataku.
 - Pozytywne — piłka niedokładna, ale rozgrywający nadal ma do wyboru więcej niż jeden wariant ataku.
 - Negatywne — piłka pozostaje w grze, ale wymusza jeden przewidywalny atak lub oddanie jej przeciwnikowi.
-- Błąd — piłka nie została utrzymana w grze; punkt dla przeciwnika.
+- Błąd — piłka nie została utrzymana w grze, a koledzy nie mieli realnej szansy jej uratować; punkt dla przeciwnika. Także as przeciwnika bez dotknięcia piłki, gdy wiadomo, czyja była. Gdy nie wiadomo, zapisujemy "Punkt przeciwnika".
+
+Jeśli po niedokładnym przyjęciu lub obronie piłka była do zagrania, pierwszy zawodnik dostaje zwykły wynik, a błąd ten, kto ją zepsuł.
 
 Blok:
 
 - Punkt — blok bezpośrednio kończy wymianę punktem dla nas.
-- Wyblok — blok spowolnił lub podbił piłkę i nasza drużyna może grać dalej.
-- Bez efektu — blok nie pomógł drużynie, np. atak go ominął albo piłka wyszła po nim w aut.
+- Wyblok — blok dotknął piłki i gra trwa po naszej stronie siatki.
+- Bez efektu — blok dotknął piłki, ale gra trwa po stronie przeciwnika.
 
-Nie ma osobnego wyniku "Aut po bloku" (decyzja autora, 24.12.2026). Gdy przeciwnik zdobywa punkt po autowym odbiciu od naszego bloku, zapisujemy Blok: Bez efektu, a potem "Punkt przeciwnika". Dlatego z tych danych nie da się dokładnie wyliczyć skuteczności bloku.
+Bloku ominiętego nie zapisujemy. Nie ma osobnego wyniku "Aut po bloku" (decyzja autora, 24.12.2026): gdy przeciwnik zdobywa punkt po autowym odbiciu od naszego bloku, zapisujemy tylko "Punkt przeciwnika" (decyzja autora, 27.12.2026). Dlatego z tych danych nie da się wyliczyć skuteczności bloku. W meczach zapisanych wcześniej "Bez efektu" może oznaczać także blok ominięty albo aut po bloku.
 
 Obrona:
 
 - Obrona po ataku — piłka po ataku przeciwnika została podbita i gramy dalej.
 - Asekuracja — podbicie piłki po odbiciu naszego ataku od bloku przeciwnika. Zapisujemy ją tylko wtedy, gdy po ataku "Nieskończonym" piłka została w grze po naszej stronie.
 - Freeball — przyjęcie łatwej piłki przebitej przez przeciwnika bez właściwego ataku.
-- Błąd — zawodnik miał realną szansę obronić piłkę po ataku lub freeballa, ale nie utrzymał jej w grze; punkt dla przeciwnika.
+- Błąd — zawodnik miał realną szansę obronić piłkę po ataku lub freeballa, ale nie utrzymał jej w grze; punkt dla przeciwnika. Dotyczy też piłki odbitej tak, że koledzy nie mieli realnej szansy jej uratować.
 
 Rozegranie:
 
 - Pozytywne — wystawa pozwala atakującemu wykonać normalny atak.
-- Negatywne — wystawa jest niedokładna i utrudnia lub uniemożliwia atak.
+- Negatywne — wystawiający dostał łatwą piłkę, ale wystawił niedokładnie, co utrudnia lub uniemożliwia atak.
 - Błąd — błąd rozgrywającego kończy wymianę, np. podwójne odbicie; punkt dla przeciwnika. Dotknięcie siatki zapisujemy jako "Inne: Błąd siatki".
-- Wystawa sytuacyjna — wystawa trudnej lub przypadkowej piłki. Nie jest automatycznie rozegraniem negatywnym: może być prawidłowym zagraniem trudnej piłki.
+- Wystawa sytuacyjna — wystawa trudnej lub przypadkowej piłki, nawet gdy wyszła słabo. Decyduje piłka, którą dostał wystawiający, a nie jakość wystawy.
 
 Inne:
 
-- Błąd siatki — niedozwolone dotknięcie siatki.
+- Błąd siatki — niedozwolone dotknięcie siatki poza własnym atakiem, np. przy bloku lub wystawie.
 - Przekroczenie linii — niedozwolone przejście linii, np. środkowej. Przekroczenie linii przy zagrywce lub ataku zapisujemy jako błąd tej zagrywki lub ataku.
 - Przebicie w aut — piłka przebita w aut zagraniem, które nie było atakiem ani zagrywką.
 - Błąd rotacji — nieprawidłowe ustawienie lub kolejność zagrywania. Dotyczy zawsze całej drużyny.
-- Inne — zdarzenie, które nie pasuje do żadnej z pozostałych kategorii.
+- Inne — inny błąd naszej drużyny, po którym punkt zdobywa przeciwnik, np. cztery odbicia, piłka rzucona, czerwona kartka.
 
 3.2. Dodatkowe informacje o ataku
 
 Atak powinien umożliwiać zapisanie dodatkowego kontekstu, w szczególności rodzaju wystawy.
 
-Ustalone rodzaje ataku:
+Ustalone rodzaje ataku (definicje zatwierdzone przez autora 27.12.2026):
 
 - Atak po wystawie — atak po celowej wystawie, niezależnie od tego, kto ją wykonał. To wartość domyślna.
-- Atak sytuacyjny — atak bez przygotowanej wystawy, np. z piłki przechodzącej lub przypadkowo odbitej, albo atak po wystawie sytuacyjnej (3.2.1). Wlicza się do wszystkich statystyk ataku.
+- Atak sytuacyjny — atak bez przygotowanej wystawy, np. z piłki przechodzącej lub przypadkowo odbitej, albo atak po wystawie sytuacyjnej (3.2.1). Wlicza się do wszystkich statystyk ataku. Piłkę przechodzącą i kiwkę rozgrywającego oznaczamy ręcznie, bo aplikacja domyślnie ustawia przy nich "Atak po wystawie".
 
 Jakość sytuacji, z której zawodnik atakował, ma znaczenie dla oceny jego skuteczności, np.:
 

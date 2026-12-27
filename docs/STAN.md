@@ -145,7 +145,7 @@ Dotyczy tylko wersji uruchomionej na własnym komputerze (`npm run dev`).
 - Rozkład wystaw obejmuje tylko wystawy, po których zaraz zapisano nasz atak. W jednym meczu na rotację i sytuację przypada zwykle po kilka wystaw, więc udział w rotacjach nabiera sensu dopiero przy kilku meczach.
 
 Czego nie da się policzyć z zapisywanych danych (26.12.2026). Na razie niczego z tej listy nie dopisujemy do rejestrowania, żeby go nie spowalniać:
-- skuteczność bloku: „Bez efektu” nie odróżnia bloku ominiętego od autu po bloku;
+- skuteczność bloku: bloku ominiętego i autu po bloku nie zapisujemy jako blok;
 - skuteczność obrony: piłek, do których nikt nie miał szans dojść, nie zapisujemy, a „Błąd” nie mówi, czy chodziło o atak, czy freeball;
 - skuteczność asekuracji: nieudana obciąża tylko atakującego;
 - kierunek i miejsce upadku ataku i zagrywki;
@@ -153,14 +153,13 @@ Czego nie da się policzyć z zapisywanych danych (26.12.2026). Na razie niczego
 - strefa obrony: z roli nie da się jej wiarygodnie odgadnąć;
 - dokładne miejsce przyjęcia: znamy tylko strefę, za którą zawodnik odpowiadał, a zamiany miejsc trzeba wskazać ręcznie;
 - rodzaj i strefa zagrywki przeciwnika oraz to, z czego zdobywał punkty;
-- as przeciwnika bez dotknięcia piłki, zapisany jako „Punkt przeciwnika”, nie jest błędem przyjęcia żadnego zawodnika.
+- as przeciwnika bez dotknięcia piłki, gdy nie wiadomo, czyja była: zapisany jako „Punkt przeciwnika”, nie jest błędem przyjęcia żadnego zawodnika.
 
 ## Znane problemy
 - Na telefonie ekran rejestrowania jest za szeroki (historia). Strona dla oglądających jest dostosowana.
 
 ## Do ustalenia przez autora
 1. Przenoszenie akcji przeciąganiem: osobny pomysł, do osobnej decyzji (8.1).
-2. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.
 
 ## Zasady pracy
 - Koncepcja: autor + ChatGPT. Kod: Claude. Decyzje: autor.
