@@ -16,7 +16,7 @@ Jedno zadanie = jeden mały, sprawdzalny kawałek. Statusy: `do zrobienia`, `w t
 4. Odtwarzacz wideo: YouTube, lokalne MP4 i timestampy. Etapy są niżej.
 5. Poprawki historii, w tym przesunięte nagłówki kolumn. Porządki w CSS bez zmian w wyglądzie: **gotowe** (23.12.2026).
 6. Supabase: logowanie, role, drużyny i mecze w bazie, link dla oglądających. Zasady są w `BAZA.md`. **Status:** gotowe (25.12.2026), etapy 9–11.
-7. Analizy i statystyki (etap 12, w toku). Dane w podziale na rotacje i ustawienia są już wyliczane (`src/domain/replay.ts`).
+7. Analizy i statystyki (etap 12). **Status:** gotowe (26.12.2026). Dane w podziale na rotacje i ustawienia są już wyliczane (`src/domain/replay.ts`).
 8. Widok na telefonie. Strona dla oglądających: **gotowe** (25.12.2026, etap 11). Sama aplikacja (rejestrowanie, drużyny) jest na laptopa.
 9. Układ strony: ciaśniejszy, żeby film i rejestracja mieściły się na ekranie Full HD bez przewijania. **Status:** gotowe (24.12.2026). Dalsze prace nad wyglądem na późniejszym etapie, np. mały laptop.
 10. Zmiany po audycie modelu danych, w tym drużyny i zawodnicy. Szczegóły niżej. Po nich Supabase (6) i analizy (7).
@@ -199,7 +199,7 @@ Aplikacja zawsze zapisuje najpierw lokalnie, a wysyłanie do bazy będzie dział
 - **Potem:** próba na całym meczu, uznana przez autora za zaliczoną (25.12.2026).
 
 #### Dalsze etapy
-Plan zaakceptowany przez autora 24.12.2026, a etapy 9 i 11 zmienione 25.12.2026: oglądający korzystają z linku do drużyny zamiast kont. Nie jest zgodą na implementację: każdy etap wymaga osobnego polecenia. Zasady: `BAZA.md`. Etapy 9, 10 i 11 są gotowe, następny jest 12.
+Plan zaakceptowany przez autora 24.12.2026, a etapy 9 i 11 zmienione 25.12.2026: oglądający korzystają z linku do drużyny zamiast kont. Nie jest zgodą na implementację: każdy etap wymaga osobnego polecenia. Zasady: `BAZA.md`. Etapy 9–12 są gotowe.
 
 | Etap | Zakres |
 |---|---|
@@ -260,7 +260,7 @@ Przed wysłaniem linków do prawdziwych drużyn: uprzedzić zawodników, utworzy
 Zasady filmu i listy akcji (11B):
 
 - Na telefonie film oraz wybór seta, zawodnika i wyróżnionych akcji zostają u góry, a przewija się lista akcji. Nagłówek z wynikiem i przełącznik „Statystyki / Film i akcje” odjeżdżają.
-- Kliknięcie akcji włącza film 2 sekundy przed zapisanym czasem, a lista zostaje w tym samym miejscu.
+- Kliknięcie akcji włącza film 5 sekund przed zapisanym czasem, a lista zostaje w tym samym miejscu.
 - Gdy telefon jest trzymany poziomo, film nie jest przypięty, a kliknięcie akcji przewija stronę do niego.
 - Na laptopie film zajmuje jak najwięcej miejsca: listy meczów nie ma (wraca się przyciskiem „Mecze”), a wąska lista akcji jest obok filmu i przewija się osobno. Film rośnie razem z oknem, ale zawsze mieści się w nim w całości.
 - Filtr „Wyróżnione” działa na telefonie i laptopie i łączy się z wyborem seta i zawodnika. Pokazuje akcje oznaczone gwiazdką przy rejestrowaniu.

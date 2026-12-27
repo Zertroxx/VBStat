@@ -1,4 +1,4 @@
-# VBStat: stan projektu (25.12.2026)
+# VBStat: stan projektu (27.12.2026)
 
 Dokument porównuje kod z koncepcją (`docs/KONCEPCJA.md`). Numery w nawiasach to jej punkty.
 
@@ -124,6 +124,13 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `utils/matchText.ts`: opis wersji meczu do porównania.
 - `utils/eventDisplay.ts`: zamiana ID na nazwy i sekund na zapis czasu.
 - `types.ts`: model danych meczu, seta i historii.
+- `components/AdvancedStatsScreen.tsx`, `AdvancedStatsView.tsx`, `StatMatchPicker.tsx`, `SummaryCards.tsx`: ekran statystyk zaawansowanych, wybór meczów i karty podsumowania.
+- `components/AttackMap.tsx`, `ZoneComparison.tsx`, `ReceptionMap.tsx`, `ReceptionComparison.tsx`, `SettingSpread.tsx`: boiska stref ataku i przyjęcia oraz rozkład wystaw.
+- `components/ChosenStats.tsx`, `app/useStatFilm.ts`: zaznaczone liczby i przejście od nich do filmu.
+- `components/ZonePicker.tsx`, `OppositeSidePicker.tsx`: ręczny wybór strefy i strony atakującego.
+- `utils/statView.ts`, `zoneNames.ts`, `attackZones.ts`, `receptionZones.ts`: wybór widoku statystyk i opisy stref.
+- `storage/browserTeams.ts`: drużyny w przeglądarce.
+- `viewer/TeamStats.tsx`, `viewer/problems.ts`: statystyki zaawansowane u oglądających i komunikaty o problemach.
 - `data/startingTeam.ts`: drużyna początkowa; z niej pochodzą też nazwiska w meczach z wersji 1–4.
 - `data/roles.ts`: role zawodników i ich ID.
 - `data/gameSystems.ts`: systemy gry i ich ID.
@@ -138,7 +145,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 
 `supabase/migrations/` to budowa bazy (`BAZA.md`). Aplikacja używa jej do logowania, drużyn i meczów. Uprawnienia sprawdza `tests/database/access.test.ts`, zapis meczów `tests/database/matches.test.ts`, kopię zapasową `tests/database/backup.test.ts`, odczyt przez link `tests/database/links.test.ts`, pracę na dwóch komputerach `tests/database/matchSync.test.ts`, a zapis zmian z ekranu drużyn `tests/database/teamSync.test.ts`. Wszystkie działają na tymczasowej bazie w pamięci (biblioteka PGlite, tylko do testów).
 
-Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz, aktualizacja starszego zapisu, drużyny, menu, logowanie, praca z bazą, udostępnianie, strona dla oglądających i cała aplikacja. `tests/fixtures/match-v3.json` to wzorcowy mecz zapisany wersją 3, a `match-v4.json` wersją 4. `match-v13.json` i `teams-v1.json` pilnują zgodności obecnego formatu, a `match-v8.json`–`match-v12.json` aktualizacji z wersji 8–12. `substitutions.test.ts` porównuje losowe sety ze zmianami z takimi samymi setami bez zmian. `tests/memoryStores.ts` to zapis w pamięci, na którym aplikacja działa bez przeglądarki. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
+Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz, aktualizacja starszego zapisu, drużyny, menu, logowanie, praca z bazą, udostępnianie, strona dla oglądających i cała aplikacja. `tests/fixtures/match-v3.json` to wzorcowy mecz zapisany wersją 3, a `match-v4.json` wersją 4. `match-v14.json` i `teams-v1.json` pilnują zgodności obecnego formatu, a `match-v8.json`–`match-v13.json` aktualizacji ze starszych wersji. `substitutions.test.ts` porównuje losowe sety ze zmianami z takimi samymi setami bez zmian. `tests/memoryStores.ts` to zapis w pamięci, na którym aplikacja działa bez przeglądarki. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
 
 ## Jak działa silnik seta
 1. Użytkownik wykonuje operację, np. usuwa zdarzenie. `setOperations.ts` zmienia historię i zapamiętuje, jak to cofnąć.
@@ -148,7 +155,7 @@ Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, p
 Korekta rotacji jest punktem kontrolnym: od niej liczenie zaczyna się od zapisanej rotacji i zagrywającego. Dlatego zmiany przed nią nie wpływają na rotacje za nią. Punkty i korekty wyniku sumują się przez cały set.
 
 ## Obecny etap
-Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na laptopie admin i statystycy rejestrują mecze z nagrań, prowadzą drużyny i oglądają podstawowe statystyki, a dane są w bazie Supabase. Oglądający, także na telefonie, widzą udostępnione mecze przez link do drużyny, bez konta. W bazie są prawdziwe drużyny, jeszcze bez meczów i działających linków, oraz osobna drużyna testowa do prób. Etap 12, statystyki zaawansowane, jest gotowy, także na stronie dla oglądających (11.1; projekt wyglądu: https://claude.ai/artifact/A8xbS2A5A39WtvqboGKvbv).
+Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na laptopie admin i statystycy rejestrują mecze z nagrań, prowadzą drużyny i oglądają podstawowe statystyki, a dane są w bazie Supabase. Oglądający, także na telefonie, widzą udostępnione mecze przez link do drużyny, bez konta. W bazie są prawdziwe drużyny, z pierwszym prawdziwym meczem (TSunami z Krewetami), oraz osobna drużyna testowa do prób. Linków prawdziwych drużyn jeszcze nie rozesłano. Etap 12, statystyki zaawansowane, jest gotowy, także na stronie dla oglądających (11.1; projekt wyglądu: https://claude.ai/artifact/A8xbS2A5A39WtvqboGKvbv).
 
 ## Zaimplementowane
 - Publiczny adres (Cloudflare Workers): scalenie do `main` samo publikuje nową wersję. Bez logowania widać tylko ekran logowania, a wyszukiwarki dostają informację, żeby strony nie pokazywać (`BAZA.md`, punkt 1).
@@ -223,7 +230,6 @@ Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na
 ## Niezaimplementowane
 ### Rejestrowanie
 - Lokalne pliki MP4 (11.4), odłożone na później.
-- Skróty klawiszowe rejestracji zdarzeń (6).
 
 ### Dane (1, 10)
 - Rozesłanie linków do prawdziwych drużyn: odłożone przez autora, aż będzie czym się podzielić. Próba na drużynie testowej się udała.
@@ -233,10 +239,8 @@ Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na
 - Eksport do Google Sheets.
 
 ### Świadomie odłożone
-- Szczegółowa ocena jakości wystawy, do czasu próby na jednym secie (3.2).
 - Pełny system zmian libero, np. drugi libero albo ręczne wejścia.
 - Stałe pozycje przy zawodniku. Rola należy do seta (9.10).
-- Ekrany analityczne. Dane do nich są już wyliczane.
 
 ## Ograniczenia silnika seta
 - Zagrywka pominięta w historii nie zmieni rotacji; trzeba użyć korekty ręcznej (9.4).
@@ -312,8 +316,7 @@ Czego nie da się policzyć z zapisywanych danych (26.12.2026). Na razie niczego
 
 ## Do ustalenia przez autora
 1. Przenoszenie akcji przeciąganiem: osobny pomysł, do osobnej decyzji (8.1).
-2. Skróty klawiszowe rejestracji zdarzeń (6).
-3. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.
+2. Definicje wyników i rodzajów ataku w koncepcji (3.1.1, 3.2) przygotował Claude; do sprawdzenia.
 
 ## Ustalone zasady
 - Nagrania należą do seta, a zasady odtwarzacza i timestampów opisuje koncepcja (11.4).
