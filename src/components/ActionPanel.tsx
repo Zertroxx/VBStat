@@ -215,14 +215,23 @@ function ActionPanel({
 
             {selectedAction === 'attack' && (
               <div className="attack-detail">
-                <p className="section-description">
-                  Rodzaj ataku: {attackType ? 'ustalony' : 'automatyczny'}
-                  {attackType && (
-                    <button className="link-button" onClick={() => onSelectAttackType(null)}>
-                      Ustaw automatycznie
-                    </button>
-                  )}
-                </p>
+                <div className="result-heading">
+                  <p className="section-description">
+                    Rodzaj ataku: {attackType ? 'ustalony' : 'automatyczny'}
+                    {attackType && (
+                      <button className="link-button" onClick={() => onSelectAttackType(null)}>
+                        Ustaw automatycznie
+                      </button>
+                    )}
+                  </p>
+                  <ZonePicker
+                    label="Strefa ataku"
+                    names={zoneNames}
+                    chosen={zone}
+                    automatic={automaticZone}
+                    onChoose={onSelectZone}
+                  />
+                </div>
                 <div className="choice-grid">
                   {attackTypes.map((type) => (
                     <button
@@ -234,13 +243,6 @@ function ActionPanel({
                       {type.label}
                     </button>
                   ))}
-                  <ZonePicker
-                    label="Strefa ataku"
-                    names={zoneNames}
-                    chosen={zone}
-                    automatic={automaticZone}
-                    onChoose={onSelectZone}
-                  />
                 </div>
               </div>
             )}

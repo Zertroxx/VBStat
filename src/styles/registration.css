@@ -357,14 +357,15 @@
   font-size: 11px;
 }
 
-/* --- Strefa ataku --- */
+/* --- Strefa ataku i przyjęcia --- */
 
 .zone-picker {
   position: relative;
 }
 
+/* "Strefa 4 (ręcznie)" zawsze w jednej linii, żeby przycisk został niski */
 .zone-picker > .choice-button {
-  width: 100%;
+  white-space: nowrap;
 }
 
 /* Zwykły tekst, dopóki strefy nie zmieniono: to tylko podpowiedź */
@@ -398,7 +399,7 @@
   font-size: 15px;
 }
 
-/* Strefa przyjęcia obok napisu, żeby panel nie urósł */
+/* Strefa obok napisu, żeby panel nie urósł */
 .result-heading {
   display: flex;
   align-items: center;
