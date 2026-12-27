@@ -1,0 +1,44 @@
+# VBStat: aplikacja webowa do statystyk siatkarskich
+
+## Współpraca
+- Pisz po polsku, prosto. Autor jest amatorem w programowaniu.
+- Kolejność: plan, projekt wyglądu, kod z testami. Każdy krok po akceptacji autora.
+- Jeśli zasady są sprzeczne albo czegoś brakuje, zapytaj.
+- Projekt wyglądu: nowe ekrany i duże zmiany w Claude Design, małe jako szkic w rozmowie, kosmetyka bez wizualizacji.
+- Jeżeli znajdujesz coś przy okazji, nie zmieniaj sam, ale zakomunikuj propozycję
+- Komendy dla autora: PowerShell, `npm.cmd` / `npx.cmd`.
+
+## Git
+- Nowa gałąź z `main`, potem pull request do `main`.
+- Scalasz tylko na wyraźne polecenie autora ("Create a merge commit").
+- Scalenie do `main` od razu publikuje aplikację.
+- Repozytorium jest publiczne: żadnych haseł, kluczy ani danych zawodników.
+
+## Zasady produktu
+- Wszystkie przyciski rejestrowania akcji są widoczne bez przewijania strony.
+- Aplikacja pomaga i ostrzega, ale nie wymusza kompletnego zapisu meczu.
+- Nie upychaj wielu opcji na jednym ekranie.
+- Trzymaj się podstaw przepisów siatkówki i zgłaszaj niezgodności z nimi.
+- Nowe definicje i wzory statystyk najpierw uzgodnij z autorem.
+
+## Kod: nie łamać
+- Zapisujemy tylko historię. Wynik, rotacje, strefy i statystyki wylicza `src/domain/replay.ts`.
+- Skuteczność licz tylko wzorami z `src/domain/statFormulas.ts`, bez nowych wariantów.
+- Zmiana formatu zapisu wymaga aktualizacji starszych zapisów i testów zgodności.
+
+## Baza (Supabase)
+- Jedna baza dla wszystkich gałęzi, z prawdziwymi danymi. Próby tylko na TESTOWEJ DRUŻYNIE.
+- Zmiana bazy: najpierw osobny pull request i migracja za zgodą autora, potem ekran.
+- O dostępie do danych decyduje baza (RLS), nie ekran.
+- Koszt 0 zł: mieścimy się w Supabase Free i Cloudflare Free.
+
+## Koniec zadania
+- Uruchom `npm test`. Jeśli coś nie przechodzi, powiedz o tym wprost.
+- Podaj autorowi krótką listę testów z podziałem: zalogowany / bez logowania.
+- Po zmianie strony oglądającego przypomnij o aktualizacji instrukcji dla oglądających.
+
+## Czytaj tylko, gdy realizacja tego wymaga
+- `docs/STAN.md`: struktura kodu, co działa, ograniczenia
+- `docs/KONCEPCJA.md`: zasady, definicje, wzory
+- `docs/ZADANIA.md`: etapy, rzeczy odłożone i porzucone
+- `docs/BAZA.md`: baza, dostęp, publikacja
