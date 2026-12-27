@@ -150,19 +150,9 @@ Okres przynależności zawodnika nie wpływa na to, co widać. Data „Od” sł
 - **Skład** może zawierać tylko osoby, które są już w bazie. Statystyk dodaje osoby ze swoich drużyn.
 - **Cofanie** zostaje na komputerze osoby, która wprowadzała dane. Działa tylko wtedy, gdy zapamiętana historia pasuje do aktualnej wersji meczu. W przeciwnym razie aplikacja ją czyści i o tym informuje. Cofnięcie jest zwykłą nową zmianą, więc też nie nadpisze nowszych danych.
 
-## 4. Przeniesienie obecnych danych
+## 4. Przeniesienie danych z przeglądarki
 
-Źródła: drużyny z przeglądarki, bieżący mecz, kopia poprzedniego i pliki. Przed przeniesieniem prawdziwych danych musi istnieć ich sprawdzona kopia w pliku. Przed wysłaniem aplikacja pokazuje listę i prosi o zgodę. Dane w przeglądarce zostają.
-
-| Sytuacja | Co robi aplikacja |
-|---|---|
-| ID nie ma w bazie | dodaje |
-| to samo ID i te same dane | pomija, więc przeniesienie można bezpiecznie powtórzyć |
-| to samo ID, różne dane | pokazuje obie wersje, a w bazie nic się nie zmienia |
-| ta sama nazwa, inne ID | traktuje jako różne osoby lub drużyny i tylko o tym informuje |
-| starszy format | najpierw aktualizuje kopię, a oryginał zostaje bez zmian |
-
-Zakres przeniesienia (decyzje autora, 25.12.2026): tylko drużyny z zawodnikami i okresami, bez meczów. Admin robi to na ekranie „Kopia zapasowa” jednym przyciskiem i potwierdzeniem listy. Zapisuje je funkcja odtwarzania kopii, więc różniące się dane zostają w wersji z bazy i są tylko wypisane, bez wyboru. Drużyny z archiwum i niezmieniona drużyna początkowa nie są przenoszone.
+Wykonane w etapie 10F (25.12.2026): do bazy trafiły drużyny z zawodnikami i okresami, bez meczów. Ekran „Kopia zapasowa” nadal proponuje adminowi przenieść drużyny z przeglądarki, których nie ma w bazie (bez drużyn z archiwum i niezmienionej drużyny początkowej). Używa do tego odtwarzania kopii (punkt 5), więc niczego nie nadpisuje.
 
 Nic nie jest scalane automatycznie po nazwach. Łączenie dwóch wpisów tej samej osoby to osobna decyzja na później.
 
