@@ -111,7 +111,7 @@ Okres przynależności zawodnika nie wpływa na to, co widać. Data „Od” sł
 - Konto w tabeli kont powstaje samo po założeniu go w panelu i nie daje uprawnień. Adres e-mail zostaje tylko w systemie logowania.
 
 ### Dane testowe
-- W bazie są prawdziwe składy TSunami i Kremówek, przeniesione w etapie 10F, bez meczów.
+- W bazie są prawdziwe składy TSunami i Kremówek, przeniesione w etapie 10F (wtedy bez meczów). Pierwszy prawdziwy mecz to TSunami z Krewetami.
 - Ręczne próby robimy tylko w drużynie „TESTOWA DRUŻYNA”, z wymyślonymi zawodnikami. Prawdziwych osób tam nie dodajemy, bo statystyki łączy ID zawodnika.
 - Testy automatyczne działają na tymczasowej bazie w pamięci komputera i nie łączą się z projektem Supabase.
 - Drużyna testowa nie chroni przed błędem w budowie bazy. W razie potrzeby można założyć drugi darmowy projekt do prób.

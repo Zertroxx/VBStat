@@ -135,7 +135,7 @@ Ustalone rodzaje ataku:
 - Atak po wystawie — atak po celowej wystawie, niezależnie od tego, kto ją wykonał. To wartość domyślna.
 - Atak sytuacyjny — atak bez przygotowanej wystawy, np. z piłki przechodzącej lub przypadkowo odbitej, albo atak po wystawie sytuacyjnej (3.2.1). Wlicza się do wszystkich statystyk ataku.
 
-Docelowo istotna jest również możliwość rozróżnienia jakości sytuacji, z której zawodnik atakował, np.:
+Jakość sytuacji, z której zawodnik atakował, ma znaczenie dla oceny jego skuteczności, np.:
 
 - standardowa wystawa;
 - dobra wystawa;
@@ -143,7 +143,7 @@ Docelowo istotna jest również możliwość rozróżnienia jakości sytuacji, z
 
 Celem jest uzyskanie bardziej miarodajnej oceny skuteczności zawodnika. Nie każdy błąd atakującego powinien być interpretowany w oderwaniu od jakości rozegrania.
 
-Szczegółowa, wielostopniowa ocena jakości wystawy jest odłożona do czasu praktycznej próby na jednym secie (decyzja autora, 24.12.2026).
+Osobnej, wielostopniowej oceny jakości wystawy nie planujemy: autor uznał ten temat za załatwiony (26.12.2026).
 
 3.2.1. Automatyczny rodzaj ataku
 
@@ -396,7 +396,6 @@ Założenia:
 - po zapisaniu zdarzenia formularz powinien się resetować;
 - użytkownik powinien móc szybko wybrać kolejnego zawodnika i kolejne zdarzenie;
 - obsługa powinna być możliwa zarówno myszą, jak i klawiaturą;
-- docelowo mają być dostępne kolejne skróty klawiszowe, np. wybór pierwszego zawodnika klawiszem "1";
 - użytkownik powinien móc szybko cofnąć ostatnie błędne zdarzenie za pomocą "Ctrl+Z".
 
 Cofanie działa osobno w każdym secie i obejmuje każdą operację: zdarzenia, edycję, usuwanie, wyróżnienie, korekty ręczne, konfigurację, zakończenie i ponowne otwarcie. Pamiętanych jest ostatnich 100 operacji, także po ponownym uruchomieniu aplikacji. Cofanie nie obejmuje nagrań, składu meczowego ani dodawania i usuwania setów. Historia cofania jest tylko w przeglądarce, w której powstała: nie trafia do bazy, a po pobraniu z niej innej wersji meczu zaczyna się od nowa.
@@ -439,7 +438,7 @@ Początek seta| Zagrywka albo Przyjęcie, zależnie od pierwszej akcji
 - koszulki stoją w stałej kolejności: najpierw pierwszy skład z libero, potem reszta, w obu grupach według numeru; bez ustawienia jest jedna lista według numerów;
 - "Ułóż koszulki" pozwala ustawić własną kolejność przez zamianę dwóch osób miejscami; pamięta ją przeglądarka, osobno dla każdej drużyny, a w pliku meczu jej nie ma.
 
-Pozostałe skróty rejestracji zdarzeń zostaną ustalone później.
+Skrótów klawiszowych do wyboru zawodników i akcji nie robimy (decyzja autora, 25.12.2026).
 
 7. Historia zdarzeń i poprawianie błędów
 
@@ -457,7 +456,7 @@ Edycja powinna umożliwiać poprawienie zawodnika, rodzaju zdarzenia, wyniku i d
 
 Usunięcie zdarzenia nie powinno powodować niespójności pozostałej historii.
 
-Ulubione zdarzenia (gwiazdka w historii) to dla oglądających "Wyróżnione": mogą obejrzeć na filmie tylko je (10.7). Filtrowanie w samej aplikacji i dalsze wykorzystanie tej funkcji należą do modułu analitycznego.
+Ulubione zdarzenia (gwiazdka w historii) to dla oglądających "Wyróżnione": mogą obejrzeć na filmie tylko je (10.7). W aplikacji ten sam filtr jest na ekranie "Film i akcje" (11.4).
 
 8. Akcje i grupowanie zdarzeń
 
@@ -1002,7 +1001,6 @@ Czego nie da się policzyć, opisuje docs/STAN.md ("Ograniczenia statystyk").
 
 Dalszy rozwój:
 
-- filtrowanie zdarzeń w aplikacji, w tym oznaczonych jako ulubione (oglądający już to mają, 10.7);
 - strefy bloku na zasadach podobnych do strefy ataku.
 
 11.2. Zarządzanie meczami
