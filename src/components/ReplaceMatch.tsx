@@ -63,7 +63,7 @@ function ReplaceMatch({
 
       <div className="team-option">
         <div>
-          <h3>Bieżący mecz</h3>
+          <h3>{current.isFinished ? 'Ostatni mecz' : 'Bieżący mecz'}</h3>
           <p className="team-hint">
             {matchTitle(current)}, {describeMatch(current)}
           </p>

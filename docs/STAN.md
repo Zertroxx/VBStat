@@ -48,6 +48,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `components/GameSystemPicker.tsx`: wybór systemu gry w meczu i w secie.
 - `components/SetSetup.tsx`: formularz konfiguracji seta.
 - `components/FinishSetForm.tsx`: wynik rzeczywisty.
+- `components/FinishMatchForm.tsx`: pytanie przed zakończeniem meczu.
 - `components/SetRoles.tsx`: wybór ról przy zakończeniu seta i w zakończonym secie.
 - `components/PlayerOrder.tsx`: układanie koszulek.
 - `components/SetStatus.tsx`: wynik, rotacja, skład na boisku, cofanie.
@@ -91,6 +92,7 @@ Stack: React 19, TypeScript 5, Vite 8, testy w Vitest (`npm test`).
 - `components/MatchQuestion.tsx`: przejęcie edycji, dwie wersje i mecz usunięty z bazy.
 - `components/MatchesScreen.tsx`: lista meczów, ich otwieranie i usuwanie.
 - `components/DraftWarning.tsx`: pytanie o niezapisany szkic akcji przed przejściem do innego meczu.
+- `components/ReopenMatch.tsx`: pytanie przed edycją zakończonego meczu z listy.
 - `app/useMatchList.ts`: pobieranie listy meczów i stan połączenia.
 - `utils/matchListText.ts`: kolejność i napisy na liście meczów.
 - `components/SyncBadge.tsx`: stan zapisu w górnym pasku.
@@ -178,7 +180,7 @@ Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na
 - "Błąd rotacji" w akcji "Inne": zawsze przypisany drużynie, "Drużyna" wybiera się sama (3.1).
 - Zapis w przeglądarce (localStorage): skład meczowy, sety i cofanie zostają po odświeżeniu, a otwarte karty przeglądarki się synchronizują (10).
 - Stałe ID meczu, setów, wpisów i zawodników oraz wersja reguł w meczu (10.1, 10.3).
-- Wersja formatu zapisu (obecnie 13), wersja reguł 3. Starsze zapisy są przenoszone automatycznie, a kopia sprzed zmiany zostaje w przeglądarce (np. klucz `vbstat:current-match:v6`). Zdarzenia z wersji 1 trafiają do seta 1, a aplikacja prosi o jego konfigurację. Uszkodzony zapis trafia do kopii, a zapis z nowszej wersji aplikacji nie jest nadpisywany; oba przypadki pokazują komunikat (10).
+- Wersja formatu zapisu (obecnie 14), wersja reguł 3. Starsze zapisy są przenoszone automatycznie, a kopia sprzed zmiany zostaje w przeglądarce (np. klucz `vbstat:current-match:v6`). Zdarzenia z wersji 1 trafiają do seta 1, a aplikacja prosi o jego konfigurację. Uszkodzony zapis trafia do kopii, a zapis z nowszej wersji aplikacji nie jest nadpisywany; oba przypadki pokazują komunikat (10).
 - Rejestracja zdarzenia: zawodnik lub "Drużyna", rodzaj, wynik. Katalog ma 7 rodzajów, a definicje wyników są w koncepcji. Wyniki Obrony: po ataku, asekuracja, freeball i błąd (3, 3.2.2).
 - Rodzaj ataku: "Atak po wystawie" lub "Atak sytuacyjny". Ustala go poprzednia wystawa, a użytkownik może wybrać go ręcznie i wrócić do automatycznego (3.2, 3.2.1).
 - Rozegranie: także "Błąd" (punkt przeciwnika) i "Wystawa sytuacyjna" (3.1.1).
@@ -189,6 +191,7 @@ Aplikacja jest opublikowana: https://vbstat.vbstat-app.workers.dev (etap 11). Na
 - Dodawanie zdarzenia do wcześniejszej akcji i wstawianie całej pominiętej akcji, z zapowiedzią skutków i jednym krokiem cofania (8.1).
 - Grupowanie w akcje: nową zaczyna "Zagrywka", "Przyjęcie" albo uproszczone zdarzenie po zdobytym punkcie; grupy można zwijać (8).
 - Sety: dodawanie, przełączanie, zakończenie z wynikiem rzeczywistym, ponowne otwarcie i usuwanie ostatniego pustego seta (9.8).
+- „Zakończ mecz”: zamyka mecz, a do edycji wraca się przez „Przegląd meczów”. Kafelek w menu ma osobne przyciski „Wróć do meczu” i „Nowy mecz” (4.3, 9.8).
 - Przepisanie systemu, rotacji i ustawienia z poprzedniego seta w konfiguracji nowego (9.1).
 - System gry „5-1 Pełny” lub „5-1 Uproszczony”: wybierany w meczu, z możliwością zmiany w secie (9.9).
 - Zmiany zawodników w secie: przycisk nad boiskiem, pytanie po zdarzeniu osoby spoza boiska, dodawanie między akcjami i usuwanie w historii (9.11).

@@ -6,6 +6,7 @@ import type { RoleChoices } from '../domain/roles';
 import { scoreDifference } from '../domain/scoring';
 import type { MatchPlayer, MatchSet, Score, SetConfig } from '../types';
 import { formatScore } from '../utils/eventDisplay';
+import FinishMatchForm from './FinishMatchForm';
 import FinishSetForm from './FinishSetForm';
 import SetRoles from './SetRoles';
 import SetSetup from './SetSetup';
@@ -14,12 +15,14 @@ import type { Id } from '../utils/ids';
 interface SetBarProps {
   matchSystem: GameSystem; // podpowiedź dla nieskonfigurowanego seta
   matchRunsRight: boolean; // tak samo
+  matchName: string; // do pytania o zakończenie meczu
+  wayBack: string; // tak samo
   sets: MatchSet[];
   currentSet: MatchSet;
   replay: SetReplay;
   pointWarnings: PointWarning[];
   players: MatchPlayer[];
-  canAddSet: boolean;
+  canAddSet: boolean; // wszystkie sety są zakończone, więc można też zakończyć mecz
   canRemoveSet: boolean;
   onSelectSet: (setId: Id) => void;
   onAddSet: () => void;
@@ -28,6 +31,7 @@ interface SetBarProps {
   onFinish: (score: Score, roles: RoleChoices) => void;
   onSaveRoles: (roles: RoleChoices) => void;
   onReopen: () => void;
+  onFinishMatch: () => void;
 }
 
 function signed(value: number): string {
@@ -38,6 +42,8 @@ function signed(value: number): string {
 function SetBar({
   matchSystem,
   matchRunsRight,
+  matchName,
+  wayBack,
   sets,
   currentSet,
   replay,
@@ -52,14 +58,16 @@ function SetBar({
   onFinish,
   onSaveRoles,
   onReopen,
+  onFinishMatch,
 }: SetBarProps) {
-  const [openForm, setOpenForm] = useState<'setup' | 'finish' | 'roles' | null>(null);
+  const [openForm, setOpenForm] = useState<'setup' | 'finish' | 'roles' | 'finishMatch' | null>(null);
   const [roles, setRoles] = useState<RoleChoices>({}); // niezapisane, w zakończonym secie
 
   const { config, officialScore } = currentSet;
   const isFinished = currentSet.status === 'finished';
   const areRolesOpen = isFinished && openForm === 'roles';
-  const isFormOpen = areRolesOpen || (!isFinished && (!config || openForm !== null));
+  const isMatchFormOpen = canAddSet && openForm === 'finishMatch';
+  const isFormOpen = areRolesOpen || isMatchFormOpen || (!isFinished && (!config || openForm !== null));
   const previousSet = sets[sets.indexOf(currentSet) - 1];
   const difference =
     isFinished && officialScore ? scoreDifference(officialScore, replay.score) : null;
@@ -84,6 +92,15 @@ function SetBar({
           {canAddSet && (
             <button className="secondary-button" onClick={onAddSet}>
               Nowy set
+            </button>
+          )}
+          {canAddSet && (
+            <button
+              className="primary-button"
+              aria-expanded={isMatchFormOpen}
+              onClick={() => setOpenForm(isMatchFormOpen ? null : 'finishMatch')}
+            >
+              Zakończ mecz
             </button>
           )}
           {config && (
@@ -144,6 +161,19 @@ function SetBar({
             ? `Wynik rzeczywisty ${formatScore(officialScore)}, z historii ${formatScore(replay.score)}. Różnica: my ${signed(difference.us)}, przeciwnik ${signed(difference.opponent)}.`
             : `Wynik rzeczywisty ${formatScore(officialScore)} zgadza się z historią.`}
         </p>
+      )}
+
+      {isMatchFormOpen && (
+        <FinishMatchForm
+          matchName={matchName}
+          wayBack={wayBack}
+          sets={sets}
+          onFinish={() => {
+            setOpenForm(null);
+            onFinishMatch();
+          }}
+          onCancel={() => setOpenForm(null)}
+        />
       )}
 
       {areRolesOpen && (

@@ -6,6 +6,7 @@ import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Account, Accounts, AccountState } from '../src/account/accounts';
 import App from '../src/app/App';
+import { finishMatch, finishSet } from '../src/domain/setOperations';
 import { addMembers, addTeam } from '../src/domain/teamEdits';
 import { readMatch, serializeMatch } from '../src/storage/matchFormat';
 import type { Match, TeamData } from '../src/types';
@@ -53,6 +54,7 @@ function fakeAccounts() {
 
 const button = (name: string | RegExp) => screen.getByRole('button', { name }) as HTMLButtonElement;
 const click = (name: string | RegExp) => fireEvent.click(button(name));
+const tile = () => screen.getByRole('region', { name: 'Rejestrowanie meczu' }).textContent;
 const badge = () => document.querySelector('.sync-badge')?.textContent ?? '';
 const settle = (time = 40) => act(async () => void (await new Promise((resolve) => setTimeout(resolve, time))));
 const eventually = (check: () => void) => waitFor(check, { timeout: 3000 });
@@ -123,14 +125,15 @@ const timeline = (match: Match | null) => match?.sets[0].timeline.length;
 describe('pierwszy mecz', () => {
   it('bez drużyny nie da się go rozpocząć', async () => {
     await open({ teams: [], players: [], memberships: [] });
-    expect(button(/Rejestrowanie meczu.*Najpierw dodaj drużynę/).disabled).toBe(true);
+    expect(tile()).toContain('Najpierw dodaj drużynę');
+    expect(button('Nowy mecz').disabled).toBe(true);
     expect(button(/Statystyki podstawowe.*Nie ma jeszcze meczu/).disabled).toBe(true);
     expect(button(/Drużyny i zawodnicy.*Dodaj pierwszą drużynę/).className).toContain('main');
   });
 
   it('nowy mecz ma zawodników z bazy, trafia do niej i nie rusza meczu z przeglądarki', async () => {
     const { server, memory } = await open();
-    click(/Rejestrowanie meczu.*Rozpocznij nowy mecz/);
+    click('Nowy mecz');
     fireEvent.change(screen.getByLabelText(/^Data/), { target: { value: '2027-01-08' } });
     fireEvent.click(screen.getByRole('checkbox', { name: /Zawodnik 1/ }));
     fireEvent.submit(document.querySelector('form.new-match')!);
@@ -147,8 +150,8 @@ describe('pierwszy mecz', () => {
 
   it('na nowym komputerze pokazuje ostatnio zmieniony mecz z bazy', async () => {
     await open(DATA, (server) => put(server, MATCH));
-    expect(button(/Rejestrowanie meczu.*Testowa – AZS, set 1/)).toBeTruthy();
-    click(/Rejestrowanie meczu/);
+    expect(tile()).toContain('Testowa – AZS, set 1');
+    click('Wróć do meczu');
     await settle();
     expect(badge()).toBe('Zapisano w bazie');
   });
@@ -157,7 +160,7 @@ describe('pierwszy mecz', () => {
 describe('rejestrowanie', () => {
   it('zmiany wysyłają się same, a bez internetu czekają', async () => {
     const { server } = await open(DATA, (server) => put(server, MATCH));
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     await settle();
     await register();
     await eventually(() => expect(badge()).toBe('Zapisano w bazie'));
@@ -176,7 +179,7 @@ describe('rejestrowanie', () => {
 
   it('powód odmowy widać w danych meczu', async () => {
     const { server } = await open(DATA, (server) => put(server, MATCH));
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     await settle();
     server.problem = 'W składzie jest obca osoba.';
     await register();
@@ -187,7 +190,7 @@ describe('rejestrowanie', () => {
 
   it('wygaśnięcie logowania nie przerywa rejestrowania, a po zalogowaniu zmiany się wysyłają', async () => {
     const { server, set } = await open(DATA, (server) => put(server, MATCH));
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     await settle();
     act(() => set({ account: null, notice: 'expired' }));
     await register();
@@ -196,7 +199,7 @@ describe('rejestrowanie', () => {
     expect(timeline(stored(server))).toBe(1);
     click('Menu');
     expect(screen.getByRole('status').textContent).toContain('Logowanie wygasło');
-    expect(button(/Testowa – AZS/)).toBeTruthy();
+    expect(tile()).toContain('Testowa – AZS');
     click('Zaloguj się');
     fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: 'a' } });
     fireEvent.change(screen.getByLabelText('Hasło'), { target: { value: 'b' } });
@@ -208,13 +211,13 @@ describe('rejestrowanie', () => {
 describe('dwa komputery', () => {
   it('mecz otwarty gdzie indziej pyta o przejęcie, zanim da się rejestrować', async () => {
     const { server } = await open(DATA, (server) => put(server, MATCH, 'inna'));
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     await screen.findByRole('alertdialog', { name: /otwarty na innym komputerze/ });
     expect(screen.queryByRole('button', { name: 'Błąd przeciwnika' })).toBeNull();
     click('Zobacz statystyki');
     expect(screen.queryByRole('alertdialog')).toBeNull();
     click('Menu');
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     click('Przejmij edycję');
     await eventually(() => expect(button('Błąd przeciwnika')).toBeTruthy());
     await register();
@@ -223,7 +226,7 @@ describe('dwa komputery', () => {
 
   async function conflict() {
     const app = await open(DATA, (server) => put(server, MATCH));
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     await settle();
     app.server.isOffline = true;
     await register();
@@ -243,7 +246,7 @@ describe('dwa komputery', () => {
     click('Zdecyduj później');
     await settle();
     expect(stored(server)?.opponent).toBe('Z innego komputera');
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     expect(screen.getByRole('alertdialog')).toBeTruthy();
     expect(files).toEqual([]);
   });
@@ -261,7 +264,7 @@ describe('dwa komputery', () => {
 
   it('nowsza wersja z bazy czyści historię cofania i o tym informuje', async () => {
     const { server } = await open(DATA, (server) => put(server, MATCH));
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     await settle();
     // Nie było czego cofać, więc nie ma też o czym informować.
     put(server, { ...MATCH, opponent: 'Pierwsza zmiana' }, null, 5);
@@ -292,7 +295,7 @@ describe('dwa komputery', () => {
 
   it('mecz usunięty z bazy można zapisać ponownie', async () => {
     const { server } = await open(DATA, (server) => put(server, MATCH));
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     await settle();
     server.rows.clear();
     await register();
@@ -305,7 +308,7 @@ describe('dwa komputery', () => {
 describe('pliki i wylogowanie', () => {
   it('starsza kopia tego samego meczu z pliku nie nadpisuje bazy bez pytania', async () => {
     const { server } = await open(DATA, (server) => put(server, MATCH));
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     await settle();
     await register();
     await eventually(() => expect(badge()).toBe('Zapisano w bazie'));
@@ -321,7 +324,7 @@ describe('pliki i wylogowanie', () => {
 
   it('wylogowanie wysyła ostatnie zmiany i zwalnia mecz', async () => {
     const { server } = await open(DATA, (server) => put(server, MATCH));
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     await settle();
     await register();
     click('Menu');
@@ -331,12 +334,12 @@ describe('pliki i wylogowanie', () => {
     expect(timeline(stored(server))).toBe(2);
     expect(server.rows.get(MATCH.id)?.editor).toBeNull();
     expect(Object.keys(localStorage).filter((key) => key.startsWith('vbstat:database:'))).toEqual([]);
-    expect(button(/Bieżący mecz: Moja drużyna, set 1/)).toBeTruthy();
+    expect(tile()).toContain('Bieżący mecz: Moja drużyna, set 1');
   });
 
   it('wylogowanie bez internetu uprzedza i zachowuje zmiany do następnego razu', async () => {
     const { server, set } = await open(DATA, (server) => put(server, MATCH));
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     await settle();
     server.isOffline = true;
     await register();
@@ -447,7 +450,8 @@ describe('przegląd meczów', () => {
     await settle();
     expect(server.rows.has(MATCH.id)).toBe(false);
     click('Menu');
-    expect(button(/Rejestrowanie meczu.*Rozpocznij nowy mecz/)).toBeTruthy();
+    expect(tile()).toContain('Nie ma jeszcze meczu');
+    expect(button('Nowy mecz').disabled).toBe(false);
     expect(button(/Statystyki podstawowe/).disabled).toBe(true);
   });
 
@@ -545,4 +549,94 @@ it('opisy wersji', () => {
   expect(describeMoment(today.toISOString())).toBe('dziś, 9:05');
   expect(describeMoment('2020-02-03T12:30:00')).toBe('03.02.2020, 12:30');
   expect(describeMoment('x')).toBe('nieznana');
+});
+
+describe('zakończony mecz', () => {
+  const ENDED: Match = { ...MATCH, sets: [finishSet(MATCH.sets[0], { us: 25, opponent: 20 })] };
+  const CLOSED = finishMatch({ ...ENDED, id: newId(), opponent: 'Zieloni', date: '2026-12-13' });
+  const row = (name: RegExp) => screen.getByRole('row', { name }).textContent;
+
+  it('zakończenie wysyła mecz do bazy, zwalnia go i zostawia w menu tylko nowy mecz', async () => {
+    const { server } = await open(DATA, (server) => put(server, ENDED));
+    click('Wróć do meczu');
+    await eventually(() => expect(server.rows.get(MATCH.id)?.editor).not.toBeNull());
+    click('Zakończ mecz');
+    const question = screen.getByRole('group', { name: 'Zakończyć mecz?' });
+    expect(question.textContent).toMatch(/sety 1:0 \(25:20\)\. Do edycji wrócisz przez „Przegląd meczów”/);
+    fireEvent.click(within(question).getByRole('button', { name: 'Zakończ mecz' }));
+    expect(tile()).toContain('Żaden mecz nie jest w toku');
+    expect(screen.getByRole('status').textContent).toContain('Zakończono mecz: Testowa – AZS');
+    expect(screen.queryByRole('button', { name: /Wróć do meczu|Edytuj ostatni mecz/ })).toBeNull();
+    await eventually(() => {
+      expect(stored(server)?.isFinished).toBe(true);
+      expect(server.rows.get(MATCH.id)?.editor).toBeNull();
+    });
+  });
+
+  async function openClosed(prepare?: (server: Server) => void) {
+    const result = await open(DATA, (server) => {
+      put(server, CLOSED);
+      server.rows.get(CLOSED.id)!.updatedAt = '2026-12-14T10:00:00Z';
+      put(server, MATCH);
+      prepare?.(server);
+    });
+    click(/Przegląd meczów/);
+    await settle();
+    return result;
+  }
+
+  it('otwarcie z listy pyta, a anulowanie nie zmienia bieżącego meczu', async () => {
+    const { server } = await openClosed();
+    const before = server.rows.get(CLOSED.id)!.text;
+    click(/^Otwórz: Testowa – Zieloni/);
+    await eventually(() =>
+      expect(screen.getByRole('alertdialog').textContent).toContain('Zieloni, 13.12.2026, sety 1:0')
+    );
+    click('Anuluj');
+    expect(row(/AZS/)).toContain('Bieżący mecz');
+    expect(server.rows.get(CLOSED.id)!.text).toBe(before);
+  });
+
+  it('po zgodzie mecz znów jest bieżący i da się go edytować', async () => {
+    const { server } = await openClosed();
+    click(/^Otwórz: Testowa – Zieloni/);
+    await eventually(() => expect(button('Edytuj mecz')).toBeTruthy());
+    click('Edytuj mecz');
+    await eventually(() => expect(screen.getByRole('button', { name: 'Dane meczu' })).toBeTruthy());
+    await eventually(() => expect(badge()).toBe('Zapisano w bazie'));
+    expect(stored(server, CLOSED.id)).not.toHaveProperty('isFinished');
+    expect(timeline(stored(server))).toBe(1);
+    click('Menu');
+    expect(tile()).toContain('Bieżący mecz: Testowa – Zieloni');
+  });
+
+  it('ostatnio zakończony mecz nie jest na liście bieżącym, też pyta, a statystyki otwierają się od razu', async () => {
+    await openClosed((server) => server.rows.delete(MATCH.id));
+    expect(row(/Zieloni/)).not.toContain('Bieżący mecz');
+    click(/^Otwórz: Testowa – Zieloni/);
+    await eventually(() => expect(button('Edytuj mecz')).toBeTruthy());
+    click('Anuluj');
+    click(/^Statystyki podstawowe: Testowa – Zieloni/);
+    await eventually(() => expect(window.location.hash).toBe('#statystyki'));
+  });
+
+  it('zakończony mecz otwarty na innym komputerze pyta o przejęcie', async () => {
+    await openClosed((server) => {
+      server.rows.get(CLOSED.id)!.editor = newId();
+    });
+    click(/^Otwórz: Testowa – Zieloni/);
+    await eventually(() => expect(button('Edytuj mecz')).toBeTruthy());
+    click('Edytuj mecz');
+    await eventually(() => expect(button('Przejmij edycję')).toBeTruthy());
+  });
+
+  it('bez internetu podaje powód i zostaje na liście', async () => {
+    const { server } = await openClosed();
+    click(/^Otwórz: Testowa – Zieloni/);
+    await eventually(() => expect(button('Edytuj mecz')).toBeTruthy());
+    server.isOffline = true;
+    click('Edytuj mecz');
+    await eventually(() => expect(screen.getByText(/Brak internetu/)).toBeTruthy());
+    expect(window.location.hash).toBe('#mecze');
+  });
 });

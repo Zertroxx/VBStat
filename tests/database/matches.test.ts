@@ -6,7 +6,7 @@ import type { Match } from '../../src/types';
 import { newId } from '../../src/utils/ids';
 import type { Id } from '../../src/utils/ids';
 // Wzorcowy mecz w obecnym formacie, z historią cofania.
-import fixture from '../fixtures/match-v13.json';
+import fixture from '../fixtures/match-v14.json';
 import { createTestDatabase } from './testDatabase';
 import type { TestDatabase } from './testDatabase';
 

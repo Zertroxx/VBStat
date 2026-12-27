@@ -5,6 +5,7 @@ import type { Match } from '../types';
 interface MainMenuProps {
   match: Match | null; // null: nie rozpoczęto jeszcze żadnego
   noMatchReason: string; // np. „Najpierw dodaj drużynę”
+  canReopen: boolean; // bez logowania nie ma listy, więc zakończony mecz otwiera się stąd
   canStartMatch: boolean;
   setNumber: number;
   teamStatus: string;
@@ -13,6 +14,8 @@ interface MainMenuProps {
   matchListStatus: string | null; // null: bez logowania nie ma listy meczów
   backupStatus: string | null; // null: kopię bazy pobiera tylko admin
   onOpenMatch: () => void;
+  onNewMatch: () => void;
+  onReopenMatch: () => void;
   onOpenMatches: () => void;
   onOpenTeams: () => void;
   onOpenStats: () => void;
@@ -43,10 +46,77 @@ function Tile({ title, description, status, isMain = false, isDisabled = false, 
   );
 }
 
+type MatchTileProps = Pick<
+  MainMenuProps,
+  | 'match'
+  | 'noMatchReason'
+  | 'canReopen'
+  | 'canStartMatch'
+  | 'setNumber'
+  | 'onOpenMatch'
+  | 'onNewMatch'
+  | 'onReopenMatch'
+>;
+
+// Rejestrowanie ma osobne przyciski, bo z menu wraca się do meczu w toku albo
+// zaczyna nowy. Wyróżniony jest ten, który zwykle jest potrzebny.
+function MatchTile({
+  match,
+  noMatchReason,
+  canReopen,
+  canStartMatch,
+  setNumber,
+  onOpenMatch,
+  onNewMatch,
+  onReopenMatch,
+}: MatchTileProps) {
+  const isInProgress = match !== null && !match.isFinished;
+  return (
+    <section
+      className={`menu-tile with-buttons ${isInProgress || canStartMatch ? 'main' : ''}`}
+      aria-label="Rejestrowanie meczu"
+    >
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="3" y="6" width="26" height="20" rx="2" />
+        <path d="M16 6v20M10 6v20M22 6v20" />
+      </svg>
+      <strong>Rejestrowanie meczu</strong>
+      <span>Film, akcje, sety i historia meczu.</span>
+      <span className="menu-status">
+        {isInProgress
+          ? `Bieżący mecz: ${match.opponent ? `${match.team.name} – ${match.opponent}` : match.team.name}, set ${setNumber}`
+          : match && canStartMatch
+            ? 'Żaden mecz nie jest w toku'
+            : noMatchReason}
+      </span>
+      <div className="menu-buttons">
+        {isInProgress && (
+          <button className="primary-button" onClick={onOpenMatch}>
+            Wróć do meczu
+          </button>
+        )}
+        <button
+          className={isInProgress ? 'secondary-button' : 'primary-button'}
+          disabled={!canStartMatch}
+          onClick={onNewMatch}
+        >
+          Nowy mecz
+        </button>
+        {match?.isFinished && canReopen && (
+          <button className="secondary-button" onClick={onReopenMatch}>
+            Edytuj ostatni mecz
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
 // Menu główne: jeden kafelek na każdy działający moduł.
 function MainMenu({
   match,
   noMatchReason,
+  canReopen,
   canStartMatch,
   setNumber,
   teamStatus,
@@ -55,12 +125,15 @@ function MainMenu({
   matchListStatus,
   backupStatus,
   onOpenMatch,
+  onNewMatch,
+  onReopenMatch,
   onOpenMatches,
   onOpenTeams,
   onOpenStats,
   onOpenAdvancedStats,
   onOpenBackup,
 }: MainMenuProps) {
+  const matchLabel = match?.isFinished ? 'Ostatni mecz' : 'Bieżący mecz';
   return (
     <div className="app main-menu">
       <header className="topbar">
@@ -75,23 +148,15 @@ function MainMenu({
       <main>
         <h1>Co chcesz zrobić?</h1>
         <div className="menu-tiles">
-          <Tile
-            title="Rejestrowanie meczu"
-            description="Film, akcje, sety i historia meczu."
-            status={
-              match
-                ? `Bieżący mecz: ${match.opponent ? `${match.team.name} – ${match.opponent}` : match.team.name}, set ${setNumber}`
-                : noMatchReason
-            }
-            isMain={match !== null || canStartMatch}
-            isDisabled={!match && !canStartMatch}
-            icon={
-              <>
-                <rect x="3" y="6" width="26" height="20" rx="2" />
-                <path d="M16 6v20M10 6v20M22 6v20" />
-              </>
-            }
-            onOpen={onOpenMatch}
+          <MatchTile
+            match={match}
+            noMatchReason={noMatchReason}
+            canReopen={canReopen}
+            canStartMatch={canStartMatch}
+            setNumber={setNumber}
+            onOpenMatch={onOpenMatch}
+            onNewMatch={onNewMatch}
+            onReopenMatch={onReopenMatch}
           />
           {matchListStatus !== null && (
             <Tile
@@ -113,7 +178,7 @@ function MainMenu({
           <Tile
             title="Statystyki podstawowe"
             description="Punkty i zagrania zawodników oraz rotacje."
-            status={match ? `Bieżący mecz: ${describeMatch(match)}` : 'Nie ma jeszcze meczu'}
+            status={match ? `${matchLabel}: ${describeMatch(match)}` : 'Nie ma jeszcze meczu'}
             isDisabled={!match}
             icon={<path d="M5 27h22M8 27V17M14 27V9M20 27v-7M26 27V13" />}
             onOpen={onOpenStats}
@@ -125,7 +190,7 @@ function MainMenu({
               matchListStatus !== null
                 ? 'Mecze z bazy'
                 : match
-                  ? `Bieżący mecz: ${describeMatch(match)}`
+                  ? `${matchLabel}: ${describeMatch(match)}`
                   : 'Nie ma jeszcze meczu'
             }
             isDisabled={matchListStatus === null && !match}

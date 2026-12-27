@@ -195,7 +195,7 @@ describe('niewysłane zmiany', () => {
   async function openWithUnsent() {
     const servers = await open();
     servers.matches.problem = 'Kłopot';
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     await settle();
     click('Błąd przeciwnika');
     await settle();

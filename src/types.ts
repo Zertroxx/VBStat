@@ -202,6 +202,8 @@ export interface Match {
   players: MatchPlayer[];
   sets: MatchSet[];
   currentSetId: Id;
+  // Zamknięty przyciskiem „Zakończ mecz”. Bez tego pola mecz jest w toku.
+  isFinished?: boolean;
 }
 
 // Wybór w panelu: ID zawodnika, cała drużyna albo nic.

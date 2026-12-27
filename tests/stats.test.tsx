@@ -181,7 +181,7 @@ describe('ekran', () => {
     openStats([newSet({ lineup: null })]);
     expect(screen.getByText('Nie ma jeszcze takich zdarzeń.')).toBeTruthy();
     click('Menu');
-    click(/Rejestrowanie meczu/);
+    click('Wróć do meczu');
     click(/Marek S\./);
     click('Zagrywka');
     click('As');

@@ -295,6 +295,12 @@ Tabela zdarzeń w bazie jest odłożona do czasu, gdy ekran zacznie zwalniać (`
   5. Pełne sterowanie YouTube: pasek postępu, prędkości, „Cofnij 5 s i zatrzymaj”, świadoma zmiana timestampu, skróty klawiszowe, nagranie z poprzedniego seta. **Status:** gotowe (24.12.2026).
 - **Gotowe, gdy:** każdy etap da się sprawdzić w aplikacji, a brak nagrania niczego nie blokuje.
 
+### Zakończenie meczu i wygodniejszy start nowego
+- **Status:** gotowe (27.12.2026)
+- **Cel:** z menu od razu zaczyna się nowy mecz, a zakończony nie otwiera się przypadkiem.
+- **Zasady:** `KONCEPCJA.md`, punkty 4.3, 9.8 i 10.5. Wersja 14 zapisu, bez zmian w bazie.
+- **Gotowe, gdy:** kafelek pokazuje „Nowy mecz” zawsze, „Wróć do meczu” tylko przy meczu w toku, a zakończony mecz edytuje się przez „Przegląd meczów”.
+
 ### Walidacja zakończenia akcji
 - **Status:** gotowe (24.12.2026)
 - **Cel:** wykrywać rzeczywiste niespójności bez utrudniania szybkiej rejestracji.
