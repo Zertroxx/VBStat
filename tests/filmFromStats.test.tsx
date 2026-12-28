@@ -183,7 +183,7 @@ describe('na stronie dla oglądających', () => {
     const [state, setState] = useState(FIRST_VIEW);
     return (
       <TeamStats
-        reader={reader} code="kod" items={items} startMatchId={null} state={state}
+        reader={reader} code="kod" items={items} startMatchIds={null} state={state}
         onChange={setState} showsRecordings={showsRecordings} onReload={() => {}}
       />
     );

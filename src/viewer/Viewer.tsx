@@ -4,17 +4,19 @@ import MatchProgress from '../components/MatchProgress';
 import MatchStatsView from '../components/MatchStatsView';
 import { hasFilm } from '../utils/film';
 import type { Id } from '../utils/ids';
-import { dateText, opponentText } from '../utils/eventDisplay';
+import { dateText } from '../utils/eventDisplay';
 import { describeListedSets } from '../utils/matchListText';
 import { FIRST_VIEW } from '../utils/statView';
+import { competitionMatches, isInProgress, latestCompetition, sharedCompetitions } from './competitions';
+import MatchCard from './MatchCard';
 import { PROBLEMS } from './problems';
 import { sharedReader } from './sharedReader';
 import type { Answer, ReadProblem, SharedListItem, SharedMatch, SharedReader, SharedTeam } from './sharedReader';
 import TeamStats from './TeamStats';
+import ViewerCompetitions from './ViewerCompetitions';
 import { useIsWide, useViewerPage } from './useViewerPage';
 
 const FAILED = { kind: 'unavailable' } as const;
-const isInProgress = ({ sets }: SharedListItem) => sets.some(({ status }) => status !== 'finished');
 
 function Notice({ title, text, button, onRetry }: (typeof PROBLEMS)[ReadProblem] & { onRetry?: () => void }) {
   return (
@@ -32,7 +34,7 @@ function Notice({ title, text, button, onRetry }: (typeof PROBLEMS)[ReadProblem]
 
 // Strona z linku: mecze drużyny i ich statystyki, bez logowania.
 function Viewer({ reader = sharedReader }: { reader?: SharedReader }) {
-  const { code, matchId, isFilm, isAdvanced, show } = useViewerPage();
+  const { code, matchId, isFilm, isAdvanced, isCompetitions, competitionId, show } = useViewerPage();
   const isWide = useIsWide();
   const [round, setRound] = useState(0);
   const [team, setTeam] = useState<{ key: string; answer: Answer<SharedTeam> } | null>(null);
@@ -80,10 +82,34 @@ function Viewer({ reader = sharedReader }: { reader?: SharedReader }) {
   // Na szerokim ekranie od razu widać najnowszy mecz.
   const shown = chosen ?? (isWide ? (matches.find(({ date }) => date) ?? matches[0]) : undefined);
   const isAdvancedShown = isAdvanced && matches.length > 0;
-  const isFilmShown = !isAdvancedShown && isFilm && showsRecordings && shown !== undefined;
+  // Zakładka jest tylko wtedy, gdy któryś udostępniony mecz ma rozgrywki.
+  const competitions = sharedCompetitions(matches);
+  const competition =
+    competitions.find(({ id }) => id === competitionId)?.id ?? latestCompetition(matches);
+  const isCompetitionsShown = !isAdvancedShown && isCompetitions === true && competition !== null;
+  const isTabShown = isAdvancedShown || isCompetitionsShown;
+  const isFilmShown = !isTabShown && isFilm && showsRecordings && shown !== undefined;
+  // Statystyki otwarte z rozgrywek obejmują tylko ich mecze.
+  const statsIds = chosen
+    ? [chosen.id]
+    : competitions.some(({ id }) => id === competitionId)
+      ? competitionMatches(matches, competitionId!).map(({ id }) => id)
+      : null;
+  const tabs = [
+    { label: 'Mecze', isCurrent: !isTabShown, page: {} },
+    ...(competition === null
+      ? []
+      : [{ label: 'Rozgrywki', isCurrent: isCompetitionsShown, page: { isCompetitions: true } }]),
+    {
+      // Na telefonie trzy zakładki mieszczą się tylko z krótszą nazwą.
+      label: !isWide && competition !== null ? 'Zaawansowane' : 'Statystyki zaawansowane',
+      isCurrent: isAdvancedShown,
+      page: { isAdvanced: true },
+    },
+  ];
   // Film na laptopie potrzebuje całej szerokości, więc lista wtedy znika.
   const isListVisible =
-    matches.length > 0 && !isAdvancedShown && (isWide ? !isFilmShown : !shown);
+    matches.length > 0 && !isTabShown && (isWide ? !isFilmShown : !shown);
 
   const list = (
     <nav className="viewer-list" aria-label="Mecze">
@@ -99,25 +125,25 @@ function Viewer({ reader = sharedReader }: { reader?: SharedReader }) {
   );
 
   return (
-    <div className={`viewer ${isWide ? 'wide' : 'narrow'} ${isFilmShown ? 'film' : ''} ${isAdvancedShown ? 'advanced' : ''}`}>
-      {(isListVisible || isAdvancedShown || !shown) && (
+    <div className={`viewer ${isWide ? 'wide' : 'narrow'} ${isFilmShown ? 'film' : ''} ${isTabShown ? 'advanced' : ''}`}>
+      {(isListVisible || isTabShown || !shown) && (
         <header>
           <span className="viewer-app">VBStat</span>
           <h1>{name}</h1>
           <p>Udostępnione mecze: {matches.length}</p>
           {matches.length > 0 && (
             <nav className="viewer-tabs" aria-label="Drużyna">
-              {[false, true].map((advanced) => (
+              {tabs.map(({ label, isCurrent, page }) => (
                 <button
-                  key={String(advanced)}
-                  className={`choice-button ${advanced === isAdvancedShown ? 'selected' : ''}`}
-                  aria-current={advanced === isAdvancedShown ? 'page' : undefined}
+                  key={label}
+                  className={`choice-button ${isCurrent ? 'selected' : ''}`}
+                  aria-current={isCurrent ? 'page' : undefined}
                   onClick={() =>
-                    advanced !== isAdvancedShown &&
-                    show({ matchId: null, isFilm: false, isAdvanced: advanced }, false)
+                    !isCurrent &&
+                    show({ matchId: null, isFilm: false, isAdvanced: false, ...page }, false)
                   }
                 >
-                  {advanced ? 'Statystyki zaawansowane' : 'Mecze'}
+                  {label}
                 </button>
               ))}
             </nav>
@@ -132,14 +158,38 @@ function Viewer({ reader = sharedReader }: { reader?: SharedReader }) {
         />
       )}
       {isListVisible && list}
-      {isAdvancedShown && (
-        <main className="stats-screen">
-          <TeamStats
-            key={chosen?.id ?? 'all'}
+      {isCompetitionsShown && (
+        <main>
+          <ViewerCompetitions
+            key={competition}
             reader={reader}
             code={code}
             items={matches}
-            startMatchId={chosen?.id ?? null}
+            competitionId={competition}
+            isWide={isWide}
+            onChoose={(id) =>
+              show({ matchId: null, isFilm: false, isAdvanced: false, isCompetitions: true, competitionId: id }, true)
+            }
+            onOpen={(id) => {
+              // „Wstecz” w przeglądarce wraca do tych rozgrywek.
+              show({ matchId: null, isFilm: false, isAdvanced: false, isCompetitions: true, competitionId: competition }, true);
+              show({ matchId: id, isFilm: false, isAdvanced: false }, false);
+            }}
+            onStats={() =>
+              show({ matchId: null, isFilm: false, isAdvanced: true, competitionId: competition }, false)
+            }
+            onReload={reload}
+          />
+        </main>
+      )}
+      {isAdvancedShown && (
+        <main className="stats-screen">
+          <TeamStats
+            key={statsIds?.join(' ') ?? 'all'}
+            reader={reader}
+            code={code}
+            items={matches}
+            startMatchIds={statsIds}
             state={viewState}
             onChange={setViewState}
             showsRecordings={showsRecordings}
@@ -147,7 +197,7 @@ function Viewer({ reader = sharedReader }: { reader?: SharedReader }) {
           />
         </main>
       )}
-      {shown && !isAdvancedShown && (
+      {shown && !isTabShown && (
         <MatchPage
           key={`${shown.id}:${shown.version}`}
           reader={reader}
@@ -176,35 +226,6 @@ function Viewer({ reader = sharedReader }: { reader?: SharedReader }) {
         />
       )}
     </div>
-  );
-}
-
-function MatchCard({
-  item,
-  isSelected,
-  onOpen,
-}: {
-  item: SharedListItem;
-  isSelected: boolean;
-  onOpen: () => void;
-}) {
-  const { result, scores } = describeListedSets(item.sets);
-  return (
-    <button
-      className={`viewer-card ${isSelected ? 'selected' : ''}`}
-      aria-pressed={isSelected}
-      onClick={onOpen}
-    >
-      <span>
-        <span className="viewer-date">
-          {dateText(item.date)}
-          {isInProgress(item) && <em> · w toku</em>}
-        </span>
-        <strong>{opponentText(item.opponent)}</strong>
-        {result && <span className="viewer-scores">{scores}</span>}
-      </span>
-      {result && <b>{result}</b>}
-    </button>
   );
 }
 

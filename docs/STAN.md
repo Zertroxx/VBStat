@@ -53,7 +53,7 @@ Zasady działania są w `KONCEPCJA.md` (w nawiasach punkty) i `BAZA.md`.
 - Akcje: grupowanie, wynik na belce, usuwanie i wstawianie pominiętych, ostrzeżenia o punktach i zagrywce (3.3, 8, 9.3).
 - Sety i mecz: konfiguracja, rotacje, libero, dwa systemy gry, zmiany zawodników, role, zakończenie seta i meczu (9).
 - Drużyny, zawodnicy, nowy mecz i menu główne (4). Meczowi można przypisać rozgrywki.
-- Rozgrywki drużyny: lista, bilans i podsumowanie, przejście do statystyk zaawansowanych (10.8).
+- Rozgrywki drużyny: lista, bilans i podsumowanie, przejście do statystyk zaawansowanych (10.8), także u oglądających z linku.
 - Nagrania YouTube, timestampy, sterowanie filmem i plik meczu (11.4).
 - Logowanie, praca z bazą, przegląd meczów i kopia zapasowa (10.4–10.6).
 - Link do drużyny i strona dla oglądających (10.7).

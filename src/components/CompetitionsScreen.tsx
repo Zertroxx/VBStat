@@ -4,15 +4,13 @@ import type { Competitions } from '../app/useCompetitions';
 import type { ListConnection } from '../app/useMatchList';
 import { useStatMatches } from '../app/useStatMatches';
 import type { MatchEntry, MatchSync } from '../database/matchSync';
-import { computeAdvancedStats } from '../domain/advancedStats';
-import { matchSets, summarizeCompetition } from '../domain/competitionSummary';
-import { percent } from '../domain/statFormulas';
+import { summarizeCompetition } from '../domain/competitionSummary';
 import type { Competition, Match, Team } from '../types';
-import { dateText, opponentText } from '../utils/eventDisplay';
 import type { Id } from '../utils/ids';
-import { datedFirst, describeListedSets, sortEntries } from '../utils/matchListText';
+import { datedFirst, sortEntries } from '../utils/matchListText';
 import { countPart } from '../utils/backupText';
-import CompetitionGame from './CompetitionGame';
+import CompetitionMatches from './CompetitionMatches';
+import CompetitionOverview from './CompetitionOverview';
 
 interface CompetitionsScreenProps {
   teams: Team[];
@@ -81,7 +79,6 @@ function CompetitionsScreen({
     setReady(loaded.matches);
   }
   const summary = useMemo(() => summarizeCompetition(ready), [ready]);
-  const sideOut = useMemo(() => percent(computeAdvancedStats(ready).sideOut), [ready]);
 
   if (!isVisible) {
     return null;
@@ -306,88 +303,13 @@ function CompetitionsScreen({
                       Pobieranie meczów: {shown.length - loaded.waiting} z {shown.length}…
                     </p>
                   )}
-                  {!loading && (
-                    <dl className="competition-tiles">
-                      <div>
-                        <dt>Mecze wygrane : przegrane</dt>
-                        <dd>
-                          {summary.matches.won}:{summary.matches.lost}
-                        </dd>
-                        <small>zakończone: {summary.finished}</small>
-                      </div>
-                      <div>
-                        <dt>Sety</dt>
-                        <dd>
-                          {summary.sets.won}:{summary.sets.lost}
-                        </dd>
-                        <small>wygrane : przegrane</small>
-                      </div>
-                      <div>
-                        <dt>Małe punkty</dt>
-                        <dd>
-                          {summary.points.us}:{summary.points.opponent}
-                        </dd>
-                        <small>
-                          różnica {summary.points.us - summary.points.opponent > 0 && '+'}
-                          {summary.points.us - summary.points.opponent}
-                        </small>
-                      </div>
-                      <div>
-                        <dt>Side-out</dt>
-                        <dd>{sideOut === null ? '–' : `${sideOut}%`}</dd>
-                        <small>akcje wygrane przy przyjęciu, wszystkie mecze</small>
-                      </div>
-                    </dl>
-                  )}
-                  <div className="competition-columns">
-                    <div className="team-panel">
-                      <h3>Mecze</h3>
-                      <table className="team-table">
-                        <thead>
-                          <tr>
-                            <th scope="col">Data</th>
-                            <th scope="col">Przeciwnik</th>
-                            <th scope="col">Wynik</th>
-                            <th scope="col">Sety</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {shown.map((entry) => {
-                            const full = statusOf(entry.id);
-                            const { won, lost } = full ? matchSets(full) : { won: 0, lost: 0 };
-                            const outcome = !full
-                              ? '…'
-                              : !full.isFinished
-                                ? 'w toku'
-                                : `${won}:${lost} ${won > lost ? 'wygrana' : won < lost ? 'porażka' : 'remis'}`;
-                            return (
-                              <tr key={entry.id}>
-                                <td>{dateText(entry.date)}</td>
-                                <th scope="row">
-                                  <button
-                                    className="link-button"
-                                    aria-label={`Statystyki meczu: ${opponentText(entry.opponent)}, ${dateText(entry.date)}`}
-                                    onClick={() => onStats([entry.id])}
-                                  >
-                                    {opponentText(entry.opponent)}
-                                  </button>
-                                </th>
-                                <td
-                                  className={
-                                    full?.isFinished && won !== lost ? (won > lost ? 'won' : 'lost') : ''
-                                  }
-                                >
-                                  {outcome}
-                                </td>
-                                <td>{describeListedSets(entry.sets).scores}</td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                    {!loading && ready.length > 0 && <CompetitionGame matches={ready} />}
-                  </div>
+                  <CompetitionOverview summary={summary} matches={ready} isLoading={loading}>
+                    <CompetitionMatches
+                      matches={shown.map((entry) => ({ ...entry, played: statusOf(entry.id) ?? null }))}
+                      openLabel="Statystyki meczu"
+                      onOpen={(id) => onStats([id])}
+                    />
+                  </CompetitionOverview>
                   <p className="team-hint">
                     Bilans, sety i małe punkty liczą tylko mecze zakończone przyciskiem „Zakończ
                     mecz”. Gra drużyny obejmuje wszystkie mecze z listy.

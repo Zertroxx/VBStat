@@ -49,7 +49,7 @@ Dotyczy tylko wersji uruchomionej na własnym komputerze (`npm run dev`).
 - Rozgrywek nie da się usunąć w aplikacji. Można je zakończyć, a wtedy znikają z wyboru przy meczu.
 - Bez logowania nie ma ich wyboru ani ekranu „Rozgrywki”.
 - Zmiana nazwy nie poprawia kopii nazwy zapisanej w starszych meczach; ekrany pokazują nazwę z listy rozgrywek.
-- Oglądający z linku nie widzą jeszcze rozgrywek ani ich podsumowania.
+- U oglądających liczby obejmują tylko udostępnione mecze z zakresu linku, więc mogą się różnić od tych w aplikacji.
 - Ekran „Rozgrywki” pobiera całe mecze, więc przy wielu meczach liczby pojawiają się po chwili.
 
 ## Ograniczenia ekranu drużyn
