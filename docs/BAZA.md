@@ -15,6 +15,7 @@ Admin ma rolę globalną, w całej aplikacji. Statystyk ma dostęp tylko do dru�
 | Udostępnić mecz oglądającym i to cofnąć | wszystkie | swoich drużyn | nie | nie |
 | Utworzyć, wymienić lub wyłączyć link do drużyny | tak | nie | nie | nie |
 | Zmieniać skład, numery i okresy | wszystkie | swoich drużyn | nie | nie |
+| Dodawać, zmieniać i kończyć rozgrywki (usuwa tylko admin) | wszystkie | swoich drużyn | nie | nie |
 | Zmienić nazwę zawodnika lub go zarchiwizować | tak | tylko gdy należy wyłącznie do jego drużyn | nie | nie |
 | Ukryć zawodnika przed oglądającymi | tak | nie | nie | nie |
 | Tworzyć i archiwizować drużyny | tak | nie | nie | nie |
@@ -86,7 +87,8 @@ Okres przynależności zawodnika nie wpływa na to, co widać. Data „Od” sł
 | Drużyny | ID, nazwa, archiwum |
 | Zawodnicy | ID, nazwa, archiwum, czy ukryty przed oglądającymi |
 | Przynależność | zawodnik, drużyna, numer, od, do |
-| Mecze | ID, drużyna, data, przeciwnik, wersja formatu, wersja reguł, numer zmiany, udostępnienie, kto edytuje, dokument meczu |
+| Mecze | ID, drużyna, rozgrywki, data, przeciwnik, wersja formatu, wersja reguł, numer zmiany, udostępnienie, kto edytuje, dokument meczu |
+| Rozgrywki (`competitions`) | ID, drużyna, nazwa, czy zakończone |
 | Skład meczu | mecz, zawodnik, nazwa i numer z dnia meczu, czy w składzie |
 | Konta | konto, czy admin |
 | Dostęp statystyków | konto, drużyna |
@@ -95,6 +97,7 @@ Okres przynależności zawodnika nie wpływa na to, co widać. Data „Od” sł
 - **Dokument meczu** ma tę samą budowę co plik meczu: stałe ID, kolejność wpisów na liście, wersję formatu i wersję reguł. Nie zawiera historii cofania.
 - **Tabela zdarzeń do analiz** jest odłożona (26.12.2026): jeden mecz to ok. 110 KB i kilka milisekund liczenia, więc na razie aplikacja liczy z dokumentów meczów. Tabela powstanie, gdy ekran zacznie zwalniać. Jeden wiersz to jedno zagranie z kontekstem: mecz, set, zawodnik, rola, rodzaj akcji, wynik, rotacja, kto zagrywał, stan punktowy, punkt i czas nagrania. Baza filtruje i sumuje wiersze, a aplikacja liczy z nich procenty i wskaźniki.
 - **Rotacje, punkty i wynik** nadal liczy tylko `domain/replay.ts`. Tabela zdarzeń jest kopią do odczytu, którą da się w każdej chwili odtworzyć z dokumentów, także dla starych meczów.
+- **Rozgrywki** (ligi i turnieje) należą do jednej drużyny. Mecz ma najwyżej jedne i wskazuje je w dokumencie (`match.competition`: ID i nazwa), a kolumna `competition_id` wynika z dokumentu. Baza nie przyjmie rozgrywek, których nie ma albo które należą do innej drużyny, i nie usunie rozgrywek z meczami. Aplikacja jeszcze tego nie używa.
 - **Skład meczu** baza uzupełnia z dokumentu w tym samym zapisie, więc nie może się z nim rozjechać. Nazwy i numery pozostają z dnia meczu, a statystyki z wielu meczów łączy ID zawodnika.
 - **Pilnuje baza, nie tylko aplikacja:** okresy jednej osoby w drużynie nie nakładają się, a zawodnika lub drużyny z jakimkolwiek meczem nie da się usunąć.
 - **Odczyt przez link** dają tylko funkcje `shared_team` (nazwa drużyny i lista meczów) i `shared_match` (jeden mecz). Osoba z linkiem nie ma dostępu do żadnej tabeli.
@@ -160,7 +163,7 @@ Nic nie jest scalane automatycznie po nazwach. Łączenie dwóch wpisów tej sam
 
 Plan Free nie robi automatycznych kopii, dlatego:
 
-- admin może pobrać jednym przyciskiem plik ze wszystkimi drużynami, zawodnikami, okresami, meczami i nadanym dostępem;
+- admin może pobrać jednym przyciskiem plik ze wszystkimi drużynami, rozgrywkami, zawodnikami, okresami, meczami i nadanym dostępem;
 - z takiego pliku da się odtworzyć dane w pustej bazie, a w niepustej dodać to, czego brakuje;
 - odtworzenie jest sprawdzane testem: dane po pobraniu i wczytaniu muszą być takie same;
 - plik zawiera dane osób, więc nie wolno wysyłać go do repozytorium.
