@@ -17,6 +17,8 @@ Scalenie do `main` publikuje aplikację na Cloudflare Workers ([docs/BAZA.md](do
 
 ## Sprawdzanie
 
+Te same cztery polecenia GitHub uruchamia sam przy każdym pull requeście (`.github/workflows/testy.yml`, Node 22).
+
 ```
 npm test            # testy
 npm run typecheck   # typy TypeScript
