@@ -3,7 +3,7 @@ import { actionPoints } from '../domain/statFormulas';
 import type { StatMode } from '../domain/statFormulas';
 import type { AdvancedLine } from '../domain/advancedStats';
 import { countAction } from '../domain/matchStats';
-import { metricOrder, showMetric, showNumber, summaryCards } from '../utils/statSections';
+import { leaders, showMetric, showNumber, summaryCards } from '../utils/statSections';
 import type { Metric, Shown, SummaryCard } from '../utils/statSections';
 import type { SectionId } from '../utils/statSections';
 
@@ -16,28 +16,6 @@ interface SummaryCardsProps {
   // Liczba albo liczba w przycisku, jeśli można ją zaznaczyć do filmu.
   renderValue: (metric: Metric, content: ReactNode) => ReactNode;
   onOpen: (sectionId: SectionId) => void;
-}
-
-// Osoby z największą liczbą, np. „#4 Bartek (3)”. null: nikt nie ma ani jednej.
-function leaders(metric: Metric, people: SummaryCardsProps['people'], mode: StatMode): string | null {
-  const ranked = people.map(({ title, line }) => ({
-    title,
-    line,
-    value: metricOrder(metric, line, mode) ?? 0,
-  }));
-  const highest = Math.max(0, ...ranked.map(({ value }) => value));
-  if (highest === 0) {
-    return null;
-  }
-  const best = ranked.filter(({ value }) => value === highest);
-  const { text } = showMetric(metric, best[0].line, mode);
-  if (best.length > 3) {
-    return `kilka osób (po ${text})`;
-  }
-  const names = best.map(({ title }) => title);
-  return names.length === 1
-    ? `${names[0]} (${text})`
-    : `${names.slice(0, -1).join(', ')} i ${names.at(-1)} (po ${text})`;
 }
 
 // Najważniejsze liczby z każdego elementu, z przejściem do pełnej zakładki.

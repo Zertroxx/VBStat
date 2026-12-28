@@ -27,6 +27,7 @@ export interface ListedMatch {
   team: { id: Id; name: string };
   date: string | null;
   opponent: string | null;
+  competitionId: Id | null;
   sets: { status: SetStatus; officialScore: Score | null }[];
   editorId: string | null;
   updatedAt: string;
@@ -77,6 +78,7 @@ interface ListRow {
   team_name: string;
   played_on: string | null;
   opponent: string | null;
+  competition_id: Id | null;
   sets: ListedMatch['sets'];
   editor_id: string | null;
   updated_at: string;
@@ -115,7 +117,7 @@ export function createRemoteMatches(connect: () => SupabaseClient = getClient): 
     async list() {
       const { data, error, status } = await connect()
         .from('match_list')
-        .select('id,team_id,team_name,played_on,opponent,sets,editor_id,updated_at')
+        .select('id,team_id,team_name,played_on,opponent,competition_id,sets,editor_id,updated_at')
         .retry(false);
       return error
         ? refuse(error, status)
@@ -126,6 +128,7 @@ export function createRemoteMatches(connect: () => SupabaseClient = getClient): 
               team: { id: row.team_id, name: row.team_name },
               date: row.played_on,
               opponent: row.opponent,
+              competitionId: row.competition_id,
               sets: row.sets,
               editorId: row.editor_id,
               updatedAt: row.updated_at,

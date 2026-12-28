@@ -19,6 +19,13 @@ export function fakeRemoteCompetitions(initial: Competition[] = []) {
       server.data = [...server.data, competition];
       return { kind: 'ok' };
     },
+    async change(id, change) {
+      if (server.problem) {
+        return server.problem;
+      }
+      server.data = server.data.map((item) => (item.id === id ? { ...item, ...change } : item));
+      return { kind: 'ok' };
+    },
     readCopy: (userId) => server.copies.get(userId) ?? null,
     saveCopy: (userId, competitions) => void server.copies.set(userId, competitions),
     forgetCopy: () => server.copies.clear(),

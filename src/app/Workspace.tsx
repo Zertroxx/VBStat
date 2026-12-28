@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import BackupScreen from '../components/BackupScreen';
+import CompetitionsScreen from '../components/CompetitionsScreen';
 import AccountBar from '../components/AccountBar';
 import FirstTeam from '../components/FirstTeam';
 import DraftWarning from '../components/DraftWarning';
@@ -69,6 +70,7 @@ const browserEntry = ({ id, team, date, opponent, sets }: Match): MatchEntry => 
   team,
   date,
   opponent,
+  competitionId: null,
   sets,
   changedAt: '',
   isCurrent: true,
@@ -118,11 +120,11 @@ function Workspace({
   // Skąd otwarto formularz nowego meczu, żeby „Anuluj” tam wróciło.
   const [newMatchFrom, setNewMatchFrom] = useState<Screen>('details');
 
-  // Przy którym meczu otwarto statystyki zaawansowane. null: wszystkie mecze.
+  // Przy których meczach otwarto statystyki zaawansowane. null: wszystkie mecze.
   // key zmienia się razem z wyborem, żeby ekran zaczął od nowa.
-  const [advancedStart, setAdvancedStart] = useState<{ key: number; matchId: Id | null }>({
+  const [advancedStart, setAdvancedStart] = useState<{ key: number; matchIds: Id[] | null }>({
     key: 0,
-    matchId: null,
+    matchIds: null,
   });
 
   const screens = useScreen();
@@ -145,7 +147,7 @@ function Workspace({
   const competitions = useCompetitions(
     databaseCompetitions,
     userId,
-    screens.screen === 'details' || screens.screen === 'newMatch'
+    ['menu', 'matches', 'competitions', 'details', 'newMatch'].includes(screens.screen)
   );
 
   // Zanim zniknie widok danych z bazy, próbuje wysłać ostatnie zmiany.
@@ -198,17 +200,18 @@ function Workspace({
   const isMenuVisible =
     screens.screen === 'menu' ||
     (screens.screen === 'login' && !isLoginVisible) ||
-    (screens.screen === 'matches' && !sync) ||
+    (['matches', 'competitions'].includes(screens.screen) && !sync) ||
     (screens.screen === 'backup' && !canBackUp) ||
     (isClosed && !isQuestionVisible && ['match', 'details'].includes(screens.screen)) ||
     (!hasMatch && ['match', 'details', 'stats'].includes(screens.screen));
   const [isAnswering, setIsAnswering] = useState(false);
   const isListVisible = screens.screen === 'matches' && sync !== null;
   const isAdvancedVisible = screens.screen === 'advancedStats';
+  const isCompetitionsVisible = screens.screen === 'competitions' && sync !== null;
   const matchList = useMatchList(
     sync,
     syncState,
-    isListVisible || isBackupVisible || isAdvancedVisible,
+    isListVisible || isBackupVisible || isAdvancedVisible || isCompetitionsVisible,
     isSignedIn
   );
 
@@ -436,12 +439,18 @@ function Workspace({
             setReopening(null);
             openFromMenu('matches');
           }}
+          competitionsStatus={
+            sync
+              ? `Trwające: ${competitions.list.filter(({ isFinished }) => !isFinished).length}`
+              : null
+          }
+          onOpenCompetitions={() => openFromMenu('competitions')}
           onOpenTeams={() => openFromMenu('teams')}
           backupStatus={canBackUp ? describeLastBackup(readLastBackup()) : null}
           onOpenStats={() => openFromMenu('stats')}
           onOpenAdvancedStats={() => {
-            if (advancedStart.matchId !== null) {
-              setAdvancedStart({ key: advancedStart.key + 1, matchId: null });
+            if (advancedStart.matchIds !== null) {
+              setAdvancedStart({ key: advancedStart.key + 1, matchIds: null });
             }
             openFromMenu('advancedStats');
           }}
@@ -474,6 +483,7 @@ function Workspace({
           }
           connection={matchList.connection}
           sharing={sharing}
+          competitions={competitions.list}
           canRemove={isAdmin}
           canStart={teamData.teams.some(({ isArchived }) => !isArchived)}
           notice={noticeBar}
@@ -491,7 +501,7 @@ function Workspace({
           onOpen={(id) => openFromList(id, 'match', 'Porzuć szkic i otwórz mecz')}
           onStats={(id) => openFromList(id, 'stats', 'Porzuć szkic i pokaż statystyki')}
           onAdvancedStats={(id) => {
-            setAdvancedStart({ key: advancedStart.key + 1, matchId: id });
+            setAdvancedStart({ key: advancedStart.key + 1, matchIds: [id] });
             screens.open('advancedStats');
           }}
           onExport={exportListed}
@@ -504,6 +514,23 @@ function Workspace({
             return outcome;
           }}
           onNew={() => openNewMatch('matches')}
+          onRetry={matchList.reload}
+          onMenu={() => screens.open('menu')}
+        />
+      )}
+      {sync && screens.wasOpened('competitions') && (
+        <CompetitionsScreen
+          teams={teamData.teams.filter(({ isArchived }) => !isArchived)}
+          competitions={competitions}
+          entries={matchList.entries}
+          connection={matchList.connection}
+          match={hasMatch ? match : null}
+          read={sync.read}
+          isVisible={isCompetitionsVisible}
+          onStats={(matchIds) => {
+            setAdvancedStart({ key: advancedStart.key + 1, matchIds });
+            screens.open('advancedStats');
+          }}
           onRetry={matchList.reload}
           onMenu={() => screens.open('menu')}
         />
@@ -593,7 +620,7 @@ function Workspace({
           connection={sync ? matchList.connection : 'ready'}
           match={hasMatch ? match : null}
           read={sync?.read ?? null}
-          startMatchId={advancedStart.matchId}
+          startMatchIds={advancedStart.matchIds}
           isVisible={isAdvancedVisible}
           onRetry={matchList.reload}
           onMenu={() => screens.open('menu')}

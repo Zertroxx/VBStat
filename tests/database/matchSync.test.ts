@@ -143,7 +143,7 @@ function computer(user: Id = STATS, storage = memoryStorage()) {
       await ask('select public.release_match($1, $2)', [id, editor]);
     },
     async list() {
-      type ListRow = { id: Id; team_id: Id; team_name: string; day: string | null; opponent: string | null; sets: ListedMatch['sets']; editor_id: string | null; updated_at: Date };
+      type ListRow = { id: Id; team_id: Id; team_name: string; day: string | null; opponent: string | null; competition_id: Id | null; sets: ListedMatch['sets']; editor_id: string | null; updated_at: Date };
       const answer = await ask<ListRow>('select *, played_on::text as day from public.match_list', []);
       return answer.kind !== 'ok'
         ? answer
@@ -151,7 +151,7 @@ function computer(user: Id = STATS, storage = memoryStorage()) {
             kind: 'ok',
             matches: answer.rows.map((row) => ({
               id: row.id, team: { id: row.team_id, name: row.team_name }, date: row.day, opponent: row.opponent,
-              sets: row.sets, editorId: row.editor_id, updatedAt: String(row.updated_at),
+              competitionId: row.competition_id, sets: row.sets, editorId: row.editor_id, updatedAt: String(row.updated_at),
             })),
           };
     },

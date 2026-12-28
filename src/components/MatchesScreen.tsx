@@ -7,6 +7,7 @@ import { matchTitle } from '../storage/matchFile';
 import { hiddenReason } from '../domain/sharing';
 import type { HiddenReason } from '../domain/sharing';
 import { dateText } from '../utils/eventDisplay';
+import type { Competition } from '../types';
 import type { Id } from '../utils/ids';
 import { describeListedSets, entryStatus, sortEntries } from '../utils/matchListText';
 import { describeMoment } from '../utils/matchText';
@@ -30,6 +31,7 @@ interface MatchesScreenProps {
   entries: MatchEntry[];
   connection: ListConnection;
   sharing: SharingControls;
+  competitions: Competition[];
   canRemove: boolean; // tylko admin
   canStart: boolean; // jest drużyna, dla której można rozpocząć mecz
   notice: ReactNode;
@@ -49,6 +51,7 @@ function MatchesScreen({
   entries,
   connection,
   sharing,
+  competitions,
   canRemove,
   canStart,
   notice,
@@ -72,7 +75,25 @@ function MatchesScreen({
   );
   // Po usunięciu ostatniego meczu wybranej drużyny wraca pełna lista.
   const teamId = teams.some(({ id }) => id === chosenTeamId) ? chosenTeamId : null;
-  const shown = sortEntries(entries.filter(({ team }) => teamId === null || team.id === teamId));
+  const ofTeam = entries.filter(({ team }) => teamId === null || team.id === teamId);
+  // Filtr pojawia się, gdy któryś mecz ma rozgrywki. null: wszystkie.
+  const [chosenCompetition, setChosenCompetition] = useState<string | null>(null);
+  const nameOf = (id: Id) => competitions.find((item) => item.id === id)?.name ?? 'Nieznane rozgrywki';
+  const inUse = [...new Set(ofTeam.flatMap(({ competitionId }) => competitionId ?? []))].toSorted(
+    (a, b) => nameOf(a).localeCompare(nameOf(b), 'pl')
+  );
+  const hasCompetitions = inUse.length > 0;
+  const groups = [
+    { id: null, name: 'Wszystkie rozgrywki' },
+    ...inUse.map((id) => ({ id: id as string, name: nameOf(id) })),
+    ...(ofTeam.some(({ competitionId }) => !competitionId) ? [{ id: 'none', name: 'Bez rozgrywek' }] : []),
+  ];
+  const competitionId = groups.some(({ id }) => id === chosenCompetition) ? chosenCompetition : null;
+  const shown = sortEntries(
+    ofTeam.filter(
+      (entry) => competitionId === null || (entry.competitionId ?? 'none') === competitionId
+    )
+  );
   const note = CONNECTION_NOTES[connection];
   // Czy mecz jest udostępniony. undefined: nie ma go jeszcze w bazie.
   const sharedState = (id: Id) => sharing.sharing?.matches.find((match) => match.id === id);
@@ -233,6 +254,20 @@ function MatchesScreen({
                 ))}
               </div>
             )}
+            {hasCompetitions && (
+              <div className="team-groups" role="group" aria-label="Rozgrywki">
+                {groups.map(({ id, name }) => (
+                  <button
+                    key={id ?? 'all'}
+                    className={`choice-button ${id === competitionId ? 'selected' : ''}`}
+                    aria-pressed={id === competitionId}
+                    onClick={() => setChosenCompetition(id)}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            )}
             <span className="team-hint">
               Mecze: {shown.length}
               {sharing.sharing && `, udostępnione: ${sharedCount}`}
@@ -244,6 +279,7 @@ function MatchesScreen({
                 <tr>
                   <th scope="col">Data</th>
                   <th scope="col">Mecz</th>
+                  {hasCompetitions && <th scope="col">Rozgrywki</th>}
                   <th scope="col">Sety</th>
                   <th scope="col">Dla oglądających</th>
                   <th scope="col">Ostatnia zmiana</th>
@@ -266,6 +302,9 @@ function MatchesScreen({
                         {!entry.opponent && <small>bez przeciwnika</small>}
                         {entry.isCurrent && <small className="current">Bieżący mecz</small>}
                       </th>
+                      {hasCompetitions && (
+                        <td>{entry.competitionId ? nameOf(entry.competitionId) : '–'}</td>
+                      )}
                       <td>
                         {result ? (
                           <>

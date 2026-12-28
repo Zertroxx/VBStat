@@ -307,7 +307,7 @@ Statystyki i dostęp:
 
 Zatwierdzone przez autora 24.12.2026. Każdy moduł ma własny ekran, żeby opcje nie tłoczyły się w jednym miejscu.
 
-- menu pokazuje po jednym kafelku na działający moduł; obecnie "Rejestrowanie meczu", "Drużyny i zawodnicy", "Statystyki podstawowe", "Statystyki zaawansowane" (11.1) oraz, po zalogowaniu, "Przegląd meczów" (10.5);
+- menu pokazuje po jednym kafelku na działający moduł; obecnie "Rejestrowanie meczu", "Drużyny i zawodnicy", "Statystyki podstawowe", "Statystyki zaawansowane" (11.1) oraz, po zalogowaniu, "Przegląd meczów" (10.5) i "Rozgrywki" (10.8);
 - kafelek "Rejestrowanie meczu" ma osobne przyciski (zatwierdzone 27.12.2026): gdy mecz jest w toku, wyróżnione "Wróć do meczu" i obok "Nowy mecz", a gdy żaden nie jest w toku, tylko "Nowy mecz"; w pracy bez logowania, gdzie nie ma listy meczów, zakończony mecz otwiera "Edytuj ostatni mecz";
 - modułów, których jeszcze nie ma, menu nie pokazuje;
 - górny pasek menu pokazuje, skąd są dane (z bazy czy tylko z tej przeglądarki), zalogowane konto z rolą oraz przycisk logowania lub wylogowania (10.4);
@@ -832,7 +832,7 @@ Decyzję można odłożyć i wrócić do menu. Aplikacja nigdy nie scala ani nie
 Zatwierdzone przez autora 25.12.2026 (etap 10D). Lista jest dostępna tylko po zalogowaniu.
 
 - wiersz pokazuje datę, drużynę i przeciwnika, wynik meczu w zakończonych setach, wyniki setów i ostatnią zmianę; set w toku ma napis "w toku", bez wyniku;
-- mecze bez daty są na górze, a dalej od najnowszego; można wybrać jedną drużynę;
+- mecze bez daty są na górze, a dalej od najnowszego; można wybrać jedną drużynę, a gdy mecze mają rozgrywki, także rozgrywki (jest wtedy też ich kolumna);
 - lista oznacza bieżący mecz, mecz czekający na wysłanie i otwarty na innym komputerze;
 - "Otwórz" przy zakończonym meczu najpierw pyta, czy otworzyć go do edycji (9.8);
 - "Otwórz" i "Statystyki podstawowe" ustawiają mecz jako bieżący, ale same statystyki nie zajmują go do edycji; "Statystyki zaawansowane" nie zmieniają bieżącego meczu;
@@ -882,6 +882,17 @@ Układ filmu i listy akcji u oglądających:
 - Gdy telefon jest trzymany poziomo, film nie jest przypięty, a kliknięcie akcji przewija stronę do niego.
 - Na laptopie film zajmuje jak najwięcej miejsca: listy meczów nie ma (wraca się przyciskiem „Mecze”), a wąska lista akcji jest obok filmu i przewija się osobno. Film rośnie razem z oknem, ale zawsze mieści się w nim w całości.
 - Filtr „Wyróżnione” działa na telefonie i laptopie i łączy się z wyborem seta i zawodnika. Pokazuje akcje oznaczone gwiazdką przy rejestrowaniu.
+
+### 10.8. Rozgrywki
+
+Zatwierdzone przez autora 28.12.2026. Ekran jest dostępny tylko po zalogowaniu.
+
+- lista rozgrywek jednej drużyny: trwające, na żądanie zakończone, oraz "Bez rozgrywek"; można dodać nowe, zmienić nazwę, zakończyć i wznowić;
+- bilans meczów, sety i małe punkty liczą tylko mecze zakończone przyciskiem "Zakończ mecz"; mecz wygrywa ten, kto ma więcej setów, a małe punkty to suma wyników rzeczywistych setów;
+- side-out, "Gra drużyny" i "Wyróżniają się" obejmują wszystkie mecze z listy, także w toku, i liczą się tymi samymi wzorami co statystyki zaawansowane;
+- z ekranu otwiera się statystyki zaawansowane z meczów wybranych rozgrywek albo z jednego meczu;
+- usuwania rozgrywek w aplikacji nie ma.
+
 
 ## 11. Przyszłe kierunki rozwoju
 

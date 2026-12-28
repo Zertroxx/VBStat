@@ -35,7 +35,8 @@ export function fakeRemoteMatches() {
         const { match } = JSON.parse(text) as { match: Match };
         const { id, team, date, opponent } = match;
         const sets = match.sets.map(({ status, officialScore }) => ({ status, officialScore }));
-        return { id, team, date, opponent, sets, editorId: editor, updatedAt };
+        const competitionId = match.competition?.id ?? null;
+        return { id, team, date, opponent, competitionId, sets, editorId: editor, updatedAt };
       });
       return { kind: 'ok', matches };
     },

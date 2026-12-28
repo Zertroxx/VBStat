@@ -1,7 +1,7 @@
 // Rozgrywki drużyn zalogowanej osoby. Pobierane przy wejściu na ekran, na którym
-// się je wybiera, a bez internetu brane z kopii w przeglądarce.
+// je widać, a bez internetu brane z kopii w przeglądarce.
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import type { RemoteCompetitions } from '../database/remoteCompetitions';
+import type { CompetitionChange, RemoteCompetitions } from '../database/remoteCompetitions';
 import type { Competition, MatchCompetition } from '../types';
 import type { Id } from '../utils/ids';
 import { newId } from '../utils/ids';
@@ -9,9 +9,11 @@ import { newId } from '../utils/ids';
 export interface Competitions {
   list: Competition[];
   canAdd: boolean; // false: brak połączenia z bazą
-  problem: string | null; // dlaczego ostatnich nie dodano
+  problem: string | null; // dlaczego ostatniej zmiany nie zapisano
   // Zwraca rozgrywki do wybrania, także te, które już miały tę nazwę.
   add(teamId: Id, name: string): Promise<MatchCompetition | null>;
+  // true: zapisano w bazie.
+  change(id: Id, change: CompetitionChange): Promise<boolean>;
 }
 
 interface State {
@@ -83,6 +85,15 @@ export function useCompetitions(
     };
   }, [userId, isNeeded]);
 
+  // Zapisana zmiana od razu widać na liście i w kopii.
+  function keep(change: (list: Competition[]) => Competition[]) {
+    update((current) => {
+      const list = change(current.list).toSorted((a, b) => a.name.localeCompare(b.name, 'pl'));
+      remote.saveCopy(userId!, list);
+      return { list, problem: null };
+    });
+  }
+
   return {
     list: state.list,
     canAdd: state.isReady,
@@ -113,14 +124,27 @@ export function useCompetitions(
         update(() => ({ problem: result.text }));
         return null;
       }
-      update((current) => {
-        const list = [...current.list, competition].toSorted((a, b) =>
-          a.name.localeCompare(b.name, 'pl')
-        );
-        remote.saveCopy(userId, list);
-        return { list, problem: null };
-      });
+      keep((list) => [...list, competition]);
       return { id: competition.id, name: competition.name };
+    },
+
+    async change(id, change) {
+      if (userId === null) {
+        return false;
+      }
+      const result = await remote.change(id, change).catch(() => ({
+        kind: 'failed' as const,
+        text: 'Nie udało się zapisać zmiany.',
+      }));
+      if (activeUser.current !== userId) {
+        return false;
+      }
+      if (result.kind !== 'ok') {
+        update(() => ({ problem: result.text }));
+        return false;
+      }
+      keep((list) => list.map((item) => (item.id === id ? { ...item, ...change } : item)));
+      return true;
     },
   };
 }

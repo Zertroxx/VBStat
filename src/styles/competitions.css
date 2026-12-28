@@ -1,0 +1,137 @@
+/* Ekran „Rozgrywki” */
+
+.competitions-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.competition {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.competition > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.competition > header h2 {
+  margin: 0;
+  font-size: 24px;
+  overflow-wrap: anywhere;
+}
+
+.competition > header div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.competition p,
+.competition h3 {
+  margin: 0;
+}
+
+.competition-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.competition-tiles > div {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-panel);
+}
+
+.competition-tiles dt,
+.competition-tiles small,
+.competition-leaders dt {
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+.competition-tiles dd {
+  margin: 4px 0;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.competition-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+  gap: 12px;
+}
+
+.competition-columns > .team-panel {
+  overflow-x: auto;
+}
+
+.competition-columns .link-button {
+  margin: 0;
+  font-size: inherit;
+}
+
+.competition-columns .team-table td:last-child {
+  text-align: left;
+}
+
+.competition-columns td.won {
+  color: #7fd69a;
+  font-weight: 700;
+}
+
+.competition-columns td.lost {
+  color: #ff9a9a;
+  font-weight: 700;
+}
+
+.competition-game {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.competition-game dl {
+  margin: 8px 0 0;
+}
+
+.competition-game dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line-row);
+}
+
+.competition-game dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.competition-game .competition-leaders > div {
+  flex-direction: column;
+  gap: 2px;
+}
+
+@media (max-width: 1150px) {
+  .competition-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .competitions-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

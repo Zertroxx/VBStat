@@ -12,11 +12,13 @@ interface MainMenuProps {
   accountBar: ReactNode;
   notice: string | null;
   matchListStatus: string | null; // null: bez logowania nie ma listy meczów
+  competitionsStatus: string | null; // null: bez logowania nie ma rozgrywek
   backupStatus: string | null; // null: kopię bazy pobiera tylko admin
   onOpenMatch: () => void;
   onNewMatch: () => void;
   onReopenMatch: () => void;
   onOpenMatches: () => void;
+  onOpenCompetitions: () => void;
   onOpenTeams: () => void;
   onOpenStats: () => void;
   onOpenAdvancedStats: () => void;
@@ -123,11 +125,13 @@ function MainMenu({
   accountBar,
   notice,
   matchListStatus,
+  competitionsStatus,
   backupStatus,
   onOpenMatch,
   onNewMatch,
   onReopenMatch,
   onOpenMatches,
+  onOpenCompetitions,
   onOpenTeams,
   onOpenStats,
   onOpenAdvancedStats,
@@ -165,6 +169,15 @@ function MainMenu({
               status={matchListStatus}
               icon={<path d="M5 8h22M5 16h22M5 24h14" />}
               onOpen={onOpenMatches}
+            />
+          )}
+          {competitionsStatus !== null && (
+            <Tile
+              title="Rozgrywki"
+              description="Ligi i turnieje, bilans i podsumowanie drużyny."
+              status={competitionsStatus}
+              icon={<path d="M10 5h12v7a6 6 0 0 1-12 0zM10 7H5c0 5 2 7 5 7M22 7h5c0 5-2 7-5 7M16 18v5M10 27h12M13 23h6" />}
+              onOpen={onOpenCompetitions}
             />
           )}
           <Tile

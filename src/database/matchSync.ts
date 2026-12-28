@@ -39,7 +39,8 @@ export interface SyncState {
 }
 
 // Wiersz listy meczów: z bazy, a przy niewysłanych zmianach z tej przeglądarki.
-export interface MatchEntry extends Pick<ListedMatch, 'id' | 'team' | 'date' | 'opponent' | 'sets'> {
+export interface MatchEntry
+  extends Pick<ListedMatch, 'id' | 'team' | 'date' | 'opponent' | 'competitionId' | 'sets'> {
   changedAt: string;
   isCurrent: boolean;
   isPending: boolean; // są tu zmiany, których nie ma w bazie
@@ -492,6 +493,7 @@ export function createMatchSync(
           team: match.team,
           date: match.date,
           opponent: match.opponent,
+          competitionId: match.competitionId,
           sets: match.sets.map(({ status, officialScore }) => ({ status, officialScore })),
           changedAt,
           isCurrent: match.id === copies.currentId,
@@ -508,7 +510,8 @@ export function createMatchSync(
         const match = isNeeded && copies.readMatch(copy.id);
         if (match) {
           const editorId = listed?.find(({ id }) => id === copy.id)?.editorId ?? null;
-          add({ ...match, editorId }, copy.changedAt, copy.isPending);
+          const competitionId = match.competition?.id ?? null;
+          add({ ...match, competitionId, editorId }, copy.changedAt, copy.isPending);
         }
       }
       return [...entries.values()];
