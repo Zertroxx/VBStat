@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { SharingControls } from '../app/useSharing';
 import {
@@ -42,6 +42,9 @@ interface TeamsScreenProps {
   onMenu: () => void;
 }
 
+// Telefon: otwarty formularz zastępuje listy (teams.css, ta sama szerokość).
+const PHONE = '(max-width: 700px)';
+
 type View = { kind: 'list' } | { kind: 'add' } | { kind: 'player'; playerId: Id };
 
 // Ekran drużyn i zawodników. Zmienia tylko listę drużyn, nigdy bieżący mecz.
@@ -70,6 +73,7 @@ function TeamsScreen({
   // Zawodnik zarchiwizowany przed chwilą, do przycisku "Cofnij" w komunikacie.
   const [justArchivedId, setJustArchivedId] = useState<Id | null>(null);
   const hasChanges = useRef(false); // niezapisane zmiany w otwartym formularzu
+  const listScroll = useRef(0); // przewinięcie strony przed otwarciem formularza
 
   const today = currentDay();
   const team =
@@ -145,9 +149,27 @@ function TeamsScreen({
 
   function openView(next: View) {
     if (leaveForm()) {
-      setView(next);
+      showForm(next);
     }
   }
+
+  function showForm(next: View) {
+    listScroll.current = document.documentElement.scrollTop;
+    setView(next);
+  }
+
+  // Na telefonie formularz zaczyna się od góry, a po zamknięciu wraca się do
+  // tego samego miejsca listy.
+  const isFormOpen = view.kind !== 'list';
+  useLayoutEffect(() => {
+    if (!isFormOpen || !window.matchMedia?.(PHONE).matches) {
+      return;
+    }
+    document.documentElement.scrollTop = 0;
+    return () => {
+      document.documentElement.scrollTop = listScroll.current;
+    };
+  }, [isFormOpen]);
 
   function selectTeam(id: Id) {
     if (leaveForm()) {
@@ -185,7 +207,7 @@ function TeamsScreen({
       () => {
         setTeamId(id);
         setGroup('current');
-        setView({ kind: 'add' });
+        showForm({ kind: 'add' });
       }
     );
   }
@@ -470,7 +492,11 @@ function TeamsScreen({
                       <th scope="col">Nr</th>
                       <th scope="col">Zawodnik</th>
                       <th scope="col">W drużynie</th>
-                      {!edited && <th scope="col">Inne drużyny</th>}
+                      {!edited && (
+                        <th scope="col" className="other-teams">
+                          Inne drużyny
+                        </th>
+                      )}
                       <th scope="col" aria-label="Działania" />
                     </tr>
                   </thead>
@@ -486,7 +512,7 @@ function TeamsScreen({
                         </th>
                         <td>{formatPeriod(shown)}</td>
                         {!edited && (
-                          <td>
+                          <td className="other-teams">
                             {data.teams
                               .filter(({ id }) => id !== team.id)
                               .flatMap((other) => {

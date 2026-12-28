@@ -90,7 +90,7 @@ Szczegóły, których nie ma w koncepcji:
 Są w `OGRANICZENIA.md`, osobno dla silnika seta, odtwarzacza, bazy, strony oglądających, publikacji, pracy bez logowania, drużyn, pliku meczu i statystyk.
 
 ## Znane problemy
-- Na telefonie ekran rejestrowania jest za szeroki (historia). Strona dla oglądających jest dostosowana.
+- Rejestrowanie i edycja meczu na telefonie nie są planowane, więc przyciski akcji wymagają tam przewijania. Osobny widok na telefon ma tylko strona dla oglądających, a pozostałe ekrany mieszczą się w szerokości telefonu.
 
 ## Do ustalenia przez autora
 1. Przenoszenie akcji przeciąganiem: osobny pomysł, do osobnej decyzji (8.1).
