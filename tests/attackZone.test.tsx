@@ -233,11 +233,11 @@ describe('ekran', () => {
       expect(saved().oppositeRunsRight).toBe(true);
     });
 
-    it('przepisanie z poprzedniego seta przenosi wybór', () => {
+    it('przepisanie z wcześniejszego seta przenosi wybór', () => {
       const first = finishSet(newSet({ ...FULL, oppositeRunsRight: true }), { us: 25, opponent: 20 });
       saveMatch(addSet(matchOf([first], PLACES)));
       renderMatch();
-      click(/^Przepisz system/);
+      click('Set 1 · P1');
       click('Nasza zagrywka');
       click('Zapisz konfigurację');
       expect(saved().sets[1].config).toEqual(first.config);

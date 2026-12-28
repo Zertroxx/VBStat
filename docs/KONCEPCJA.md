@@ -661,7 +661,7 @@ Wybór systemu:
 - wskazuje się go w meczu: przy zakładaniu albo w "Danych meczu"; domyślnie "5-1 Pełny";
 - konfiguracja seta podstawia system z meczu, a użytkownik może w tym secie wybrać inny;
 - system zapisuje się w danych seta, więc późniejsza zmiana w meczu nie rusza skonfigurowanych setów;
-- "Przepisz z poprzedniego seta" przenosi system razem z rotacją, ustawieniem i libero;
+- "Przepisz z seta" przenosi system razem z rotacją, ustawieniem i libero z wybranego wcześniejszego seta (z jego początku, bez późniejszych zmian zawodników);
 - w systemie uproszczonym użytkownik wpisuje szóstkę i wskazuje libero; do wyboru są osoby z tylnej linii bez rozgrywającego i atakującego, a środkowy to osoba naprzeciwko;
 - zmiana systemu w secie przelicza strefy i ostrzeżenia; nie zmienia wyniku, historii, numerów rotacji ani przypisania zdarzeń do zawodników, a można ją cofnąć;
 - bez ustawienia w strefach system niczego nie zmienia;
@@ -959,7 +959,7 @@ Strefa ataku. Miejsce w ustawieniu mówi tylko, czy zawodnik jest z przodu, czy 
 - z przodu: przyjmujący 4, środkowy 3, atakujący 2, rozgrywający 2; z tyłu: przyjmujący 6, atakujący 1;
 - wyjątek: gdy przyjmujemy, a atakujący stoi w strefie 4 (rozgrywający w strefie 1), atakujący atakuje z 4, a przyjmujący z przodu z 2, przez całą akcję i w każdej akcji aż do przejścia; przy naszej zagrywce atakujący atakuje z 2;
 - wyjątek można wyłączyć wyborem "Atakujący przy przyjęciu w P1": "zostaje na lewej" (domyślnie) albo "przebiega na prawą"; wybiera się go tak jak system gry (9.9): w meczu, z możliwością zmiany w secie, a nie przy każdej akcji;
-- "Przepisz z poprzedniego seta" przenosi też ten wybór, a jego zmiana przelicza wszystkie strefy automatyczne;
+- "Przepisz z seta" przenosi też ten wybór, a jego zmiana przelicza wszystkie strefy automatyczne;
 - strefę pojedynczego ataku można zmienić ręcznie małym przyciskiem obok napisu "Rodzaj ataku"; zwykły atak nie wymaga kliknięcia, a ręczna zmiana nie zależy od późniejszych przeliczeń;
 - wybór strefy podpowiedzianej przywraca automatyczną; zmiana zawodnika przed zapisaniem kasuje ręczny wybór;
 - libero, środkowy z tyłu, rozgrywający z tyłu oraz atak bez ustawienia lub roli mają strefę "Nieznana"; ich liczba stoi obok boiska;

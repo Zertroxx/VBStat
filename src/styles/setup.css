@@ -138,6 +138,15 @@
   border-top: 1px solid var(--line-section);
 }
 
+/* Przyciski przepisujące konfigurację z wcześniejszych setów */
+.copy-config {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
 /* Nagłówki pól, np. "Rotacja początkowa" */
 .set-form h3 {
   margin: 14px 0 8px;

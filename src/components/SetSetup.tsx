@@ -19,7 +19,7 @@ interface SetSetupProps {
   config: SetConfig | null;
   matchSystem: GameSystem; // z danych meczu, dopóki w secie nie wybrano innego
   matchRunsRight: boolean; // tak samo
-  previousConfig: SetConfig | null; // z poprzedniego seta, do przepisania
+  earlierSets: { number: number; config: SetConfig }[]; // do przepisania
   players: MatchPlayer[]; // skład meczowy
   onSave: (config: SetConfig) => void;
   onCancel: (() => void) | null; // null: konfiguracja jest obowiązkowa
@@ -50,7 +50,7 @@ function SetSetup({
   config,
   matchSystem,
   matchRunsRight,
-  previousConfig,
+  earlierSets,
   players,
   onSave,
   onCancel,
@@ -105,7 +105,7 @@ function SetSetup({
     });
   }
 
-  function copyPrevious(source: SetConfig) {
+  function copyConfig(source: SetConfig) {
     setChosenSystem(source.gameSystem);
     setChosenRunsRight(source.oppositeRunsRight ?? false);
     setStartRotation(source.startRotation);
@@ -168,10 +168,19 @@ function SetSetup({
 
   return (
     <div className="set-form">
-      {previousConfig && (
-        <button className="secondary-button" onClick={() => copyPrevious(previousConfig)}>
-          Przepisz system, rotację i ustawienie z poprzedniego seta
-        </button>
+      {earlierSets.length > 0 && (
+        <div className="copy-config" role="group" aria-labelledby="copy-config-label">
+          <span id="copy-config-label">Przepisz system, rotację i ustawienie z:</span>
+          {earlierSets.map((set) => (
+            <button
+              key={set.number}
+              className="secondary-button"
+              onClick={() => copyConfig(set.config)}
+            >
+              Set {set.number} · P{set.config.startRotation}
+            </button>
+          ))}
+        </div>
       )}
 
       <div className="set-form-columns">
