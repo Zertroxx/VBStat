@@ -57,7 +57,7 @@
 .stats-table td {
   height: 40px;
   padding: 0 10px;
-  border-bottom: 1px solid #2b394c;
+  border-bottom: 1px solid var(--line-row);
   text-align: right;
 }
 
@@ -68,13 +68,13 @@
 
 .stats-table thead th {
   height: 34px;
-  color: #b7c4d6;
+  color: var(--text-label);
   font-size: 12px;
 }
 
 .stats-table tfoot th,
 .stats-table tfoot td {
-  border-top: 2px solid #55769d;
+  border-top: 2px solid var(--line-strong);
   border-bottom: none;
   font-weight: 700;
 }
@@ -106,7 +106,7 @@
 .stats-name small {
   display: block;
   max-width: 260px;
-  color: #a9b6c8;
+  color: var(--text-soft);
   font-size: 12px;
   font-weight: 400;
   white-space: normal;
@@ -121,16 +121,16 @@
   display: inline-block;
   vertical-align: middle;
   width: 34px;
-  color: #a9b6c8;
+  color: var(--text-soft);
   font-weight: 400;
 }
 
 .stats-screen .won {
-  color: #a9d0ff;
+  color: var(--accent-text);
 }
 
 .stats-screen .lost {
-  color: #ffc98a;
+  color: var(--other-text);
 }
 
 .stats-table td.won,

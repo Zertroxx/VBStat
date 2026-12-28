@@ -6,7 +6,7 @@
   align-items: flex-start;
   gap: 14px;
   padding: 22px;
-  color: #c3d0e0;
+  color: var(--text-panel);
   font-size: 15px;
   line-height: 1.5;
 }
@@ -22,7 +22,7 @@
 
 .backup-panel h2,
 .backup-preview h2 {
-  color: #edf0f5;
+  color: var(--text);
   font-size: 20px;
 }
 
@@ -32,7 +32,7 @@
 }
 
 .backup-panel strong {
-  color: #edf0f5;
+  color: var(--text);
 }
 
 .backup-panel button,
@@ -68,7 +68,7 @@
 }
 
 .backup-preview > p {
-  color: #c3d0e0;
+  color: var(--text-panel);
   font-size: 15px;
 }
 
@@ -85,12 +85,12 @@
 }
 
 .backup-preview .added {
-  color: #a9d0ff;
+  color: var(--accent-text);
   font-weight: 700;
 }
 
 .backup-preview .different {
-  color: #ffc98a;
+  color: var(--other-text);
   font-weight: 700;
 }
 
@@ -129,7 +129,7 @@
 .backup-lists small {
   display: block;
   margin-top: 3px;
-  color: #b7c4d6;
+  color: var(--text-label);
   font-size: 13px;
 }
 

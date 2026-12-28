@@ -2,7 +2,7 @@
 
 /* Szary tekst pomocniczy, np. "2. Wybierz rodzaj akcji." */
 .section-description {
-  color: #9eacbf;
+  color: var(--text-muted);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -10,10 +10,10 @@
 /* Przycisk dodatkowy, np. "Konfiguruj skład", "Zakończ set" */
 .secondary-button {
   padding: 10px 15px;
-  border: 1px solid #40516a;
+  border: 1px solid var(--line-control);
   border-radius: 8px;
-  background: #29374a;
-  color: #e8edf5;
+  background: var(--bg-secondary);
+  color: var(--text-bright);
   cursor: pointer;
 }
 
@@ -38,10 +38,10 @@
 .choice-button {
   min-height: 38px;
   padding: 8px 7px;
-  border: 1px solid #35465c;
+  border: 1px solid var(--line-button);
   border-radius: 7px;
-  background: #202d3f;
-  color: #dce6f3;
+  background: var(--bg-button);
+  color: var(--text-button);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -50,16 +50,16 @@
 
 /* Po najechaniu myszą */
 .choice-button:hover {
-  background: #2b3c53;
-  border-color: #6b8db8;
+  background: var(--bg-button-hover);
+  border-color: var(--line-hover);
 }
 
 /* Grubsza ramka i mniejszy odstęp: przycisk nie zmienia rozmiaru */
 .choice-button.selected {
   padding: 7px 6px;
-  border: 2px solid #58a6ff;
-  background: #23466a;
-  color: #ffffff;
+  border: 2px solid var(--accent);
+  background: var(--bg-selected);
+  color: var(--text-white);
 }
 
 /* Rodzaj ataku: mniejszy tekst na przycisku */
@@ -87,7 +87,7 @@
 
 /* Nieaktywny, dopóki brakuje wymaganych danych */
 .register-button:disabled {
-  background: #344256;
+  background: var(--bg-disabled);
   color: #8290a3;
   cursor: not-allowed;
 }
@@ -97,16 +97,16 @@
   width: 100%;
   min-height: 38px;
   margin-top: 8px;
-  border: 1px solid #344256;
+  border: 1px solid var(--bg-disabled);
   border-radius: 8px;
   background: transparent;
-  color: #c3cedd;
+  color: var(--text-action);
   font-size: 14px;
   cursor: pointer;
 }
 
 .cancel-button:hover {
-  background: #344256;
+  background: var(--bg-disabled);
 }
 
 /* Przycisk wyglądający jak link: "Wyczyść ustawienie" */
@@ -115,7 +115,7 @@
   padding: 0;
   border: none;
   background: none;
-  color: #8bb8ed;
+  color: var(--accent-link);
   font-size: 13px;
   text-decoration: underline;
   cursor: pointer;
@@ -133,8 +133,8 @@
 /* Górna krawędź boiska */
 .net-label {
   margin: 0 0 8px;
-  border-bottom: 2px dashed #6b8db8;
-  color: #9eacbf;
+  border-bottom: 2px dashed var(--line-hover);
+  color: var(--text-muted);
   font-size: 11px;
   text-align: center;
 }

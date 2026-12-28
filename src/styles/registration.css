@@ -10,7 +10,7 @@
 
 /* Liczba zawodników po prawej */
 .panel-heading > span {
-  color: #9eacbf;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
@@ -20,14 +20,14 @@
   align-items: center;
   gap: 2px;
   margin-right: auto;
-  color: #9eacbf;
+  color: var(--text-muted);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
 /* Zmiana, która czeka na zapisanie edycji */
 .time-editor .pending {
-  color: #f0c66b;
+  color: var(--warning-text);
 }
 
 .time-editor button {
@@ -48,8 +48,8 @@
 }
 
 .time-editor button:hover:not(:disabled) {
-  background: #26364a;
-  color: #ffffff;
+  background: var(--bg-row-hover);
+  color: var(--text-white);
 }
 
 .time-editor button:disabled {
@@ -61,7 +61,7 @@
 .registration-heading {
   margin-top: 10px;
   padding-top: 10px;
-  border-top: 1px solid #354256;
+  border-top: 1px solid var(--line-section);
 }
 
 /* Siatka kart zawodników: tyle kolumn, ile się zmieści */
@@ -75,7 +75,7 @@
 .player-grid + .player-grid {
   margin-top: 6px;
   padding-top: 6px;
-  border-top: 1px solid #354256;
+  border-top: 1px solid var(--line-section);
 }
 
 /* Układanie koszulek */
@@ -111,10 +111,10 @@
   min-width: 0;
   min-height: 40px;
   padding: 3px 8px;
-  border: 1px solid #35465c;
+  border: 1px solid var(--line-button);
   border-radius: 10px;
-  background: #202d3f;
-  color: #dce6f3;
+  background: var(--bg-button);
+  color: var(--text-button);
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
 }
@@ -125,7 +125,7 @@
 .team-card:hover,
 .team-card.selected {
   background: #385477;
-  border-color: #8bb8ed;
+  border-color: var(--accent-link);
 }
 
 /* Dodatkowa poświata wybranej karty */
@@ -137,8 +137,8 @@
 /* Musi być po :hover i .selected, żeby nieaktywna karta się nie podświetlała */
 .player-card:disabled,
 .team-card:disabled {
-  background: #202d3f;
-  border-color: #35465c;
+  background: var(--bg-button);
+  border-color: var(--line-button);
   opacity: 0.4;
   cursor: not-allowed;
 }
@@ -158,7 +158,7 @@
   justify-content: center;
   width: 30px;
   height: 27px;
-  color: #f0c66b;
+  color: var(--warning-text);
   font-size: 24px;
 }
 
@@ -176,7 +176,7 @@
 .result-section {
   margin-top: 8px;
   padding-top: 4px;
-  border-top: 1px solid #354256;
+  border-top: 1px solid var(--line-section);
 }
 
 /* Rodzaj ataku, widoczny tylko dla akcji "Atak" */
@@ -192,7 +192,7 @@
 /* Drobna uwaga na dole panelu */
 .form-hint {
   margin: 8px 0 0;
-  color: #8493a8;
+  color: var(--text-faint);
   font-size: 11px;
   text-align: center;
 }
@@ -229,9 +229,9 @@
   gap: 12px;
   margin-top: 8px;
   padding: 8px 10px;
-  border: 2px solid #58a6ff;
+  border: 2px solid var(--accent);
   border-radius: 8px;
-  background: #1b3450;
+  background: var(--bg-highlight);
 }
 
 .insertion-banner > div {
@@ -240,7 +240,7 @@
 
 .insertion-banner p {
   margin: 3px 0 0;
-  color: #cfe0f5;
+  color: var(--text-heading);
   font-size: 12px;
 }
 
@@ -253,18 +253,18 @@
 .insertion-preview {
   margin-top: 8px;
   padding: 8px 10px;
-  border: 1px solid #40516a;
+  border: 1px solid var(--line-control);
   border-radius: 8px;
-  background: #202d3f;
-  color: #dce6f3;
+  background: var(--bg-button);
+  color: var(--text-button);
   font-size: 12px;
   line-height: 1.4;
 }
 
 .insertion-preview.warning {
-  border-color: #a8843f;
-  background: #3d3220;
-  color: #f8e6bf;
+  border-color: var(--warning-line-strong);
+  background: var(--warning-bg);
+  color: var(--warning-text-bright);
 }
 
 .insertion-preview p {
@@ -273,7 +273,7 @@
 
 .insertion-problem {
   margin: 8px 0 0;
-  color: #f0c66b;
+  color: var(--warning-text);
   font-size: 12px;
 }
 
@@ -290,7 +290,7 @@
 
 .substitution-form small {
   margin-right: 3px;
-  color: #8fa7c4;
+  color: var(--text-dim);
 }
 
 /* Środkowy albo libero, który akurat czeka poza boiskiem */
@@ -299,7 +299,7 @@
   align-items: center;
   gap: 10px;
   margin-top: 6px;
-  color: #9eacbf;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
@@ -312,9 +312,9 @@
 .substitution-prompt {
   margin-top: 8px;
   padding: 8px 10px;
-  border: 1px solid #58a6ff;
+  border: 1px solid var(--accent);
   border-radius: 8px;
-  background: #1d3148;
+  background: var(--bg-prompt);
   font-size: 13px;
 }
 
@@ -332,7 +332,7 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
-  color: #cfe0f5;
+  color: var(--text-heading);
   font-size: 12px;
   white-space: nowrap;
 }
@@ -341,10 +341,10 @@
   flex: 1;
   min-width: 0;
   padding: 5px 6px;
-  border: 1px solid #40516a;
+  border: 1px solid var(--line-control);
   border-radius: 6px;
-  background: #202d3f;
-  color: #ffffff;
+  background: var(--bg-button);
+  color: var(--text-white);
 }
 
 .prompt-choices .choice-button {
@@ -353,7 +353,7 @@
 }
 
 .substitution-prompt small {
-  color: #a9b6c8;
+  color: var(--text-soft);
   font-size: 11px;
 }
 
@@ -382,7 +382,7 @@
   z-index: 2;
   width: 190px;
   padding: 8px;
-  border: 1px solid #58a6ff;
+  border: 1px solid var(--accent);
   border-radius: 9px;
   background: #15202e;
   box-shadow: 0 10px 28px rgb(0 0 0 / 55%);

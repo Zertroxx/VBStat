@@ -2,16 +2,16 @@
 .set-chart {
   flex-shrink: 0;
   padding: 0 12px;
-  border: 1px solid #303640;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: #191e26;
-  color: #edf0f5;
+  background: var(--bg-panel);
+  color: var(--text);
 }
 
 .set-chart > p {
   margin: 0;
   padding: 0 0 12px;
-  color: #b7c4d6;
+  color: var(--text-label);
   font-size: 14px;
 }
 
@@ -33,7 +33,7 @@
 .set-chart-toggle svg {
   flex-shrink: 0;
   fill: none;
-  stroke: #a9d0ff;
+  stroke: var(--accent-text);
   stroke-width: 2;
   transform: rotate(-90deg);
 }
@@ -48,7 +48,7 @@
 
 .set-chart-toggle span {
   margin-left: auto;
-  color: #a9d0ff;
+  color: var(--accent-text);
   font-size: 13px;
 }
 
@@ -67,7 +67,7 @@
 .set-chart-axis span {
   position: absolute;
   right: 0;
-  color: #b7c4d6;
+  color: var(--text-label);
   font-size: 12px;
   line-height: 14px;
   transform: translateY(-50%);
@@ -99,7 +99,7 @@
 
 .set-chart-plot polyline {
   fill: none;
-  stroke: #edf0f5;
+  stroke: var(--text);
   stroke-width: 2.5;
   stroke-linejoin: round;
 }
@@ -125,7 +125,7 @@
 }
 
 .set-chart-run.us {
-  border-top: 3px solid #58a6ff;
+  border-top: 3px solid var(--accent);
   background: rgb(88 166 255 / 13%);
   color: #bfdcff;
 }
@@ -141,7 +141,7 @@
   box-sizing: border-box;
   width: 10px;
   height: 10px;
-  border: 2px solid #edf0f5;
+  border: 2px solid var(--text);
   background: #12171f;
   transform: translate(-50%, -50%) rotate(45deg);
 }
@@ -161,9 +161,9 @@
   box-sizing: border-box;
   width: 10px;
   height: 10px;
-  border: 1px solid #101318;
+  border: 1px solid var(--bg-page);
   border-radius: 50%;
-  background: #ffd45e;
+  background: var(--star);
   transform: translate(-50%, -50%);
 }
 
@@ -171,7 +171,7 @@
   width: 15px;
   height: 15px;
   border-width: 3px;
-  box-shadow: 0 0 0 2px #ffd45e;
+  box-shadow: 0 0 0 2px var(--star);
 }
 
 .set-chart-key {
@@ -179,7 +179,7 @@
   flex-wrap: wrap;
   gap: 3px 16px;
   padding: 8px 0 10px;
-  color: #b7c4d6;
+  color: var(--text-label);
   font-size: 12px;
 }
 
@@ -192,7 +192,7 @@
   width: 9px;
   height: 9px;
   margin-right: 5px;
-  background: #58a6ff;
+  background: var(--accent);
 }
 
 .set-chart-key .behind::before {
@@ -201,14 +201,14 @@
 
 .set-chart-key .chosen::before {
   border-radius: 50%;
-  background: #ffd45e;
+  background: var(--star);
 }
 
 .set-chart-key .fix::before {
   box-sizing: border-box;
   width: 8px;
   height: 8px;
-  border: 2px solid #edf0f5;
+  border: 2px solid var(--text);
   background: none;
   transform: rotate(45deg);
 }
@@ -233,6 +233,6 @@
 
 .match-progress > p {
   margin: 0;
-  color: #b7c4d6;
+  color: var(--text-label);
   font-size: 14px;
 }

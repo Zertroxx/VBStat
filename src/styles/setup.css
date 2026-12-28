@@ -21,9 +21,9 @@
 /* Ramka sekcji: jedna dla składu, druga dla setów */
 .setup-section {
   padding: 7px 14px;
-  border: 1px solid #2d3a4d;
+  border: 1px solid var(--line-box);
   border-radius: 12px;
-  background: #1c2635;
+  background: var(--bg-section);
 }
 
 /* Górny wiersz sekcji: treść po lewej, przyciski po prawej */
@@ -50,7 +50,7 @@
 /* Liczba wybranych zawodników i opis startu seta */
 .setup-heading p {
   margin: 0;
-  color: #9eacbf;
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -60,7 +60,7 @@
 .roster-config {
   margin-top: 18px;
   padding-top: 14px;
-  border-top: 1px solid #354256;
+  border-top: 1px solid var(--line-section);
 }
 
 /* Siatka zawodników: tyle kolumn, ile się zmieści */
@@ -79,7 +79,7 @@
   padding: 10px;
   border-radius: 7px;
   background: #263346;
-  color: #e8edf5;
+  color: var(--text-bright);
   cursor: pointer;
 }
 
@@ -87,7 +87,7 @@
 .roster-checkbox input {
   width: 16px;
   height: 16px;
-  accent-color: #58a6ff;
+  accent-color: var(--accent);
 }
 
 /* Numer zawodnika, np. "#7" */
@@ -125,7 +125,7 @@
 .score-difference,
 .finish-warning {
   margin: 10px 0 0;
-  color: #f3dfb5;
+  color: var(--warning-text-soft);
   font-size: 13px;
 }
 
@@ -135,7 +135,7 @@
 .set-form {
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px solid #354256;
+  border-top: 1px solid var(--line-section);
 }
 
 /* Nagłówki pól, np. "Rotacja początkowa" */
@@ -164,13 +164,13 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  color: #9eacbf;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
 /* Wyróżniona część podpisu, np. "P4", "Libero" */
 .zone-field strong {
-  color: #e8edf5;
+  color: var(--text-bright);
 }
 
 /* Listy zawodników i pola na wynik końcowy */
@@ -179,10 +179,10 @@
   width: 100%;
   min-height: 38px;
   padding: 0 8px;
-  border: 1px solid #40516a;
+  border: 1px solid var(--line-control);
   border-radius: 7px;
-  background: #10151c;
-  color: #edf0f5;
+  background: var(--bg-input);
+  color: var(--text);
 }
 
 /* Wybór libero jest zablokowany, dopóki nie ma pełnej szóstki */
@@ -193,7 +193,7 @@
 /* Opis wybranego systemu gry */
 .system-hint {
   margin: 8px 0 0;
-  color: #a9b6c8;
+  color: var(--text-soft);
   font-size: 13px;
   line-height: 1.45;
 }
@@ -201,7 +201,7 @@
 /* Podpowiedź, kto według ustawienia jest rozgrywającym */
 .setter-hint {
   margin: 12px 0 0;
-  color: #f0c66b;
+  color: var(--warning-text);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -234,7 +234,7 @@
 /* Pole wyniku z podpisem: "My" i "Przeciwnik" */
 .finish-fields label {
   width: 110px;
-  color: #9eacbf;
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -284,15 +284,15 @@
   flex-direction: column;
   gap: 5px;
   padding: 8px 10px;
-  border: 1px solid #35465c;
+  border: 1px solid var(--line-button);
   border-radius: 8px;
-  background: #202d3f;
+  background: var(--bg-button);
   font-size: 14px;
   font-weight: 600;
 }
 
 .set-roles small {
-  color: #a9b6c8;
+  color: var(--text-soft);
   font-size: 12px;
   font-weight: 400;
 }
@@ -300,10 +300,10 @@
 .role-card select {
   min-height: 34px;
   padding: 0 8px;
-  border: 1px solid #40516a;
+  border: 1px solid var(--line-control);
   border-radius: 7px;
-  background: #10151c;
-  color: #edf0f5;
+  background: var(--bg-input);
+  color: var(--text);
 }
 
 /* Wymaga wyboru: środkowi w systemie pełnym bez libero albo zmiennik */
@@ -314,9 +314,9 @@
   gap: 8px 14px;
   margin-bottom: 8px;
   padding: 8px 12px;
-  border: 1px solid #58a6ff;
+  border: 1px solid var(--accent);
   border-radius: 8px;
-  background: #1d3148;
+  background: var(--bg-prompt);
   font-size: 14px;
 }
 
