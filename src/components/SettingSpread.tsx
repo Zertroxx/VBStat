@@ -6,6 +6,7 @@ import { allAttacks, attackKill, countAttacks } from '../domain/statFormulas';
 import type { Rotation } from '../types';
 import { settingSituations, showNumber, showRatio } from '../utils/statSections';
 import type { StatViewState } from '../utils/statView';
+import { rotationTitle } from '../utils/eventDisplay';
 
 interface SettingSpreadProps {
   line: AdvancedLine; // rozgrywający albo cała drużyna
@@ -49,7 +50,7 @@ function SettingSpread({ line, isTeam, state, nameOf, onChoose, onChange }: Sett
   ];
   const inRotation = rotations.map((rotation) => ({
     rotation,
-    title: rotation === null ? 'Nieznana' : `P${rotation}`,
+    title: rotationTitle(rotation),
     sum: count({ rotation }).attempts,
   }));
 

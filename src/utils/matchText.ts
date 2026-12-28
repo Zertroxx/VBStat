@@ -1,7 +1,7 @@
 // Krótkie opisy meczu do porównania jego dwóch wersji.
 import { replaySet } from '../domain/replay';
 import type { Match, MatchSet } from '../types';
-import { currentDay } from './dates';
+import { currentDay, twoDigits } from './dates';
 import { formatDate, formatScore } from './eventDisplay';
 
 // Np. "25:21" albo "9:7 w toku".
@@ -19,7 +19,6 @@ export function describeMoment(moment: string): string {
   if (Number.isNaN(date.getTime())) {
     return 'nieznana';
   }
-  const twoDigits = (value: number) => String(value).padStart(2, '0');
   const day = `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
   const time = `${date.getHours()}:${twoDigits(date.getMinutes())}`;
   return `${day === currentDay() ? 'dziś' : formatDate(day)}, ${time}`;

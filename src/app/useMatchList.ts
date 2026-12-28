@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import type { MatchEntry, MatchSync, SyncState } from '../database/matchSync';
 import type { ListedMatch } from '../database/remoteMatches';
 import type { Id } from '../utils/ids';
+import { useConnectionChange } from './useConnectionChange';
 
 export type ListConnection = 'loading' | 'ready' | 'offline' | 'failed' | 'signedOut';
 
@@ -45,14 +46,7 @@ export function useMatchList(
     };
   }, [sync, isVisible, isSignedIn, status, waiting, round]);
 
-  useEffect(() => {
-    window.addEventListener('online', reload);
-    window.addEventListener('offline', reload);
-    return () => {
-      window.removeEventListener('online', reload);
-      window.removeEventListener('offline', reload);
-    };
-  }, []);
+  useConnectionChange(reload);
 
   const connection = isSignedIn ? answer.connection : 'signedOut';
   const entries: MatchEntry[] =

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import type { StatMatches } from '../app/useStatMatches';
 import { useStatFilm } from '../app/useStatFilm';
-import { formatDate } from '../utils/eventDisplay';
+import { dateText, opponentText } from '../utils/eventDisplay';
 import { hasFilm } from '../utils/film';
 import type { Id } from '../utils/ids';
 import { choiceFilter } from '../utils/statView';
@@ -13,7 +13,7 @@ import StatMatchPicker from './StatMatchPicker';
 import type { StatEntry } from './StatMatchPicker';
 
 const entryTitle = ({ opponent, date }: StatEntry) =>
-  `${opponent ?? 'Bez przeciwnika'}, ${date ? formatDate(date) : 'bez daty'}`;
+  `${opponentText(opponent)}, ${dateText(date)}`;
 
 interface ChosenStatsProps<Entry extends StatEntry> {
   source?: ReactNode; // przed wyborem meczów, np. drużyna

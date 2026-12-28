@@ -42,6 +42,13 @@ export function formatDate(date: string): string {
   return date.split('-').reverse().join('.');
 }
 
+export const dateText = (date: string | null) => (date ? formatDate(date) : 'bez daty');
+
+export const opponentText = (opponent: string | null) => opponent ?? 'Bez przeciwnika';
+
+export const rotationTitle = (rotation: number | null) =>
+  rotation === null ? 'Nieznana' : `P${rotation}`;
+
 // Opis podpowiedzi o zagrywce, widoczny po najechaniu na znak na belce akcji.
 export function describeServeHint(hint: ServeHint, playerName: PlayerNames): string {
   switch (hint.kind) {

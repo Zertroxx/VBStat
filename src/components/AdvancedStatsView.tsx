@@ -9,7 +9,7 @@ import { actionPoints, allAttacks, attackKill } from '../domain/statFormulas';
 import type { StatMode } from '../domain/statFormulas';
 import type { Match, MatchSet } from '../types';
 import { filmSets, findEvents } from '../domain/filmFilter';
-import { formatActions, formatDate } from '../utils/eventDisplay';
+import { formatActions, dateText, opponentText, rotationTitle } from '../utils/eventDisplay';
 import { isWatchable } from '../utils/film';
 import type { Id } from '../utils/ids';
 import { describeListedSets } from '../utils/matchListText';
@@ -284,7 +284,7 @@ function RotationRatios({ stats }: { stats: AdvancedStats }) {
           <tbody>
             {stats.rotations.map(({ rotation, sideOut, ownServe }) => (
               <tr key={rotation}>
-                <th scope="row">{rotation === null ? 'Nieznana' : `P${rotation}`}</th>
+                <th scope="row">{rotationTitle(rotation)}</th>
                 <ValueCell {...showRatio(sideOut)} />
                 <ValueCell {...showRatio(ownServe)} />
               </tr>
@@ -365,8 +365,8 @@ function AdvancedStatsView({
           }))
         : matches.map((match) => ({
             id: match.id,
-            title: match.opponent ?? 'Bez przeciwnika',
-            detail: match.date ? formatDate(match.date) : 'bez daty',
+            title: opponentText(match.opponent),
+            detail: dateText(match.date),
             stats: computeAdvancedStats([match]),
           })),
     [matches, sets]
@@ -826,7 +826,7 @@ function AdvancedStatsView({
             formatActions(found.length),
             withFilm === 0 ? 'żadna nie ma filmu' : withFilm < found.length && `z filmem: ${withFilm}`,
             foundIn.length === 1
-              ? (foundIn[0].opponent ?? 'Bez przeciwnika')
+              ? opponentText(foundIn[0].opponent)
               : `mecze: ${foundIn.length}`,
             chosenSet && `set ${chosenSet.number}`,
           ]

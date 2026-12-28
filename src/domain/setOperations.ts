@@ -179,21 +179,26 @@ function replaceEntry(
   });
 }
 
-// Jaki rodzaj dostałby automatycznie atak dodany teraz na końcu historii albo
-// zapisany w miejscu edytowanego zdarzenia. Niczego nie zmienia.
-export function previewAttackType(set: MatchSet, eventId: Id | null): AttackTypeId | null {
-  const attack = {
-    playerId: 'team',
-    actionId: 'attack',
-    resultId: 'defended',
-    attackTypeId: null,
-  } as const;
+// Sytuacja, w której znalazłoby się zdarzenie dodane teraz na końcu historii albo
+// zapisane w miejscu edytowanego. Niczego nie zmienia.
+function preview(
+  set: MatchSet,
+  eventId: Id | null,
+  action: Pick<VolleyballEvent, 'playerId' | 'actionId' | 'resultId'>
+) {
+  const event = { ...action, attackTypeId: null };
   const next =
     eventId === null
-      ? addEvent(set, { kind: 'event', video: null, ...attack })
-      : updateEvent(set, eventId, attack);
+      ? addEvent(set, { kind: 'event', video: null, ...event })
+      : updateEvent(set, eventId, event);
   const id = eventId ?? next.timeline.at(-1)?.id;
-  return (id && replaySet(next).contexts.get(id)?.attackType) || null;
+  return { next, context: id ? replaySet(next).contexts.get(id) : undefined };
+}
+
+// Jaki rodzaj dostałby automatycznie atak.
+export function previewAttackType(set: MatchSet, eventId: Id | null): AttackTypeId | null {
+  const attack = { playerId: 'team', actionId: 'attack', resultId: 'defended' } as const;
+  return preview(set, eventId, attack).context?.attackType || null;
 }
 
 // To samo dla strefy ataku, gdyby atakował podany zawodnik.
@@ -209,13 +214,7 @@ function previewZone(
   eventId: Id | null,
   action: Pick<VolleyballEvent, 'playerId' | 'actionId' | 'resultId'>
 ): Rotation | null {
-  const event = { ...action, attackTypeId: null };
-  const next =
-    eventId === null
-      ? addEvent(set, { kind: 'event', video: null, ...event })
-      : updateEvent(set, eventId, event);
-  const id = eventId ?? next.timeline.at(-1)?.id;
-  const context = id && replaySet(next).contexts.get(id);
+  const { next, context } = preview(set, eventId, action);
   const automatic = action.actionId === 'attack' ? automaticAttackZone : automaticReceptionZone;
   return context ? automatic(action.playerId, context, rolesInSet(next), next.config) : null;
 }

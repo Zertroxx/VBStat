@@ -1,14 +1,13 @@
 // Mecz w pliku: przenoszenie między komputerami i kopia zapasowa.
 // Plik zawiera skład, sety, historię i linki do nagrań, ale nie filmy.
 import type { Match } from '../types';
-import { formatDate } from '../utils/eventDisplay';
+import { twoDigits } from '../utils/dates';
+import { dateText } from '../utils/eventDisplay';
 import { readMatch, serializeMatch } from './matchFormat';
 
 // Zapis meczu jest mały. Większy plik to pomyłka, np. film, a jego wczytanie
 // mogłoby zawiesić stronę.
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
-
-const twoDigits = (value: number) => String(value).padStart(2, '0');
 
 // Np. "vbstat-mecz-2026-12-24-1805.json". Czas odróżnia kolejne kopie.
 export function fileName(date: Date, name = 'mecz'): string {
@@ -77,7 +76,7 @@ export async function readMatchFile(file: File): Promise<MatchFileResult> {
 
 // Np. "Moja drużyna – AZS, 24.12.2026".
 export function matchTitle({ team, opponent, date }: Pick<Match, 'team' | 'opponent' | 'date'>): string {
-  return `${opponent ? `${team.name} – ${opponent}` : team.name}, ${date ? formatDate(date) : 'bez daty'}`;
+  return `${opponent ? `${team.name} – ${opponent}` : team.name}, ${dateText(date)}`;
 }
 
 // Krótki opis do potwierdzenia, np. "sety: 3, zdarzenia: 214".

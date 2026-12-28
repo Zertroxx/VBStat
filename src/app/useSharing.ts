@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { RemoteSharing, Sharing, SharingOutcome } from '../database/remoteSharing';
 import type { Id } from '../utils/ids';
+import { useConnectionChange } from './useConnectionChange';
 
 export interface SharingControls {
   connection: 'loading' | 'ready' | 'failed';
@@ -48,15 +49,7 @@ export function useSharing(
     };
   }, [remote, isVisible, refreshKey, round]);
 
-  useEffect(() => {
-    const reload = () => setRound((current) => current + 1);
-    window.addEventListener('online', reload);
-    window.addEventListener('offline', reload);
-    return () => {
-      window.removeEventListener('online', reload);
-      window.removeEventListener('offline', reload);
-    };
-  }, []);
+  useConnectionChange(() => setRound((current) => current + 1));
 
   async function run(action: () => Promise<SharingOutcome>): Promise<string | null> {
     setIsBusy(true);
