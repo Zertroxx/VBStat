@@ -61,6 +61,8 @@ const seen = (text: string | RegExp) => waitFor(() => expect(document.body.textC
 let files: { name: string; text: Promise<string> }[];
 
 beforeEach(() => {
+  // Stały dzień, inny niż daty w danych: dzisiejszą aplikacja pokazuje jako „dziś”.
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2027, 1, 1, 12, 0) });
   localStorage.clear();
   sessionStorage.clear();
   window.history.replaceState(null, '', '/');
@@ -80,6 +82,7 @@ afterEach(async () => {
   cleanup();
   await settle(0);
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 async function open(
