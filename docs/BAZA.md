@@ -100,7 +100,7 @@ Okres przynależności zawodnika nie wpływa na to, co widać. Data „Od” sł
 - **Rozgrywki** (ligi i turnieje) należą do jednej drużyny. Mecz ma najwyżej jedne i wskazuje je w dokumencie (`match.competition`: ID i nazwa), a kolumna `competition_id` wynika z dokumentu. Baza nie przyjmie rozgrywek, których nie ma albo które należą do innej drużyny, i nie usunie rozgrywek z meczami. Rozgrywki dodaje się i wybiera w „Nowy mecz” i „Dane meczu”, a zmienia nazwę i kończy na ekranie „Rozgrywki”.
 - **Skład meczu** baza uzupełnia z dokumentu w tym samym zapisie, więc nie może się z nim rozjechać. Nazwy i numery pozostają z dnia meczu, a statystyki z wielu meczów łączy ID zawodnika.
 - **Pilnuje baza, nie tylko aplikacja:** okresy jednej osoby w drużynie nie nakładają się, a zawodnika lub drużyny z jakimkolwiek meczem nie da się usunąć.
-- **Odczyt przez link** dają tylko funkcje `shared_team` (nazwa drużyny i lista meczów) i `shared_match` (jeden mecz). Osoba z linkiem nie ma dostępu do żadnej tabeli.
+- **Odczyt przez link** dają tylko funkcje `shared_team` (nazwa drużyny i lista meczów, przy każdym rozgrywki i czy jest zakończony) i `shared_match` (jeden mecz). Osoba z linkiem nie ma dostępu do żadnej tabeli.
 - **Oczyszczony mecz:** funkcja `private.viewer_document` wymienia pola meczu i seta z nazwy. Nowe pole nie wyjdzie więc przez przypadek, ale po zmianie formatu zapisu trzeba ją uzupełnić nową migracją. Przypomni o tym test.
 - **Oznaczenie wersji** (`version`) zmienia się przy każdej zmianie widocznej przez link. Niezmienionego meczu baza nie wysyła ponownie.
 - **Linkiem zarządzają** funkcje `team_link_code`, `renew_team_link` i `disable_team_link`, tylko dla admina.

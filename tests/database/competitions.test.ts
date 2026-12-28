@@ -126,6 +126,29 @@ describe('przez link', () => {
     return (row.data as { document: { match: Record<string, unknown> } }).document.match;
   }
 
+  async function listed(data: string) {
+    await save(data);
+    await db.as(ADMIN, 'update public.matches set is_shared = true');
+    const [{ code }] = await db.as(ADMIN, 'select public.renew_team_link($1) as code', [REDS]);
+    const team = async () => {
+      const [row] = await db.anonymous('select public.shared_team($1) as data', [code]);
+      return (row.data as { matches: Record<string, unknown>[] }).matches;
+    };
+    return team;
+  }
+
+  it('lista meczów podaje rozgrywki z aktualną nazwą i czy mecz jest zakończony', async () => {
+    const team = await listed(serializeMatch({ ...MATCH, competition: league, isFinished: true }));
+    expect(await team()).toMatchObject([{ competition: league, isFinished: true }]);
+    await db.as(ADMIN, "update public.competitions set name = 'Liga A' where id = $1", [LEAGUE]);
+    expect(await team()).toMatchObject([{ competition: { id: LEAGUE, name: 'Liga A' } }]);
+  });
+
+  it('mecz bez rozgrywek i w toku, także starszy, ma na liście puste rozgrywki', async () => {
+    const team = await listed(oldText);
+    expect(await team()).toMatchObject([{ competition: null, isFinished: false }]);
+  });
+
   it('mecz ma nazwę rozgrywek z zapisu', async () => {
     expect((await shared(document(league))).competition).toEqual(league);
   });
