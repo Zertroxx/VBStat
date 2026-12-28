@@ -9,6 +9,7 @@ import { serializeMatch } from '../src/storage/matchFormat';
 import type { GameEvent, Match, MatchSet } from '../src/types';
 import { newId } from '../src/utils/ids';
 import type { Id } from '../src/utils/ids';
+import { SUPABASE_KEY, SUPABASE_URL } from '../src/database/project';
 import { createSharedReader } from '../src/viewer/sharedReader';
 import type { Answer, SharedMatch, SharedReader, SharedTeam } from '../src/viewer/sharedReader';
 import Viewer from '../src/viewer/Viewer';
@@ -285,6 +286,19 @@ describe('odczyt z bazy', () => {
     expect(requests).toHaveLength(1);
     expect(requests[0].path).not.toContain(CODE);
     expect(requests[0].body).toEqual({ code: CODE });
+  });
+
+  it('domyślne połączenie pyta bazę z samym kluczem publicznym', async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>(async () => Response.json(null));
+    vi.stubGlobal('fetch', fetch);
+    expect(await createSharedReader().readTeam(CODE)).toEqual({ kind: 'invalid' });
+    const [address, request] = fetch.mock.calls[0];
+    const headers = new Headers(request?.headers);
+    expect(String(address)).toBe(`${SUPABASE_URL}/rest/v1/rpc/shared_team`);
+    expect(request?.method).toBe('POST');
+    expect(headers.get('apikey')).toBe(SUPABASE_KEY);
+    expect(headers.get('authorization')).toBe(`Bearer ${SUPABASE_KEY}`);
+    vi.unstubAllGlobals();
   });
 
   it('niezmieniony mecz pobiera się raz, a zmieniony ponownie', async () => {

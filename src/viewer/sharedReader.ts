@@ -1,6 +1,7 @@
 // Odczyt przez link do drużyny. Baza oddaje tylko to, co wolno zobaczyć z danym
 // kodem (docs/BAZA.md, punkt 1).
-import { createClient } from '@supabase/supabase-js';
+// Tylko część biblioteki od zapytań: bez logowania i plików strona jest dużo lżejsza.
+import { PostgrestClient } from '@supabase/postgrest-js';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { SUPABASE_KEY, SUPABASE_URL } from '../database/project';
 import { readMatch } from '../storage/matchFormat';
@@ -64,14 +65,17 @@ function saveCopy(id: Id, response: MatchResponse) {
   }
 }
 
-// Bez zapamiętanego logowania: strona działa tak samo u admina i u oglądających.
-const connectAnonymously = () =>
-  createClient(SUPABASE_URL, SUPABASE_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  });
+type Client = Pick<SupabaseClient, 'rpc'>;
 
-export function createSharedReader(connect: () => SupabaseClient = connectAnonymously): SharedReader {
-  let client: SupabaseClient | null = null;
+// Zawsze sam klucz publiczny, nigdy zapamiętane logowanie: strona działa tak samo
+// u admina i u oglądających.
+const connectAnonymously = (): Client =>
+  new PostgrestClient(`${SUPABASE_URL}/rest/v1`, {
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+  }) as unknown as Client;
+
+export function createSharedReader(connect: () => Client = connectAnonymously): SharedReader {
+  let client: Client | null = null;
 
   async function ask<T>(name: string, params: object): Promise<Answer<T>> {
     client ??= connect();
