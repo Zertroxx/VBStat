@@ -46,8 +46,11 @@ Dotyczy tylko wersji uruchomionej na własnym komputerze (`npm run dev`).
 - Przeglądarka pamięta bieżący mecz i jedną kopię poprzedniego.
 
 ## Ograniczenia rozgrywek
-- Nazwy nie da się jeszcze zmienić, a rozgrywek zakończyć ani usunąć w aplikacji.
-- Bez logowania nie ma ich wyboru.
+- Rozgrywek nie da się usunąć w aplikacji. Można je zakończyć, a wtedy znikają z wyboru przy meczu.
+- Bez logowania nie ma ich wyboru ani ekranu „Rozgrywki”.
+- Zmiana nazwy nie poprawia kopii nazwy zapisanej w starszych meczach; ekrany pokazują nazwę z listy rozgrywek.
+- Oglądający z linku nie widzą jeszcze rozgrywek ani ich podsumowania.
+- Ekran „Rozgrywki” pobiera całe mecze, więc przy wielu meczach liczby pojawiają się po chwili.
 
 ## Ograniczenia ekranu drużyn
 - Zmian na tym ekranie nie cofa „Ctrl+Z”. Archiwizację można odwrócić, a trwałe usunięcie wymaga potwierdzenia.

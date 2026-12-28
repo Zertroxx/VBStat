@@ -14,7 +14,7 @@ interface AdvancedStatsScreenProps {
   connection: ListConnection;
   match: Match | null; // bieżący
   read: MatchSync['read'] | null; // null: bez logowania
-  startMatchId: Id | null; // otwarto przy tym meczu; null: wszystkie
+  startMatchIds: Id[] | null; // otwarto przy tych meczach; null: wszystkie
   isVisible: boolean;
   onRetry: () => void;
   onMenu: () => void;
@@ -34,21 +34,21 @@ function AdvancedStatsScreen({
   connection,
   match,
   read,
-  startMatchId,
+  startMatchIds,
   isVisible,
   onRetry,
   onMenu,
 }: AdvancedStatsScreenProps) {
   const [chosenTeamId, setChosenTeamId] = useState<Id | null>(null);
   // null: wszystkie mecze drużyny, także te, które dojdą później.
-  const [chosenIds, setChosenIds] = useState<Id[] | null>(startMatchId ? [startMatchId] : null);
+  const [chosenIds, setChosenIds] = useState<Id[] | null>(startMatchIds);
   // Tutaj, a nie w widoku, żeby pobieranie meczów i wyjście z ekranu nic nie zmieniły.
   const [viewState, setViewState] = useState(FIRST_VIEW);
 
   const teams = [...new Map(entries.map(({ team }) => [team.id, team])).values()].toSorted(
     (a, b) => a.name.localeCompare(b.name, 'pl')
   );
-  const start = entries.find(({ id }) => id === startMatchId);
+  const start = entries.find(({ id }) => startMatchIds?.includes(id));
   const teamId =
     teams.find(({ id }) => id === chosenTeamId)?.id ??
     start?.team.id ??

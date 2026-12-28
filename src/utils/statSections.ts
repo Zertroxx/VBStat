@@ -563,3 +563,25 @@ export const statModes: { id: StatMode; label: string; rule: string }[] = [
     rule: 'Pozostałe liczby to suma podzielona przez rozegrane sety.',
   },
 ];
+
+// Osoby z największą liczbą, np. „#4 Bartek (3)”. null: nikt nie ma ani jednej.
+export function leaders(metric: Metric, people: { title: string; line: AdvancedLine }[], mode: StatMode): string | null {
+  const ranked = people.map(({ title, line }) => ({
+    title,
+    line,
+    value: metricOrder(metric, line, mode) ?? 0,
+  }));
+  const highest = Math.max(0, ...ranked.map(({ value }) => value));
+  if (highest === 0) {
+    return null;
+  }
+  const best = ranked.filter(({ value }) => value === highest);
+  const { text } = showMetric(metric, best[0].line, mode);
+  if (best.length > 3) {
+    return `kilka osób (po ${text})`;
+  }
+  const names = best.map(({ title }) => title);
+  return names.length === 1
+    ? `${names[0]} (${text})`
+    : `${names.slice(0, -1).join(', ')} i ${names.at(-1)} (po ${text})`;
+}

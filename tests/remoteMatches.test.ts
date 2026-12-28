@@ -66,14 +66,14 @@ describe('lista i usuwanie', () => {
   it('lista pobiera same nagłówki', async () => {
     const team = newId();
     const { remote, requests } = connect(() =>
-      json([{ id: ID, team_id: team, team_name: 'A', played_on: null, opponent: 'B', sets: [], editor_id: EDITOR, updated_at: 'x' }])
+      json([{ id: ID, team_id: team, team_name: 'A', played_on: null, opponent: 'B', competition_id: null, sets: [], editor_id: EDITOR, updated_at: 'x' }])
     );
     expect(await remote.list()).toEqual({
       kind: 'ok',
-      matches: [{ id: ID, team: { id: team, name: 'A' }, date: null, opponent: 'B', sets: [], editorId: EDITOR, updatedAt: 'x' }],
+      matches: [{ id: ID, team: { id: team, name: 'A' }, date: null, opponent: 'B', competitionId: null, sets: [], editorId: EDITOR, updatedAt: 'x' }],
     });
     expect(requests[0].path).toBe(
-      'match_list?select=id,team_id,team_name,played_on,opponent,sets,editor_id,updated_at'
+      'match_list?select=id,team_id,team_name,played_on,opponent,competition_id,sets,editor_id,updated_at'
     );
     expect(await connect(noInternet).remote.list()).toEqual({ kind: 'offline' });
   });

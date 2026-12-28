@@ -11,12 +11,15 @@ export type LoadCompetitionsResult =
   | { kind: 'ok'; competitions: Competition[] }
   | { kind: 'offline' | 'failed' };
 
-// text: dlaczego nie dodano, gotowe do pokazania.
+// text: dlaczego nie zapisano, gotowe do pokazania.
+export type CompetitionChange = Partial<Pick<Competition, 'name' | 'isFinished'>>;
+
 export type AddCompetitionResult = { kind: 'ok' } | { kind: 'offline' | 'failed'; text: string };
 
 export interface RemoteCompetitions {
   load(): Promise<LoadCompetitionsResult>;
   add(competition: Competition): Promise<AddCompetitionResult>;
+  change(id: Id, change: CompetitionChange): Promise<AddCompetitionResult>;
   readCopy(userId: string): Competition[] | null; // ostatnio pobrane
   saveCopy(userId: string, competitions: Competition[]): void;
   forgetCopy(): void;
@@ -70,6 +73,21 @@ export function createRemoteCompetitions(
             ? 'Nie masz uprawnień, żeby dodać rozgrywki tej drużynie.'
             : 'Baza nie przyjęła rozgrywek. Spróbuj ponownie.',
       };
+    },
+
+    async change(id, { name, isFinished }) {
+      const { data, error, status } = await connect()
+        .from('competitions')
+        .update({ name, is_finished: isFinished })
+        .eq('id', id)
+        .select('id');
+      if (status === 0) {
+        return { kind: 'offline', text: 'Brak połączenia z bazą, więc zmiany nie zapisano.' };
+      }
+      // Reguły nie zgłaszają błędu, tylko pomijają niedozwolony wiersz.
+      return !error && data.length > 0
+        ? { kind: 'ok' }
+        : { kind: 'failed', text: 'Baza nie przyjęła zmiany. Spróbuj ponownie.' };
     },
 
     readCopy(userId) {
