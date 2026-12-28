@@ -5,7 +5,7 @@ import { PostgrestClient } from '@supabase/postgrest-js';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { SUPABASE_KEY, SUPABASE_URL } from '../database/project';
 import { readMatch } from '../storage/matchFormat';
-import type { Match, Score, SetStatus } from '../types';
+import type { Match, MatchCompetition, Score, SetStatus } from '../types';
 import type { Id } from '../utils/ids';
 
 export interface SharedListItem {
@@ -14,6 +14,8 @@ export interface SharedListItem {
   opponent: string | null;
   version: string; // zmienia się z każdą zmianą, którą widzi oglądający
   sets: { status: SetStatus; officialScore: Score | null }[];
+  competition?: MatchCompetition | null;
+  isFinished?: boolean; // zakończony przyciskiem „Zakończ mecz”
 }
 
 export interface SharedTeam {

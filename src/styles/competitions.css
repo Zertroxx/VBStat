@@ -1,4 +1,4 @@
-/* Ekran „Rozgrywki” */
+/* Ekran „Rozgrywki” i zakładka o tej nazwie u oglądających */
 
 .competitions-layout {
   display: grid;
@@ -54,8 +54,7 @@
 }
 
 .competition-tiles dt,
-.competition-tiles small,
-.competition-leaders dt {
+.competition-tiles small {
   color: var(--text-soft);
   font-size: 12px;
 }
@@ -96,22 +95,20 @@
   font-weight: 700;
 }
 
-.competition-game {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
 .competition-game dl {
   margin: 8px 0 0;
 }
 
-.competition-game dl > div {
+.competition-game dl > div,
+.competition-leaders li {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  padding: 7px 0;
   border-bottom: 1px solid var(--line-row);
+}
+
+.competition-game dl > div {
+  padding: 7px 0;
 }
 
 .competition-game dd {
@@ -119,19 +116,73 @@
   font-weight: 700;
 }
 
-.competition-game .competition-leaders > div {
-  flex-direction: column;
-  gap: 2px;
+/* Po cztery w rzędzie, więc liczba i procent z tego samego elementu stoją obok siebie. */
+.competition-leaders > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.competition-leaders section {
+  padding: 9px 11px;
+  border: 1px solid var(--line-row);
+  border-radius: 10px;
+  background: var(--bg-cell);
+}
+
+.competition-leaders h4 {
+  margin: 0;
+  color: var(--accent-text);
+  font-size: 13px;
+}
+
+.competition-leaders small {
+  color: var(--text-faint);
+  font-size: 11px;
+}
+
+.competition-leaders ol {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.competition-leaders li {
+  padding: 5px 0;
+  color: var(--text-heading);
+  font-size: 13px;
+}
+
+.competition-leaders li.first {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.competition-leaders p {
+  margin: 6px 0 0;
+  color: var(--text-soft);
+  font-size: 13px;
 }
 
 @media (max-width: 1150px) {
   .competition-columns {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .competition-leaders > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 700px) {
-  .competitions-layout {
+  .competitions-layout,
+  .competition-leaders > div {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .competition-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

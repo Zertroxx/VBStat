@@ -1,19 +1,17 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useStatMatches } from '../app/useStatMatches';
 import ChosenStats from '../components/ChosenStats';
 import type { Id } from '../utils/ids';
 import { chooseEntries, datedFirst } from '../utils/matchListText';
 import type { StatViewState } from '../utils/statView';
-import { PROBLEMS } from './problems';
 import type { SharedListItem, SharedReader } from './sharedReader';
-
-const versionOf = ({ version }: SharedListItem) => version;
+import { useSharedRead, versionOf } from './useSharedRead';
 
 interface TeamStatsProps {
   reader: SharedReader;
   code: string;
   items: SharedListItem[];
-  startMatchId: Id | null; // otwarto przy tym meczu; null: wszystkie
+  startMatchIds: Id[] | null; // otwarto przy tych meczach; null: wszystkie
   state: StatViewState;
   onChange: (state: StatViewState) => void;
   showsRecordings: boolean;
@@ -21,29 +19,9 @@ interface TeamStatsProps {
 }
 
 // Statystyki zaawansowane z udostępnionych meczów.
-function TeamStats({ reader, code, items, startMatchId, state, onChange, showsRecordings, onReload }: TeamStatsProps) {
-  const [chosenIds, setChosenIds] = useState<Id[] | null>(startMatchId ? [startMatchId] : null);
-  const [hidden, setHidden] = useState<ReadonlyMap<Id, Id[]>>(new Map());
-
-  const read = useCallback(
-    async (id: Id) => {
-      const answer = await reader.readMatch(code, items.find((item) => item.id === id)!);
-      if (answer.kind === 'ok') {
-        const { match, hiddenPlayers } = answer.value;
-        setHidden((now) => new Map(now).set(id, hiddenPlayers));
-        return { kind: 'ok' as const, match };
-      }
-      return {
-        kind: 'problem' as const,
-        text:
-          answer.kind === 'invalid'
-            ? 'Drużyna mogła cofnąć ich udostępnienie.'
-            : PROBLEMS[answer.kind].text,
-      };
-    },
-    [reader, code, items]
-  );
-  const hiddenPlayers = useMemo(() => [...hidden.values()].flat(), [hidden]);
+function TeamStats({ reader, code, items, startMatchIds, state, onChange, showsRecordings, onReload }: TeamStatsProps) {
+  const [chosenIds, setChosenIds] = useState<Id[] | null>(startMatchIds);
+  const { read, hiddenPlayers } = useSharedRead(reader, code, items);
 
   const entries = datedFirst(items);
   const shown = chooseEntries(entries, chosenIds);

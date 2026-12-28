@@ -3,6 +3,7 @@
 @import '../styles/teams.css';
 @import '../styles/stats.css';
 @import '../styles/advancedStats.css';
+@import '../styles/competitions.css';
 
 .viewer {
   display: flex;
@@ -285,7 +286,8 @@
 
 .viewer-tabs {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 260px));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 260px);
   gap: 6px;
   margin-top: 12px;
 }
@@ -319,7 +321,7 @@
 
 .viewer.wide .viewer-tabs {
   align-self: center;
-  grid-template-columns: repeat(2, auto);
+  grid-auto-columns: auto;
   margin: 0 0 0 auto;
 }
 
@@ -392,6 +394,23 @@
 .viewer.narrow .adv-layout > main,
 .viewer.narrow .adv-layout > .adv-legend {
   flex-basis: 100%;
+}
+
+.viewer.narrow .viewer-tabs {
+  grid-auto-columns: auto;
+}
+
+.viewer.narrow .viewer-tabs .choice-button {
+  padding-inline: 6px;
+}
+
+.competition > header > div {
+  flex-wrap: wrap;
+}
+
+.viewer .viewer-stats-button,
+.viewer.narrow .competition .choice-button {
+  min-height: 44px;
 }
 
 /* --- Film i akcje (reszta w styles/film.css) --- */

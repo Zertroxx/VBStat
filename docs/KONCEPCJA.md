@@ -866,7 +866,7 @@ Zatwierdzone przez autora 25.12.2026 i wdrożone (etapy 11A i 11B). Zasady dost�
 Strona dla oglądających, pod adresem z linku:
 
 - pokazuje udostępnione mecze drużyny i te same statystyki co aplikacja; niczego nie da się na niej zmienić;
-- ma zakładki "Mecze" i "Statystyki zaawansowane" (11.1); przy meczu są "Statystyki podstawowe" i przycisk "Statystyki zaawansowane tego meczu";
+- ma zakładki "Mecze" i "Statystyki zaawansowane" (11.1), a gdy któryś udostępniony mecz ma rozgrywki, także "Rozgrywki" (10.8); przy meczu są "Statystyki podstawowe" i przycisk "Statystyki zaawansowane tego meczu";
 - na telefonie najpierw jest lista meczów, a po wybraniu statystyki; tabela przewija się w bok, a nazwiska zostają na miejscu;
 - na laptopie lista jest obok statystyk i od razu otwiera się najnowszy mecz;
 - "Wstecz" w przeglądarce wraca do listy, a odświeżenie zostawia otwarty mecz i pokazuje poprawki;
@@ -890,6 +890,8 @@ Zatwierdzone przez autora 28.12.2026. Ekran jest dostępny tylko po zalogowaniu.
 - lista rozgrywek jednej drużyny: trwające, na żądanie zakończone, oraz "Bez rozgrywek"; można dodać nowe, zmienić nazwę, zakończyć i wznowić;
 - bilans meczów, sety i małe punkty liczą tylko mecze zakończone przyciskiem "Zakończ mecz"; mecz wygrywa ten, kto ma więcej setów, a małe punkty to suma wyników rzeczywistych setów;
 - side-out, "Gra drużyny" i "Wyróżniają się" obejmują wszystkie mecze z listy, także w toku, i liczą się tymi samymi wzorami co statystyki zaawansowane;
+- "Wyróżniają się" ma po trzy miejsca (przy remisie więcej, najwyżej pięć wierszy) w kategoriach: punkty, asy, punkty blokiem, asysty, punkty atakiem, skuteczność ataku, pozytywne przyjęcia i ich procent; do obu procentów liczą się osoby z co najmniej 10 atakami albo przyjęciami;
+- oglądający z linku mają takie samo podsumowanie w zakładce "Rozgrywki": tylko z udostępnionych meczów, bez "Bez rozgrywek" i bez wyróżniania ukrytych zawodników; na telefonie trzecia zakładka nazywa się "Zaawansowane";
 - z ekranu otwiera się statystyki zaawansowane z meczów wybranych rozgrywek albo z jednego meczu;
 - usuwania rozgrywek w aplikacji nie ma.
 

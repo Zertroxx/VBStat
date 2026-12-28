@@ -10,6 +10,9 @@ interface Page {
   matchId: Id | null; // null: lista
   isFilm: boolean; // film i akcje zamiast statystyk
   isAdvanced: boolean; // statystyki zaawansowane: wybranego meczu albo wszystkich
+  isCompetitions?: boolean; // zakładka „Rozgrywki”
+  // Wybrane rozgrywki. Przy statystykach zaawansowanych: tylko z ich meczów.
+  competitionId?: Id | null;
 }
 
 function pageFromHistory(): Page {
@@ -18,6 +21,8 @@ function pageFromHistory(): Page {
     matchId: state?.matchId ?? null,
     isFilm: state?.isFilm === true,
     isAdvanced: state?.isAdvanced === true,
+    isCompetitions: state?.isCompetitions === true,
+    competitionId: state?.competitionId ?? null,
   };
 }
 

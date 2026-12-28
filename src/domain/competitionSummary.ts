@@ -1,7 +1,13 @@
 // Bilans drużyny w meczach jednych rozgrywek (KONCEPCJA, punkt 11.1).
 // Liczą się tylko mecze zakończone przyciskiem „Zakończ mecz”, a mecz wygrywa
 // ten, kto ma więcej setów. Małe punkty to suma wyników rzeczywistych setów.
-import type { Match, Score } from '../types';
+import type { Score } from '../types';
+
+// Tyle wystarcza do bilansu: cały mecz albo pozycja z listy meczów.
+export interface Played {
+  sets: { officialScore: Score | null }[];
+  isFinished?: boolean;
+}
 
 export interface CompetitionSummary {
   finished: number; // zakończone mecze
@@ -10,7 +16,7 @@ export interface CompetitionSummary {
   points: Score;
 }
 
-export function matchSets(match: Pick<Match, 'sets'>): { won: number; lost: number } {
+export function matchSets(match: Played): { won: number; lost: number } {
   const scores = match.sets.flatMap(({ officialScore }) => officialScore ?? []);
   return {
     won: scores.filter(({ us, opponent }) => us > opponent).length,
@@ -18,7 +24,7 @@ export function matchSets(match: Pick<Match, 'sets'>): { won: number; lost: numb
   };
 }
 
-export function summarizeCompetition(all: Pick<Match, 'sets' | 'isFinished'>[]): CompetitionSummary {
+export function summarizeCompetition(all: Played[]): CompetitionSummary {
   const finished = all.filter(({ isFinished }) => isFinished);
   const summary: CompetitionSummary = {
     finished: finished.length,

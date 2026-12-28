@@ -512,3 +512,76 @@ describe('film i akcje', () => {
     expect(screen.getByText('W tym secie nie ma jeszcze punktów.')).toBeTruthy();
   });
 });
+
+describe('zakładka „Rozgrywki”', () => {
+  const LEAGUE = { id: newId(), name: 'Liga AAA' };
+  const CUP = { id: newId(), name: 'Puchar' };
+  function withCompetitions() {
+    const fake = fakeReader();
+    fake.server.team = {
+      kind: 'ok',
+      value: {
+        name: 'Czerwoni',
+        showsRecordings: false,
+        matches: [
+          { ...listItem(UNDATED), competition: null, isFinished: false },
+          { ...listItem(NEW), competition: LEAGUE, isFinished: true },
+          { ...listItem(OLD), competition: CUP, isFinished: true },
+        ],
+      },
+    };
+    return fake;
+  }
+  const region = () => within(screen.getByRole('region', { name: 'Podsumowanie rozgrywek' }));
+  const tile = (label: string) => region().getByText(label, { selector: 'dt' }).parentElement!.textContent;
+
+  it('bez rozgrywek w udostępnionych meczach jej nie ma', async () => {
+    await open();
+    expect(screen.queryByRole('button', { name: 'Rozgrywki' })).toBeNull();
+    expect(button('Statystyki zaawansowane')).toBeTruthy();
+  });
+
+  it('na telefonie pokazuje bilans, mecze i wyróżnionych z wybranych rozgrywek', async () => {
+    await open(withCompetitions());
+    expect(button('Zaawansowane')).toBeTruthy();
+    await press('Rozgrywki');
+    // Na początek te, w których grano ostatnio.
+    expect(button('Liga AAA').getAttribute('aria-pressed')).toBe('true');
+    expect(tile('Mecze wygrane : przegrane')).toContain('1:0');
+    expect(tile('Małe punkty')).toContain('25:19');
+    expect(region().getByText('Zieloni')).toBeTruthy();
+    expect(region().queryByText('Dawni')).toBeNull();
+    expect(region().getByRole('region', { name: 'Zagrywka, asy' }).textContent).toContain('1. #');
+    await press('Puchar');
+    expect(region().getByText('Dawni')).toBeTruthy();
+  });
+
+  it('ukryty zawodnik nie jest wyróżniany', async () => {
+    const fake = withCompetitions();
+    fake.server.hiddenPlayers = [P(1)];
+    await open(fake);
+    await press('Rozgrywki');
+    expect(region().getByRole('region', { name: 'Zagrywka, asy' }).textContent).toContain('Jeszcze nikt');
+  });
+
+  it('otwiera mecz, a „Wstecz” przeglądarki wraca do rozgrywek', async () => {
+    setWidth(true);
+    await open(withCompetitions());
+    await press('Rozgrywki');
+    await press('Puchar');
+    await press(/^Otwórz mecz: Dawni/);
+    expect(screen.queryByRole('region', { name: 'Podsumowanie rozgrywek' })).toBeNull();
+    await act(async () => {
+      window.history.back();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    expect(button('Puchar').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('otwiera statystyki zaawansowane tylko z meczów tych rozgrywek', async () => {
+    await open(withCompetitions());
+    await press('Rozgrywki');
+    await press('Statystyki zaawansowane z tych meczów');
+    expect(screen.getByText(/mecze: 1, sety: 1/)).toBeTruthy();
+  });
+});
