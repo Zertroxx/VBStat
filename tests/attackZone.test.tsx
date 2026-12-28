@@ -19,7 +19,7 @@ import { readMatch, serializeMatch } from '../src/storage/matchFormat';
 import { loadMatch, saveMatch } from '../src/storage/matchStorage';
 import type { MatchSet, Rotation, SetConfig, TeamSide } from '../src/types';
 import textV11 from './fixtures/match-v11.json?raw';
-import currentText from './fixtures/match-v14.json?raw';
+import currentText from './fixtures/match-v15.json?raw';
 import { installFakeYouTube } from './fakeYouTube';
 import {
   add,

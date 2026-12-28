@@ -34,7 +34,7 @@ Ważne miejsca:
 
 `supabase/migrations/` to budowa bazy (`BAZA.md`). Aplikacja używa jej do logowania, drużyn i meczów. Uprawnienia sprawdza `tests/database/access.test.ts`, zapis meczów `tests/database/matches.test.ts`, kopię zapasową `tests/database/backup.test.ts`, odczyt przez link `tests/database/links.test.ts`, pracę na dwóch komputerach `tests/database/matchSync.test.ts`, a zapis zmian z ekranu drużyn `tests/database/teamSync.test.ts`. Wszystkie działają na tymczasowej bazie w pamięci (biblioteka PGlite, tylko do testów).
 
-Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz, aktualizacja starszego zapisu, drużyny, menu, logowanie, praca z bazą, udostępnianie, strona dla oglądających i cała aplikacja. `tests/fixtures/match-v3.json` to wzorcowy mecz zapisany wersją 3, a `match-v4.json` wersją 4. `match-v14.json` i `teams-v1.json` pilnują zgodności obecnego formatu, a `match-v8.json`–`match-v13.json` aktualizacji ze starszych wersji. `substitutions.test.ts` porównuje losowe sety ze zmianami z takimi samymi setami bez zmian. `tests/memoryStores.ts` to zapis w pamięci, na którym aplikacja działa bez przeglądarki. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
+Testy są w katalogu `tests/`: rotacje i ustawienie, punkty i operacje, zapis, plik meczu, nagrania, odtwarzacz, aktualizacja starszego zapisu, drużyny, menu, logowanie, praca z bazą, udostępnianie, strona dla oglądających i cała aplikacja. `tests/fixtures/match-v3.json` to wzorcowy mecz zapisany wersją 3, a `match-v4.json` wersją 4. `match-v15.json` i `teams-v1.json` pilnują zgodności obecnego formatu, a `match-v8.json`–`match-v14.json` aktualizacji ze starszych wersji. `substitutions.test.ts` porównuje losowe sety ze zmianami z takimi samymi setami bez zmian. `tests/memoryStores.ts` to zapis w pamięci, na którym aplikacja działa bez przeglądarki. W testach bibliotekę YouTube zastępuje `tests/fakeYouTube.ts`.
 
 ## Jak działa silnik seta
 1. Użytkownik wykonuje operację, np. usuwa zdarzenie. `setOperations.ts` zmienia historię i zapamiętuje, jak to cofnąć.
@@ -52,7 +52,7 @@ Zasady działania są w `KONCEPCJA.md` (w nawiasach punkty) i `BAZA.md`.
 - Rejestrowanie: zawodnik, akcja, wynik i rodzaj ataku, podpowiedzi, kolejność koszulek, edycja, cofanie (3, 6, 7).
 - Akcje: grupowanie, wynik na belce, usuwanie i wstawianie pominiętych, ostrzeżenia o punktach i zagrywce (3.3, 8, 9.3).
 - Sety i mecz: konfiguracja, rotacje, libero, dwa systemy gry, zmiany zawodników, role, zakończenie seta i meczu (9).
-- Drużyny, zawodnicy, nowy mecz i menu główne (4).
+- Drużyny, zawodnicy, nowy mecz i menu główne (4). Meczowi można przypisać rozgrywki; ich podsumowania jeszcze nie ma.
 - Nagrania YouTube, timestampy, sterowanie filmem i plik meczu (11.4).
 - Logowanie, praca z bazą, przegląd meczów i kopia zapasowa (10.4–10.6).
 - Link do drużyny i strona dla oglądających (10.7).
@@ -60,7 +60,7 @@ Zasady działania są w `KONCEPCJA.md` (w nawiasach punkty) i `BAZA.md`.
 - Publikacja na Cloudflare Workers (`BAZA.md`, punkt 1).
 
 Szczegóły, których nie ma w koncepcji:
-- Wersja formatu zapisu to 14, wersja reguł 3. Starsze zapisy przenoszą się same, a kopia sprzed zmiany zostaje w przeglądarce (np. klucz `vbstat:current-match:v6`). Zdarzenia z wersji 1 trafiają do seta 1, a aplikacja prosi o jego konfigurację.
+- Wersja formatu zapisu to 15, wersja reguł 3. Starsze zapisy przenoszą się same, a kopia sprzed zmiany zostaje w przeglądarce (np. klucz `vbstat:current-match:v6`). Zdarzenia z wersji 1 trafiają do seta 1, a aplikacja prosi o jego konfigurację.
 - Uszkodzony zapis trafia do kopii, a zapis z nowszej wersji aplikacji nie jest nadpisywany; oba przypadki pokazują komunikat.
 - Kopia meczu zastąpionego bez logowania ma klucz `vbstat:previous-match`. Uszkodzony plik lub brak miejsca na kopię niczego nie zmienia.
 - W pierwszym meczu bez logowania zaznaczonych jest 8 zawodników.

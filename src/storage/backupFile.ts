@@ -59,8 +59,8 @@ export async function readBackupFile(file: File): Promise<Backup | BackupProblem
   const isComplete =
     data.backupVersion === BACKUP_VERSION &&
     typeof data.exportedAt === 'string' &&
-    PARTS.every((part) => {
-      const items: unknown = data[part];
+    [...PARTS.map((part) => data[part]), data.competitions ?? []].every((value) => {
+      const items: unknown = value;
       return Array.isArray(items) && items.every((item) => typeof item === 'object' && item !== null);
     });
   if (!isComplete) {

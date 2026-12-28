@@ -1,21 +1,26 @@
 import { useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
+import type { Competitions } from '../app/useCompetitions';
 import { isTeamKnown, rosterMismatches } from '../domain/matchRoster';
 import { describeMatch, matchTitle } from '../storage/matchFile';
 import type { Match, TeamData } from '../types';
 import { DATE_LIMITS, formatPeriod } from '../utils/teamText';
+import CompetitionPicker from './CompetitionPicker';
 import GameSystemPicker from './GameSystemPicker';
 import OppositeSidePicker from './OppositeSidePicker';
 
 interface MatchDetailsProps {
   match: Match;
   data: TeamData;
+  competitions: Competitions | null; // null: bez logowania nie ma rozgrywek
   previous: Match | null; // kopia poprzedniego meczu, tylko bez logowania
   isShared: boolean; // mecze są w bazie, a nie tylko w przeglądarce
   canReplace: boolean; // false: przeglądarka nie zapisuje zmian
   notice: ReactNode;
   question: ReactNode; // pytanie przed zastąpieniem meczu, zamiast formularzy
-  onSave: (changes: Pick<Match, 'date' | 'opponent' | 'gameSystem' | 'oppositeRunsRight'>) => void;
+  onSave: (
+    changes: Pick<Match, 'date' | 'opponent' | 'competition' | 'gameSystem' | 'oppositeRunsRight'>
+  ) => void;
   onNewMatch: () => void;
   onExport: () => void;
   onImport: (file: File) => void;
@@ -28,6 +33,7 @@ interface MatchDetailsProps {
 function MatchDetails({
   match,
   data,
+  competitions,
   previous,
   isShared,
   canReplace,
@@ -46,6 +52,7 @@ function MatchDetails({
   const [changes, setChanges] = useState<{
     date?: string;
     opponent?: string;
+    competition?: Match['competition'];
     gameSystem?: Match['gameSystem'];
     runsRight?: boolean;
   }>({});
@@ -53,6 +60,8 @@ function MatchDetails({
 
   const date = changes.date ?? match.date ?? '';
   const opponent = changes.opponent ?? match.opponent ?? '';
+  // null to świadomy wybór „Bez rozgrywek”, więc nie zastępuje go wartość z meczu.
+  const competition = changes.competition !== undefined ? changes.competition : match.competition;
   const gameSystem = changes.gameSystem ?? match.gameSystem;
   const runsRight = changes.runsRight ?? match.oppositeRunsRight ?? false;
   const mismatches = date ? rosterMismatches(match, data, date) : [];
@@ -60,7 +69,8 @@ function MatchDetails({
   const renumbered = mismatches.filter(({ numberThen }) => numberThen !== null);
 
   function change(next: typeof changes) {
-    setChanges({ ...changes, ...next });
+    // Funkcja, bo nowe rozgrywki wracają z bazy po chwili.
+    setChanges((current) => ({ ...current, ...next }));
     setIsSaved(false);
   }
 
@@ -69,6 +79,7 @@ function MatchDetails({
     onSave({
       date: date || null,
       opponent: opponent.trim() || null,
+      competition,
       gameSystem,
       oppositeRunsRight: runsRight || undefined,
     });
@@ -129,6 +140,15 @@ function MatchDetails({
                 onChange={(e) => change({ opponent: e.target.value })}
               />
             </label>
+            {competitions && (
+              <CompetitionPicker
+                teamId={match.team.id}
+                value={competition}
+                competitions={competitions}
+                canAddHere={isTeamKnown(match, data)}
+                onChange={(value) => change({ competition: value })}
+              />
+            )}
             <div className="team-field">
               System gry
               <GameSystemPicker

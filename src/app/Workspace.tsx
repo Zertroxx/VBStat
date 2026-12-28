@@ -21,6 +21,7 @@ import { exportMatch } from '../storage/matchFile';
 import type { Accounts, AccountState } from '../account/accounts';
 import type { MatchEntry, MatchSync } from '../database/matchSync';
 import type { RemoteBackup } from '../database/remoteBackup';
+import type { RemoteCompetitions } from '../database/remoteCompetitions';
 import type { RemoteSharing } from '../database/remoteSharing';
 import type { RemoteTeams } from '../database/remoteTeams';
 import { addTeam } from '../domain/teamEdits';
@@ -36,6 +37,7 @@ import {
 import { countTeams } from '../utils/teamText';
 import { newId } from '../utils/ids';
 import { describeLastBackup } from '../utils/backupText';
+import { useCompetitions } from './useCompetitions';
 import { useMatchList } from './useMatchList';
 import { useRemoteTeams } from './useRemoteTeams';
 import { useSharing } from './useSharing';
@@ -89,6 +91,7 @@ interface WorkspaceProps {
   databaseTeams: RemoteTeams;
   databaseBackup: RemoteBackup;
   databaseSharing: RemoteSharing;
+  databaseCompetitions: RemoteCompetitions;
   createSync: (userId: string) => MatchSync;
 }
 
@@ -102,6 +105,7 @@ function Workspace({
   databaseTeams,
   databaseBackup,
   databaseSharing,
+  databaseCompetitions,
   createSync,
 }: WorkspaceProps) {
   // Komunikat po wczytaniu lub zmianie meczu, także o problemie.
@@ -138,6 +142,11 @@ function Workspace({
   const isLoginVisible = screens.screen === 'login' && !accountState.account;
 
   const remoteTeams = useRemoteTeams(databaseTeams, userId, isSignedIn);
+  const competitions = useCompetitions(
+    databaseCompetitions,
+    userId,
+    screens.screen === 'details' || screens.screen === 'newMatch'
+  );
 
   // Zanim zniknie widok danych z bazy, próbuje wysłać ostatnie zmiany.
   async function signOut() {
@@ -523,6 +532,7 @@ function Workspace({
             key={`${matchKey}:${match.id}`}
             match={match}
             data={teamData}
+            competitions={userId === null ? null : competitions}
             previous={previousMatch}
             isShared={sync !== null}
             canReplace={storedMatch.canSave}
@@ -555,6 +565,7 @@ function Workspace({
             key={`${matchKey}:${newMatchKey}`}
             current={match}
             data={teamData}
+            competitions={userId === null ? null : competitions}
             notice={screens.screen === 'newMatch' && noticeBar}
             question={sync ? draftWarning : pending?.kind === 'new' && replaceQuestion}
             onStart={startMatch}

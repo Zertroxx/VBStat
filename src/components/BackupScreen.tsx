@@ -378,7 +378,7 @@ function BackupScreen({
                 return (
                   <tr key={part}>
                     <th scope="row">{PART_NAMES[part]}</th>
-                    <td>{backup[part].length}</td>
+                    <td>{(backup[part] ?? []).length}</td>
                     <td className={added.length > 0 ? 'added' : ''}>{added.length}</td>
                     <td>{same}</td>
                     <td className={changed.length > 0 ? 'different' : ''}>{changed.length}</td>

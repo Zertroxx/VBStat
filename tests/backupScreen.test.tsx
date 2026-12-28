@@ -14,6 +14,7 @@ import { serializeMatch } from '../src/storage/matchFormat';
 import type { Match, TeamData } from '../src/types';
 import { countPart } from '../src/utils/backupText';
 import { newId } from '../src/utils/ids';
+import { fakeRemoteCompetitions } from './fakeRemoteCompetitions';
 import { fakeRemoteBackup } from './fakeRemoteBackup';
 import { fakeRemoteMatches } from './fakeRemoteMatches';
 import { fakeRemoteSharing } from './fakeRemoteSharing';
@@ -114,7 +115,7 @@ async function open(
       stores={memory.stores}
       accounts={accounts}
       databaseTeams={teams.remote}
-        databaseSharing={fakeRemoteSharing().remote}
+        databaseSharing={fakeRemoteSharing().remote} databaseCompetitions={fakeRemoteCompetitions().remote}
       databaseBackup={backup.remote}
       createSync={matches.createSync}
     />,

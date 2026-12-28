@@ -13,6 +13,7 @@ import { addMembers, addTeam } from '../src/domain/teamEdits';
 import { serializeMatch } from '../src/storage/matchFormat';
 import type { Match, TeamData } from '../src/types';
 import { newId } from '../src/utils/ids';
+import { fakeRemoteCompetitions } from './fakeRemoteCompetitions';
 import { fakeRemoteMatches } from './fakeRemoteMatches';
 import { fakeRemoteSharing } from './fakeRemoteSharing';
 import { fakeRemoteTeams } from './fakeRemoteTeams';
@@ -64,7 +65,7 @@ async function open(isAdmin: boolean, screenName: RegExp, prepare?: (server: Ret
   prepare?.(sharing.server);
   render(
     <App stores={createMemoryStores().stores} accounts={accounts} databaseTeams={fakeRemoteTeams(DATA).remote}
-      databaseSharing={sharing.remote} createSync={matches.createSync} />,
+      databaseSharing={sharing.remote} databaseCompetitions={fakeRemoteCompetitions().remote} createSync={matches.createSync} />,
     { wrapper: StrictMode }
   );
   await settle();

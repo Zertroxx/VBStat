@@ -5,7 +5,8 @@ import { readMatch, serializeMatch } from '../../src/storage/matchFormat';
 import type { Match } from '../../src/types';
 import { newId } from '../../src/utils/ids';
 import type { Id } from '../../src/utils/ids';
-import fixture from '../fixtures/match-v14.json';
+import oldText from '../fixtures/match-v14.json?raw';
+import fixture from '../fixtures/match-v15.json';
 import { createTestDatabase } from './testDatabase';
 import type { Rows, TestDatabase } from './testDatabase';
 
@@ -50,14 +51,8 @@ beforeEach(async () => {
 });
 afterEach(() => db.reset());
 
-// Aplikacja nie ma jeszcze tego pola, więc dopisujemy je do zapisu.
-function document(competition?: { id: Id; name: string } | null, match: Match = MATCH): string {
-  const saved = JSON.parse(serializeMatch(match)) as { match: Record<string, unknown> };
-  if (competition !== undefined) {
-    saved.match.competition = competition;
-  }
-  return JSON.stringify(saved);
-}
+const document = (competition: Match['competition'] = null) =>
+  serializeMatch({ ...MATCH, competition });
 const league = { id: LEAGUE, name: 'Liga AAA' };
 const save = (data: string, base: number | null = null) =>
   db.as(STATS, 'select public.save_match($1::jsonb, $2, $3)', [data, STATS, base]);
@@ -109,8 +104,8 @@ describe('przypisanie meczu', () => {
     expect(await assigned()).toEqual([{ competition_id: null }]);
   });
 
-  it('mecz bez tego pola, czyli z obecnej aplikacji, zapisuje się jak dotąd', async () => {
-    await save(document());
+  it('mecz bez tego pola, czyli ze starszej aplikacji, zapisuje się jak dotąd', async () => {
+    await save(oldText);
     expect(await assigned()).toEqual([{ competition_id: null }]);
   });
 
@@ -136,7 +131,7 @@ describe('przez link', () => {
   });
 
   it('starszy mecz nie dostaje nowego pola', async () => {
-    expect(await shared(document())).not.toHaveProperty('competition');
+    expect(await shared(oldText)).not.toHaveProperty('competition');
   });
 });
 

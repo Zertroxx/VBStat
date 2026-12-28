@@ -422,6 +422,7 @@ export function createMatch(team: Match['team'], players: MatchPlayer[]): Match 
     team,
     date: null,
     opponent: null,
+    competition: null,
     gameSystem: DEFAULT_GAME_SYSTEM,
     players,
     sets: [set],

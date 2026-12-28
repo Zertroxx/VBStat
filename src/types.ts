@@ -189,12 +189,24 @@ export interface MatchSet extends SetState {
   undo: UndoStep[]; // ostatnia operacja na końcu
 }
 
+// Liga albo turniej. Nazwa z chwili wyboru, jak przy drużynie.
+export interface MatchCompetition {
+  id: Id;
+  name: string;
+}
+
+export interface Competition extends MatchCompetition {
+  teamId: Id;
+  isFinished: boolean; // nie podpowiada się przy meczu
+}
+
 export interface Match {
   id: Id;
   rulesVersion: number; // wersja katalogu i punktacji (domain/scoring.ts)
   team: { id: Id; name: string }; // nasza drużyna; nazwa z chwili meczu
   date: string | null; // "2026-12-24"; null: nieuzupełniona
   opponent: string | null;
+  competition: MatchCompetition | null; // null: bez rozgrywek
   gameSystem: GameSystem; // podpowiedź dla setów, które dopiero skonfigurujemy
   // Rozgrywający w strefie 1 i przyjmujemy: atakujący od razu przebiega na prawą.
   // Bez tego atakuje z lewej aż do przejścia. Też podpowiedź dla nowych setów.

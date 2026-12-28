@@ -1,19 +1,22 @@
 import { useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
+import type { Competitions } from '../app/useCompetitions';
 import { DEFAULT_GAME_SYSTEM } from '../data/gameSystems';
 import { playersOutside } from '../domain/matchRoster';
 import { createMatch } from '../domain/setOperations';
 import { teamPlayers } from '../domain/teams';
-import type { Match, TeamData } from '../types';
+import type { Match, MatchCompetition, TeamData } from '../types';
 import { formatDate } from '../utils/eventDisplay';
 import type { Id } from '../utils/ids';
 import { DATE_LIMITS, formatPeriod } from '../utils/teamText';
+import CompetitionPicker from './CompetitionPicker';
 import GameSystemPicker from './GameSystemPicker';
 import OppositeSidePicker from './OppositeSidePicker';
 
 interface NewMatchProps {
   current: Match; // z niego pochodzi wstępnie zaznaczony skład
   data: TeamData;
+  competitions: Competitions | null; // null: bez logowania nie ma rozgrywek
   notice: ReactNode;
   question: ReactNode; // pytanie przed zastąpieniem meczu, zamiast formularza
   onStart: (match: Match) => void;
@@ -21,11 +24,12 @@ interface NewMatchProps {
   onMenu: () => void;
 }
 
-// Nowy mecz: drużyna, data, przeciwnik i skład z zawodników z dnia meczu.
-function NewMatch({ current, data, notice, question, onStart, onCancel, onMenu }: NewMatchProps) {
+// Nowy mecz: drużyna, data, przeciwnik, rozgrywki i skład z zawodników z dnia meczu.
+function NewMatch({ current, data, competitions, notice, question, onStart, onCancel, onMenu }: NewMatchProps) {
   const [chosenTeamId, setChosenTeamId] = useState<Id | null>(null);
   const [date, setDate] = useState('');
   const [opponent, setOpponent] = useState('');
+  const [competition, setCompetition] = useState<MatchCompetition | null>(null);
   const [gameSystem, setGameSystem] = useState(DEFAULT_GAME_SYSTEM);
   const [runsRight, setRunsRight] = useState(false);
   // Zmiany użytkownika względem wstępnego zaznaczenia: ID → czy w składzie.
@@ -63,6 +67,7 @@ function NewMatch({ current, data, notice, question, onStart, onCancel, onMenu }
         ),
         date,
         opponent: opponent.trim() || null,
+        competition,
         gameSystem,
         ...(runsRight && { oppositeRunsRight: true }),
       });
@@ -96,6 +101,9 @@ function NewMatch({ current, data, notice, question, onStart, onCancel, onMenu }
                 onClick={() => {
                   setChosenTeamId(item.id);
                   setPicks({});
+                  if (item.id !== team?.id) {
+                    setCompetition(null); // rozgrywki należą do drużyny
+                  }
                 }}
               >
                 <strong>{item.name}</strong>
@@ -124,6 +132,16 @@ function NewMatch({ current, data, notice, question, onStart, onCancel, onMenu }
               onChange={(e) => setOpponent(e.target.value)}
             />
           </label>
+          {competitions && team && (
+            <CompetitionPicker
+              key={team.id}
+              teamId={team.id}
+              value={competition}
+              competitions={competitions}
+              canAddHere
+              onChange={setCompetition}
+            />
+          )}
           <div className="team-field">
             System gry
             <GameSystemPicker value={gameSystem} onChange={setGameSystem} />
