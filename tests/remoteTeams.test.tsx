@@ -11,6 +11,7 @@ import { addMembers, addTeam } from '../src/domain/teamEdits';
 import type { StoredTeamData } from '../src/domain/teamSync';
 import type { TeamData } from '../src/types';
 import { newId } from '../src/utils/ids';
+import { fakeRemoteCompetitions } from './fakeRemoteCompetitions';
 import { fakeRemoteMatches } from './fakeRemoteMatches';
 import { fakeRemoteSharing } from './fakeRemoteSharing';
 import { fakeRemoteTeams } from './fakeRemoteTeams';
@@ -68,7 +69,7 @@ describe('ekrany', () => {
     prepare?.(fake.server);
     const users = fakeAccounts(user);
     const memory = createMemoryStores();
-    render(<App stores={memory.stores} accounts={users.accounts} databaseTeams={fake.remote} databaseSharing={fakeRemoteSharing().remote} createSync={fakeRemoteMatches().createSync} />, { wrapper: StrictMode });
+    render(<App stores={memory.stores} accounts={users.accounts} databaseTeams={fake.remote} databaseSharing={fakeRemoteSharing().remote} databaseCompetitions={fakeRemoteCompetitions().remote} createSync={fakeRemoteMatches().createSync} />, { wrapper: StrictMode });
     await settle();
     return { ...fake, ...users, memory };
   }
@@ -321,7 +322,7 @@ describe('aplikacja bez logowania', () => {
   it('nie pyta bazy o drużyny', async () => {
     const { remote } = fakeRemoteTeams(DATA);
     const load = vi.spyOn(remote, 'load');
-    render(<App stores={createMemoryStores().stores} accounts={fakeAccounts(null).accounts} databaseTeams={remote} />);
+    render(<App stores={createMemoryStores().stores} accounts={fakeAccounts(null).accounts} databaseTeams={remote} databaseCompetitions={fakeRemoteCompetitions().remote} />);
     fireEvent.click(screen.getByRole('button', { name: /Drużyny i zawodnicy/ }));
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Moja drużyna' })).toBeTruthy());
     expect(load).not.toHaveBeenCalled();

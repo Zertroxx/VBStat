@@ -54,17 +54,21 @@ const PROBLEMS: Record<string, string> = {
     'W składzie jest osoba, której nie ma w Twoich drużynach w bazie. Dodaj ją na ekranie drużyn albo usuń ze składu.',
 };
 
-function refuse(error: { code?: string }, status: number): Refusal {
+const NO_COMPETITION =
+  'Rozgrywek tego meczu nie ma w bazie dla tej drużyny. Wybierz inne na ekranie „Dane meczu”.';
+
+function refuse(error: { code?: string; message?: string }, status: number): Refusal {
   if (status === 0) {
     return { kind: 'offline' };
   }
   if (error.code === 'PT404') {
     return { kind: 'missing' };
   }
-  return {
-    kind: 'failed',
-    text: PROBLEMS[error.code ?? ''] ?? 'Baza nie przyjęła zapisu. Aplikacja spróbuje ponownie.',
-  };
+  // Ten sam kod co przy obcej osobie w składzie, więc rozpoznajemy po nazwie klucza.
+  const text = error.message?.includes('matches_competition')
+    ? NO_COMPETITION
+    : PROBLEMS[error.code ?? ''];
+  return { kind: 'failed', text: text ?? 'Baza nie przyjęła zapisu. Aplikacja spróbuje ponownie.' };
 }
 
 interface ListRow {

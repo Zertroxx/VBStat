@@ -45,6 +45,10 @@ Dotyczy tylko wersji uruchomionej na własnym komputerze (`npm run dev`).
 - Mecz i lista drużyn są tylko w tej przeglądarce i znikną po wyczyszczeniu jej danych, chyba że mecz wyeksportowano do pliku. Listy drużyn w pliku nie ma.
 - Przeglądarka pamięta bieżący mecz i jedną kopię poprzedniego.
 
+## Ograniczenia rozgrywek
+- Nazwy nie da się jeszcze zmienić, a rozgrywek zakończyć ani usunąć w aplikacji.
+- Bez logowania nie ma ich wyboru.
+
 ## Ograniczenia ekranu drużyn
 - Zmian na tym ekranie nie cofa „Ctrl+Z”. Archiwizację można odwrócić, a trwałe usunięcie wymaga potwierdzenia.
 - Mecz bez daty pokazuje do wyboru wszystkich zawodników drużyny, także byłych, bo nie wiadomo, kiedy się odbył. Datę można wpisać na ekranie „Dane meczu”.

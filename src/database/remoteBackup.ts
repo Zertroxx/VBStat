@@ -12,6 +12,13 @@ export interface BackupTeam {
   is_archived: boolean;
 }
 
+export interface BackupCompetition {
+  id: Id;
+  team_id: Id;
+  name: string;
+  is_finished: boolean;
+}
+
 export interface BackupPlayer extends BackupTeam {
   is_hidden: boolean;
 }
@@ -43,6 +50,7 @@ export interface Backup {
   backupVersion: number;
   exportedAt: string;
   teams: BackupTeam[];
+  competitions?: BackupCompetition[]; // brak w starszych kopiach
   players: BackupPlayer[];
   memberships: BackupPeriod[];
   matches: BackupMatch[];
@@ -58,6 +66,7 @@ interface PlanPart<T = Id> {
 
 export interface RestorePlan {
   teams: PlanPart;
+  competitions: PlanPart;
   players: PlanPart;
   memberships: PlanPart;
   matches: PlanPart;

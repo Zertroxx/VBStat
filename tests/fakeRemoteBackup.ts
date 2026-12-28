@@ -14,9 +14,10 @@ export function fakeRemoteBackup(initial: Backup) {
   };
 
   function compare(backup: Backup): RestorePlan {
-    const part = (name: 'teams' | 'players' | 'memberships' | 'matches') => {
-      const saved = (id: Id) => (server.data[name] as { id: Id }[]).find((item) => item.id === id);
-      const items = backup[name] as { id: Id }[];
+    const part = (name: 'teams' | 'competitions' | 'players' | 'memberships' | 'matches') => {
+      const saved = (id: Id) =>
+        ((server.data[name] ?? []) as { id: Id }[]).find((item) => item.id === id);
+      const items = (backup[name] ?? []) as { id: Id }[];
       return {
         added: items.filter(({ id }) => !saved(id)).map(({ id }) => id),
         same: items.filter((item) => isSame(saved(item.id), item)).length,
@@ -29,6 +30,7 @@ export function fakeRemoteBackup(initial: Backup) {
     const missing = backup.statisticians.filter(isNew);
     return {
       teams: part('teams'),
+      competitions: part('competitions'),
       players: part('players'),
       memberships: part('memberships'),
       matches: part('matches'),

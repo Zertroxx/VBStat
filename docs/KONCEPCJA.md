@@ -324,13 +324,14 @@ Zatwierdzone przez autora 24.12.2026.
 Dane meczu:
 
 - ekran "Dane meczu" zbiera datę, przeciwnika, nowy mecz, eksport, import i kopię poprzedniego meczu; na ekranie rejestrowania zostaje jeden przycisk;
-- datę i przeciwnika można zawsze poprawić, a drużyny po rozpoczęciu meczu nie;
+- datę, przeciwnika i rozgrywki można zawsze poprawić, a drużyny po rozpoczęciu meczu nie;
+- rozgrywki (liga, turniej) są opcjonalne i należą do drużyny; wybiera się je z listy trwających albo dodaje nowe przyciskiem „+ Nowe”, a sezon wpisuje w nazwie; bez logowania wyboru nie ma (zaakceptowane 28.12.2026);
 - mecz bez daty działa bez ograniczeń; aplikacja prosi o datę, ale żadnej nie wpisuje sama;
 - gdy w dniu meczu ktoś ze składu był poza drużyną albo miał inny numer, aplikacja ostrzega, ale nie blokuje; skład, nazwy, numery i zdarzenia się nie zmieniają.
 
 Nowy mecz:
 
-- drużyna i data są obowiązkowe, przeciwnik opcjonalny;
+- drużyna i data są obowiązkowe, przeciwnik i rozgrywki opcjonalne;
 - do wyboru są zawodnicy, którzy byli w drużynie w dniu meczu, z numerami z tego dnia; pozostali są wymienieni razem z okresami;
 - jeśli gra ta sama drużyna co w bieżącym meczu, wstępnie zaznaczony jest jego skład, ale tylko osoby dostępne w nowym dniu; numerów nie kopiujemy ze starego składu;
 - skład może być pusty i można go uzupełnić później.

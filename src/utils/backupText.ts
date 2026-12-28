@@ -9,6 +9,7 @@ type PartName = keyof RestorePlan;
 
 export const PART_NAMES: Record<PartName, string> = {
   teams: 'Drużyny',
+  competitions: 'Rozgrywki',
   players: 'Zawodnicy',
   memberships: 'Okresy gry w drużynach',
   matches: 'Mecze',
@@ -31,6 +32,7 @@ export interface BackupLine {
 // Odmiana po liczbie: 1, 2–4, 5 i więcej.
 const ACCUSATIVE: Record<PartName, [string, string, string]> = {
   teams: ['drużynę', 'drużyny', 'drużyn'],
+  competitions: ['rozgrywki', 'rozgrywki', 'rozgrywek'],
   players: ['zawodnika', 'zawodników', 'zawodników'],
   memberships: ['okres gry', 'okresy gry', 'okresów gry'],
   matches: ['mecz', 'mecze', 'meczów'],
@@ -92,6 +94,11 @@ export function addedLines(backup: Backup, plan: RestorePlan): BackupLine[] {
     ...plan.teams.added.map((id) => ({
       key: id, title: `Drużyna: ${nameOf('teams', id)}`, details: [],
     })),
+    ...(backup.competitions ?? [])
+      .filter(({ id }) => plan.competitions.added.includes(id))
+      .map(({ id, name, team_id }) => ({
+        key: id, title: `Rozgrywki: ${name}`, details: [nameOf('teams', team_id)],
+      })),
     ...newPlayers.map((id) => ({
       key: id,
       title: `Zawodnik: ${nameOf('players', id)}`,
@@ -136,6 +143,14 @@ export function differentLines(
     );
   return [
     ...named('teams', 'Drużyna'),
+    ...(backup.competitions ?? [])
+      .filter(({ id }) => plan.competitions.different.includes(id))
+      .map((item) => {
+        const state = ({ name, is_finished }: { name: string; is_finished: boolean }) =>
+          is_finished ? `${name}, zakończone` : name;
+        const saved = find(current.competitions ?? [], item.id);
+        return compare(item.id, `Rozgrywki: ${item.name}`, state(item), saved ? state(saved) : 'brak');
+      }),
     ...named('players', 'Zawodnik'),
     ...backup.memberships
       .filter(({ id }) => plan.memberships.different.includes(id))

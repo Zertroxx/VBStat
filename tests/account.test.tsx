@@ -9,6 +9,7 @@ import { ACCOUNT_KEY, createSupabaseAccounts } from '../src/account/supabaseAcco
 import App from '../src/app/App';
 import { TAB_KEY } from '../src/app/useScreen';
 import { SESSION_KEY } from '../src/database/client';
+import { fakeRemoteCompetitions } from './fakeRemoteCompetitions';
 import { fakeRemoteMatches } from './fakeRemoteMatches';
 import { fakeRemoteSharing } from './fakeRemoteSharing';
 import { fakeRemoteTeams } from './fakeRemoteTeams';
@@ -69,7 +70,7 @@ describe('publiczny adres', () => {
         stores={createMemoryStores().stores}
         accounts={accounts}
         databaseTeams={fakeRemoteTeams().remote}
-        databaseSharing={fakeRemoteSharing().remote}
+        databaseSharing={fakeRemoteSharing().remote} databaseCompetitions={fakeRemoteCompetitions().remote}
         createSync={fakeRemoteMatches().createSync}
       />
     );
@@ -113,7 +114,7 @@ describe('ekrany', () => {
         stores={createMemoryStores().stores}
         accounts={accounts}
         databaseTeams={fakeRemoteTeams().remote}
-        databaseSharing={fakeRemoteSharing().remote}
+        databaseSharing={fakeRemoteSharing().remote} databaseCompetitions={fakeRemoteCompetitions().remote}
         createSync={fakeRemoteMatches().createSync}
       />
     );

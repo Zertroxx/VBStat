@@ -11,7 +11,7 @@ import { loadMatch, loadPreviousMatch, saveMatch } from '../src/storage/matchSto
 import type { Match } from '../src/types';
 import { installFakeYouTube } from './fakeYouTube';
 import textV13 from './fixtures/match-v13.json?raw';
-import currentText from './fixtures/match-v14.json?raw';
+import currentText from './fixtures/match-v15.json?raw';
 import { matchOf, newSet, renderMatch, serve } from './helpers';
 
 const OPEN = matchOf([serve(newSet(), 1)], [1, 2, 3, 4, 5, 6]);

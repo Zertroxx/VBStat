@@ -23,7 +23,7 @@ import type { Id } from '../src/utils/ids';
 import { choiceFilter } from '../src/utils/statView';
 import { installFakeYouTube, playerReady } from './fakeYouTube';
 import textV12 from './fixtures/match-v12.json?raw';
-import currentText from './fixtures/match-v14.json?raw';
+import currentText from './fixtures/match-v15.json?raw';
 import { add, config, events, LIBERO, matchOf, newSet, P, receive, renderMatch, serve } from './helpers';
 
 // Rozgrywający 1, atakujący 4, przyjmujący 2 i 5, środkowi 3 i 6, libero 7.

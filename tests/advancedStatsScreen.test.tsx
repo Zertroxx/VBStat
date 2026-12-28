@@ -12,6 +12,7 @@ import { saveMatch } from '../src/storage/matchStorage';
 import type { Match, MatchSet } from '../src/types';
 import { newId } from '../src/utils/ids';
 import type { Id } from '../src/utils/ids';
+import { fakeRemoteCompetitions } from './fakeRemoteCompetitions';
 import { fakeRemoteMatches } from './fakeRemoteMatches';
 import { fakeRemoteSharing } from './fakeRemoteSharing';
 import { fakeRemoteTeams } from './fakeRemoteTeams';
@@ -270,7 +271,7 @@ describe('po zalogowaniu: mecze z bazy', () => {
         stores={createMemoryStores().stores}
         accounts={accounts}
         databaseTeams={fakeRemoteTeams(teams).remote}
-        databaseSharing={fakeRemoteSharing().remote}
+        databaseSharing={fakeRemoteSharing().remote} databaseCompetitions={fakeRemoteCompetitions().remote}
         createSync={fake.createSync}
       />,
       { wrapper: StrictMode }

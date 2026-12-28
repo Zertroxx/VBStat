@@ -43,7 +43,8 @@ import type {
 // Wersja 12: strefa ataku wybrana ręcznie i strona atakującego przy przyjęciu w P1.
 // Wersja 13: strefa przyjęcia wybrana ręcznie.
 // Wersja 14: mecz zamknięty przyciskiem „Zakończ mecz”.
-export const FORMAT_VERSION = 14;
+// Wersja 15: rozgrywki (liga, turniej), do których należy mecz.
+export const FORMAT_VERSION = 15;
 
 type JsonObject = Record<string, unknown>;
 
@@ -299,6 +300,7 @@ const migrations: Record<number, (match: JsonObject) => JsonObject> = {
   12: (match) => match,
   // Starszy mecz nie ma znacznika zakończenia, więc jest w toku.
   13: (match) => match,
+  14: (match) => ({ ...match, competition: null }),
 };
 
 function isTeam(value: unknown): value is TeamSide {
@@ -327,6 +329,10 @@ function isIdOrNull(value: unknown): value is Id | null {
 
 function isMatchTeam(value: unknown): value is Match['team'] {
   return isObject(value) && isId(value.id) && typeof value.name === 'string';
+}
+
+function isCompetitionOrNull(value: unknown): value is Match['competition'] {
+  return value === null || (isObject(value) && isId(value.id) && typeof value.name === 'string');
 }
 
 function isMatchPlayer(value: unknown): value is MatchPlayer {
@@ -545,6 +551,7 @@ export function readMatch(raw: string): ReadResult {
     team,
     date,
     opponent,
+    competition = null,
     gameSystem,
     oppositeRunsRight,
     players,
@@ -574,6 +581,7 @@ export function readMatch(raw: string): ReadResult {
   const dateOk = date === null || isDate(date);
   const systemOk = isGameSystem(gameSystem);
   const opponentOk = opponent === null || typeof opponent === 'string';
+  const competitionOk = isCompetitionOrNull(competition);
   return {
     kind: 'match',
     version: savedVersion,
@@ -583,6 +591,7 @@ export function readMatch(raw: string): ReadResult {
       team: teamOk ? team : startingTeam,
       date: dateOk ? date : null,
       opponent: opponentOk ? opponent : null,
+      competition: competitionOk ? competition : null,
       gameSystem: systemOk ? gameSystem : DEFAULT_GAME_SYSTEM,
       ...(oppositeRunsRight === true && { oppositeRunsRight }),
       players: validPlayers,
@@ -595,7 +604,7 @@ export function readMatch(raw: string): ReadResult {
         validSets.every(({ status }) => status === 'finished') && { isFinished }),
     },
     skipped:
-      [isId(id), rulesOk, teamOk, dateOk, opponentOk, systemOk].filter((ok) => !ok).length +
+      [isId(id), rulesOk, teamOk, dateOk, opponentOk, competitionOk, systemOk].filter((ok) => !ok).length +
       players.length -
       validPlayers.length +
       results.length -

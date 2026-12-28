@@ -6,6 +6,8 @@ import { createMatchSync } from '../database/matchSync';
 import type { MatchSync } from '../database/matchSync';
 import { supabaseBackup } from '../database/remoteBackup';
 import type { RemoteBackup } from '../database/remoteBackup';
+import { supabaseCompetitions } from '../database/remoteCompetitions';
+import type { RemoteCompetitions } from '../database/remoteCompetitions';
 import { supabaseSharing } from '../database/remoteSharing';
 import type { RemoteSharing } from '../database/remoteSharing';
 import { supabaseMatches } from '../database/remoteMatches';
@@ -26,6 +28,7 @@ function App({
   databaseTeams = supabaseTeams,
   databaseBackup = supabaseBackup,
   databaseSharing = supabaseSharing,
+  databaseCompetitions = supabaseCompetitions,
   createSync = syncWithSupabase,
   allowsLocalWork = import.meta.env.DEV,
 }: {
@@ -34,6 +37,7 @@ function App({
   databaseTeams?: RemoteTeams;
   databaseBackup?: RemoteBackup;
   databaseSharing?: RemoteSharing;
+  databaseCompetitions?: RemoteCompetitions;
   createSync?: (userId: string) => MatchSync;
   // Praca bez logowania. Tylko w wersji z `npm run dev`, a nie pod publicznym adresem.
   allowsLocalWork?: boolean;
@@ -67,6 +71,7 @@ function App({
       databaseTeams={databaseTeams}
       databaseBackup={databaseBackup}
       databaseSharing={databaseSharing}
+      databaseCompetitions={databaseCompetitions}
       createSync={createSync}
     />
   );
