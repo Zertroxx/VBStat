@@ -316,16 +316,35 @@ describe('ekran', () => {
     expect(saved().sets[0].config).toEqual(config({ gameSystem: 'simplified_5_1', firstServe: 'opponent', lineup: null }));
   });
 
-  it('kolejny set bierze system z meczu, a przepisanie bierze go z poprzedniego seta', () => {
+  it('kolejny set bierze system z meczu, a przepisanie bierze go z wybranego seta', () => {
     const first = finishSet(newSet(SIMPLIFIED), { us: 25, opponent: 20 });
     saveMatch(addSet(matchOf([first], [1, 2, 3, 4, 5, 6, 7])));
     renderMatch();
     expect(isPressed('5-1 Pełny')).toBe(true);
-    click('Przepisz system, rotację i ustawienie z poprzedniego seta');
+    click('Set 1 · P1');
     expect(isPressed('5-1 Uproszczony')).toBe(true);
     click('Nasza zagrywka');
     click('Zapisz konfigurację');
     expect(saved().sets[1].config).toEqual(first.config);
+  });
+
+  it('można wybrać, z którego wcześniejszego seta przepisać', () => {
+    const first = finishSet(newSet(SIMPLIFIED), { us: 25, opponent: 20 });
+    const second = finishSet(newSet({ ...FULL, startRotation: 4, lineup: null, libero: null }), { us: 20, opponent: 25 });
+    const two = addSet(matchOf([first], [1, 2, 3, 4, 5, 6, 7]));
+    saveMatch(addSet({ ...two, sets: [first, { ...two.sets[1], ...second, id: two.sets[1].id, number: 2 }] }));
+    renderMatch();
+    const copy = () => screen.getByRole('group', { name: 'Przepisz system, rotację i ustawienie z:' });
+    expect(within(copy()).getAllByRole('button').map((item) => item.textContent)).toEqual(['Set 1 · P1', 'Set 2 · P4']);
+
+    click('Set 2 · P4');
+    expect(isPressed('P4')).toBe(true);
+    click('Set 1 · P1');
+    expect(isPressed('P1')).toBe(true);
+    expect(isPressed('5-1 Uproszczony')).toBe(true);
+    click('Nasza zagrywka');
+    click('Zapisz konfigurację');
+    expect(saved().sets[2].config).toEqual(first.config);
   });
 
   it('zmiana systemu istniejącego seta usuwa ostrzeżenie, a historii nie zmienia', () => {

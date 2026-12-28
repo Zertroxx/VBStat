@@ -184,7 +184,7 @@ describe('aplikacja', () => {
 
     click('Nowy set');
     expect(screen.getByText('Najpierw podaj konfigurację seta.')).toBeTruthy();
-    click(/^Set 1/);
+    click(/^Set 1 · \d+:/);
     click('Otwórz ponownie');
     expect(score()).toBe('1:0');
     register(/Marek S\./, 'Zagrywka', 'As');

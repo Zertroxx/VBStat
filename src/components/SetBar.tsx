@@ -68,7 +68,10 @@ function SetBar({
   const areRolesOpen = isFinished && openForm === 'roles';
   const isMatchFormOpen = canAddSet && openForm === 'finishMatch';
   const isFormOpen = areRolesOpen || isMatchFormOpen || (!isFinished && (!config || openForm !== null));
-  const previousSet = sets[sets.indexOf(currentSet) - 1];
+  // Z wcześniejszych, skonfigurowanych setów można przepisać konfigurację.
+  const earlierSets = sets
+    .slice(0, sets.indexOf(currentSet))
+    .flatMap(({ number, config }) => (config ? [{ number, config }] : []));
   const difference =
     isFinished && officialScore ? scoreDifference(officialScore, replay.score) : null;
 
@@ -202,7 +205,7 @@ function SetBar({
           config={config}
           matchSystem={matchSystem}
           matchRunsRight={matchRunsRight}
-          previousConfig={previousSet?.config ?? null}
+          earlierSets={earlierSets}
           players={players}
           onSave={(next) => {
             onConfigure(next);
