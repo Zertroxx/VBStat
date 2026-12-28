@@ -427,4 +427,20 @@ describe('ekran', () => {
     expect(screen.queryByRole('button', { name: '＋ Nowa drużyna' })).toBeNull();
     expect(localStorage.getItem(TEAMS_KEY)).toBe(newer);
   });
+
+  it.each([
+    ['na telefonie formularz jest od góry, a potem wraca miejsce na liście', true, 0],
+    ['na komputerze strona się nie przewija', false, 640],
+  ])('%s', (_, isPhone, atForm) => {
+    vi.stubGlobal('matchMedia', () => ({ matches: isPhone }));
+    openTeams();
+    const page = document.documentElement;
+    page.scrollTop = 640;
+    click('Edytuj: Marek S.');
+    expect(page.scrollTop).toBe(atForm);
+    click('Anuluj');
+    expect(page.scrollTop).toBe(640);
+    page.scrollTop = 0;
+    vi.unstubAllGlobals();
+  });
 });

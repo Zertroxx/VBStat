@@ -773,3 +773,104 @@
   height: 18px;
   accent-color: var(--accent);
 }
+
+/* --- Telefon --- */
+
+/* Panele jeden pod drugim. Tę samą szerokość sprawdza TeamsScreen.tsx */
+@media (max-width: 700px) {
+  .teams-layout,
+  .teams-layout.with-form,
+  .teams-layout.with-link {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .teams-layout.with-link > .team-list,
+  .teams-layout.with-form > .team-panel:not(.team-list),
+  .teams-layout > .add-players {
+    grid-row: auto;
+    grid-column: 1;
+  }
+
+  /* Otwarty formularz zastępuje listy, bo pod nimi trudno go znaleźć */
+  .teams-layout.with-form > .team-panel:not(.team-form) {
+    display: none;
+  }
+
+  .teams-layout .team-panel {
+    padding: 12px 10px;
+  }
+
+  .teams-layout .team-table th,
+  .teams-layout .team-table td {
+    padding: 2px 5px;
+  }
+
+  .teams-layout .other-teams {
+    display: none;
+  }
+
+  .teams-layout .team-option {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .team-link-address {
+    flex-wrap: wrap;
+  }
+
+  .team-link-address input {
+    flex-basis: 100%;
+  }
+}
+
+/* Lista meczów: karty zamiast szerokiej tabeli, także na telefonie trzymanym poziomo */
+@media (max-width: 700px), (max-height: 499px) {
+  .match-list .team-table {
+    display: block;
+    min-width: 0;
+  }
+
+  .match-list .team-table thead {
+    display: none;
+  }
+
+  .match-list .team-table tbody {
+    display: block;
+  }
+
+  .match-list .team-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--line-row);
+  }
+
+  .match-list .team-table tr:last-child {
+    border-bottom: none;
+  }
+
+  .match-list .team-table td,
+  .match-list .team-table tbody th {
+    height: auto;
+    padding: 0;
+    border-bottom: none;
+  }
+
+  /* Nazwa meczu nad datą, a przyciski na dole karty */
+  .match-list .team-table tbody th {
+    order: -1;
+    flex-basis: 100%;
+  }
+
+  .match-list .team-table td:last-child {
+    flex-basis: 100%;
+  }
+
+  .match-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}

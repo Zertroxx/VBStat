@@ -2,6 +2,7 @@
 
 /* Odstęp między odtwarzaczem a historią */
 .history {
+  container-type: inline-size;
   margin-top: 12px;
 }
 
@@ -405,4 +406,46 @@
 .substitution-row .secondary-button {
   padding: 4px 12px;
   font-size: 12px;
+}
+
+/* --- Wąska historia, np. na telefonie --- */
+
+/* Wiersz w dwóch liniach. Decyduje szerokość historii, a nie okna: przy oknie
+   trochę ponad 800 px obok jest panel boczny i kolumny też się nie mieszczą */
+@container (max-width: 555px) {
+  .event-header {
+    display: none;
+  }
+
+  .event-row {
+    grid-template-areas:
+      'time rotation player actions'
+      'time rotation action result';
+    grid-template-columns: 44px 24px minmax(0, 1fr) auto;
+    row-gap: 2px;
+  }
+
+  .event-time {
+    grid-area: time;
+  }
+
+  .event-rotation {
+    grid-area: rotation;
+  }
+
+  .event-player {
+    grid-area: player;
+  }
+
+  .event-action {
+    grid-area: action;
+  }
+
+  .event-result {
+    grid-area: result;
+  }
+
+  .event-actions {
+    grid-area: actions;
+  }
 }
