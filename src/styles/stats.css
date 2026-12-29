@@ -79,6 +79,21 @@
   font-weight: 700;
 }
 
+/* Nagłówek, po którym można sortować */
+.stats-table .sort-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap; /* strzałka zostaje obok napisu */
+  cursor: pointer;
+}
+
+.stats-table .sort-button:hover {
+  text-decoration: underline;
+}
+
 /* Tytuł tabeli i wybór: zawodnicy albo role */
 .stats-heading,
 .stats-heading > div {

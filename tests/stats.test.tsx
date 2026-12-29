@@ -123,6 +123,17 @@ describe('liczenie', () => {
 describe('ekran', () => {
   const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
   const region = (name: string) => within(screen.getByRole('region', { name }));
+  // Przyciski zakładek mają te same napisy co część nagłówków tabeli.
+  const tab = (name: string) =>
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Element' })).getByRole('button', { name })
+    );
+  const names = (area: string) =>
+    region(area)
+      .getAllByRole('rowheader')
+      .map((cell) => cell.textContent);
+  const sort = (area: string, name: string) =>
+    fireEvent.click(region(area).getByRole('button', { name }));
   const row = (area: string, name: RegExp | string) =>
     [...region(area).getByRole('rowheader', { name }).closest('tr')!.querySelectorAll('td')].map(
       (cell) => cell.textContent
@@ -167,14 +178,63 @@ describe('ekran', () => {
     // Wynik rzeczywisty różni się od historii, więc ekran o tym mówi.
     expect(screen.getByText(/Według wpisanych wyników setów: 26:20/)).toBeTruthy();
     click('Set 2 · 1:0');
-    click('Zagrywka');
+    tab('Zagrywka');
     expect(region('Zawodnicy').getAllByRole('rowheader')).toHaveLength(2);
     expect(row('Zawodnicy', /Paweł W\./)).toEqual(['1', '1', '–', '–']);
     click('Menu');
     click(/Statystyki podstawowe/);
     expect(row('Zawodnicy', /Paweł W\./)).toEqual(['1', '1', '–', '–']);
-    click('Atak');
+    tab('Atak');
     expect(screen.getByText('Nie ma jeszcze takich zdarzeń.')).toBeTruthy();
+  });
+
+  it('sortuje po kolumnie: malejąco, rosnąco i z powrotem, a sumy zostają na dole', () => {
+    openStats([countedSet()]);
+    const usual = names('Zawodnicy');
+    const lost = () => names('Zawodnicy').map((name) => Number(row('Zawodnicy', name!)[1]) || 0);
+    const header = () => region('Zawodnicy').getByRole('columnheader', { name: 'Stracone' });
+
+    sort('Zawodnicy', 'Stracone');
+    expect(header().getAttribute('aria-sort')).toBe('descending');
+    const players = () => lost().slice(0, -2); // bez „Drużyny” i „Razem”
+    expect(players()).toEqual(players().toSorted((a, b) => b - a));
+    expect(names('Zawodnicy').slice(-2)).toEqual(['Drużyna', 'Razem']);
+
+    sort('Zawodnicy', 'Stracone');
+    expect(header().getAttribute('aria-sort')).toBe('ascending');
+    expect(players()).toEqual(players().toSorted((a, b) => a - b));
+    expect(names('Zawodnicy').slice(-2)).toEqual(['Drużyna', 'Razem']);
+
+    sort('Zawodnicy', 'Stracone');
+    expect(header().getAttribute('aria-sort')).toBeNull();
+    expect(names('Zawodnicy')).toEqual(usual);
+
+    sort('Zawodnicy', 'Stracone');
+    sort('Zawodnicy', 'Zawodnik');
+    expect(names('Zawodnicy')).toEqual(usual);
+  });
+
+  it('sortuje w zakładkach elementów, a zmiana zakładki wraca do zwykłej kolejności', () => {
+    let set = serve(newSet(), 1, 'ace');
+    set = serve(serve(set, 2), 1); // #16 ma więcej zagrywek niż stojący przed nim #7
+    openStats([set]);
+    tab('Zagrywka');
+    const usual = names('Zawodnicy');
+    sort('Zawodnicy', 'Razem');
+    expect(names('Zawodnicy')).toEqual([usual[1], usual[0], 'Razem']);
+    tab('Podsumowanie');
+    tab('Zagrywka');
+    expect(names('Zawodnicy')).toEqual(usual);
+  });
+
+  it('sortuje tabelę rotacji', () => {
+    openStats([countedSet()]);
+    const usual = names('Punkty w rotacjach');
+    sort('Punkty w rotacjach', 'Stracone');
+    expect(names('Punkty w rotacjach').slice(0, 2)).toEqual(['P6', 'P1']);
+    expect(names('Punkty w rotacjach').at(-1)).toBe('Razem');
+    sort('Punkty w rotacjach', 'Rotacja');
+    expect(names('Punkty w rotacjach')).toEqual(usual);
   });
 
   it('po dodaniu zdarzenia pokazuje nowe liczby', () => {
