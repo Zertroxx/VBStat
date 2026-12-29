@@ -1,4 +1,4 @@
-// Film otwarty z liczby w statystykach zaawansowanych. Jest osobnym wpisem w historii
+// Film otwarty z liczby w statystykach. Jest osobnym wpisem w historii
 // przeglądarki, więc „Wstecz” wraca do statystyk, a nie do poprzedniego ekranu.
 import { useEffect, useState } from 'react';
 
@@ -16,7 +16,8 @@ export function useStatFilm(canShow: boolean) {
   }, []);
 
   return {
-    isOpen: isOpen && canShow,
+    // Ukryty ekran mógł zostać otwarty, choć historia poszła już dalej.
+    isOpen: isOpen && canShow && isInHistory(),
     open() {
       window.history.pushState({ ...window.history.state, isStatFilm: true }, '');
       setIsOpen(true);

@@ -1,6 +1,6 @@
 // Które akcje pokazuje ekran filmu. Te same warunki mają liczby w statystykach
-// zaawansowanych, więc lista ma tyle akcji, ile wynosi kliknięta liczba.
-import type { ActionId } from '../data/mockData';
+// podstawowych i zaawansowanych, więc lista ma tyle akcji, ile wynosi kliknięta liczba.
+import type { ActionId, AttackTypeId } from '../data/mockData';
 import type { GameEvent, Match, MatchSet, TeamSide } from '../types';
 import type { Id } from '../utils/ids';
 import { rallyParts } from './advancedStats';
@@ -34,6 +34,7 @@ export interface FilmFilter {
   person: PersonFilter;
   action: ActionFilter;
   resultIds: string[]; // puste: każdy wynik
+  attackType?: AttackTypeId | null; // tylko ataki tego rodzaju; null: bez tego ograniczenia
   setting?: SettingFilter | null; // tylko wystawy z rozkładu; null: bez tego ograniczenia
   reception?: ReceptionFilter | null; // tylko przyjęcia z tej strefy i rotacji
 }
@@ -41,12 +42,15 @@ export interface FilmFilter {
 export function matchesFilter(
   event: GameEvent,
   { replay, parts }: Pick<FilmSet, 'replay' | 'parts'>,
-  { person, action, resultIds, setting, reception }: Omit<FilmFilter, 'scopeId'>
+  { person, action, resultIds, attackType, setting, reception }: Omit<FilmFilter, 'scopeId'>
 ): boolean {
   if (person !== null) {
     if (event.kind !== 'event' || (person !== 'ours' && event.playerId !== person)) {
       return false;
     }
+  }
+  if (attackType && replay.contexts.get(event.id)?.attackType !== attackType) {
+    return false;
   }
   if (setting) {
     const target = parts.get(event.id)?.settingTarget;

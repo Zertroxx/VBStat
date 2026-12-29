@@ -8,7 +8,7 @@ import type { Id } from '../utils/ids';
 import { choiceFilter } from '../utils/statView';
 import type { StatViewState } from '../utils/statView';
 import AdvancedStatsView from './AdvancedStatsView';
-import FilmView from './FilmView';
+import StatFilm from './StatFilm';
 import StatMatchPicker from './StatMatchPicker';
 import type { StatEntry } from './StatMatchPicker';
 
@@ -65,15 +65,12 @@ function ChosenStats<Entry extends StatEntry>({
 
   if (film.isOpen && filter && waiting === 0) {
     return (
-      <div className="stat-film">
-        <header>
-          <button className="secondary-button" onClick={film.close}>
-            ‹ Wróć do statystyk
-          </button>
-          <h2>Film i akcje</h2>
-        </header>
-        <FilmView matches={ready} hiddenPlayers={hiddenPlayers} start={filter} />
-      </div>
+      <StatFilm
+        matches={ready}
+        hiddenPlayers={hiddenPlayers}
+        start={filter}
+        onClose={film.close}
+      />
     );
   }
 

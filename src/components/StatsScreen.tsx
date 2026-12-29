@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { useStatPick } from '../app/useStatPick';
 import type { Match } from '../types';
 import { formatDate } from '../utils/eventDisplay';
 import FilmView from './FilmView';
 import MatchProgress from './MatchProgress';
 import MatchStatsView from './MatchStatsView';
+import StatFilm from './StatFilm';
 import { hasFilm } from '../utils/film';
 
 interface StatsScreenProps {
@@ -19,6 +21,8 @@ function StatsScreen({ match, isVisible, onMenu }: StatsScreenProps) {
   const [filmId, setFilmId] = useState<Match['id'] | null>(null);
   const canWatch = hasFilm(match);
   const isFilm = canWatch && filmId === match.id;
+  const pick = useStatPick(canWatch);
+  const isPickedFilm = isVisible && pick.film.isOpen;
   return (
     <div className={`app teams-screen stats-screen ${isFilm ? 'film-host' : ''}`} hidden={!isVisible}>
       {isVisible && (
@@ -34,7 +38,7 @@ function StatsScreen({ match, isVisible, onMenu }: StatsScreenProps) {
           </div>
         </header>
       )}
-      {isVisible && canWatch && (
+      {isVisible && canWatch && !isPickedFilm && (
         <div className="stats-views" role="group" aria-label="Widok">
           {[false, true].map((film) => (
             <button
@@ -51,7 +55,19 @@ function StatsScreen({ match, isVisible, onMenu }: StatsScreenProps) {
       {/* Ukryty ekran nie ma odtwarzacza, więc film nie gra w tle. */}
       {isVisible && isFilm && <FilmView key={match.id} matches={[match]} hiddenPlayers={[]} />}
       {isVisible && !canWatch && <MatchProgress key={match.id} match={match} />}
-      <MatchStatsView match={match} isVisible={isVisible && !isFilm} />
+      {isPickedFilm && (
+        <StatFilm
+          matches={[match]}
+          hiddenPlayers={[]}
+          start={pick.chosen!.filter}
+          onClose={pick.film.close}
+        />
+      )}
+      <MatchStatsView
+        match={match}
+        isVisible={isVisible && !isFilm && !isPickedFilm}
+        pick={pick}
+      />
     </div>
   );
 }
