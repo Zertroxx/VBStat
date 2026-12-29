@@ -15,6 +15,16 @@ const reloadWholePage = {
   },
 }
 
+// Ta sama wersja trafia do pliku obok strony, żeby otwarta karta mogła
+// sprawdzić, czy opublikowano nowszą (src/app/useNewVersion.ts).
+const versionFile = (version) => ({
+  name: 'vbstat-version-file',
+  apply: 'build',
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version }) })
+  },
+})
+
 // https://vite.dev/config/
 export default defineConfig(({ command }) => {
   // Wersja to czas budowania. W `npm run dev` i w testach nie ma numeru.
@@ -27,6 +37,6 @@ export default defineConfig(({ command }) => {
     },
     // Dwie strony: aplikacja i podgląd dla oglądających (/ogladaj).
     build: { rolldownOptions: { input: ['index.html', 'ogladaj.html'] } },
-    plugins: [react(), reloadWholePage],
+    plugins: [react(), reloadWholePage, versionFile(version)],
   }
 })

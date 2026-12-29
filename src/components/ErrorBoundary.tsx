@@ -4,6 +4,7 @@ import { Component, useState } from 'react';
 import type { ReactNode } from 'react';
 import { downloadFile, fileName } from '../storage/matchFile';
 import { describeError } from '../utils/errorReport';
+import { reloadPage } from '../utils/reloadPage';
 import '../styles/controls.css';
 import '../styles/teams.css';
 import '../styles/crash.css';
@@ -14,8 +15,6 @@ interface Props {
   readMatch?: () => string | null; // surowy zapis bieżącego meczu (tylko aplikacja)
   reload?: () => void;
 }
-
-const reloadPage = () => window.location.reload();
 
 class ErrorBoundary extends Component<Props, { report: string | null }> {
   state = { report: null as string | null };

@@ -38,9 +38,12 @@ import {
 import { countTeams } from '../utils/teamText';
 import { newId } from '../utils/ids';
 import { describeLastBackup } from '../utils/backupText';
+import { reloadPage } from '../utils/reloadPage';
+import { APP_VERSION, describeVersion } from '../utils/version';
 import { useBackupReminder } from './useBackupReminder';
 import { useCompetitions } from './useCompetitions';
 import { useMatchList } from './useMatchList';
+import { useNewVersion } from './useNewVersion';
 import { useRemoteTeams } from './useRemoteTeams';
 import { useSharing } from './useSharing';
 import { useScreen } from './useScreen';
@@ -206,6 +209,7 @@ function Workspace({
     (isClosed && !isQuestionVisible && ['match', 'details'].includes(screens.screen)) ||
     (!hasMatch && ['match', 'details', 'stats'].includes(screens.screen));
   const backupReminder = useBackupReminder(sync, isMenuVisible && canBackUp);
+  const isNewVersion = useNewVersion();
   const [isAnswering, setIsAnswering] = useState(false);
   const isListVisible = screens.screen === 'matches' && sync !== null;
   const isAdvancedVisible = screens.screen === 'advancedStats';
@@ -450,6 +454,13 @@ function Workspace({
           onOpenTeams={() => openFromMenu('teams')}
           backupStatus={canBackUp ? describeLastBackup(readLastBackup()) : null}
           backupReminder={backupReminder}
+          version={describeVersion(APP_VERSION)}
+          isNewVersion={isNewVersion}
+          onRefresh={() => {
+            if (registration.confirmLeavingDraft()) {
+              reloadPage();
+            }
+          }}
           onOpenStats={() => openFromMenu('stats')}
           onOpenAdvancedStats={() => {
             if (advancedStart.matchIds !== null) {

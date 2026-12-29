@@ -60,6 +60,7 @@ Zasady działania są w `KONCEPCJA.md` (w nawiasach punkty) i `BAZA.md`.
 - Statystyki podstawowe i zaawansowane, film z akcjami, przebieg seta (11.1, 11.4).
 - Publikacja na Cloudflare Workers (`BAZA.md`, punkt 1).
 - Ekran awaryjny zamiast białej strony, w aplikacji i u oglądających (`components/ErrorBoundary.tsx`, `AWARIE.md`, punkt 4).
+- Informacja o nowej wersji z przyciskiem „Odśwież”: w menu aplikacji i na stronie dla oglądających. Menu pokazuje też, z kiedy jest wersja. Numerem jest czas budowania, zapisany także w `version.json` (`vite.config.js`, `app/useNewVersion.ts`).
 
 Szczegóły, których nie ma w koncepcji:
 - Wersja formatu zapisu to 15, wersja reguł 3. Starsze zapisy przenoszą się same, a kopia sprzed zmiany zostaje w przeglądarce (np. klucz `vbstat:current-match:v6`). Zdarzenia z wersji 1 trafiają do seta 1, a aplikacja prosi o jego konfigurację.

@@ -40,6 +40,7 @@ Numery w nawiasach to punkty `KONCEPCJA.md`. Czytaj tylko sekcję, której dotyc
 - Otwarcie lub odświeżenie strony wymaga internetu. Już otwarta działa bez niego dalej.
 - Dla przeglądarki publiczny adres i `localhost` to dwie osobne aplikacje: logowanie, niewysłane mecze i kolejność koszulek nie przechodzą między nimi.
 - Baza jest jedna, więc zmiany z obu wersji trafiają w to samo miejsce.
+- O nowej wersji strona dowiaduje się dopiero po powrocie do karty, najwyżej raz na 15 minut. Numerem wersji jest czas budowania, więc pasek pojawi się po każdej publikacji, także samej dokumentacji. Sama strona nigdy się nie odświeża.
 
 ## Ograniczenia pracy bez logowania
 Dotyczy tylko wersji uruchomionej na własnym komputerze (`npm run dev`).
