@@ -1,4 +1,4 @@
-# VBStat: stan projektu (27.12.2026)
+# VBStat: stan projektu (29.12.2026)
 
 Dokument porównuje kod z koncepcją (`docs/KONCEPCJA.md`). Numery w nawiasach to jej punkty.
 
@@ -55,10 +55,12 @@ Zasady działania są w `KONCEPCJA.md` (w nawiasach punkty) i `BAZA.md`.
 - Drużyny, zawodnicy, nowy mecz i menu główne (4). Meczowi można przypisać rozgrywki.
 - Rozgrywki drużyny: lista, bilans i podsumowanie, przejście do statystyk zaawansowanych (10.8), także u oglądających z linku.
 - Nagrania YouTube, timestampy, sterowanie filmem i plik meczu (11.4).
-- Logowanie, praca z bazą, przegląd meczów i kopia zapasowa (10.4–10.6).
+- Logowanie, praca z bazą, przegląd meczów i kopia zapasowa (10.4–10.6). Menu przypomina adminowi o kopii po 7 dniach.
 - Link do drużyny i strona dla oglądających (10.7).
 - Statystyki podstawowe i zaawansowane, film z akcjami, przebieg seta (11.1, 11.4).
 - Publikacja na Cloudflare Workers (`BAZA.md`, punkt 1).
+- Ekran awaryjny zamiast białej strony, w aplikacji i u oglądających (`components/ErrorBoundary.tsx`, `AWARIE.md`, punkt 4).
+- Informacja o nowej wersji z przyciskiem „Odśwież”: w menu aplikacji i na stronie dla oglądających. Menu pokazuje też, z kiedy jest wersja. Numerem jest czas budowania, zapisany także w `version.json` (`vite.config.js`, `app/useNewVersion.ts`).
 
 Szczegóły, których nie ma w koncepcji:
 - Wersja formatu zapisu to 15, wersja reguł 3. Starsze zapisy przenoszą się same, a kopia sprzed zmiany zostaje w przeglądarce (np. klucz `vbstat:current-match:v6`). Zdarzenia z wersji 1 trafiają do seta 1, a aplikacja prosi o jego konfigurację.

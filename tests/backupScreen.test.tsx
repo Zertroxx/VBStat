@@ -12,7 +12,7 @@ import { LAST_BACKUP_KEY } from '../src/storage/backupFile';
 import { browserTeamsBackup } from '../src/storage/browserTeams';
 import { serializeMatch } from '../src/storage/matchFormat';
 import type { Match, TeamData } from '../src/types';
-import { countPart } from '../src/utils/backupText';
+import { backupReminder, countPart, isBackupDue } from '../src/utils/backupText';
 import { newId } from '../src/utils/ids';
 import { fakeRemoteCompetitions } from './fakeRemoteCompetitions';
 import { fakeRemoteBackup } from './fakeRemoteBackup';
@@ -414,4 +414,55 @@ it('odmienia nazwy przez liczby', () => {
   expect([1, 2, 5, 12, 22, 101].map((count) => countPart(count, 'matches'))).toEqual([
     '1 mecz', '2 mecze', '5 meczów', '12 meczów', '22 mecze', '101 meczów',
   ]);
+});
+
+describe('przypomnienie o kopii w menu', () => {
+  const now = new Date(2027, 1, 1, 12, 0);
+  const ago = (days: number) => new Date(now.getTime() - days * 86_400_000).toISOString();
+
+  it('przypomina po więcej niż 7 dniach albo bez kopii, gdy są nowe zmiany', () => {
+    expect(isBackupDue(ago(7), now)).toBe(false);
+    expect(isBackupDue(ago(7.1), now)).toBe(true);
+    expect(isBackupDue('coś', now)).toBe(true);
+    expect(backupReminder(ago(6), [ago(1)], now)).toBeNull();
+    expect(backupReminder(ago(12), [ago(20), ago(13)], now)).toBeNull();
+    expect(backupReminder(ago(12), [ago(20), ago(3), ago(2), ago(1)], now)).toBe(
+      'Od 12 dni nie było kopii zapasowej z tej przeglądarki, a od tego czasu zmieniono 3 mecze.'
+    );
+    expect(backupReminder(ago(8), [ago(1)], now)).toContain('zmieniono 1 mecz.');
+    expect(backupReminder(null, [], now)).toBeNull();
+    expect([1, 2, 5].map((count) => backupReminder(null, Array(count).fill(ago(1)), now))).toEqual(
+      ['jest 1 mecz', 'są 2 mecze', 'jest 5 meczów'].map(
+        (end) => `W tej przeglądarce nie pobrano jeszcze kopii zapasowej, a w bazie ${end}.`
+      )
+    );
+  });
+
+  it('prowadzi do ekranu kopii i znika po jej pobraniu', async () => {
+    await open();
+    await seen('w bazie są 2 mecze.');
+    click('Zrób kopię');
+    await settle();
+    click('Pobierz kopię');
+    await seen('Pobrano kopię');
+    click('Menu');
+    await settle();
+    expect(screen.queryByRole('button', { name: 'Zrób kopię' })).toBeNull();
+  });
+
+  it('statystyk go nie widzi', async () => {
+    await open({ isAdmin: false, teams: ['Czerwoni'] });
+    expect(screen.queryByRole('button', { name: 'Zrób kopię' })).toBeNull();
+  });
+
+  it('bez internetu nic nie pokazuje', async () => {
+    const { matches } = await open();
+    await seen('w bazie są 2 mecze.');
+    click('Kopia zapasowa');
+    await settle();
+    matches.isOffline = true;
+    click('Menu');
+    await settle();
+    expect(screen.queryByRole('button', { name: 'Zrób kopię' })).toBeNull();
+  });
 });

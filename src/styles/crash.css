@@ -1,0 +1,55 @@
+/* Ekran awaryjny. Wczytywany razem z nim, bo ma działać na obu stronach. */
+.crash-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(640px, 100%);
+  margin: 0 auto;
+  padding: 40px 16px;
+}
+
+.crash-screen h1 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.crash-screen p {
+  margin: 0;
+  color: var(--text-label);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.crash-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.crash-buttons button {
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.crash-screen details {
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+.crash-screen summary {
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+.crash-screen pre {
+  max-height: 50vh;
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid var(--line-box);
+  border-radius: 8px;
+  background: var(--bg-input);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { useNewVersion } from '../app/useNewVersion';
 import FilmView from '../components/FilmView';
 import MatchProgress from '../components/MatchProgress';
 import MatchStatsView from '../components/MatchStatsView';
 import { hasFilm } from '../utils/film';
+import { reloadPage } from '../utils/reloadPage';
 import type { Id } from '../utils/ids';
 import { dateText } from '../utils/eventDisplay';
 import { describeListedSets } from '../utils/matchListText';
@@ -64,16 +66,29 @@ function Viewer({ reader = sharedReader }: { reader?: SharedReader }) {
 
   const reload = () => setRound(round + 1);
 
+  // Poza układem strony, żeby go nie zmieniać.
+  const updateBar = useNewVersion() && (
+    <div className="viewer-update" role="status">
+      Jest nowa wersja strony.
+      <button className="secondary-button" onClick={reloadPage}>
+        Odśwież
+      </button>
+    </div>
+  );
+
   if (answer?.kind !== 'ok') {
     return (
-      <div className="viewer">
-        <h1 className="viewer-app">VBStat</h1>
-        {answer ? (
-          <Notice {...PROBLEMS[answer.kind]} onRetry={reload} />
-        ) : (
-          <p role="status">Pobieranie meczów…</p>
-        )}
-      </div>
+      <>
+        {updateBar}
+        <div className="viewer">
+          <h1 className="viewer-app">VBStat</h1>
+          {answer ? (
+            <Notice {...PROBLEMS[answer.kind]} onRetry={reload} />
+          ) : (
+            <p role="status">Pobieranie meczów…</p>
+          )}
+        </div>
+      </>
     );
   }
 
@@ -125,107 +140,110 @@ function Viewer({ reader = sharedReader }: { reader?: SharedReader }) {
   );
 
   return (
-    <div className={`viewer ${isWide ? 'wide' : 'narrow'} ${isFilmShown ? 'film' : ''} ${isTabShown ? 'advanced' : ''}`}>
-      {(isListVisible || isTabShown || !shown) && (
-        <header>
-          <span className="viewer-app">VBStat</span>
-          <h1>{name}</h1>
-          <p>Udostępnione mecze: {matches.length}</p>
-          {matches.length > 0 && (
-            <nav className="viewer-tabs" aria-label="Drużyna">
-              {tabs.map(({ label, isCurrent, page }) => (
-                <button
-                  key={label}
-                  className={`choice-button ${isCurrent ? 'selected' : ''}`}
-                  aria-current={isCurrent ? 'page' : undefined}
-                  onClick={() =>
-                    !isCurrent &&
-                    show({ matchId: null, isFilm: false, isAdvanced: false, ...page }, false)
-                  }
-                >
-                  {label}
-                </button>
-              ))}
-            </nav>
-          )}
-        </header>
-      )}
-      {matches.length === 0 && (
-        <Notice
-          title="Nie ma jeszcze meczów"
-          text="Pojawią się tutaj, gdy drużyna udostępni pierwszy z nich."
-          button={null}
-        />
-      )}
-      {isListVisible && list}
-      {isCompetitionsShown && (
-        <main>
-          <ViewerCompetitions
-            key={competition}
-            reader={reader}
-            code={code}
-            items={matches}
-            competitionId={competition}
-            isWide={isWide}
-            onChoose={(id) =>
-              show({ matchId: null, isFilm: false, isAdvanced: false, isCompetitions: true, competitionId: id }, true)
-            }
-            onOpen={(id) => {
-              // „Wstecz” w przeglądarce wraca do tych rozgrywek.
-              show({ matchId: null, isFilm: false, isAdvanced: false, isCompetitions: true, competitionId: competition }, true);
-              show({ matchId: id, isFilm: false, isAdvanced: false }, false);
-            }}
-            onStats={() =>
-              show({ matchId: null, isFilm: false, isAdvanced: true, competitionId: competition }, false)
-            }
-            onReload={reload}
+    <>
+      {updateBar}
+      <div className={`viewer ${isWide ? 'wide' : 'narrow'} ${isFilmShown ? 'film' : ''} ${isTabShown ? 'advanced' : ''}`}>
+        {(isListVisible || isTabShown || !shown) && (
+          <header>
+            <span className="viewer-app">VBStat</span>
+            <h1>{name}</h1>
+            <p>Udostępnione mecze: {matches.length}</p>
+            {matches.length > 0 && (
+              <nav className="viewer-tabs" aria-label="Drużyna">
+                {tabs.map(({ label, isCurrent, page }) => (
+                  <button
+                    key={label}
+                    className={`choice-button ${isCurrent ? 'selected' : ''}`}
+                    aria-current={isCurrent ? 'page' : undefined}
+                    onClick={() =>
+                      !isCurrent &&
+                      show({ matchId: null, isFilm: false, isAdvanced: false, ...page }, false)
+                    }
+                  >
+                    {label}
+                  </button>
+                ))}
+              </nav>
+            )}
+          </header>
+        )}
+        {matches.length === 0 && (
+          <Notice
+            title="Nie ma jeszcze meczów"
+            text="Pojawią się tutaj, gdy drużyna udostępni pierwszy z nich."
+            button={null}
           />
-        </main>
-      )}
-      {isAdvancedShown && (
-        <main className="stats-screen">
-          <TeamStats
-            key={statsIds?.join(' ') ?? 'all'}
+        )}
+        {isListVisible && list}
+        {isCompetitionsShown && (
+          <main>
+            <ViewerCompetitions
+              key={competition}
+              reader={reader}
+              code={code}
+              items={matches}
+              competitionId={competition}
+              isWide={isWide}
+              onChoose={(id) =>
+                show({ matchId: null, isFilm: false, isAdvanced: false, isCompetitions: true, competitionId: id }, true)
+              }
+              onOpen={(id) => {
+                // „Wstecz” w przeglądarce wraca do tych rozgrywek.
+                show({ matchId: null, isFilm: false, isAdvanced: false, isCompetitions: true, competitionId: competition }, true);
+                show({ matchId: id, isFilm: false, isAdvanced: false }, false);
+              }}
+              onStats={() =>
+                show({ matchId: null, isFilm: false, isAdvanced: true, competitionId: competition }, false)
+              }
+              onReload={reload}
+            />
+          </main>
+        )}
+        {isAdvancedShown && (
+          <main className="stats-screen">
+            <TeamStats
+              key={statsIds?.join(' ') ?? 'all'}
+              reader={reader}
+              code={code}
+              items={matches}
+              startMatchIds={statsIds}
+              state={viewState}
+              onChange={setViewState}
+              showsRecordings={showsRecordings}
+              onReload={reload}
+            />
+          </main>
+        )}
+        {shown && !isTabShown && (
+          <MatchPage
+            key={`${shown.id}:${shown.version}`}
             reader={reader}
             code={code}
-            items={matches}
-            startMatchIds={statsIds}
-            state={viewState}
-            onChange={setViewState}
+            item={shown}
+            teamName={answer.value.name}
             showsRecordings={showsRecordings}
+            isFilm={isFilmShown}
+            onBack={
+              !isWide
+                ? () => show({ matchId: null, isFilm: false, isAdvanced: false }, false)
+                : isFilmShown
+                  ? () => show({ matchId: shown.id, isFilm: false, isAdvanced: false }, true)
+                  : null
+            }
+            onView={(next) =>
+              show({ matchId: shown.id, isFilm: next, isAdvanced: false }, !isWide || !next)
+            }
+            onAdvanced={() => {
+              setViewState({ ...viewState, setId: null }); // cały mecz, a nie ostatnio oglądany set
+              // Najpierw ten mecz, żeby „Wstecz” wróciło do niego, a nie do najnowszego.
+              show({ matchId: shown.id, isFilm: false, isAdvanced: false }, true);
+              show({ matchId: shown.id, isFilm: false, isAdvanced: true }, false);
+            }}
             onReload={reload}
           />
-        </main>
-      )}
-      {shown && !isTabShown && (
-        <MatchPage
-          key={`${shown.id}:${shown.version}`}
-          reader={reader}
-          code={code}
-          item={shown}
-          teamName={answer.value.name}
-          showsRecordings={showsRecordings}
-          isFilm={isFilmShown}
-          onBack={
-            !isWide
-              ? () => show({ matchId: null, isFilm: false, isAdvanced: false }, false)
-              : isFilmShown
-                ? () => show({ matchId: shown.id, isFilm: false, isAdvanced: false }, true)
-                : null
-          }
-          onView={(next) =>
-            show({ matchId: shown.id, isFilm: next, isAdvanced: false }, !isWide || !next)
-          }
-          onAdvanced={() => {
-            setViewState({ ...viewState, setId: null }); // cały mecz, a nie ostatnio oglądany set
-            // Najpierw ten mecz, żeby „Wstecz” wróciło do niego, a nie do najnowszego.
-            show({ matchId: shown.id, isFilm: false, isAdvanced: false }, true);
-            show({ matchId: shown.id, isFilm: false, isAdvanced: true }, false);
-          }}
-          onReload={reload}
-        />
-      )}
-    </div>
+        )}
+      </div>
+    </>
   );
 }
 

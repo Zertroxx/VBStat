@@ -33,6 +33,14 @@ export function readEditorId(storage: Storage): string {
   }
 }
 
+// Sam zapisany tekst bieżącego meczu, bez odczytywania go. Dla ekranu awaryjnego,
+// bo to ten zapis mógł spowodować błąd.
+export function readRawCurrentMatch(storage: Storage, userId: string): string | null {
+  const prefix = `vbstat:database:${userId}:`;
+  const id = storage.getItem(`${prefix}current`);
+  return id && storage.getItem(`${prefix}match:${id}`);
+}
+
 export class MatchCopies {
   private storage: Storage;
   private prefix: string;

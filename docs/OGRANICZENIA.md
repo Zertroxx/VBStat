@@ -23,7 +23,8 @@ Numery w nawiasach to punkty `KONCEPCJA.md`. Czytaj tylko sekcję, której dotyc
 - Komputer, któremu odebrano edycję, dowiaduje się o tym dopiero przy następnym zapisie albo po powrocie do karty.
 - Po pobraniu z bazy innej wersji meczu historia cofania jest pusta, a aplikacja o tym informuje (`BAZA.md`, punkt 3). Gdy mecz jest otwarty w kilku kartach, komunikat widać tylko w tej, która pobrała wersję.
 - Mecz z osobą lub drużyną, której nie ma w bazie, nie wyśle się. Powód widać na ekranie „Dane meczu”, a zmiany zostają w przeglądarce.
-- Plan Free nie robi kopii bazy, a aplikacja nie robi jej sama ani o niej nie przypomina. Admin pobiera ją ręcznie.
+- Plan Free nie robi kopii bazy, a aplikacja nie robi jej sama. Admin pobiera ją ręcznie.
+- Przypomnienie o kopii w menu zna tylko kopie pobrane w tej przeglądarce, więc pojawi się także wtedy, gdy kopię zrobiono na innym komputerze. Bez internetu go nie ma.
 - Odtworzenie nie cofa zmian w meczu, który nadal jest w bazie. Wyboru wersji z kopii nie ma (decyzja autora z 25.12.2026, 10F).
 
 ## Ograniczenia strony dla oglądających
@@ -39,6 +40,7 @@ Numery w nawiasach to punkty `KONCEPCJA.md`. Czytaj tylko sekcję, której dotyc
 - Otwarcie lub odświeżenie strony wymaga internetu. Już otwarta działa bez niego dalej.
 - Dla przeglądarki publiczny adres i `localhost` to dwie osobne aplikacje: logowanie, niewysłane mecze i kolejność koszulek nie przechodzą między nimi.
 - Baza jest jedna, więc zmiany z obu wersji trafiają w to samo miejsce.
+- O nowej wersji strona dowiaduje się dopiero po powrocie do karty, najwyżej raz na 15 minut. Numerem wersji jest czas budowania, więc pasek pojawi się po każdej publikacji, także samej dokumentacji. Sama strona nigdy się nie odświeża.
 
 ## Ograniczenia pracy bez logowania
 Dotyczy tylko wersji uruchomionej na własnym komputerze (`npm run dev`).

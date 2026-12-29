@@ -3,11 +3,14 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../styles/index.css';
+import ErrorBoundary from '../components/ErrorBoundary';
 import './viewer.css';
 import Viewer from './Viewer';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Viewer />
+    <ErrorBoundary isViewer>
+      <Viewer />
+    </ErrorBoundary>
   </StrictMode>
 );

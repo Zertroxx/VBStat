@@ -548,6 +548,40 @@ describe('po zmianie formatu zapisu', () => {
     const [row] = await owner('select format_version from public.matches');
     expect(row).toMatchObject({ format_version: 15 });
   });
+
+  // Dawny błąd: kopia oznaczona jako niewysłana, a w bazie jest już nowsza zmiana.
+  async function markedAsUnsent(local: Match) {
+    const [pc, other] = await twoOldCopies();
+    await openApp(other);
+    other.sync.store.save(edited('Poprawka', other.current()!));
+    await until(other.sync, 'saved');
+    const prefix = `vbstat:database:${STATS}:`;
+    pc.storage.setItem(`${prefix}match:${MATCH.id}`, serializeMatch(local));
+    pc.storage.setItem(
+      `${prefix}state:${MATCH.id}`,
+      JSON.stringify({ revision: 1, isPending: true, changedAt: '2026-12-20T10:00:00.000Z' })
+    );
+    await openApp(pc);
+    return pc;
+  }
+
+  it('ta sama treść co w bazie nie daje pytania, a cofanie zostaje', async () => {
+    const local = edited('Poprawka');
+    expect(local.sets.some(({ undo }) => undo.length > 0)).toBe(true);
+    const pc = await markedAsUnsent(local);
+    await until(pc.sync, 'saved');
+    expect(pc.sync.getState().question).toBeNull();
+    expect(pc.current()!.sets.map(({ undo }) => undo)).toEqual(local.sets.map(({ undo }) => undo));
+    expect(pc.sync.unsent()).toEqual([]);
+    expect(await stored()).toMatchObject({ opponent: 'Poprawka', revision: 2 });
+  });
+
+  it('inna treść nadal daje pytanie o dwie wersje', async () => {
+    const pc = await markedAsUnsent(edited('Coś innego'));
+    await until(pc.sync, 'conflict');
+    expect(pc.current()).toMatchObject({ opponent: 'Coś innego' });
+    expect(await stored()).toMatchObject({ opponent: 'Poprawka', revision: 2 });
+  });
 });
 
 describe('lista meczów', () => {

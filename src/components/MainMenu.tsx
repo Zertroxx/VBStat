@@ -14,6 +14,10 @@ interface MainMenuProps {
   matchListStatus: string | null; // null: bez logowania nie ma listy meczów
   competitionsStatus: string | null; // null: bez logowania nie ma rozgrywek
   backupStatus: string | null; // null: kopię bazy pobiera tylko admin
+  backupReminder: string | null; // null: nie trzeba teraz przypominać
+  version: string | null; // np. „Wersja z 29.12.2026, 12:40”
+  isNewVersion: boolean;
+  onRefresh: () => void;
   onOpenMatch: () => void;
   onNewMatch: () => void;
   onReopenMatch: () => void;
@@ -127,6 +131,10 @@ function MainMenu({
   matchListStatus,
   competitionsStatus,
   backupStatus,
+  backupReminder,
+  version,
+  isNewVersion,
+  onRefresh,
   onOpenMatch,
   onNewMatch,
   onReopenMatch,
@@ -148,6 +156,22 @@ function MainMenu({
         <p className="account-notice" role="status">
           {notice}
         </p>
+      )}
+      {isNewVersion && (
+        <div className="file-notice" role="status">
+          Jest nowa wersja aplikacji.
+          <button className="secondary-button" onClick={onRefresh}>
+            Odśwież
+          </button>
+        </div>
+      )}
+      {backupReminder && (
+        <div className="file-notice failed" role="status">
+          {backupReminder}
+          <button className="secondary-button" onClick={onOpenBackup}>
+            Zrób kopię
+          </button>
+        </div>
       )}
       <main>
         <h1>Co chcesz zrobić?</h1>
@@ -219,6 +243,7 @@ function MainMenu({
             <span>{backupStatus}</span>
           </div>
         )}
+        {version && <p className="menu-version">{version}</p>}
       </main>
     </div>
   );
