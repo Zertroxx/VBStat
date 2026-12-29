@@ -80,6 +80,17 @@ const OFFLINE = 'Brak internetu. Spróbuj ponownie po powrocie połączenia.';
 const NEWER = 'Mecz zapisano w bazie nowszą wersją aplikacji. Odśwież stronę.';
 const UNREADABLE = 'Nie udało się odczytać meczu z bazy.';
 
+// Treść meczu do porównania kopii z bazą: bez historii cofania, której baza nie
+// przechowuje, i z polami w stałej kolejności, bo baza ją zmienia.
+function contentOf(match: Match): string {
+  const sets = match.sets.map((set) => ({ ...set, undo: [] }));
+  return JSON.stringify({ ...match, sets }, (_, value: unknown) =>
+    value && typeof value === 'object' && !Array.isArray(value)
+      ? Object.fromEntries(Object.entries(value).toSorted(([a], [b]) => (a < b ? -1 : 1)))
+      : value
+  );
+}
+
 interface Options {
   storage?: Storage;
   delay?: number; // od ostatniej zmiany do wysłania
@@ -273,7 +284,13 @@ export function createMatchSync(
       return;
     }
     const copy = copies.read(id);
-    if (copy?.isPending) {
+    const local = copy?.isPending ? copies.readMatch(id) : null;
+    if (copy && local && contentOf(local) === contentOf(result.match)) {
+      // Niewysłana tylko z nazwy, np. po dawnym błędzie ze zmianą formatu. Kopia
+      // z historią cofania zostaje, więc nie ma o co pytać.
+      copies.setState(id, { ...copy, revision, isPending: false });
+      questions.delete(id);
+    } else if (copy?.isPending) {
       questions.set(id, {
         kind: 'conflict',
         remote: result.match,
