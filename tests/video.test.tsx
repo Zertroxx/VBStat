@@ -104,6 +104,40 @@ describe('sterowanie filmem', () => {
     expect([player.time, player.playerState]).toEqual([66.3, 1]);
   });
 
+  it('początek od podanego momentu nie włącza filmu i nie podaje czasu', async () => {
+    const container = document.createElement('div');
+    const controller = createYouTubeController(container, 'WH3BUlqTc-4', () => {});
+    controller.startAt(61.3);
+    await Promise.resolve();
+    const player = currentPlayer();
+    expect(player.options.playerVars.start).toBe(61);
+    player.options.events.onReady();
+    expect([player.playerState, controller.getTime()]).toEqual([5, null]);
+    controller.play();
+    expect([player.time, player.playerState]).toEqual([61, 1]);
+  });
+
+  it('gdy YouTube pominie podany początek, film sam do niego przeskakuje, ale tylko raz', async () => {
+    const { controller, player, ready } = await createController();
+    controller.startAt(61.3); // za późno na ustawienie przy tworzeniu odtwarzacza
+    ready();
+    player.playVideo(); // kliknięcie w sam film
+    expect([player.time, player.playerState]).toEqual([61, 1]);
+    controller.seek(20);
+    controller.pause();
+    controller.play();
+    expect(player.time).toBe(20);
+  });
+
+  it('kliknięty czas jest ważniejszy niż podany początek', async () => {
+    const { controller, player, ready } = await createController();
+    controller.startAt(61);
+    ready();
+    controller.showAt(30);
+    controller.play();
+    expect(player.time).toBe(30);
+  });
+
   it('przewija od nowej pozycji, nawet gdy YouTube podaje jeszcze starą', async () => {
     const { controller, player, ready } = await createController();
     ready();
@@ -422,6 +456,40 @@ describe('nagrania i timestampy w aplikacji', () => {
     unmount();
     renderMatch();
     expect((await playerReady()).options.videoId).toBe('abcdefghijk');
+  });
+
+  it('po ponownym uruchomieniu film rusza 5 s przed ostatnią zapisaną akcją', async () => {
+    const { unmount } = renderMatch();
+    configure();
+    addRecording(LINK_1);
+    await playAt(100);
+    register(/Igor T\./, 'Zagrywka', 'As');
+    unmount();
+    renderMatch();
+
+    // Dopóki filmu nikt nie włączy, zdarzenia nie dostają zgadywanego czasu.
+    const player = await playerReady();
+    expect(player.playerState).toBe(5);
+    register(/Igor T\./, 'Zagrywka', 'As');
+    expect(marks()).toEqual([100, null]);
+    click('Odtwórz');
+    expect([player.time, player.playerState]).toEqual([95, 1]);
+  });
+
+  it('w nowym secie ten sam film rusza tam, gdzie skończył się poprzedni, a inny od początku', async () => {
+    renderMatch();
+    configure();
+    addRecording(LINK_1);
+    await playAt(100);
+    register(/Igor T\./, 'Zagrywka', 'As');
+    finish();
+    click('Nowy set');
+    click(/Użyj nagrania z seta 1/);
+    expect((await playerReady()).options.playerVars.start).toBe(95);
+
+    addRecording(LINK_2);
+    click('2. Nagranie 2');
+    expect((await playerReady()).options.playerVars.start).toBeUndefined();
   });
 
   it('błąd filmu nie blokuje rejestrowania i pozwala spróbować ponownie', async () => {

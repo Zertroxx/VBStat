@@ -54,7 +54,7 @@ export function createYouTubeController(
   // włączamy go bez dźwięku i zatrzymujemy, gdy tylko ruszy.
   let preview: { seconds: number; wasMuted: boolean } | null = null;
   // Odtwarzanie od momentu: zlecone, zanim film był gotowy, i takie, które czeka na
-  // start. Telefon może wymagać najpierw kliknięcia w film.
+  // start: telefon może wymagać najpierw kliknięcia w film, a startAt samo go nie włącza.
   let requestedStart: number | null = null;
   let pendingStart: number | null = null;
   let lastSeek: { seconds: number; at: number } | null = null;
@@ -172,7 +172,12 @@ export function createYouTubeController(
         videoId,
         width: '100%',
         height: '100%',
-        playerVars: { playsinline: 1, rel: 0, origin: window.location.origin },
+        playerVars: {
+          playsinline: 1,
+          rel: 0,
+          origin: window.location.origin,
+          ...(pendingStart !== null && { start: pendingStart }),
+        },
         events: {
           onReady: handleReady,
           onStateChange: (event) => handleStateChange(event.data),
@@ -232,6 +237,11 @@ export function createYouTubeController(
     },
     showAt,
     playFrom,
+    startAt(seconds) {
+      if (!state.hasTime) {
+        pendingStart = Math.floor(seconds); // YouTube przyjmuje pełne sekundy
+      }
+    },
     setRate(rate) {
       if (state.hasTime) {
         player?.setPlaybackRate(rate); // stan zmieni się po potwierdzeniu z YouTube

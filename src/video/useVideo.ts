@@ -2,7 +2,7 @@
 // jego czas i jak przejść do zapisanego momentu. Aktywne nagranie i pozycja
 // filmu dotyczą tylko tej karty przeglądarki, więc nie trafiają do zapisu meczu.
 import { useRef, useState } from 'react';
-import { createVideoMark, lastUsedRecordingId, withLead } from '../domain/recordings';
+import { createVideoMark, lastMomentOf, lastUsedRecordingId, withLead } from '../domain/recordings';
 import type { MatchSet, Recording, VideoMark } from '../types';
 import { initialVideoState } from './videoController';
 import type { VideoController, VideoState } from './videoController';
@@ -75,13 +75,23 @@ export function useVideo(sets: MatchSet[], currentSet: MatchSet) {
     },
 
     // Wywoływane przez odtwarzacz, gdy pojawia się na ekranie. Film wraca tam,
-    // gdzie był przed zmianą nagrania, i zachowuje wybraną prędkość.
+    // gdzie był przed zmianą nagrania, i zachowuje wybraną prędkość. Otwarty pierwszy
+    // raz zacznie się tuż przed ostatnią zapisaną akcją, ale sam się nie włącza, więc
+    // do tego czasu zdarzenia nadal zapisują się bez timestampu.
     attach(recordingId: string, controller: VideoController) {
       attached.current = { recordingId, controller };
       controller.setRate(state.rate);
       const position = positions.current.get(recordingId);
       if (position !== undefined) {
         controller.showAt(position);
+        return;
+      }
+      const last =
+        activeRecording?.id === recordingId
+          ? lastMomentOf(sets, currentSet.id, activeRecording)
+          : null;
+      if (last !== null) {
+        controller.startAt(withLead(last));
       }
     },
 

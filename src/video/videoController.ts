@@ -8,6 +8,7 @@ export interface VideoController {
   seek(seconds: number): void; // film gra dalej albo dalej stoi
   showAt(seconds: number): void; // skok do momentu i zatrzymanie filmu
   playFrom(seconds: number): void; // skok do momentu i odtwarzanie od niego
+  startAt(seconds: number): void; // pierwsze włączenie filmu zacznie się od tego momentu
   setRate(rate: number): void; // 1 to zwykła prędkość
 }
 
