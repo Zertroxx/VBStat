@@ -500,6 +500,56 @@ it('mecz odczytany z bazy i zapisany ponownie jest tym samym tekstem', async () 
   expect(other.status()).toBe('saved');
 });
 
+describe('po zmianie formatu zapisu', () => {
+  // Format 14 nie miał pola rozgrywek, a mecz pobrany z bazy nie ma cofania.
+  const { competition: _competition, ...older } = withoutUndo(MATCH);
+  const document = JSON.stringify({ formatVersion: 14, match: older });
+
+  // Dwie przeglądarki z tą samą, wysłaną kopią w formacie 14. Jeszcze nieotwarte.
+  async function twoOldCopies() {
+    await db.as(STATS, 'select public.save_match($1::jsonb, $2, null)', [document, newId()]);
+    await db.owner('update public.matches set editor_id = null, editor_user = null');
+    return [0, 1].map(() => {
+      const storage = memoryStorage();
+      const prefix = `vbstat:database:${STATS}:`;
+      storage.setItem(`${prefix}match:${MATCH.id}`, document);
+      storage.setItem(
+        `${prefix}state:${MATCH.id}`,
+        JSON.stringify({ revision: 1, isPending: false, changedAt: '2026-12-20T10:00:00.000Z' })
+      );
+      storage.setItem(`${prefix}current`, MATCH.id);
+      return computer(STATS, storage);
+    });
+  }
+
+  // Tak jak w aplikacji: odczytany mecz jest od razu zapisywany, potem rusza synchronizacja.
+  async function openApp(pc: ReturnType<typeof computer>) {
+    pc.sync.store.save(pc.current()!);
+    await pc.start();
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    await idle();
+  }
+
+  it('samo otwarcie niczego nie wysyła i nie daje konfliktu', async () => {
+    const computers = await twoOldCopies();
+    for (const pc of computers) {
+      await openApp(pc);
+    }
+    expect(computers.map((pc) => pc.status())).toEqual(['saved', 'saved']);
+    expect(await stored()).toMatchObject({ revision: 1 });
+  });
+
+  it('prawdziwa zmiana po odczycie nadal trafia do bazy', async () => {
+    const [pc] = await twoOldCopies();
+    await openApp(pc);
+    pc.sync.store.save(edited('Zmiana', pc.current()!));
+    await until(pc.sync, 'saved');
+    expect(await stored()).toMatchObject({ opponent: 'Zmiana', revision: 2 });
+    const [row] = await owner('select format_version from public.matches');
+    expect(row).toMatchObject({ format_version: 15 });
+  });
+});
+
 describe('lista meczów', () => {
   const always = () => true;
   const second = { ...edited('drugi'), id: newId() };

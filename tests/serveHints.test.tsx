@@ -204,7 +204,7 @@ describe('podpowiedzi w aplikacji', () => {
     const player = await playerReady();
     click('Odtwórz');
     player.time = 10;
-    for (const name of [/Marek S\./, /Tomek K\./]) {
+    for (const name of [/Igor T\./, /Tomek K\./]) {
       click(name);
       click('Zagrywka');
       click('As');
@@ -213,7 +213,7 @@ describe('podpowiedzi w aplikacji', () => {
     }
     const hint = screen.getByText(/Sprawdź zagrywkę/);
     expect(hint.closest('button')?.textContent).toContain('Akcja 2');
-    expect(hint.title).toContain('Utrzymaliśmy zagrywkę, więc powinien zagrywać Marek S., chyba że');
+    expect(hint.title).toContain('Utrzymaliśmy zagrywkę, więc powinien zagrywać Igor T., chyba że');
     expect(player.playerState).toBe(1);
     expect(document.querySelector('.point-warnings')).toBeNull();
     const [set] = loadMatch().match!.sets;
@@ -232,7 +232,7 @@ describe('podpowiedzi w aplikacji', () => {
     saveMatch({ ...match, sets: [finishSet(set, { us: 25, opponent: 20 })] });
     renderMatch();
     expect(screen.getAllByText(/Sprawdź zagrywkę/).map((item) => item.title)).toEqual([
-      expect.stringContaining('znów zagrywa Marek S., a powinien kolejny zawodnik.'),
+      expect.stringContaining('znów zagrywa Igor T., a powinien kolejny zawodnik.'),
       expect.stringContaining('Według poprzedniego punktu powinien zagrywać przeciwnik'),
       expect.stringContaining('na początku seta powinniśmy zagrywać my'),
     ]);

@@ -180,7 +180,7 @@ describe('ostrzeżenia w aplikacji', () => {
 
   it('drugi punkt zatrzymuje film, zachowuje czas i oba zdarzenia, a praca trwa dalej', async () => {
     const player = await start();
-    register(/Marek S\./, 'Atak', 'Punkt');
+    register(/Igor T\./, 'Atak', 'Punkt');
     expect(player.playerState).toBe(1);
     expect(bar()).toBeNull();
 
@@ -194,14 +194,14 @@ describe('ostrzeżenia w aplikacji', () => {
     expect(screen.getByTestId('score-opponent').textContent).toBe('1');
 
     click('Odtwórz');
-    register(/Marek S\./, 'Zagrywka', 'Udana');
+    register(/Igor T\./, 'Zagrywka', 'Udana');
     expect(player.playerState).toBe(1);
     expect(events(saved().sets[0])).toHaveLength(3);
   });
 
   it('zamknięcie paska ukrywa tylko komunikat; belka traci oznaczenie po poprawieniu', async () => {
     await start();
-    register(/Marek S\./, 'Atak', 'Punkt');
+    register(/Igor T\./, 'Atak', 'Punkt');
     register(/Tomek K\./, 'Obrona', 'Błąd');
     const before = saved();
     click('Ukryj komunikat');
@@ -213,7 +213,7 @@ describe('ostrzeżenia w aplikacji', () => {
     click(/^Akcja 1/);
     expect(header(1)).toContain('2 punkty');
     click(/^Akcja 1/);
-    register(/Marek S\./, 'Zagrywka', 'Udana');
+    register(/Igor T\./, 'Zagrywka', 'Udana');
     expect(bar()).toBeNull();
 
     edit(1);
@@ -224,7 +224,7 @@ describe('ostrzeżenia w aplikacji', () => {
 
   it('możliwy podwójny punkt ostrzega, ale nie zatrzymuje filmu', async () => {
     const player = await start();
-    register(/Marek S\./, 'Przyjęcie', 'Błąd');
+    register(/Igor T\./, 'Przyjęcie', 'Błąd');
     player.time = 102.5;
     click('Punkt przeciwnika');
     expect(player.playerState).toBe(1);
@@ -238,7 +238,7 @@ describe('ostrzeżenia w aplikacji', () => {
 
   it('edycja ostrzega bez zatrzymywania filmu, a jej cofnięcie usuwa ostrzeżenie', async () => {
     const player = await start();
-    register(/Marek S\./, 'Atak', 'Nieskończony');
+    register(/Igor T\./, 'Atak', 'Nieskończony');
     register(/Tomek K\./, 'Obrona', 'Błąd');
     edit(0);
     click('Punkt');
@@ -254,7 +254,7 @@ describe('ostrzeżenia w aplikacji', () => {
 
   it('Ctrl+Z po drugim punkcie usuwa go z ostrzeżeniem i nie wznawia filmu', async () => {
     const player = await start();
-    register(/Marek S\./, 'Atak', 'Punkt');
+    register(/Igor T\./, 'Atak', 'Punkt');
     register(/Tomek K\./, 'Obrona', 'Błąd');
     fireEvent.keyDown(window, { key: 'z', ctrlKey: true });
     expect(bar()).toBeNull();
@@ -264,7 +264,7 @@ describe('ostrzeżenia w aplikacji', () => {
 
   it('„Edytuj ostatnie” otwiera drugie zdarzenie', async () => {
     await start();
-    register(/Marek S\./, 'Atak', 'Punkt');
+    register(/Igor T\./, 'Atak', 'Punkt');
     register(/Tomek K\./, 'Obrona', 'Błąd');
     click('Edytuj ostatnie');
     expect(screen.getByText('Edycja zdarzenia')).toBeTruthy();
@@ -275,14 +275,14 @@ describe('ostrzeżenia w aplikacji', () => {
   it('bez nagrania działa samo ostrzeżenie', () => {
     renderMatch();
     configure();
-    register(/Marek S\./, 'Atak', 'Punkt');
+    register(/Igor T\./, 'Atak', 'Punkt');
     register(/Tomek K\./, 'Obrona', 'Błąd');
     expect(bar()).toContain('2 punkty w akcji 1');
   });
 
   it('po odświeżeniu film nie staje, a oznaczenie jest tylko w historii', async () => {
     await start();
-    register(/Marek S\./, 'Atak', 'Punkt');
+    register(/Igor T\./, 'Atak', 'Punkt');
     register(/Tomek K\./, 'Obrona', 'Błąd');
     cleanup();
     renderMatch();
@@ -334,7 +334,7 @@ describe('ostrzeżenia w aplikacji', () => {
   it('zakończenie seta bez podwójnych punktów nie pokazuje podsumowania', () => {
     renderMatch();
     configure();
-    register(/Marek S\./, 'Zagrywka', 'Udana');
+    register(/Igor T\./, 'Zagrywka', 'Udana');
     click('Zakończ set');
     expect(document.querySelector('.finish-warning')).toBeNull();
   });

@@ -30,7 +30,7 @@ import { matchOf, newMatch, newSet, P, renderMatch, serve } from './helpers';
 const TEAM = startingTeam.id;
 const CUP = newId();
 
-// Marek S. (1) zmienił numer 1.07.2026, Tomek K. (2) odszedł 30.06.2026,
+// Igor T. (1) zmienił numer 1.07.2026, Tomek K. (2) odszedł 30.06.2026,
 // Paweł W. (3) jest w archiwum, a w turnieju gra tylko Kuba M. (4) z numerem 44.
 function teamData(): TeamData {
   let data = createStartingTeamData();
@@ -100,7 +100,7 @@ describe('skład a dzień meczu', () => {
       ]);
     expect(found('2026-06-30')).toEqual([['Obcy', null, 0]]);
     expect(found('2026-07-01')).toEqual([
-      ['Marek S.', 61, 1],
+      ['Igor T.', 61, 1],
       ['Tomek K.', null, 1],
       ['Obcy', null, 0],
     ]);
@@ -163,14 +163,14 @@ describe('nowy mecz', () => {
   it('skład z bieżącego meczu sprawdza według nowej daty i bierze numery z tego dnia', () => {
     openNew();
     type('Data meczu', '2026-06-30');
-    expect(checked()).toEqual(['#4Kuba M.', '#7Tomek K.', '#16Marek S.']);
+    expect(checked()).toEqual(['#4Kuba M.', '#7Tomek K.', '#16Igor T.']);
     type('Data meczu', '2026-07-01');
-    expect(checked()).toEqual(['#4Kuba M.', '#61Marek S.']);
+    expect(checked()).toEqual(['#4Kuba M.', '#61Igor T.']);
     expect(screen.getByText(/Tomek K\. \(do 30\.06\.2026\)/)).toBeTruthy();
     // Ręczny wybór zostaje po zmianie daty.
     fireEvent.click(screen.getByRole('checkbox', { name: /Kuba M\./ }));
     type('Data meczu', '2026-07-02');
-    expect(checked()).toEqual(['#61Marek S.']);
+    expect(checked()).toEqual(['#61Igor T.']);
 
     type(/Przeciwnik/, ' AZS ');
     click(/Rozpocznij mecz/);
@@ -181,7 +181,7 @@ describe('nowy mecz', () => {
       team: startingTeam,
       date: '2026-07-02',
       opponent: 'AZS',
-      players: [{ id: P(1), name: 'Marek S.', number: 61, isActive: true }],
+      players: [{ id: P(1), name: 'Igor T.', number: 61, isActive: true }],
     });
     expect(match.id).not.toBe(before.id);
     expect(loadPreviousMatch()).toEqual(before);
@@ -277,7 +277,7 @@ describe('dane meczu', () => {
     type('Data meczu', '2026-07-01');
     type(/Przeciwnik/, 'AZS');
     expect(screen.getByText(/Tomek K\. \(do 30\.06\.2026\),\s*zdarzenia: 1/)).toBeTruthy();
-    expect(screen.getByText('Marek S.: w drużynie 61, w meczu 16')).toBeTruthy();
+    expect(screen.getByText('Igor T.: w drużynie 61, w meczu 16')).toBeTruthy();
     expect(loadMatch().match).toEqual(match);
     click('Zapisz mimo to');
     expect(loadMatch().match).toEqual({ ...match, date: '2026-07-01', opponent: 'AZS' });
@@ -303,7 +303,7 @@ describe('dane meczu', () => {
     act(() => player.playVideo());
     player.time = 77;
     click(/Nowa akcja przed akcją 1/);
-    click(/Marek S\./);
+    click(/Igor T\./);
     click('Zagrywka');
     click('Udana');
     click('Dodaj do szkicu');

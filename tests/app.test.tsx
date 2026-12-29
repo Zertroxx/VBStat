@@ -119,7 +119,7 @@ describe('aplikacja', () => {
   it('liczy punkty i rotacje, a po ponownym uruchomieniu wraca do tego samego stanu', () => {
     const { unmount } = renderMatch();
     configure();
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     register(/Tomek K\./, 'Zagrywka', 'Udana');
     click('Punkt przeciwnika');
     click('Dodaj punkt: My');
@@ -141,11 +141,11 @@ describe('aplikacja', () => {
   it('edycja i usunięcie przeliczają wynik i rotację', () => {
     renderMatch();
     configure();
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     register(/Tomek K\./, 'Zagrywka', 'Udana');
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Edytuj zdarzenie' }).toReversed()[1]);
-    click(/Marek S\./);
+    click(/Igor T\./);
     click('Zapisz zmiany');
     expect(text('rotation')).toBe('P1');
 
@@ -156,7 +156,7 @@ describe('aplikacja', () => {
   it('korekta rotacji w trakcie edycji dotyczy edytowanego zdarzenia', () => {
     renderMatch();
     configure();
-    register(/Marek S\./, 'Zagrywka', 'Udana');
+    register(/Igor T\./, 'Zagrywka', 'Udana');
     register(/Tomek K\./, 'Zagrywka', 'Udana');
     fireEvent.click(screen.getAllByRole('button', { name: 'Edytuj zdarzenie' }).toReversed()[0]);
     expect(text('rotation')).toBe('P1');
@@ -169,7 +169,7 @@ describe('aplikacja', () => {
   it('zakończenie wymaga wyniku, pokazuje różnicę i pozwala otworzyć set ponownie', () => {
     renderMatch();
     configure();
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     click('Zakończ set');
     const submit = screen.getByRole<HTMLButtonElement>('button', {
       name: 'Zapisz wynik i zakończ',
@@ -187,7 +187,7 @@ describe('aplikacja', () => {
     click(/^Set 1 · \d+:/);
     click('Otwórz ponownie');
     expect(score()).toBe('1:0');
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     expect(score()).toBe('2:0');
   });
 
@@ -200,7 +200,7 @@ describe('aplikacja', () => {
         target: { value: P(zone) },
       });
     }
-    expect(screen.getByText(/Rozgrywający:/).textContent).toContain('Marek S. (P1)');
+    expect(screen.getByText(/Rozgrywający:/).textContent).toContain('Igor T. (P1)');
     click('P2');
     expect(screen.getByText(/Rozgrywający:/).textContent).toContain('Tomek K. (P2)');
     click('P1');

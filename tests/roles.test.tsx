@@ -168,7 +168,7 @@ describe('ekran', () => {
   it('przy zakończeniu podpowiada role, zapisuje poprawki i zmiennika', () => {
     open(receive(serve(newSet(SIMPLIFIED), 1), 8));
     click('Zakończ set');
-    expect(select(/Rola: Marek S\./).value).toBe('setter');
+    expect(select(/Rola: Igor T\./).value).toBe('setter');
     expect(select(/Rola: Kuba M\./).value).toBe('opposite');
     const [substitute] = screen.getAllByRole('group').filter((item) => item.textContent!.includes('zdarzenia: 1'));
     fireEvent.click(within(substitute).getByRole('button', { name: 'Środkowy' }));
@@ -181,7 +181,7 @@ describe('ekran', () => {
   it('pominięcie ról niczego nie blokuje, a anulowanie ich nie zapisuje', () => {
     open(receive(newSet(SIMPLIFIED), 8));
     click('Zakończ set');
-    fireEvent.change(select(/Rola: Marek S\./), { target: { value: 'libero' } });
+    fireEvent.change(select(/Rola: Igor T\./), { target: { value: 'libero' } });
     fireEvent.click(within(screen.getByRole('region', { name: 'Role w tym secie' })).queryByRole('button', { name: 'Libero' })!);
     click('Anuluj');
     expect(saved().roles).toEqual({});
@@ -203,7 +203,7 @@ describe('ekran', () => {
   it('role zakończonego seta zmienia się bez otwierania go', () => {
     open(finishSet(receive(newSet(SIMPLIFIED), 8), { us: 25, opponent: 20 }));
     click('Role w secie');
-    fireEvent.change(select(/Rola: Marek S\./), { target: { value: 'receiver' } });
+    fireEvent.change(select(/Rola: Igor T\./), { target: { value: 'receiver' } });
     click('Zapisz role');
     expect(saved()).toMatchObject({ status: 'finished', roles: { [P(1)]: 'receiver' } });
     expect(screen.queryByRole('region', { name: 'Role w tym secie' })).toBeNull();
@@ -227,10 +227,10 @@ describe('ekran', () => {
     click(/Statystyki podstawowe/);
     const table = () => within(screen.getByRole('region', { name: 'Zawodnicy' }));
     const names = () => table().getAllByRole('rowheader').map((item) => item.textContent);
-    expect(names()).toEqual(expect.arrayContaining(['#16Marek S.Rozgrywający', '#9Michał P.Przyjmujący', 'Drużyna', 'Razem']));
+    expect(names()).toEqual(expect.arrayContaining(['#16Igor T.Rozgrywający', '#9Michał P.Przyjmujący', 'Drużyna', 'Razem']));
     click('Role');
     expect(names()).toEqual([
-      'RozgrywającyMarek S.', 'PrzyjmującyMichał P.', expect.stringMatching(/^Bez roli/), 'Drużyna', 'Razem',
+      'RozgrywającyIgor T.', 'PrzyjmującyMichał P.', expect.stringMatching(/^Bez roli/), 'Drużyna', 'Razem',
     ]);
     click('Atak');
     expect(names()).toEqual(['PrzyjmującyMichał P.', 'Razem']);

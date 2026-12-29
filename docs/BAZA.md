@@ -107,7 +107,7 @@ Okres przynależności zawodnika nie wpływa na to, co widać. Data „Od” sł
 - **Lista meczów** to widok `match_list` do samego odczytu: dane meczu, stan i wyniki setów oraz kto edytuje, bez dokumentu. Obowiązują w nim te same reguły dostępu co w tabeli meczów. Wyniku seta w toku nie ma, bo liczy go tylko aplikacja.
 
 ### Budowa bazy w repozytorium
-- Bazę opisują pliki w `supabase/migrations/`, wykonywane po kolei. Pliku już wykonanego w projekcie Supabase nie zmieniamy: poprawka to nowy plik.
+- Bazę opisują pliki w `supabase/migrations/`, wykonywane po kolei. Pliku już wykonanego w projekcie Supabase nie zmieniamy: poprawka to nowy plik. Po wykonaniu migracji nazwa pliku ma mieć numer z listy migracji Supabase.
 - Zmianę w projekcie Supabase wykonujemy dopiero po scaleniu pull requestu i za zgodą autora.
 - Baza jest jedna dla wszystkich gałęzi. Dlatego zmiana bazy i zmiana aplikacji to osobne pull requesty: najpierw baza, potem korzystający z niej ekran. Zmiana bazy musi działać także z aplikacją z `main`, więc dodaje, a nie usuwa ani nie zmienia nazw.
 - Nowe tabele i funkcje są domyślnie zamknięte. Każda migracja sama nadaje uprawnienia i włącza reguły.

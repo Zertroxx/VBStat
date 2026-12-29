@@ -43,3 +43,4 @@
 - `docs/KONCEPCJA.md`: zasady, definicje, wzory (czytaj tylko potrzebny punkt)
 - `docs/ZADANIA.md`: etapy, rzeczy odłożone i porzucone (gotowe: `docs/GOTOWE.md`)
 - `docs/BAZA.md`: baza, dostęp, publikacja
+- `docs/AWARIE.md`: co robić po zepsutej publikacji, uśpieniu bazy i skasowaniu danych

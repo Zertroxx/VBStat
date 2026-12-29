@@ -11,7 +11,7 @@ import { loadMatch, saveMatch } from '../src/storage/matchStorage';
 import type { MatchSet } from '../src/types';
 import { add, config, contexts, LIBERO, matchOf, newMatch, newSet, opponent, P, receive, renderMatch, scoreOf, serve } from './helpers';
 
-// Ustawienie: Marek S. (P1, rozgrywający) … ; libero P(7), a na ławce P(8) i P(9).
+// Ustawienie: Igor T. (P1, rozgrywający) … ; libero P(7), a na ławce P(8) i P(9).
 const PLACES = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const FULL = { libero: { playerId: LIBERO, replaces: [P(3), P(6)] } };
 const nameOf = (place: number) => newMatch(PLACES).players.find(({ id }) => id === P(place))!.name;

@@ -11,7 +11,7 @@ export const startingTeam = {
 };
 
 export const startingPlayers = [
-  { id: legacyPlayerIds[1], number: 16, name: 'Marek S.' },
+  { id: legacyPlayerIds[1], number: 16, name: 'Igor T.' },
   { id: legacyPlayerIds[2], number: 7, name: 'Tomek K.' },
   { id: legacyPlayerIds[3], number: 12, name: 'Paweł W.' },
   { id: legacyPlayerIds[4], number: 4, name: 'Kuba M.' },
@@ -19,7 +19,7 @@ export const startingPlayers = [
   { id: legacyPlayerIds[6], number: 3, name: 'Bartek L.' },
   { id: legacyPlayerIds[7], number: 11, name: 'Adam R.' },
   { id: legacyPlayerIds[8], number: 5, name: 'Piotr Z.' },
-  { id: legacyPlayerIds[9], number: 2, name: 'Kamil D.' },
+  { id: legacyPlayerIds[9], number: 2, name: 'Wiktor H.' },
   { id: legacyPlayerIds[10], number: 8, name: 'Łukasz C.' },
   { id: legacyPlayerIds[11], number: 13, name: 'Daniel B.' },
   { id: legacyPlayerIds[12], number: 6, name: 'Filip N.' },

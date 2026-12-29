@@ -174,7 +174,7 @@ describe('ekran', () => {
   it('zagrywka: dwa kroki do zapisania', () => {
     open();
     click('Zagrywka');
-    expect(isSelected(/Marek S\./)).toBe(true);
+    expect(isSelected(/Igor T\./)).toBe(true);
     expect(isSelected('Udana')).toBe(true);
     enter();
     expect(events()).toMatchObject([{ playerId: P(1), actionId: 'serve', resultId: 'in_play' }]);
@@ -219,7 +219,7 @@ describe('ekran', () => {
     expect(isSelected('Przyjęcie')).toBe(true);
     fireEvent.keyDown(window, { key: 'z', ctrlKey: true });
     expect(isSelected('Zagrywka')).toBe(true);
-    expect(isSelected(/Marek S\./)).toBe(true);
+    expect(isSelected(/Igor T\./)).toBe(true);
   });
 
   it('przy dodawaniu wcześniej podpowiada tylko dalszy ciąg nowej akcji', () => {
@@ -244,18 +244,18 @@ describe('ekran', () => {
   it('podpowiedź znika przy innej akcji, a wybór użytkownika zostaje', () => {
     open();
     click('Rozegranie');
-    expect(isSelected(/Marek S\./)).toBe(true);
+    expect(isSelected(/Igor T\./)).toBe(true);
     click('Atak');
-    expect(isSelected(/Marek S\./)).toBe(false);
+    expect(isSelected(/Igor T\./)).toBe(false);
     expect(isSelected('Nieskończony')).toBe(true);
     // Kliknięcie podpowiedzianej osoby potwierdza ją, drugie odznacza.
     click('Rozegranie');
-    click(/Marek S\./);
-    expect(isSelected(/Marek S\./)).toBe(true);
+    click(/Igor T\./);
+    expect(isSelected(/Igor T\./)).toBe(true);
     click('Atak');
-    expect(isSelected(/Marek S\./)).toBe(true);
-    click(/Marek S\./);
-    expect(isSelected(/Marek S\./)).toBe(false);
+    expect(isSelected(/Igor T\./)).toBe(true);
+    click(/Igor T\./);
+    expect(isSelected(/Igor T\./)).toBe(false);
     click(/Tomek K\./);
     click('Zagrywka');
     expect(isSelected(/Tomek K\./)).toBe(true);

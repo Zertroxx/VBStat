@@ -93,7 +93,7 @@ describe('skład meczowy', () => {
         .map(({ id, number, name }) => [id, number, name])
         .toSorted();
     expect(active(changed)).toEqual(active(createStartingTeamData()));
-    expect(active(changed)).toContainEqual([P(1), 16, 'Marek S.']);
+    expect(active(changed)).toContainEqual([P(1), 16, 'Igor T.']);
   });
 
   it('usunięcie i ponowne dodanie zawodnika', () => {
@@ -124,14 +124,14 @@ describe('aktualizacja z wersji 4', () => {
     expect(JSON.parse(withoutNew)).toEqual(version4.match.sets);
     expect(match!.id).toBe(version4.match.id);
     expect(match!.players.map(({ number, name, isActive }) => [number, name, isActive])).toEqual([
-      [16, 'Marek S.', true],
+      [16, 'Igor T.', true],
       [7, 'Tomek K.', true],
       [12, 'Paweł W.', true],
       [4, 'Kuba M.', true],
       [9, 'Michał P.', true],
       [3, 'Bartek L.', true],
       [11, 'Adam R.', true],
-      [2, 'Kamil D.', false],
+      [2, 'Wiktor H.', false],
     ]);
     expect(localStorage.getItem(upgradeBackupKey(4))).toBe(raw);
   });
@@ -160,7 +160,7 @@ describe('zapis danych meczu', () => {
 describe('zapis drużyn', () => {
   it('pierwsze uruchomienie zapisuje drużynę początkową, a kolejne ją czyta', () => {
     expect(loadTeamData()).toEqual({ data: createStartingTeamData(), canSave: true, notice: null });
-    expect(localStorage.getItem(TEAMS_KEY)).toContain('Marek S.');
+    expect(localStorage.getItem(TEAMS_KEY)).toContain('Igor T.');
     saveTeams(data);
     expect(loadTeamData().data).toEqual(data);
   });
@@ -194,7 +194,7 @@ describe('aplikacja', () => {
     expect(header()).toBe('TurniejowaData nieuzupełniona · Set 1');
     click('Konfiguruj skład');
     expect(screen.getByRole('checkbox', { name: '#21Anna K.' })).toBeTruthy();
-    expect(screen.queryByText('Marek S.')).toBeNull();
+    expect(screen.queryByText('Igor T.')).toBeNull();
   });
 
   it('plik pokazuje właściwe nazwiska na komputerze, który ich nie zna', async () => {
@@ -218,7 +218,7 @@ describe('aplikacja', () => {
     expect(header()).toBe('Turniejowa – Rywal24.12.2026 · Set 1');
     expect(screen.getByRole('button', { name: /Anna K\./ })).toBeTruthy();
     expect(document.querySelector('.event-player')!.textContent).toContain('Inne Nazwisko');
-    expect(screen.queryByText('Marek S.')).toBeNull();
+    expect(screen.queryByText('Igor T.')).toBeNull();
     await waitFor(() => expect(loadMatch().match).toEqual(match));
   });
 
@@ -227,13 +227,13 @@ describe('aplikacja', () => {
     renderMatch();
     click('Konfiguruj skład');
     const box = (name: RegExp) => screen.getByRole<HTMLInputElement>('checkbox', { name });
-    expect([box(/Marek S\./).disabled, box(/Tomek K\./).disabled]).toEqual([true, false]);
-    fireEvent.click(box(/Marek S\./));
-    expect(box(/Marek S\./).checked).toBe(true);
+    expect([box(/Igor T\./).disabled, box(/Tomek K\./).disabled]).toEqual([true, false]);
+    fireEvent.click(box(/Igor T\./));
+    expect(box(/Igor T\./).checked).toBe(true);
     expect(screen.getByText(/Nie można odznaczyć tych/)).toBeTruthy();
     fireEvent.click(box(/Tomek K\./));
     expect(screen.queryByRole('button', { name: /Tomek K\./ })).toBeNull();
-    expect(document.querySelector('.event-player')!.textContent).toContain('Marek S.');
+    expect(document.querySelector('.event-player')!.textContent).toContain('Igor T.');
     expect(screen.getByText('1 z 14 zawodników')).toBeTruthy();
     const list = within(document.querySelector<HTMLElement>('.checkbox-grid')!);
     expect(list.getAllByRole('checkbox')).toHaveLength(14);
