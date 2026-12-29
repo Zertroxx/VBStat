@@ -244,7 +244,7 @@ Zawodnicy powinni być prezentowani w formie klikalnych kart przypominających k
 
 Przykład:
 
-#16 Marek S.
+#16 Igor T.
 
 Najważniejsze elementy:
 

@@ -167,7 +167,7 @@ describe('panel i historia', () => {
     [...document.querySelectorAll<HTMLElement>('.event-result')].map((item) => item.textContent);
 
   it('po wystawie sytuacyjnej atak jest sytuacyjny bez dodatkowego kliknięcia', () => {
-    choose(/Marek S\./, 'Rozegranie', 'Wystawa sytuacyjna');
+    choose(/Igor T\./, 'Rozegranie', 'Wystawa sytuacyjna');
     click('Zarejestruj akcję');
     choose(/Tomek K\./, 'Atak', 'Nieskończony');
     expect(screen.getByText(/Rodzaj ataku: automatyczny/)).toBeTruthy();
@@ -181,7 +181,7 @@ describe('panel i historia', () => {
   });
 
   it('ręczny wybór można ustalić i wrócić do automatycznego', () => {
-    choose(/Marek S\./, 'Rozegranie', 'Wystawa sytuacyjna');
+    choose(/Igor T\./, 'Rozegranie', 'Wystawa sytuacyjna');
     click('Zarejestruj akcję');
     choose(/Tomek K\./, 'Atak', 'Punkt');
     click('Atak po wystawie');
@@ -198,7 +198,7 @@ describe('panel i historia', () => {
   });
 
   it('błąd rozegrania daje punkt przeciwnikowi', () => {
-    choose(/Marek S\./, 'Rozegranie', 'Błąd');
+    choose(/Igor T\./, 'Rozegranie', 'Błąd');
     click('Zarejestruj akcję');
     expect(screen.getByTestId('score-opponent').textContent).toBe('1');
   });

@@ -182,20 +182,20 @@ describe('ekran', () => {
   it('zmiana nazwy i numeru nie rusza bieżącego meczu', () => {
     openTeams();
     const before = loadMatch().match;
-    click('Edytuj: Marek S.');
+    click('Edytuj: Igor T.');
     expect(screen.getByText(/Bieżący mecz zachowa nazwę i numer/)).toBeTruthy();
-    type(screen.getByLabelText(/Nazwa, wspólna/), '  Marek Sowa ');
+    type(screen.getByLabelText(/Nazwa, wspólna/), '  Igor Sowa ');
     type(screen.getByLabelText('Numer'), '1');
     click('Zapisz zmiany');
-    expect(rowNames()[0]).toBe('Marek Sowa');
+    expect(rowNames()[0]).toBe('Igor Sowa');
     expect(member(saved(), P(1))).toMatchObject({
-      player: { id: P(1), name: 'Marek Sowa' },
+      player: { id: P(1), name: 'Igor Sowa' },
       shown: { number: 1, from: null, to: null },
     });
     expect(loadMatch().match).toEqual(before);
     click('Menu');
     click('Wróć do meczu');
-    expect(document.querySelector('.event-player')!.textContent).toContain('Marek S.');
+    expect(document.querySelector('.event-player')!.textContent).toContain('Igor T.');
   });
 
   it('odejście przenosi na listę byłych, a powrót to nowy okres', () => {
@@ -235,17 +235,17 @@ describe('ekran', () => {
 
   it('powtórzony numer ostrzega, ale zapis działa', () => {
     openTeams();
-    click('Edytuj: Marek S.');
+    click('Edytuj: Igor T.');
     type(screen.getByLabelText('Numer'), '7');
     expect(screen.getByText('Numer 7 ma też Tomek K.')).toBeTruthy();
     click('Zapisz zmiany');
     expect(member(saved(), P(1))!.shown.number).toBe(7);
-    expect(screen.getByText('Numer 7: Marek S., Tomek K.')).toBeTruthy();
+    expect(screen.getByText('Numer 7: Igor T., Tomek K.')).toBeTruthy();
   });
 
   it('niezapisanych zmian nie porzuca bez zgody', () => {
     openTeams();
-    click('Edytuj: Marek S.');
+    click('Edytuj: Igor T.');
     type(screen.getByLabelText('Numer'), '55');
     vi.mocked(window.confirm).mockReturnValue(false);
     click('Edytuj: Tomek K.');
@@ -262,19 +262,19 @@ describe('ekran', () => {
   it('archiwizacja i przywrócenie nie zmieniają meczu ani okresów', () => {
     openTeams();
     const match = loadMatch().match;
-    click('Edytuj: Marek S.');
-    const form = () => within(screen.getByRole('region', { name: 'Edycja: Marek S.' }));
+    click('Edytuj: Igor T.');
+    const form = () => within(screen.getByRole('region', { name: 'Edycja: Igor T.' }));
     click('Archiwizuj we wszystkich drużynach');
     // Tylko jedna drużyna, więc nie ma o co pytać.
     expect(window.confirm).not.toHaveBeenCalled();
-    expect(rowNames()).not.toContain('Marek S.');
+    expect(rowNames()).not.toContain('Igor T.');
     expect(member(saved(), P(1))).toMatchObject({ group: 'archived', shown: { number: 16 } });
     // Archiwum drużyny: znika z listy, ale da się ją pokazać i przywrócić.
     click('Archiwizuj');
     expect(saved().teams[0].isArchived).toBe(true);
     click('Przywróć z archiwum');
     click('Zarchiwizowani (1)');
-    click('Edytuj: Marek S.');
+    click('Edytuj: Igor T.');
     fireEvent.click(form().getByRole('button', { name: 'Przywróć z archiwum' }));
     expect(saved()).toEqual(createStartingTeamData());
     expect(loadMatch().match).toEqual(match);
@@ -313,15 +313,15 @@ describe('ekran', () => {
     click('Utwórz');
     fireEvent.click(screen.getByRole('checkbox', { name: 'Tomek K.' }));
     type(screen.getByLabelText('Numer: Tomek K.'), '17');
-    type(screen.getByLabelText('Nazwa'), 'Igor T.');
+    type(screen.getByLabelText('Nazwa'), 'Hubert N.');
     type(screen.getByLabelText('Numer'), '17');
     // Niedopisana osoba nie przepada po cichu.
     click('Dodaj zawodników (1)');
     expect(screen.getByRole('alert').textContent).toMatch(/Najpierw kliknij „Dopisz”/);
     click('Dopisz');
-    expect(screen.getByText('Numer 17: Igor T. i Tomek K.')).toBeTruthy();
+    expect(screen.getByText('Numer 17: Hubert N. i Tomek K.')).toBeTruthy();
     click('Dodaj zawodników (2)');
-    expect(rowNames()).toEqual(['Igor T.', 'Tomek K.']);
+    expect(rowNames()).toEqual(['Hubert N.', 'Tomek K.']);
     const cup = saved().teams[1];
     expect(cup.name).toBe('Turniej');
     expect(member(saved(), P(2), cup.id)!.shown).toMatchObject({ number: 17, from: null, to: null });
@@ -333,18 +333,18 @@ describe('ekran', () => {
     openTeams(twoTeams());
     click(/^Turniej/);
     const add = () => {
-      type(screen.getByLabelText('Nazwa'), ' marek  s. ');
+      type(screen.getByLabelText('Nazwa'), ' igor  t. ');
       type(screen.getByLabelText('Numer'), '30');
       click('Dopisz');
     };
     click('＋ Dodaj zawodników');
     add();
     click('Tak: Moja drużyna, nr 16');
-    expect(screen.getByLabelText<HTMLInputElement>('Numer: Marek S.').value).toBe('30');
+    expect(screen.getByLabelText<HTMLInputElement>('Numer: Igor T.').value).toBe('30');
     add();
     click('Nie, to ktoś inny');
     click('Dodaj zawodników (2)');
-    const namesakes = saved().players.filter(({ name }) => /marek/i.test(name));
+    const namesakes = saved().players.filter(({ name }) => /igor/i.test(name));
     expect(new Set(namesakes.map(({ id }) => id)).size).toBe(2);
     expect(member(saved(), P(1), CUP)!.shown.number).toBe(30);
   });
@@ -355,8 +355,8 @@ describe('ekran', () => {
     openTeams(data);
     click(/^Turniej/);
     click('＋ Dodaj zawodników');
-    expect(screen.queryByRole('checkbox', { name: 'Marek S.' })).toBeNull();
-    type(screen.getByLabelText('Nazwa'), 'Marek S.');
+    expect(screen.queryByRole('checkbox', { name: 'Igor T.' })).toBeNull();
+    type(screen.getByLabelText('Nazwa'), 'Igor T.');
     type(screen.getByLabelText('Numer'), '30');
     click('Dopisz');
     click(/wróci z archiwum/);
@@ -368,7 +368,7 @@ describe('ekran', () => {
   it('usuwanie: blokada w bieżącym meczu, poza nim ostrzeżenie i propozycja archiwizacji', () => {
     savePreviousMatch(matchOf([newSet({ lineup: null })], [12]));
     openTeams();
-    click('Edytuj: Marek S.');
+    click('Edytuj: Igor T.');
     expect(button('Usuń na stałe').disabled).toBe(true);
     expect(screen.getByText(/jest w bieżącym meczu/)).toBeTruthy();
     click('Edytuj: Filip N.');
@@ -436,7 +436,7 @@ describe('ekran', () => {
     openTeams();
     const page = document.documentElement;
     page.scrollTop = 640;
-    click('Edytuj: Marek S.');
+    click('Edytuj: Igor T.');
     expect(page.scrollTop).toBe(atForm);
     click('Anuluj');
     expect(page.scrollTop).toBe(640);

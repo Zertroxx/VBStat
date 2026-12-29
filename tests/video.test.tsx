@@ -223,13 +223,13 @@ describe('nagrania i timestampy w aplikacji', () => {
   it('bez nagrania i przed włączeniem filmu zdarzenia zapisują się bez czasu', async () => {
     renderMatch();
     configure();
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     expect(screen.queryByText(/Bez czasu nagrania/)).toBeNull();
 
     addRecording(LINK_1);
     await playerReady();
     expect(screen.getByText(/Bez czasu nagrania/)).toBeTruthy();
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     expect(marks()).toEqual([null, null]);
   });
 
@@ -240,7 +240,7 @@ describe('nagrania i timestampy w aplikacji', () => {
     const player = await playAt(60);
     expect(player.options.videoId).toBe('WH3BUlqTc-4');
 
-    click(/Marek S\./);
+    click(/Igor T\./);
     click('Zagrywka');
     player.time = 66.26;
     click('Udana');
@@ -263,7 +263,7 @@ describe('nagrania i timestampy w aplikacji', () => {
     configure();
     addRecording(LINK_1);
     const player = await playAt(66.3);
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     player.time = 300;
     click(/Tomek K\./);
     click('Atak');
@@ -278,7 +278,7 @@ describe('nagrania i timestampy w aplikacji', () => {
     configure();
     addRecording(LINK_1);
     const player = await playAt(3);
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     player.time = 300;
     click(/Pokaż moment 00:03/);
     expect([player.time, player.playerState]).toEqual([0, 2]);
@@ -290,7 +290,7 @@ describe('nagrania i timestampy w aplikacji', () => {
     configure();
     addRecording(LINK_1);
     const player = await playAt(10);
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     player.time = 20;
     click('Punkt przeciwnika');
     player.time = 500;
@@ -308,7 +308,7 @@ describe('nagrania i timestampy w aplikacji', () => {
     configure();
     addRecording(LINK_1, 'Część 1');
     const first = await playAt(100);
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
 
     // Dodanie drugiego nagrania nie przerywa pierwszego.
     addRecording(LINK_2, 'Część 2');
@@ -318,7 +318,7 @@ describe('nagrania i timestampy w aplikacji', () => {
     click('2. Część 2');
     expect(first.isDestroyed).toBe(true);
     await playAt(5);
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     const [one, two] = saved().sets[0].recordings;
     expect(events(saved().sets[0]).map((event) => event.video)).toEqual([
       { recordingId: one.id, seconds: 100 },
@@ -342,7 +342,7 @@ describe('nagrania i timestampy w aplikacji', () => {
     configure();
     addRecording(LINK_1, 'Mecz');
     await playAt(66);
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     click('Usuń nagranie Mecz');
     expect(screen.queryByRole('button', { name: /Pokaż moment/ })).toBeNull();
     expect(screen.getByText('01:06')).toBeTruthy();
@@ -375,7 +375,7 @@ describe('nagrania i timestampy w aplikacji', () => {
     configure();
     addRecording(LINK_1);
     const player = await playAt(30);
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     player.time = 90;
     finish();
     click(/Pokaż moment 00:30/);
@@ -388,7 +388,7 @@ describe('nagrania i timestampy w aplikacji', () => {
     const later = Date.now() + 5000;
     const clock = vi.spyOn(Date, 'now').mockReturnValue(later);
     player.time = 95;
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     expect(marks()).toEqual([30, 95]);
     clock.mockRestore();
   });
@@ -418,7 +418,7 @@ describe('nagrania i timestampy w aplikacji', () => {
     addRecording(LINK_2);
     click('2. Nagranie 2');
     await playAt(8);
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     unmount();
     renderMatch();
     expect((await playerReady()).options.videoId).toBe('abcdefghijk');
@@ -431,11 +431,11 @@ describe('nagrania i timestampy w aplikacji', () => {
     const player = await playAt(40);
     act(() => player.options.events.onError({ data: 100 }));
     expect(screen.getByRole('alert').textContent).toContain('nie istnieje albo jest prywatny');
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     expect(marks()).toEqual([null]);
     click('Spróbuj ponownie');
     await playAt(41);
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     expect(marks()).toEqual([null, 41]);
   });
 
@@ -457,13 +457,13 @@ describe('nagrania i timestampy w aplikacji', () => {
   it('historia pokazuje najnowsze zdarzenia na górze, a zapis zostaje chronologiczny', () => {
     const { container } = renderMatch();
     configure();
-    register(/Marek S\./, 'Zagrywka', 'Udana');
+    register(/Igor T\./, 'Zagrywka', 'Udana');
     click('Punkt przeciwnika');
     register(/Tomek K\./, 'Przyjęcie', 'Błąd');
     const texts = (selector: string) =>
       [...container.querySelectorAll(selector)].map((item) => item.textContent);
     expect(texts('.action-group-header strong')).toEqual(['Akcja 2', 'Akcja 1']);
-    expect(texts('.event-player')).toEqual(['Tomek K.', 'Przeciwnik', 'Marek S.']);
+    expect(texts('.event-player')).toEqual(['Tomek K.', 'Przeciwnik', 'Igor T.']);
     expect(events(saved().sets[0]).map((event) => event.kind)).toEqual([
       'event',
       'opponent',

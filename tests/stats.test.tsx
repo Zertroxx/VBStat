@@ -182,13 +182,13 @@ describe('ekran', () => {
     expect(screen.getByText('Nie ma jeszcze takich zdarzeń.')).toBeTruthy();
     click('Menu');
     click('Wróć do meczu');
-    click(/Marek S\./);
+    click(/Igor T\./);
     click('Zagrywka');
     click('As');
     click('Zarejestruj akcję');
     click('Menu');
     click(/Statystyki podstawowe/);
-    expect(row('Zawodnicy', /Marek S\./).slice(0, 4)).toEqual(['1', '–', '+1', '1']);
+    expect(row('Zawodnicy', /Igor T\./).slice(0, 4)).toEqual(['1', '–', '+1', '1']);
     expect(loadMatch().match!.sets[0].timeline).toHaveLength(1);
   });
 });

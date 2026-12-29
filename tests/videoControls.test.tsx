@@ -250,7 +250,7 @@ describe('skróty klawiszowe', () => {
 
   it('po użyciu paska postępu działają skróty i Ctrl+Z', async () => {
     const player = await start(100);
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     refresh();
     press('ArrowRight', slider());
     expect(player.time).toBe(105);
@@ -266,7 +266,7 @@ describe('skróty klawiszowe', () => {
 
   it('nie zmieniają formularza rejestracji', async () => {
     await start(100);
-    click(/Marek S\./);
+    click(/Igor T\./);
     click('Zagrywka');
     click('As');
     press(' ');
@@ -284,7 +284,7 @@ describe('zmiana czasu zdarzenia', () => {
 
   it('ustawia czas z chwili kliknięcia dopiero po zapisaniu, a Ctrl+Z go cofa', async () => {
     const player = await start(10);
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     const before = replaySet(saved().sets[0]);
     editFirst();
     expect(time()).toBe('00:10');
@@ -303,7 +303,7 @@ describe('zmiana czasu zdarzenia', () => {
 
   it('czas i pozostałe zmiany to jeden krok cofania', async () => {
     const player = await start(10);
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     editFirst();
     player.time = 42;
     click('Ustaw czas z filmu');
@@ -316,7 +316,7 @@ describe('zmiana czasu zdarzenia', () => {
 
   it('usuwa czas, a „Anuluj” i rezygnacja ze zmiany niczego nie zapisują', async () => {
     await start(10);
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     editFirst();
     click('Usuń czas z filmu');
     expect(time()).toBe('00:10 → –');
@@ -357,7 +357,7 @@ describe('zmiana czasu zdarzenia', () => {
   it('dodaje czas zdarzeniu zapisanemu bez filmu', async () => {
     renderMatch();
     configure();
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     editFirst();
     expect(button('Ustaw czas z filmu').disabled).toBe(true);
     expect(button('Usuń czas z filmu').disabled).toBe(true);
@@ -375,7 +375,7 @@ describe('zmiana czasu zdarzenia', () => {
     click('Usuń czas z filmu');
     click('Zapisz zmiany');
     fireEvent.click(button(/^Cofnij: edycja/));
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     addRecording(LINK_2, 'Drugie');
     openRecordings();
     click('2. Drugie');
@@ -392,7 +392,7 @@ describe('zmiana czasu zdarzenia', () => {
 describe('nagranie z poprzedniego seta', () => {
   it('nowy set dostaje własne nagranie, a poprzedni się nie zmienia', async () => {
     await start(10);
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     finish();
     const first = saved().sets[0];
 
@@ -409,7 +409,7 @@ describe('nagranie z poprzedniego seta', () => {
 
     configure();
     await playAt(700);
-    register(/Marek S\./, 'Zagrywka', 'As');
+    register(/Igor T\./, 'Zagrywka', 'As');
     expect([marks(0), marks(1)]).toEqual([[10], [700]]);
     expect(events(saved().sets[1])[0].video?.recordingId).toBe(after.recordings[0].id);
 
