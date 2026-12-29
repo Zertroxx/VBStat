@@ -409,14 +409,21 @@
 }
 
 /* Liczba, którą można zaznaczyć i obejrzeć na filmie */
-.adv-layout .stat-pick {
+.adv-layout .stat-pick,
+.stats-layout .stat-pick {
   color: inherit;
   font: inherit;
   text-align: inherit;
   cursor: pointer;
 }
 
-.adv-layout .stats-table .stat-pick {
+/* W statystykach podstawowych przycisk sam nie ma tła */
+.stats-layout .stat-pick {
+  background: none;
+}
+
+.adv-layout .stats-table .stat-pick,
+.stats-layout .stats-table .stat-pick {
   min-width: 44px;
   min-height: 38px;
   margin-right: -8px; /* liczba w równej kolumnie z tymi bez przycisku */
@@ -426,12 +433,14 @@
   font-weight: inherit;
 }
 
-.adv-layout .stats-table .stat-pick:hover {
+.adv-layout .stats-table .stat-pick:hover,
+.stats-layout .stats-table .stat-pick:hover {
   border-color: var(--line-strong);
   text-decoration: none;
 }
 
-.adv-layout .stats-table .stat-pick.chosen {
+.adv-layout .stats-table .stat-pick.chosen,
+.stats-layout .stats-table .stat-pick.chosen {
   border-color: var(--star);
   background: var(--picked-bg);
 }
@@ -484,7 +493,7 @@
   background: #202733;
 }
 
-.adv-stats .stat-bar p {
+.stats-screen .stat-bar p {
   flex: 1 1 220px;
   margin: 0;
   font-size: 15px;
@@ -503,7 +512,7 @@
 }
 
 @media (max-width: 599px) {
-  .adv-stats .stat-bar p {
+  .stats-screen .stat-bar p {
     flex-basis: 100%;
   }
 

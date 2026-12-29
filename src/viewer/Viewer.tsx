@@ -3,6 +3,8 @@ import { useNewVersion } from '../app/useNewVersion';
 import FilmView from '../components/FilmView';
 import MatchProgress from '../components/MatchProgress';
 import MatchStatsView from '../components/MatchStatsView';
+import StatFilm from '../components/StatFilm';
+import { useStatPick } from '../app/useStatPick';
 import { hasFilm } from '../utils/film';
 import { reloadPage } from '../utils/reloadPage';
 import type { Id } from '../utils/ids';
@@ -291,6 +293,8 @@ function MatchPage({
 
   const { result } = describeListedSets(item.sets);
   const canWatch = showsRecordings && answer?.kind === 'ok' && hasFilm(answer.value.match);
+  const pick = useStatPick(canWatch);
+  const isPickedFilm = pick.film.isOpen;
   return (
     <article className="viewer-match stats-screen">
       <header>
@@ -307,21 +311,26 @@ function MatchPage({
           {dateText(item.date)}
           {isInProgress(item) && <em> · w toku</em>}
         </p>
-        {canWatch && (
+        {canWatch && !isPickedFilm && (
           <div className="viewer-views" role="group" aria-label="Widok">
             {[false, true].map((film) => (
               <button
                 key={String(film)}
                 className={`choice-button ${film === isFilm ? 'selected' : ''}`}
                 aria-pressed={film === isFilm}
-                onClick={() => film !== isFilm && onView(film)}
+                onClick={() => {
+                  if (film !== isFilm) {
+                    pick.choose(null);
+                    onView(film);
+                  }
+                }}
               >
                 {film ? 'Film i akcje' : 'Statystyki podstawowe'}
               </button>
             ))}
           </div>
         )}
-        {!isFilm && (
+        {!isFilm && !isPickedFilm && (
           <button className="viewer-advanced" onClick={onAdvanced}>
             Statystyki zaawansowane tego meczu
             <span aria-hidden="true">›</span>
@@ -336,9 +345,20 @@ function MatchPage({
         <>
           {/* Z filmem wykres jest na ekranie filmu. */}
           {!canWatch && <MatchProgress match={answer.value.match} />}
+          {isPickedFilm && (
+            <StatFilm
+              matches={[answer.value.match]}
+              hiddenPlayers={answer.value.hiddenPlayers}
+              start={pick.chosen!.filter}
+              onClose={pick.film.close}
+            />
+          )}
+          {/* Schowane pamiętają set, zakładkę i sortowanie. */}
           <MatchStatsView
             match={answer.value.match}
             viewer={{ hiddenPlayers: answer.value.hiddenPlayers }}
+            isVisible={!isPickedFilm}
+            pick={pick}
           />
         </>
       ) : answer.kind === 'invalid' ? (

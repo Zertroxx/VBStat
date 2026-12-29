@@ -1,19 +1,24 @@
 import { Fragment, useState } from 'react';
+import type { StatPick } from '../app/useStatPick';
 import { actionTypes, attackTypes } from '../data/mockData';
 import type { ActionId, AttackTypeId } from '../data/mockData';
 import { playerRoles } from '../data/roles';
+import { filmSets, findEvents } from '../domain/filmFilter';
+import type { FilmFilter } from '../domain/filmFilter';
 import { computeStats, countAction } from '../domain/matchStats';
 import type { StatLine } from '../domain/matchStats';
 import { replaySet } from '../domain/replay';
 import { scoringRules, sumScores } from '../domain/scoring';
 import type { Match, MatchSet, Score } from '../types';
-import { formatScore, rotationTitle } from '../utils/eventDisplay';
+import { formatActions, formatScore, rotationTitle } from '../utils/eventDisplay';
+import { isWatchable } from '../utils/film';
 import type { Id } from '../utils/ids';
 
 interface MatchStatsViewProps {
   match: Match;
   isVisible?: boolean;
   viewer?: { hiddenPlayers: Id[] } | null; // strona z linku; null: aplikacja
+  pick?: StatPick; // liczby do obejrzenia na filmie; bez tego nic się nie klika
 }
 
 // Kolumna tabeli zawodników.
@@ -23,6 +28,8 @@ interface Column {
   tone?: 'won' | 'lost'; // punkt nasz lub przeciwnika
   isDifference?: boolean; // liczba ze znakiem, a zero też coś znaczy
   value: (line: StatLine) => number;
+  // Które akcje składają się na liczbę. Ratio jest różnicą, więc nie ma listy.
+  film?: Pick<FilmFilter, 'action' | 'resultIds' | 'attackType'>;
 }
 
 // Wiersz tabeli: zawodnik z rolami albo rola z zawodnikami.
@@ -35,8 +42,8 @@ interface Row {
 }
 
 const SUMMARY: Column[] = [
-  { id: 'won', label: 'Zdobyte', tone: 'won', value: ({ points }) => points.us },
-  { id: 'lost', label: 'Stracone', tone: 'lost', value: ({ points }) => points.opponent },
+  { id: 'won', label: 'Zdobyte', tone: 'won', value: ({ points }) => points.us, film: { action: 'won', resultIds: [] } },
+  { id: 'lost', label: 'Stracone', tone: 'lost', value: ({ points }) => points.opponent, film: { action: 'lost', resultIds: [] } },
   {
     id: 'ratio',
     label: 'Ratio',
@@ -44,7 +51,7 @@ const SUMMARY: Column[] = [
     value: ({ points }) => points.us - points.opponent,
   },
   ...actionTypes.flatMap(({ id, label }): Column[] => [
-    { id, label, value: (line) => countAction(line, id) },
+    { id, label, value: (line) => countAction(line, id), film: { action: id, resultIds: [] } },
     ...(id === 'attack'
       ? [
           {
@@ -52,6 +59,7 @@ const SUMMARY: Column[] = [
             label: 'Ataki punktowe',
             tone: 'won' as const,
             value: (line: StatLine) => line.results.attack.point,
+            film: { action: id, resultIds: ['point'] },
           },
         ]
       : []),
@@ -68,7 +76,12 @@ const ATTACK_TYPE_LABELS: Record<AttackTypeId, string> = {
 function actionColumns(actionId: ActionId): Column[] {
   const action = actionTypes.find(({ id }) => id === actionId)!;
   return [
-    { id: 'all', label: 'Razem', value: (line) => countAction(line, actionId) },
+    {
+      id: 'all',
+      label: 'Razem',
+      value: (line) => countAction(line, actionId),
+      film: { action: actionId, resultIds: [] },
+    },
     ...action.results.map(({ id, label }): Column => {
       const point = scoringRules[actionId][id];
       return {
@@ -76,6 +89,7 @@ function actionColumns(actionId: ActionId): Column[] {
         label,
         tone: point === null ? undefined : point === 'us' ? 'won' : 'lost',
         value: (line) => line.results[actionId][id],
+        film: { action: actionId, resultIds: [id] },
       };
     }),
     ...(actionId === 'attack'
@@ -84,15 +98,19 @@ function actionColumns(actionId: ActionId): Column[] {
             id,
             label: ATTACK_TYPE_LABELS[id],
             value: (line) => line.attackTypes[id],
+            film: { action: actionId, resultIds: [], attackType: id },
           })
         )
       : []),
   ];
 }
 
-type CellProps = { value: number } & Pick<Column, 'tone' | 'isDifference'>;
+type CellProps = { value: number } & Pick<Column, 'tone' | 'isDifference'> & {
+  // null: liczby nie da się zaznaczyć
+  choice?: { name: string; isChosen: boolean; onPick: () => void } | null;
+};
 
-function Cell({ value, tone, isDifference }: CellProps) {
+function Cell({ value, tone, isDifference, choice = null }: CellProps) {
   if (isDifference) {
     const sign = value > 0 ? '+' : value < 0 ? '−' : '';
     return (
@@ -102,7 +120,24 @@ function Cell({ value, tone, isDifference }: CellProps) {
       </td>
     );
   }
-  return <td className={value === 0 ? 'none' : tone}>{value === 0 ? '–' : value}</td>;
+  return (
+    <td className={value === 0 ? 'none' : tone}>
+      {value === 0 ? (
+        '–'
+      ) : choice ? (
+        <button
+          className={`stat-pick ${choice.isChosen ? 'chosen' : ''}`}
+          aria-pressed={choice.isChosen}
+          aria-label={choice.name}
+          onClick={choice.onPick}
+        >
+          {value}
+        </button>
+      ) : (
+        value
+      )}
+    </td>
+  );
 }
 
 // Kolumna, po której posortowana jest tabela. null: zwykła kolejność.
@@ -161,7 +196,7 @@ function correctionText(count: number): string {
 
 // Statystyki jednego meczu: wybór zakresu i elementu oraz tabele. Tylko pokazuje,
 // niczego nie zmienia. Używa ich aplikacja i strona dla oglądających.
-function MatchStatsView({ match, isVisible = true, viewer = null }: MatchStatsViewProps) {
+function MatchStatsView({ match, isVisible = true, viewer = null, pick }: MatchStatsViewProps) {
   const [chosenSetId, setChosenSetId] = useState<Id | null>(null); // null: cały mecz
   const [actionId, setActionId] = useState<ActionId | null>(null); // null: podsumowanie
   const [isByRole, setIsByRole] = useState(false);
@@ -240,6 +275,47 @@ function MatchStatsView({ match, isVisible = true, viewer = null }: MatchStatsVi
     columnId === 'won' ? points.us : points.opponent
   );
 
+  // W widoku ról nic się nie klika, bo film nie wybiera akcji po roli.
+  const canPick = pick?.canPick === true && !isByRole;
+  const chosen = canPick ? pick.chosen : null;
+  const found = chosen ? findEvents(filmSets([match]), chosen.filter) : [];
+  const withFilm = found.filter(({ event, from }) =>
+    from.set.recordings.some((item) => isWatchable(item) && item.id === event.video?.recordingId)
+  ).length;
+
+  function choiceOf(column: Column, rowId: string, who: string, value: number) {
+    const { film } = column;
+    if (!canPick || !film) {
+      return null;
+    }
+    const isChosen = chosen?.rowId === rowId && chosen.columnId === column.id;
+    // „Razem” w zakładce elementu to po prostu ten element.
+    const title = !action
+      ? column.label
+      : column.id === 'all'
+        ? action.label
+        : `${action.label}, ${column.label}`;
+    // Punkty drużyny w statystykach nie obejmują błędów i punktów przeciwnika.
+    const everyone = film.action === 'won' || film.action === 'lost' ? 'ours' : null;
+    const person = rowId === 'total' ? everyone : (rowId as Id | 'team');
+    return {
+      name: `Zaznacz: ${title}, ${who}, ${value}`,
+      isChosen,
+      onPick: () =>
+        pick.choose(
+          isChosen
+            ? null
+            : {
+                rowId,
+                columnId: column.id,
+                title,
+                who,
+                filter: { ...film, person, scopeId: chosenSet?.id ?? null },
+              }
+        ),
+    };
+  }
+
   return (
     <>
       <nav className="stats-filters">
@@ -247,7 +323,12 @@ function MatchStatsView({ match, isVisible = true, viewer = null }: MatchStatsVi
           <button
             className={`choice-button ${chosenSet ? '' : 'selected'}`}
             aria-pressed={!chosenSet}
-            onClick={() => setChosenSetId(null)}
+              onClick={() => {
+                if (chosenSet) {
+                  pick?.choose(null);
+                }
+                setChosenSetId(null);
+              }}
           >
             Cały mecz
           </button>
@@ -256,7 +337,13 @@ function MatchStatsView({ match, isVisible = true, viewer = null }: MatchStatsVi
               key={set.id}
               className={`choice-button ${set === chosenSet ? 'selected' : ''}`}
               aria-pressed={set === chosenSet}
-              onClick={() => setChosenSetId(set.id)}
+              onClick={() => {
+                // Inny zakres to inne liczby, więc zaznaczenie znika.
+                if (set !== chosenSet) {
+                  pick?.choose(null);
+                }
+                setChosenSetId(set.id);
+              }}
             >
               Set {set.number} · {formatScore(setScore(set))}
             </button>
@@ -272,6 +359,7 @@ function MatchStatsView({ match, isVisible = true, viewer = null }: MatchStatsVi
                 // Inny element ma inne kolumny.
                 if (id !== actionId) {
                   setSorting(null);
+                  pick?.choose(null);
                 }
                 setActionId(id);
               }}
@@ -309,6 +397,7 @@ function MatchStatsView({ match, isVisible = true, viewer = null }: MatchStatsVi
             {action
               ? 'Ile razy zapisano każdy wynik. Bez osób, które nie mają takiego zdarzenia.'
               : 'Punkty oraz liczba zapisanych zdarzeń w każdym elemencie.'}
+            {canPick && ' Kliknij liczbę, żeby ją zaznaczyć. Film otworzy dopiero przycisk na dole.'}
             {isByRole &&
               !viewer &&
               stats.roles.has('none') &&
@@ -361,7 +450,17 @@ function MatchStatsView({ match, isVisible = true, viewer = null }: MatchStatsVi
                         </span>
                       </th>
                       {columns.map((column) => (
-                        <Cell key={column.id} {...column} value={column.value(line)} />
+                        <Cell
+                          key={column.id}
+                          {...column}
+                          value={column.value(line)}
+                          choice={choiceOf(
+                            column,
+                            id,
+                            number === undefined ? name : `#${number} ${name}`,
+                            column.value(line)
+                          )}
+                        />
                       ))}
                     </tr>
                   ))}
@@ -370,7 +469,12 @@ function MatchStatsView({ match, isVisible = true, viewer = null }: MatchStatsVi
                   <tr>
                     <th scope="row">Razem</th>
                     {columns.map((column) => (
-                      <Cell key={column.id} {...column} value={column.value(stats.total)} />
+                      <Cell
+                        key={column.id}
+                        {...column}
+                        value={column.value(stats.total)}
+                        choice={choiceOf(column, 'total', 'cała drużyna', column.value(stats.total))}
+                      />
                     ))}
                   </tr>
                 </tfoot>
@@ -441,6 +545,33 @@ function MatchStatsView({ match, isVisible = true, viewer = null }: MatchStatsVi
           </div>
         )}
       </main>
+
+      {chosen && found.length > 0 && (
+        <section className="stat-bar" aria-label="Zaznaczona liczba">
+          <p role="status">
+            <strong>
+              {chosen.title}: {chosen.who}
+            </strong>
+            <span>
+              {[
+                formatActions(found.length),
+                withFilm === 0
+                  ? 'żadna nie ma filmu'
+                  : withFilm < found.length && `z filmem: ${withFilm}`,
+                chosenSet && `set ${chosenSet.number}`,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
+          </p>
+          <button className="secondary-button" onClick={() => pick!.choose(null)}>
+            Odznacz
+          </button>
+          <button className="primary-button" disabled={withFilm === 0} onClick={pick!.film.open}>
+            Zobacz akcje
+          </button>
+        </section>
+      )}
     </>
   );
 }
