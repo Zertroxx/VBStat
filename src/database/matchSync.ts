@@ -408,6 +408,14 @@ export function createMatchSync(
     if (known?.text === serializeMatch(match)) {
       return true;
     }
+    // Wysłana kopia w starszym formacie ma inny tekst, choć mecz się nie zmienił.
+    // Uznanie jej za zmianę dałoby na drugim komputerze fałszywy konflikt.
+    if (known && !known.isPending) {
+      const saved = copies.readMatch(match.id);
+      if (saved && serializeMatch(saved) === serializeMatch(match)) {
+        return true;
+      }
+    }
     try {
       copies.write(match, {
         revision: known?.revision ?? null,
