@@ -15,7 +15,7 @@ Numery w nawiasach to punkty `KONCEPCJA.md`. Czytaj tylko sekcję, której dotyc
 - Po kliknięciu w film klawiatura należy do YouTube. Skróty VBStat działają znów, gdy mysz opuści film.
 - Najmniejsza prędkość to 0,25×, bo wolniej YouTube nie odtwarza. Prędkość można wybrać po wczytaniu filmu, a przewijać dopiero po jego włączeniu.
 - Po kliknięciu przycisku myszą spacja steruje filmem. Przycisk wybrany klawiszem Tab spacja nadal naciska.
-- Po odświeżeniu strony film zaczyna się od początku; do miejsca pracy wraca się kliknięciem ostatniego timestampu.
+- Po odświeżeniu strony film zaczyna się od ostatniej zapisanej akcji z tego nagrania, a nie od miejsca, w którym stał. Bez zapisanych czasów rusza od początku.
 - Autor sprawdził odtwarzacz na prawdziwym filmie (24.12.2026, Opera GX). Zachowanie podczas reklam nie jest opisane.
 
 ## Ograniczenia pracy z bazą

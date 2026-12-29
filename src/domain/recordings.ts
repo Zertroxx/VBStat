@@ -66,6 +66,27 @@ export function lastUsedRecordingId(set: MatchSet): string | null {
   return last && 'video' in last ? (last.video?.recordingId ?? null) : null;
 }
 
+// Ostatni zapisany moment tego samego filmu w podanym secie, a gdy go nie ma, we
+// wcześniejszych. Od niego zaczyna się film po odświeżeniu strony i w nowym secie.
+export function lastMomentOf(sets: MatchSet[], setId: Id, { id, source }: Recording): number | null {
+  const isSame = (recording: Recording) =>
+    recording.id === id ||
+    (source.kind === 'youtube' &&
+      recording.source.kind === 'youtube' &&
+      recording.source.videoId === source.videoId);
+
+  for (const set of sets.slice(0, sets.findIndex((item) => item.id === setId) + 1).toReversed()) {
+    const ids = new Set(set.recordings.filter(isSame).map((recording) => recording.id));
+    const last = set.timeline.findLast(
+      (entry) => 'video' in entry && entry.video !== null && ids.has(entry.video.recordingId)
+    );
+    if (last && 'video' in last && last.video) {
+      return last.video.seconds;
+    }
+  }
+  return null;
+}
+
 export interface MatchRecording {
   setId: Id;
   setNumber: number;

@@ -35,6 +35,9 @@ export class FakePlayer implements YouTubePlayer {
     if (this.autoplayBlocked) {
       this.options.events.onAutoplayBlocked();
     } else {
+      if (this.playerState === 5 && this.time === 0) {
+        this.time = Number(this.options.playerVars.start ?? 0);
+      }
       this.change(1);
     }
   }

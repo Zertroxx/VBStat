@@ -1046,7 +1046,8 @@ Nagrania:
 - użytkownik sam wskazuje plik MP4, a aplikacja nie sprawdza, czy to ten sam film co poprzednio;
 - w trakcie jednej sesji przełączanie wskazanych plików nie wymaga ponownego wyboru; po odświeżeniu lub ponownym uruchomieniu plik trzeba wskazać jeszcze raz;
 - działanie nie zależy od rodzaju przeglądarki;
-- nowy set może użyć nagrania z wcześniejszego seta bez wklejania linku; dostaje wtedy własne nagranie, niezależne od tamtego.
+- nowy set może użyć nagrania z wcześniejszego seta bez wklejania linku; dostaje wtedy własne nagranie, niezależne od tamtego;
+- po odświeżeniu strony i w nowym secie z tym samym filmem odtwarzanie zaczyna się 5 sekund przed ostatnią zapisaną akcją; film sam się nie włącza, a do jego włączenia zdarzenia zapisują się bez timestampu (29.12.2026).
 
 Timestampy:
 
