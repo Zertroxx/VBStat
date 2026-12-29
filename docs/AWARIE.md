@@ -1,6 +1,6 @@
 # Co robić, gdy coś się zepsuje
 
-Trzy sytuacje: zepsuta publikacja, uśpiona baza i skasowane dane.
+Cztery sytuacje: zepsuta publikacja, uśpiona baza, skasowane dane i błąd na ekranie.
 
 ## 1. Po publikacji aplikacja nie działa
 
@@ -63,3 +63,14 @@ Ważne:
 Żeby było z czego odtwarzać, co jakiś czas (najlepiej po każdym meczu) wejdź w **Kopia zapasowa** > **Pobierz kopię**. Gdy od ostatniej kopii z tej przeglądarki minęło ponad 7 dni, a w bazie są nowsze zmiany, menu pokazuje adminowi przypomnienie z przyciskiem **Zrób kopię**. Pliku nie wysyłaj do repozytorium, bo zawiera nazwy zawodników.
 
 Więcej: [BAZA.md](BAZA.md), punkt 5.
+
+## 4. Na ekranie jest „Coś poszło nie tak”
+
+Aplikacja trafiła na błąd. Akcje zapisane przed nim są w przeglądarce, ale ostatnie kliknięcie mogło się nie zapisać. Nie czyść danych przeglądarki.
+
+1. Kliknij **Pobierz mecz do pliku**, żeby mieć kopię. Plik wczytasz na ekranie „Dane meczu”.
+2. Kliknij **Kopiuj opis błędu** i zapisz opis. Nic nie wysyła się samo. Opis nie zawiera adresu e-mail ani linku do drużyny.
+3. Kliknij **Wróć do menu** i sprawdź mecz.
+4. Jeśli błąd wraca po publikacji nowej wersji, cofnij ją (punkt 1).
+
+Oglądający widzą zamiast tego „Tej strony nie udało się pokazać.” z przyciskiem **Spróbuj ponownie**.

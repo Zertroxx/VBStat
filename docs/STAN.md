@@ -59,6 +59,7 @@ Zasady działania są w `KONCEPCJA.md` (w nawiasach punkty) i `BAZA.md`.
 - Link do drużyny i strona dla oglądających (10.7).
 - Statystyki podstawowe i zaawansowane, film z akcjami, przebieg seta (11.1, 11.4).
 - Publikacja na Cloudflare Workers (`BAZA.md`, punkt 1).
+- Ekran awaryjny zamiast białej strony, w aplikacji i u oglądających (`components/ErrorBoundary.tsx`, `AWARIE.md`, punkt 4).
 
 Szczegóły, których nie ma w koncepcji:
 - Wersja formatu zapisu to 15, wersja reguł 3. Starsze zapisy przenoszą się same, a kopia sprzed zmiany zostaje w przeglądarce (np. klucz `vbstat:current-match:v6`). Zdarzenia z wersji 1 trafiają do seta 1, a aplikacja prosi o jego konfigurację.
