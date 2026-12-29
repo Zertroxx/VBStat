@@ -232,7 +232,10 @@ describe('ekran', () => {
     expect(names()).toEqual([
       'RozgrywającyIgor T.', 'PrzyjmującyMichał P.', expect.stringMatching(/^Bez roli/), 'Drużyna', 'Razem',
     ]);
-    click('Atak');
+    // „Atak” to też nagłówek kolumny, więc klikamy zakładkę.
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Element' })).getByRole('button', { name: 'Atak' })
+    );
     expect(names()).toEqual(['PrzyjmującyMichał P.', 'Razem']);
   });
 });

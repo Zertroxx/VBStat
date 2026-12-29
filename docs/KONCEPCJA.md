@@ -911,6 +911,7 @@ Statystyki podstawowe, czyli szybki podgląd bieżącego meczu (zatwierdzone prz
 - w tabeli są tylko osoby z zapisanym zdarzeniem w wybranym zakresie; zdarzenia przypisane drużynie mają osobny wiersz "Drużyna";
 - tabelę można przełączyć z zawodników na role (9.10); pod nazwiskiem jest rola, a pod rolą nazwiska; zdarzenia osób bez roli trafiają do wiersza "Bez roli", więc suma się zgadza;
 - korekty ręczne wyniku nie trafiają do zawodników ani rotacji; są pokazane osobno;
+- w każdej zakładce i w tabeli rotacji można sortować po kolumnach: od największej liczby, od najmniejszej, a za trzecim kliknięciem wraca zwykła kolejność (numery, P1–P6); przywraca ją też nagłówek pierwszej kolumny; "Drużyna" i "Razem" zostają na dole; zmiana zakładki czyści sortowanie zawodników (zatwierdzone 29.12.2026);
 - same liczby; procenty i analizy są w statystykach zaawansowanych.
 
 Statystyki zaawansowane (wskaźniki i zasady zatwierdzone przez autora 26.12.2026; wdrożone, także na stronie dla oglądających):

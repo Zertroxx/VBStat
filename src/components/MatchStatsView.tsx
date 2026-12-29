@@ -105,6 +105,51 @@ function Cell({ value, tone, isDifference }: CellProps) {
   return <td className={value === 0 ? 'none' : tone}>{value === 0 ? '–' : value}</td>;
 }
 
+// Kolumna, po której posortowana jest tabela. null: zwykła kolejność.
+type Sorting = { columnId: string; isAscending: boolean } | null;
+
+// Kolejne kliknięcia: od największej, od najmniejszej, zwykła kolejność.
+function nextSorting(sorting: Sorting, columnId: string): Sorting {
+  if (sorting?.columnId !== columnId) {
+    return { columnId, isAscending: false };
+  }
+  return sorting.isAscending ? null : { columnId, isAscending: true };
+}
+
+// Równe liczby zostają w zwykłej kolejności.
+function sortRows<T>(rows: T[], sorting: Sorting, value: (row: T, columnId: string) => number): T[] {
+  if (!sorting) {
+    return rows;
+  }
+  const { columnId, isAscending } = sorting;
+  return rows.toSorted(
+    (a, b) => (value(a, columnId) - value(b, columnId)) * (isAscending ? 1 : -1)
+  );
+}
+
+interface SortHeadProps {
+  label: string;
+  columnId: string | null; // null: pierwsza kolumna, przywraca zwykłą kolejność
+  sorting: Sorting;
+  onSort: (sorting: Sorting) => void;
+}
+
+function SortHead({ label, columnId, sorting, onSort }: SortHeadProps) {
+  const isSorted = columnId !== null && sorting?.columnId === columnId;
+  const direction = sorting?.isAscending ? 'ascending' : 'descending';
+  return (
+    <th scope="col" aria-sort={isSorted ? direction : undefined}>
+      <button
+        className="sort-button"
+        onClick={() => onSort(columnId === null ? null : nextSorting(sorting, columnId))}
+      >
+        {label}
+        {isSorted && <span aria-hidden="true">{sorting!.isAscending ? ' ↑' : ' ↓'}</span>}
+      </button>
+    </th>
+  );
+}
+
 // Wynik seta: rzeczywisty, a w trwającym policzony z historii.
 function setScore(set: MatchSet): Score {
   return (set.status === 'finished' && set.officialScore) || replaySet(set).score;
@@ -120,6 +165,8 @@ function MatchStatsView({ match, isVisible = true, viewer = null }: MatchStatsVi
   const [chosenSetId, setChosenSetId] = useState<Id | null>(null); // null: cały mecz
   const [actionId, setActionId] = useState<ActionId | null>(null); // null: podsumowanie
   const [isByRole, setIsByRole] = useState(false);
+  const [sorting, setSorting] = useState<Sorting>(null);
+  const [rotationSorting, setRotationSorting] = useState<Sorting>(null);
 
   // Ukryty ekran pamięta wybór, ale nie liczy.
   if (!isVisible) {
@@ -177,7 +224,9 @@ function MatchStatsView({ match, isVisible = true, viewer = null }: MatchStatsVi
   // Zdarzenia przypisane drużynie są zawsze na końcu.
   const teamLine = stats.lines.get('team');
   const rows = [
-    ...(isByRole ? roleRows : playerRows),
+    ...sortRows(isByRole ? roleRows : playerRows, sorting, (row, columnId) =>
+      columns.find(({ id }) => id === columnId)!.value(row.line)
+    ),
     ...(teamLine ? [{ id: 'team', line: teamLine, name: 'Drużyna', details: [] }] : []),
   ].filter(({ line }) => hasRow(line));
 
@@ -187,6 +236,9 @@ function MatchStatsView({ match, isVisible = true, viewer = null }: MatchStatsVi
     ({ rotation, points }) => rotation !== null || points.us + points.opponent > 0
   );
   const rotationTotal = rotations.map(({ points }) => points).reduce(sumScores);
+  const rotationRows = sortRows(rotations, rotationSorting, ({ points }, columnId) =>
+    columnId === 'won' ? points.us : points.opponent
+  );
 
   return (
     <>
@@ -216,7 +268,13 @@ function MatchStatsView({ match, isVisible = true, viewer = null }: MatchStatsVi
               key={label}
               className={`choice-button ${id === actionId ? 'selected' : ''}`}
               aria-pressed={id === actionId}
-              onClick={() => setActionId(id)}
+              onClick={() => {
+                // Inny element ma inne kolumny.
+                if (id !== actionId) {
+                  setSorting(null);
+                }
+                setActionId(id);
+              }}
             >
               {label}
             </button>
@@ -263,11 +321,20 @@ function MatchStatsView({ match, isVisible = true, viewer = null }: MatchStatsVi
               <table className="stats-table">
                 <thead>
                   <tr>
-                    <th scope="col">{isByRole ? 'Rola' : 'Zawodnik'}</th>
+                    <SortHead
+                      label={isByRole ? 'Rola' : 'Zawodnik'}
+                      columnId={null}
+                      sorting={sorting}
+                      onSort={setSorting}
+                    />
                     {columns.map(({ id, label }) => (
-                      <th scope="col" key={id}>
-                        {label}
-                      </th>
+                      <SortHead
+                        key={id}
+                        label={label}
+                        columnId={id}
+                        sorting={sorting}
+                        onSort={setSorting}
+                      />
                     ))}
                   </tr>
                 </thead>
@@ -319,13 +386,22 @@ function MatchStatsView({ match, isVisible = true, viewer = null }: MatchStatsVi
               <table className="stats-table">
                 <thead>
                   <tr>
-                    <th scope="col">Rotacja</th>
-                    <th scope="col">Zdobyte</th>
-                    <th scope="col">Stracone</th>
+                    {[
+                      { columnId: null, label: 'Rotacja' },
+                      { columnId: 'won', label: 'Zdobyte' },
+                      { columnId: 'lost', label: 'Stracone' },
+                    ].map((head) => (
+                      <SortHead
+                        key={head.label}
+                        {...head}
+                        sorting={rotationSorting}
+                        onSort={setRotationSorting}
+                      />
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
-                  {rotations.map(({ rotation, points }) => (
+                  {rotationRows.map(({ rotation, points }) => (
                     <tr key={rotation}>
                       <th scope="row">{rotationTitle(rotation)}</th>
                       <Cell value={points.us} tone="won" />
