@@ -23,6 +23,36 @@ export function describeLastBackup(moment: string | null): string {
     : 'W tej przeglądarce nie pobrano jeszcze kopii.';
 }
 
+const DAY = 24 * 60 * 60 * 1000;
+const REMINDER_DAYS = 7;
+
+// Czy ostatnia kopia jest na tyle stara, że trzeba sprawdzić, co się od niej zmieniło.
+export function isBackupDue(lastBackup: string | null, now: Date): boolean {
+  const last = Date.parse(lastBackup ?? '');
+  return Number.isNaN(last) || now.getTime() - last > REMINDER_DAYS * DAY;
+}
+
+// Przypomnienie w menu. null: nie ma o czym przypominać. changes: daty zmian
+// meczów w bazie.
+export function backupReminder(lastBackup: string | null, changes: string[], now: Date): string | null {
+  if (!isBackupDue(lastBackup, now)) {
+    return null;
+  }
+  const last = Date.parse(lastBackup ?? '');
+  const hasBackup = !Number.isNaN(last);
+  const count = hasBackup ? changes.filter((moment) => Date.parse(moment) > last).length : changes.length;
+  if (count === 0) {
+    return null;
+  }
+  const matches = countPart(count, 'matches');
+  if (!hasBackup) {
+    const verb = matches.endsWith('mecze') ? 'są' : 'jest';
+    return `W tej przeglądarce nie pobrano jeszcze kopii zapasowej, a w bazie ${verb} ${matches}.`;
+  }
+  const days = Math.floor((now.getTime() - last) / DAY);
+  return `Od ${days} dni nie było kopii zapasowej z tej przeglądarki, a od tego czasu zmieniono ${matches}.`;
+}
+
 export interface BackupLine {
   key: string;
   title: string;

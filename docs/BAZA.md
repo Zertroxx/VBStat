@@ -166,7 +166,8 @@ Plan Free nie robi automatycznych kopii, dlatego:
 - admin może pobrać jednym przyciskiem plik ze wszystkimi drużynami, rozgrywkami, zawodnikami, okresami, meczami i nadanym dostępem;
 - z takiego pliku da się odtworzyć dane w pustej bazie, a w niepustej dodać to, czego brakuje;
 - odtworzenie jest sprawdzane testem: dane po pobraniu i wczytaniu muszą być takie same;
-- plik zawiera dane osób, więc nie wolno wysyłać go do repozytorium.
+- plik zawiera dane osób, więc nie wolno wysyłać go do repozytorium;
+- gdy od ostatniej kopii z tej przeglądarki minęło ponad 7 dni (albo jej nie było), a w bazie są nowsze zmiany meczów, menu przypomina o tym adminowi.
 
 Zasady odtwarzania (zatwierdzone przez autora 25.12.2026):
 

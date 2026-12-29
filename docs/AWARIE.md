@@ -60,6 +60,6 @@ Ważne:
 - Wróci też to, co po zrobieniu kopii usunięto celowo.
 - Kont w kopii nie ma. Jeśli brakuje konta statystyka, załóż je w panelu Supabase i przypisz do drużyny.
 
-Żeby było z czego odtwarzać, co jakiś czas (najlepiej po każdym meczu) wejdź w **Kopia zapasowa** > **Pobierz kopię**. Pliku nie wysyłaj do repozytorium, bo zawiera nazwy zawodników.
+Żeby było z czego odtwarzać, co jakiś czas (najlepiej po każdym meczu) wejdź w **Kopia zapasowa** > **Pobierz kopię**. Gdy od ostatniej kopii z tej przeglądarki minęło ponad 7 dni, a w bazie są nowsze zmiany, menu pokazuje adminowi przypomnienie z przyciskiem **Zrób kopię**. Pliku nie wysyłaj do repozytorium, bo zawiera nazwy zawodników.
 
 Więcej: [BAZA.md](BAZA.md), punkt 5.

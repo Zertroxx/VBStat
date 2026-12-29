@@ -1,4 +1,4 @@
-# VBStat: stan projektu (27.12.2026)
+# VBStat: stan projektu (29.12.2026)
 
 Dokument porównuje kod z koncepcją (`docs/KONCEPCJA.md`). Numery w nawiasach to jej punkty.
 
@@ -55,7 +55,7 @@ Zasady działania są w `KONCEPCJA.md` (w nawiasach punkty) i `BAZA.md`.
 - Drużyny, zawodnicy, nowy mecz i menu główne (4). Meczowi można przypisać rozgrywki.
 - Rozgrywki drużyny: lista, bilans i podsumowanie, przejście do statystyk zaawansowanych (10.8), także u oglądających z linku.
 - Nagrania YouTube, timestampy, sterowanie filmem i plik meczu (11.4).
-- Logowanie, praca z bazą, przegląd meczów i kopia zapasowa (10.4–10.6).
+- Logowanie, praca z bazą, przegląd meczów i kopia zapasowa (10.4–10.6). Menu przypomina adminowi o kopii po 7 dniach.
 - Link do drużyny i strona dla oglądających (10.7).
 - Statystyki podstawowe i zaawansowane, film z akcjami, przebieg seta (11.1, 11.4).
 - Publikacja na Cloudflare Workers (`BAZA.md`, punkt 1).

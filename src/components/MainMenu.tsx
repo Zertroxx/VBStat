@@ -14,6 +14,7 @@ interface MainMenuProps {
   matchListStatus: string | null; // null: bez logowania nie ma listy meczów
   competitionsStatus: string | null; // null: bez logowania nie ma rozgrywek
   backupStatus: string | null; // null: kopię bazy pobiera tylko admin
+  backupReminder: string | null; // null: nie trzeba teraz przypominać
   onOpenMatch: () => void;
   onNewMatch: () => void;
   onReopenMatch: () => void;
@@ -127,6 +128,7 @@ function MainMenu({
   matchListStatus,
   competitionsStatus,
   backupStatus,
+  backupReminder,
   onOpenMatch,
   onNewMatch,
   onReopenMatch,
@@ -148,6 +150,14 @@ function MainMenu({
         <p className="account-notice" role="status">
           {notice}
         </p>
+      )}
+      {backupReminder && (
+        <div className="file-notice failed" role="status">
+          {backupReminder}
+          <button className="secondary-button" onClick={onOpenBackup}>
+            Zrób kopię
+          </button>
+        </div>
       )}
       <main>
         <h1>Co chcesz zrobić?</h1>

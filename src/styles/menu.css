@@ -27,6 +27,18 @@
   gap: 16px;
 }
 
+/* Paski nad kafelkami, np. przypomnienie o kopii */
+.main-menu .file-notice {
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 7px 8px 7px 14px;
+}
+
+.main-menu .file-notice .secondary-button {
+  flex-shrink: 0;
+  padding: 7px 14px;
+}
+
 /* Jeden moduł */
 .menu-tile {
   display: flex;

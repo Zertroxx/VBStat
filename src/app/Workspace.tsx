@@ -38,6 +38,7 @@ import {
 import { countTeams } from '../utils/teamText';
 import { newId } from '../utils/ids';
 import { describeLastBackup } from '../utils/backupText';
+import { useBackupReminder } from './useBackupReminder';
 import { useCompetitions } from './useCompetitions';
 import { useMatchList } from './useMatchList';
 import { useRemoteTeams } from './useRemoteTeams';
@@ -204,6 +205,7 @@ function Workspace({
     (screens.screen === 'backup' && !canBackUp) ||
     (isClosed && !isQuestionVisible && ['match', 'details'].includes(screens.screen)) ||
     (!hasMatch && ['match', 'details', 'stats'].includes(screens.screen));
+  const backupReminder = useBackupReminder(sync, isMenuVisible && canBackUp);
   const [isAnswering, setIsAnswering] = useState(false);
   const isListVisible = screens.screen === 'matches' && sync !== null;
   const isAdvancedVisible = screens.screen === 'advancedStats';
@@ -447,6 +449,7 @@ function Workspace({
           onOpenCompetitions={() => openFromMenu('competitions')}
           onOpenTeams={() => openFromMenu('teams')}
           backupStatus={canBackUp ? describeLastBackup(readLastBackup()) : null}
+          backupReminder={backupReminder}
           onOpenStats={() => openFromMenu('stats')}
           onOpenAdvancedStats={() => {
             if (advancedStart.matchIds !== null) {
