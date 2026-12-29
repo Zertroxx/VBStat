@@ -8,6 +8,12 @@
 - Jeżeli znajdujesz coś przy okazji, nie zmieniaj sam, ale zakomunikuj propozycję
 - Komendy dla autora: PowerShell, `npm.cmd` / `npx.cmd`.
 
+## Modele: kto co robi
+- Opus 5.6: architektura, plan i rozpisanie zadań.
+- Sonnet 5.6: kod, testy, PR i aktualizacja dokumentacji. Trudne zadania realizuje Opus 5.6.
+- Haiku 5.5: scalanie (tylko na polecenie autora) i zamykanie.
+- Pracę dla innego modelu niż ten, na którym działa wątek, zleć subagentowi z tym modelem.
+
 ## Git
 - Nowa gałąź z `main`, potem pull request do `main`.
 - Scalasz tylko na wyraźne polecenie autora ("Create a merge commit").
@@ -38,6 +44,7 @@
 - Po zmianie strony oglądającego przypomnij o aktualizacji instrukcji dla oglądających.
 
 ## Czytaj tylko, gdy realizacja tego wymaga
+- Kod: najpierw wyszukaj właściwe miejsce i czytaj tylko potrzebne fragmenty, nie całe pliki.
 - `docs/STAN.md`: struktura kodu, co działa
 - `docs/OGRANICZENIA.md`: czego aplikacja nie robi
 - `docs/KONCEPCJA.md`: zasady, definicje, wzory (czytaj tylko potrzebny punkt)
